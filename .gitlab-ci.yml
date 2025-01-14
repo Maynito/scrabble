@@ -1,0 +1,18 @@
+default:
+  tags:
+      - Buster
+      - CREMI 
+
+stages:
+     - test
+
+
+test-job1:
+  stage: test
+  script :
+      - echo "___________________________TEST___________________________"
+      - python3 -m venv .venv
+      - source .venv/bin/activate
+      - pip install -e ./
+      - pytest
+
