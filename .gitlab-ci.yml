@@ -1,6 +1,7 @@
 default:
   tags:
-      - Boursouflet
+      - Buster
+      - CREMI 
 
 stages:
      - test
