@@ -66,8 +66,9 @@ def optionsParser():
     )
     parser.add_argument(
         '-t', '--time',
+        nargs='?',
         type=int,
-        default=30,
+        const=30,
         help="Specify the time limit in minutes for each player in blitz mode (default: 30)."
     )
     parser.add_argument(
@@ -105,10 +106,11 @@ def optionsParser():
     )
     parser.add_argument(
         '-a', '--ai',
+        nargs='?',
         type=str,
         choices=['1', '2', '3', '4', 'A'],
-        default='2',
-        help="Run the program in AI mode for the specified player (1, 2, 3, 4, A for all, default: 2)."
+        const='2',
+        help="Run the program in AI mode for the specified player (1, 2, 3, 4, A for all, default: 2 if no argument is provided)."
     )
     parser.add_argument(
         '-g', '--gui',
@@ -127,8 +129,9 @@ def optionsParser():
     )
     parser.add_argument(
         '--ai-time',
+        nargs='?',
         type=int,
-        default=5,
+        const=5,
         help="Specify the reflection time for the AI algorithm in seconds (default: 5)."
     )
 
@@ -143,8 +146,11 @@ def optionsParser():
         print("Supported languages: en, fr")
         exit(0)
 
-    printVerbose("Verbose mode enabled.")
-    printDebug("Debug mode enabled.")
+    if options.verbose:
+        printVerbose("Verbose mode enabled.")
+
+    if options.debug:
+        printDebug("Debug mode enabled.")
 
     # Display selected options (for debugging)
     printDebug(f"Selected options: {options}")
