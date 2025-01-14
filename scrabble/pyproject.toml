@@ -18,6 +18,8 @@ authors = [
 license = {text = "BSD-2-clauses"}
 readme = "README.md"
 dependencies = [
+  "python-gettext", # Internationalization
+  "argparse", # Command-line arguments parser
   "requests", # HTTP library
   'importlib-metadata; python_version<"3.10"', # Metadata access
   "pytest", # Testing framework
