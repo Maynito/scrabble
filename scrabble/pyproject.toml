@@ -1,0 +1,38 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools"]
+
+[project]
+name = "scrabble"
+dynamic = ["version"] # Variables handled in dynamic metadata
+description = ""
+authors = [
+  {name = "Bastien Prevot", email = "bastien.prevot@etu.u-bordeaux.fr"},
+  {name = "Kenzo Farrugia", email = "kenzo.farrugia@etu.u-bordeaux.fr"},
+  {name = "Lucas Autret",   email = "lucas.autret@etu.u-bordeaux.fr"},
+  {name = "Maxime Terrien", email = "maxime.terrien@etu.u-bordeaux.fr"},
+  {name = "Romain Wach",    email = "romain.wach@etu.u-bordeaux.fr"},
+  {name = "Theo Grandsart", email = "theo.grandsart@etu.u-bordeaux.fr"}
+
+]
+license = {text = "BSD-2-clauses"}
+readme = "README.md"
+dependencies = [
+  "requests", # HTTP library
+  'importlib-metadata; python_version<"3.10"', # Metadata access
+  "pytest", # Testing framework
+  "pytest-cov", # Code coverage plugin
+  "sphinx", # Documentation generator
+  "sphinx_rtd_theme", # ReadTheDocs theme for Sphinx
+]
+
+[tool.setuptools.dynamic]
+version = {attr = "scrabble.__version__"} # Get version from package dynamically
+
+[tool.pytest.ini_options]
+addopts = [ # Add options for pytest
+  "--cov=scrabble",
+  "--cov-report=html",
+  "--cov-report=term",
+  "--cov-branch",
+]
