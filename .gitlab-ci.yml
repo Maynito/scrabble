@@ -1,6 +1,6 @@
 default:
   tags:
-      - Buster
+      - mcgonagall
       - CREMI 
 
 stages:
