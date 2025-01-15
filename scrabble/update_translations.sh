@@ -1,74 +1,74 @@
 #!/bin/bash
 
-# Chemin vers le répertoire du projet
+# Path to the project directory
 PROJECT_DIR="./scrabble"
 
-# Chemin vers le répertoire des locales
+# Path to the locales directory
 LOCALES_DIR="$PROJECT_DIR/locales"
 
-# Domaine de traduction
+# Translation domain
 DOMAIN="scrabble"
 
-# Fichier .pot généré
+# Generated .pot file
 POT_FILE="$PROJECT_DIR/$DOMAIN.pot"
 
-# Extraire les chaînes de caractères à traduire
+# Extract strings to translate
 xgettext -o "$POT_FILE" "$PROJECT_DIR"/*.py
 
-# Fonction pour mettre à jour les fichiers .po existants
+# Function to update existing .po files
 update_po_files() {
     for lang_dir in "$LOCALES_DIR"/*/LC_MESSAGES; do
         po_file="$lang_dir/$DOMAIN.po"
         if [ -f "$po_file" ]; then
-            echo "Mettre à jour $po_file"
+            echo "Updating $po_file"
             msgmerge -U "$po_file" "$POT_FILE"
-            # S'assurer que le fichier .po utilise l'encodage UTF-8
+            # Ensure the .po file uses UTF-8 encoding
             sed -i 's/charset=CHARSET/charset=UTF-8/' "$po_file"
         fi
     done
 }
 
-# Fonction pour compiler les fichiers .po en .mo
+# Function to compile .po files to .mo
 compile_po_files() {
     for lang_dir in "$LOCALES_DIR"/*/LC_MESSAGES; do
         po_file="$lang_dir/$DOMAIN.po"
         mo_file="$lang_dir/$DOMAIN.mo"
         if [ -f "$po_file" ]; then
-            echo "Compiler $po_file en $mo_file"
+            echo "Compiling $po_file to $mo_file"
             msgfmt -o "$mo_file" "$po_file"
         fi
     done
 }
 
-# Fonction pour ajouter une nouvelle langue
+# Function to add a new language
 add_new_language() {
     local lang_code=$1
     local lang_dir="$LOCALES_DIR/$lang_code/LC_MESSAGES"
 
     if [ ! -d "$lang_dir" ]; then
-        echo "Créer le répertoire pour la langue $lang_code"
+        echo "Creating directory for language $lang_code"
         mkdir -p "$lang_dir"
         cp "$POT_FILE" "$lang_dir/$DOMAIN.po"
-        # S'assurer que le nouveau fichier .po utilise l'encodage UTF-8
+        # Ensure the new .po file uses UTF-8 encoding
         sed -i 's/charset=CHARSET/charset=UTF-8/' "$lang_dir/$DOMAIN.po"
     else
-        echo "Le répertoire pour la langue $lang_code existe déjà"
+        echo "Directory for language $lang_code already exists"
     fi
 }
 
-# Mettre à jour les fichiers .po existants
+# Update existing .po files
 update_po_files
 
-# Compiler les fichiers .po en .mo
+# Compile .po files to .mo
 compile_po_files
 
-# Ajouter une nouvelle langue si spécifiée
+# Add a new language if specified
 if [ "$1" ]; then
     add_new_language "$1"
 fi
 
-# Supprimer le fichier .pot
+# Remove the .pot file
 if [ -f "$POT_FILE" ]; then
-    echo "Supprimer le fichier $POT_FILE"
+    echo "Removing file $POT_FILE"
     rm "$POT_FILE"
 fi
