@@ -3,12 +3,13 @@
 import scrabble
 import argparse
 import sys
+import i18n
 
 options = None
 
 # Define the printDebug and printVerbose functions (for not circular import)
-printDebug = lambda message: print("DEBUG: " + message) if getOption('debug') or getOption('verbose') else None
-printVerbose = lambda message: print(message) if getOption('verbose') else None
+printDebug = lambda message: print("DEBUG: " + message) if getOption('debug') else None
+printVerbose = lambda message: print(message) if getOption('verbose') or getOption('debug') else None
 
 
 def optionsDefault():
@@ -25,8 +26,6 @@ def optionsParser():
     """
 
     global options
-
-    languages = ['en', 'fr']
 
     # Create an ArgumentParser object
     parser = argparse.ArgumentParser(
@@ -80,7 +79,7 @@ def optionsParser():
     )
     parser.add_argument(
         '-l', '--language',
-        choices=languages,
+        choices=i18n.LANGUAGES,
         default='en',
         help="Specify the game language (default: en)."
     )
@@ -145,6 +144,10 @@ def optionsParser():
     if options.list_languages:
         print("Supported languages: en, fr")
         exit(0)
+
+    if options.language:
+        i18n.change_language(options.language)
+        printVerbose(f"Language set to: {options.language}")
 
     if options.verbose:
         printVerbose("Verbose mode enabled.")

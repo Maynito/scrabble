@@ -1,13 +1,34 @@
 scrabble package
 ================
 
-Submodules
-----------
+.. automodule:: scrabble
+   :members:
+   :undoc-members:
+   :show-inheritance:
 
-scrabble.dummy module
+Submodules
+---------
+
+scrabble.i18n module
 ---------------------
 
-.. automodule:: scrabble.dummy
+.. automodule:: scrabble.i18n
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+scrabble.utils module
+---------------------
+
+.. automodule:: scrabble.utils
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+scrabble.options_parser module
+------------------------------
+
+.. automodule:: scrabble.options_parser
    :members:
    :undoc-members:
    :show-inheritance:
@@ -16,14 +37,6 @@ scrabble.main module
 --------------------
 
 .. automodule:: scrabble.main
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-Module contents
----------------
-
-.. automodule:: scrabble
    :members:
    :undoc-members:
    :show-inheritance:
