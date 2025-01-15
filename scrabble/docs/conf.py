@@ -8,6 +8,10 @@
 
 import scrabble
 
+import sys
+
+sys.path.append('../scrabble')
+
 project = 'scrabble'
 copyright = '2025, Bastien Prevot, Kenzo Farrugia, Lucas Autret, Maxime Terrien, Romain Wach, Theo Grandsart'
 author = 'Bastien Prevot, Kenzo Farrugia, Lucas Autret, Maxime Terrien, Romain Wach, Theo Grandsart'
