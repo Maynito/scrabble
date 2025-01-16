@@ -1,0 +1,119 @@
+Règles du scrabble
+
+Nombre de joueurs 2 à 4
+
+BUT DU JEU:
+
+Former des mots de gauche à droite ou de haut en bas sur une grille de 15 cases par 15 cases (225 cases), certaines de celles-ci sont de couleurs et doubles ou triple le nombre de points d'une lettre ou d'un mot. Le but est de former des mots valides dans la langue choisie et d'avoir le plus de point à la fin de la partie.
+
+En anglais, il y a 100 lettres réparties de la manière suivante :
+
+0 point: Joker ×2 (appelés blanks)
+1 point : E ×12, A ×9, I ×9, O ×8, R ×6, N ×6, T ×6, L ×4, S ×4, U ×4
+2 points : D ×4, G ×3
+3 points : B ×2, C ×2, M ×2, P ×2
+4 points : F ×2, H ×2, V ×2, W ×2, Y ×2
+5 points : K ×1
+8 points : J ×1, X ×1
+10 points : Q ×1, Z ×1
+
+En français il est composé de 100 lettres et 2 jokers (les diacritiques ne sont pas pris en compte, un e peut à la fois être é et è)
+les 100 lettres ainsi que le nombre de points qu'elles rapportent sont réparties de la manière suivante :
+
+0 point: jokers x2
+1 point: E x15, A x9, I x8, N x6, O x6, R x6, S x6, T x6, U x6, L x5 
+2 points: D x3, G x2, M x3
+3 points: B x2, C x2, P x2 
+4 points: F x2, H x2, V x2
+8 points: J x1, Q x1
+10 points: K x1, W x1, X x1, Y x1, Z x1
+
+Pour déterminer le premier joueur chaque joueur pioche un lettre et celui ayant la plus proche de a commence en cas d'égalité les joueurs
+concernés piochent une nouvelle lettre. En cas de joker pioché le joueur le laisse de côté et pioche une nouvelle lettre. Une fois déterminé le joueur qui commence la partie, les lettres ayant servi au tirage au sort sont replacées dans le sac.
+La pendule du joueur qui commence démarre.
+
+Une fois le premier joueur déterminé, deux possibilités pour l'ordre de jeu:
+- Ordre des aiguilles d'une montre
+- Par ordre de lettre piochée de chaque joueur
+
+Premier tirage des lettres:
+
+Le joueur qui commence la partie mélange puis tire ses sept premières lettres puis les adversaires font de même selon l'ordre choisi.
+
+TOUR DE JEU:
+
+3 possibilités: Placer un mot, passer son tour, rejeter une ou plusieurs lettres
+
+FORMATION ET PLACEMENT DE MOTS
+
+Le joueur forme avec une ou plusieurs lettres de son tirage ainsi qu’avec les lettres du ou des mots éventuellement placés, un mot de
+deux lettres ou plus.
+Le premier mot doit recouvrir la case centrale qui compte comme une case "mot compte double".
+Les mots suivants sont placés soit perpendiculairement, soit parallèlement à un mot déjà placé.
+
+Un mot déjà placé peut être prolonger à l'avant, l'arrière ou les deux simultanément.
+
+CASES SPÉCIFIQUES:
+
+le code couleur est le suivant:
+BLEU CLAIR, double la valeur de la lettre 
+BLEU FONCE, triple la valeur de la lettre 
+ROSE, double la valeur du mot ;
+ROUGE, triple la valeur du mot.
+Le placement d’un mot sur deux cases 
+ROSES, quadruple la valeur du mot 
+ROUGES, nonuple la valeur du mot
+
+Les règles précédentes se combinent permettant à une lettre d'avoir un score doublé si elle est sur une case bleu clair d'être doublé à nouveau si une lettre du mot est sur une case rose.
+ 
+Le placement d'un mot sur trois cases rouges multiplie la valeur du mot par vingt-sept.
+
+Dès qu'une case spécifique est recouverte elle perd son effet multiplicateur pour les prochains coups.
+
+Après placement du mot, le joueur gagne le nombre de points correspondant à l'addition de la valeur des lettres placées ainsi que les multiplicateurs éventuels de lettres ou de mots.
+
+MOTS SIMULTANÉS
+
+Lorsque deux ou plusieurs mots sont formés lors d'un même coup, les valeurs de chacun de ces mots se cumulent, la valeur de la ou
+des lettres communes est reprise dans chaque mot avec ses points de prime éventuels : si une lettre placée sur une case de couleur
+est commune à deux mots, le coefficient multiplicateur s'applique aux deux mots formés.
+
+En cas de mot formé en utilisant ses 7 lettres le joueur reçoit un bonus de 50 points.
+
+Après placement d'un mot, le joueur pioche le nombre de lettres permettant de compléter son jeu à sept lettres - sauf dans le cas où il ne reste pas suffisamment de lettres, dans ce cas il prend ce qu’il reste.
+
+PASSER SON TOUR
+
+Il est possible, pour un joueur dont c’est le tour, de n’effectuer aucun mouvement.
+Chaque joueur peut passer son tour autant de fois qu’il le souhaite au cours d’une partie.
+Cependant si les 2 joueurs passent consécutivement leur tour 3 fois, la partie et s'arrête et ils déduisent leur score du nombre de points des lettres de leur jeu. Cette opération doit apparaitre sur la feuille de score.
+
+CHANGER UNE OU PLUSIEURS LETTRES
+
+S'il reste au moins 7 lettres dans le sac, le joueur peut choisir de changer 1 à 7 lettres de son jeu.
+il pioche alors le nombre de lettres choisis avant de remettre les lettres qu'il avait préalablement choisi d'enlever dans les lettres à piocher. Cette opération doit apparaitre sur la feuille de score.  
+Le joueur qui change de lettres ne peut placer de lettres sur la grille durant le même tour.
+
+
+FIN DE PARTIE
+
+Reliquat épuisé : lorsqu’un joueur a épuisé toutes ses lettres et que la pioche est vide. La somme des lettres restant à l’adversaire est alors déduite de son score et est ajoutée au score du joueur ayant terminé.
+
+Blocage: si les joueurs ne trouvent plus de mots à jouer et qu'il ne reste pas assez de lettres dans la pioche pour changer de lettres,
+chaque joueur déduit de son score la somme des lettres de son jeu.
+
+Refus de jeu: si les joueurs ont passé chacun trois fois consécutivement sans qu’aucun mot n’ait été posé, chacun déduit
+de son score la somme de ses lettres.
+
+Temps épuisé : lorsqu'un joueur n'a plus de temps il passe systématiquement son tour, lorsque tous les joueurs n'ont plus de temps restant à la pendule, ils déduisent à leur score la somme de leurs lettres. 
+
+
+
+Sources: 
+
+Fédération Française de Scrabble :
+https://www.ffsc.fr/files/public/fichiers/reglements/classique/Reglement.international.du.Scrabble.classique.pdf
+
+Wikipédia :
+https://fr.wikipedia.org/wiki/Lettres_du_Scrabble#:~:text=1%20point%3A%20E%20×9,×2%2C%20Å%20×2
+
