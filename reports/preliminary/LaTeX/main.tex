@@ -1,0 +1,2345 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{soul}
+\usepackage{titlesec}
+\usepackage{amsmath, amssymb}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{amsmath, amssymb}
+\usepackage{tcolorbox}
+\usepackage{pdfpages}
+
+
+% Boîte colorée pour les cadres d'information
+\tcbuselibrary{listings, skins, breakable}
+\newtcolorbox{highlightbox}[1][]{
+  enhanced,
+  sharp corners,
+  colback=blue!5!white,
+  colframe=blue!50!black,
+  fonttitle=\bfseries,
+  coltitle=white,
+  boxrule=1pt,
+  left=5pt,
+  right=5pt,
+  top=5pt,
+  bottom=5pt,
+  title={#1} % Corrige le problème d'affichage
+}
+
+\newcommand{\titlepagewithbox}[1]{
+    \begin{center}
+        \vspace*{5cm} % Ajuste l'espace vertical avant le cadre
+        \begin{tcolorbox}[
+            colframe=blue!50!black,        % Couleur du cadre (bleu)
+            colback=blue!5!white,        % Fond de l'encadré (blanc)
+            boxrule=1.5mm,        % Épaisseur du cadre
+            width=0.8\textwidth,  % Largeur de l'encadré
+        ]
+            \begin{center}
+                {\Huge\bfseries #1}
+            \end{center}
+        \end{tcolorbox}
+        \vspace*{2cm} % Ajuste l'espace vertical après le cadre
+    \end{center}
+}
+
+\sethlcolor{LimeGreen}
+
+
+
+\title{
+\begin{center}
+ \includegraphics[width=10cm]{logo} 
+\end{center}
+\\[3cm]
+{\Huge Projet de Programmation} \\ Scrabble - Python}
+\author{
+Théo Grandsart, Romain Wach, Maxime Terrien, \\ Lucas Autret, Kenzo Farrugia, Bastien Prévot}
+\date{29 janvier 2025}
+
+\begin{document}
+
+\maketitle
+
+\newpage
+
+\tableofcontents
+
+\newpage
+\section{Introduction}
+
+Dans le cadre du cours de projet de développement, nous avons pour but de produire un jeu par équipe de 4 à 6 étudiants. Plus qu'un projet de développement, c'est aussi une opportunité de combiner code et organisation de groupe, pour apprendre a travailler plus efficacement. \\
+Dans ce rapport, nous allons détailler nos choix et avancées, lors de cette phase préliminaire.
+
+\section{Contexte du Projet}
+\begin{itemize}
+    \item \textbf{Sujet choisi :} Développement d'un logiciel de jeu de Scrabble pour 2 à 4 joueurs.
+    \item \textbf{Langage choisi :} Python (Python 3.7+)
+    \item \textbf{Bibliographie :} Steven A. Gordon. A Faster Scrabble Move Generation Algorithm \\ 
+    Andrew W. Appel and GUY J. Jacobson. The World's Fastest Scrabble Program 
+    
+\end{itemize}
+
+\section{Explication Détaillée du Sujet}
+\begin{itemize}
+    \item \textbf{Règles du Jeu :} Le Scrabble est un jeu de société où les joueurs forment des mots sur un plateau en utilisant des lettres tirées au hasard. Chaque lettre a une valeur en points, et les joueurs marquent des points en plaçant des mots sur le plateau. Le jeu se termine lorsqu'il n'y a plus de lettres à tirer et qu'un joueur a utilisé toutes ses lettres.
+    
+    \item \textbf{Structures de Données Employées :}
+    \begin{itemize}
+        \item \textbf{Plateau de Jeu :} Représenté par une grille 15x15 (ou 21x21 en mode Super-scrabble). Nous utiliserons un singleton Board, un tableau à deux dimensions où chaque case aura un objet Tile.
+        \item \textbf{Sac de Lettres :} Contient toutes les lettres du jeu. Ce sac sera représenté par un objet BagOfLetter, une liste d'objet Letter. Une letter et un objet contenant une lettre ainsi que sa valeur dans le scrabble.
+        \item \textbf{Réserve de Lettres des Joueurs :} Chaque joueur a un ensemble de lettres. La réserve sera representé par l'objet Rack appartenant au joueur qui contient une liste d'objet Letter.
+        \item \textbf{Dictionnaire :} Liste de mots valides pour vérifier les mots joués. Le dictionnaire sera une HashMap.
+        \item \textbf{Historique des Coups :} Liste des coups joués pour permettre la navigation dans l'historique. Nous stockerons les coups dans une stack history dans la classe Game.
+    \end{itemize}
+    \item \textbf{Algorithmes Spécifiques :} Dawg, Heuristique pour le décompte des points, Monte-Carlo et Minimax pour la recherche du meilleur coup.
+
+\end{itemize}
+
+\newpage
+
+\section{Liste des Besoins Visés}
+
+Nous avons décider de faier tout les besoin proposé dans le cahier des charges : 
+
+\begin{itemize}
+
+\subsection{Technique}
+    \item \textbf{F1 : Langage de programmation} - Python 3.7+
+    \item \textbf{F2 : Style de codage} - PEP8
+    \item \textbf{F3 : Langue par défaut dans le code} - Anglais
+    \item \textbf{F4 : Système cible} - GNU/Linux
+    \item \textbf{F5 : Documentation} - Manuel utilisateur, aide en ligne de commande, commentaires dans le code source
+    \item \textbf{F6 : Tests} - Couverture d'au moins 80%
+    \item \textbf{F7 : Bugs} - Aucun bug menant à un crash
+    \item \textbf{F8 : Performances} - Mesures et documentation des performances
+    \item \textbf{F9 : Build-system} - pyproject.toml + setuptools
+    \item \textbf{F10 : Frameworks de tests} - pytest + coverage
+    \item \textbf{F11 : Gestion des options} - argparse
+    \item \textbf{F12 : Bibliothèque graphique} - PyGObject
+    \item \textbf{F13 : Internationalisation} - gettext
+
+\subsection{Utilisation}
+    \item \textbf{F14 : Nom de l'exécutable principal} - 'scrabble'
+    \item \textbf{F15 : Usage général} - Lancement du programme avec options et fichier de sauvegarde
+    \item \textbf{F16 : Aide en ligne de commande} - Option '-h', '--help'
+    \item \textbf{F17 : Version} - Option '-V', '-version'
+    \item \textbf{F18 : Mode verbose} - Option '-v', '-verbose'
+    \item \textbf{F19 : Mode debug} - Option '-t', '--debug'
+    \item \textbf{F20 : Mode blitz} - Option '-b', '--blitz'
+    \item \textbf{F21 : Durée du blitz} - Option '-t TIME', '-time TIME'
+    \item \textbf{F22 : Nombre de joueurs} - Option '-p N', '--players N'
+    \item \textbf{F23.1 : Langue du jeu} - Option '-l LANG', '--language LANG'
+    \item \textbf{F23.2 : Langue du jeu} - Option ’-ll', '–-list-languages'
+    \item \textbf{F24 : Mode Super-scrabble} - Option '-s', '--super'
+    \item \textbf{F25 : Dictionnaire personnalisé} - Option '-D FILENAME', '-dictionary FILENAME'
+    \item \textbf{F26 : Mode contest} - Option '-c FILENAME', '--contest FILENAME'
+    \item \textbf{F27 : Mode IA} - Option '-a [PLAYER]', '-ai [=PLAYER]'
+
+\subsection{Jeu}
+    \item \textbf{F28 : Interface en ligne de commande} - Interaction via le terminal
+    \item \textbf{F30 : Affichage du plateau} - Affichage du plateau et des scores
+    \item \textbf{F31 : Nommer les joueurs} - Remplacement du numéro de joueur par un nom
+    \item \textbf{F32 : Placement d'un mot sur le plateau} - Entrée des coordonnées et du mot
+    \item \textbf{F33 : Passer son tour} - Option pour passer son tour
+    \item \textbf{F34 : Échange de lettres} - Échange de lettres avec le sac
+    \item \textbf{F35 : Gestion du sac de lettres} - Gestion des lettres tirées et restantes
+    \item \textbf{F36 : Abandon} - Option pour abandonner la partie
+    \item \textbf{F37 : Comptage et affichage des scores} - Affichage des scores des joueurs
+    \item \textbf{F38 : Quitter et sauvegarde une partie} - Sauvegarde et quitter une partie en cours
+    \item \textbf{F39 : Sauvegarde de l'historique} - Sauvegarde de l'historique des coups
+    \item \textbf{F40 : Naviguer dans l'historique} - Navigation dans l'historique des coups
+    \item \textbf{F41 : Recommencer une partie} - Recommencer une partie depuis le début
+    \item \textbf{F42 : Rejouer une partie} - Rejouer une partie depuis un fichier d'historique
+    \item \textbf{F43 : Format de fichier simplifié} - Sauvegarde et restauration de fichiers ASCII
+    \item \textbf{F44 : Format de l'historique} - Format d'historique avec les points / mot placés / quel joueur
+    \item \textbf{F45 : Fichier de configuration} - Lire un fichier contenant toutes les options 
+
+\subsection{Optimisation}
+    \item \textbf{F46 : Dictionnaire} - Module lexicon pour charger un dictionnaire de mots
+    \item \textbf{F47 : Module gaddag} - Arbre de recherche de mots (Dawg)
+
+\subsection{Interface graphique}
+    \item \textbf{F29 : Interface graphique} - Interaction via une fenêtre graphique
+    \item \textbf{F48 : Fonctions de base} - Fonctions de l'interface graphique
+    \item \textbf{F49 : Menu 'File'} - Menu principal de l'interface graphique
+    \item \textbf{F50 : Menu 'Game'} - Menu de jeu de l'interface graphique
+    \item \textbf{F51 : Menu 'About'} - Menu d'options de l'interface graphique
+    \item \textbf{F52 : Affichage d'une partie en cours} - Affichage du plateau et des informations
+    \item \textbf{F53 : Affichage des coups joués} - Affichage des coups joués sur un côté de l'interface
+    \item \textbf{F54 : Configuration d'une nouvelle partie} - Fenêtre de configuration de la partie
+
+\subsection{Joueur artificiel}
+    \item \textbf{F55 : Recherche de mots possibles} - Recherche de mots à partir des lettres d'un joueur
+    \item \textbf{F56 : Heuristique d'évaluation de position} - Évaluation de la qualité d'un coup
+    \item \textbf{F57 : Recherche du meilleur coup (Minimax)} - Algorithme Minimax pour la recherche du meilleur coup
+    \item \textbf{F58 : Recherche du meilleur coup (Monte-Carlo Tree Search)} - Algorithme MCTS pour la recherche du meilleur coup
+    \item \textbf{F59 : Profondeur de recherche} - Option ’–-ai-depth DEPTH’ 
+    \item \textbf{F60 : Temps de réflexion borné} - Option ’–-ai-time TIME’
+\end{itemize}
+
+\section{Dépendances}
+
+Pour la compréhension des dépendances, nous avons précédemment regroupé les besoins en section / type
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Type de besoin} & \textbf{Dépendances}          \\ \hline
+Technique                   & Aucune                    \\ \hline
+Utilisation                 & Technique                 \\ \hline
+Jeu                         & Technique, Utilisation    \\ \hline
+Optimisation                & Jeu                       \\ \hline
+Interface graphique         & Jeu                       \\ \hline
+Joueur artificiel           & Jeu                       \\ \hline
+\end{tabular}
+\caption{Tableau de dépendance}
+\label{tab:exemple}
+\end{table}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+
+\section{Agenda prévisionnel}
+
+\includepdf[pages=-]{agenda.pdf}
+
+\section{Architecture}
+Notre projet est découpé à l'aide du modele MVC (Model View Controller) \\
+Nous utilisons une classe abstraite view afin implementer plusieurs view différentes si l'on veut lancer l'interface graphique ou l'interface console et ainsi facilité l'ajout de nouvelles view ( autre platforme etc... ). \\ 
+La view discute avec le modèle en utilisant les fonctions de la classe Communication. \\
+La view envoie des messages en passant par la classe Message pour effectuer des actions contenues dans la classe Action. \\
+Notre controller permet la bonne interaction entre la vue et le model. \\
+Le model contient toutes les données du jeu. Dans la classe Game on trouve tout ce qui représente notre jeu : \\
+
+\begin{itemize}
+
+\item La classe Board est un singleton representant le plateau de jeu fait d'objet de la classe Tile contenant les informations d'une tuile (case du jeu) tel que la lettre posé sur la case, sinon un caractère représentant l'état empty, et différents multiplicateurs de mot ou de lettre en fonction de la position de la case sur le plateau. \\
+
+\item La classe abstraite GameMode implémente par défaut toutes les fonctions du jeu classique du scrabble. Nous définissons les différents modes de jeu via des class portant leur nom. Ainsi, grâce au design pattern strategy ( polymorphisme ) nous facilitons la création de nouveaux modes de jeu, en ajoutant simplement une class qui modifiera les règles de ce mode. \\
+
+\item La classe Player représente un joueur avec son nom, son score, il contient aussi un état de jeu, permettant facilement de savoir si le joueur est apte a jouer où si pour une quelconque manière il est dans l'incapacité de jouer ( abandoner, timer a 0 etc... ). La class Player détient aussi un rack, c'est une instance de la class Rack, qui implémente les lettres du joueur ainsi que les fonctionnalité associé ( ajouter des lettres, en supprimer etc... ).Et finalement le Player représentera aussi l'IA, grâce a une instance de la class Engine, qui simulera un joueur fictif a l'aide de fonctions tel que l'heuristique, le Monte-Carlo Tree Search etc..\\
+
+\item La classe Clock représente le temps que chaque joueur a pour jouer dans la partie, cette clock n'est utilisé que dans le mode blitz du scrabble. \\
+
+\end{itemize}
+
+\includepdf[scale=1.4]{UML.pdf}
+\includepdf[scale=1.4]{ALGO.pdf}
+
+\section{spécification étendues}
+
+\subsection{Besoins Techniques}
+\label{ref:techniques}
+
+\thispagestyle{empty} % Pas de numéro de page
+\titlepagewithbox{Besoins Techniques}
+
+\begin{highlightbox}[]
+\textbf{\begin{itemize}
+    \item Contrainte
+    \item Conception
+\end{itemize}}
+\end{highlightbox}
+
+
+
+\newpage
+
+\begin{highlightbox}[F1 - Language de programmation]
+\textbf{Description : Le projet doit être écrit en Python.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F3 : noms des variables et des fichiers écrit en anglais
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Utilisation de Python 3.7+
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F2 - Style de codage]
+\textbf{Description : Le programme doit respecter un certain coding style.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Utilisation de coding style PEP8
+\end{itemize}
+
+\newpage
+
+\begin{highlightbox}[F3 - Langage par défaut dans le code]
+\textbf{Description : La documentation, le nom des variables, des fonctions et des fichiers devront être écrit en anglais.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F4 - Système cible]
+\textbf{Description : Le jeu devra fonctionner sur des systènes d'exploitation GNU/Linux.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F9 - Build-System]
+\textbf{Description : Le build-systeme devra utiliser pyproject.toml et setuptools.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Utilisation de pyproject.toml
+    \item Utilisation de setuptools
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F10 - Frameworks de test]
+\textbf{Description : Le projet utilisera des frameworks de tests basé sur pytest et coverage.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Utilisation de pytest
+    \item Utilisation de coverage
+\end{itemize}
+
+\newpage
+
+\begin{highlightbox}[F12 - Bibliothèque graphique]
+\textbf{Description : La partie graphique utilisera la bibliothèque PyGObject.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Utilisation de PyGObject
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F5 - Documentation]
+\textbf{Description : Le programme et le code source devra être documenté, ce qui inclus le manuel utilisateur, les options d'aide en ligne de commmande ainsi que les commentaires dans le code source.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F3 : documentation écrite en anglais
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F6 - Test]
+\textbf{Description : Le projet devra contenir des tests et être couvert par ceci à hauteur d'au moins 80\%. Ces tests devront également devoir être automatisé et facile a lancer.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Avoir la fonction du test associé
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Chaque tests doit vérifier que la fonction qui lui est attribué fonctionne.
+    \item Les tests seront sous la forme "def test\_NomFonction\_function()"
+    \item %%%%%%%%%%%%% voir comment lancer les tests
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F7 - Bugs]
+\textbf{Description : Le programme entier ne doit pas contenir de bugs qui mène à un crash.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F6 : Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Les tests doivent-être utilisés pour localiser l'origine d'un bug.
+    \item Lorsqu'un bug apparait, il doit générer un message d'erreur.
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F8 - Performances]
+\textbf{Description : Les performances du pogrammes doivent-être mesurées et documentées pour différentes entrées du programme ainsi que pour ses cas limites.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F29 : interface graphique
+        \item Tous les modes de jeu
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Les performances doivent mesurer tous les différents modes de jeu.
+\end{itemize}
+
+\newpage
+
+\begin{highlightbox}[F11 - Gestion des options]
+\textbf{Description : Les options en ligne de commande doivent utiliser le module argparse pour être générées.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Utilisation du module argparse
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\begin{highlightbox}[F13 - Internationalisation]
+\textbf{Description : Le programme doit utiliser le module gettext pour gérer le framework d'internationalisation.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item La langue par défaut sera l'anglais si ce n'est pas précisé lors dulancement.
+    \item Le français sera la seconde langue utilisé.
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F18 - Mode verbose]
+\textbf{Description: L’option ’-v’, ’–-verbose’ permettra d’afficher des informations supplémentaires pendant l’exécution.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item Modelisation objet + Diagramme UML
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Permettre à l'utilisateur d'avoir des informations durant l'execution.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F19. Mode debug]
+\textbf{Description: L’option ’-d’, ’–-debug’ permettra d’afficher des informations
+de débogage pendant l’exécution.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item Modelisation objet + Diagramme UML
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le mode doit donner des informations utile au débogage.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[Modelisation objet + Diagramme UML]
+\textbf{Description : Le projet nécessite des diagrammes UML et une modélisation objet pour clarifier la structure du code.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item L'équipe doit analyser les besoins et construire autour d'eux
+    \item Nous devont analyser les règles du jeu pour déterminer chaque actions possibles
+\end{itemize}
+
+\begin{highlightbox}[Automate de déroulement de jeu]
+\textbf{Description : Création d'un automate qui détaille le déroulement de la partie avec chaque actions possible à chaque états du jeu.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Prendre connaissance de toutes les règles du jeu et des jeux de plateau en général
+    \item Jouer au scrabble 
+\end{itemize}
+
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Besoins d'Utilisation}
+\label{ref:utilisation}
+
+\thispagestyle{empty} % Pas de numéro de page
+\titlepagewithbox{Besoins d'Utilisation}
+
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F14]
+\textbf{Description: L'executable doit s'appeler 'scrabble' et doit permettre de lancer tout le programme.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F15 - Usage général]
+\textbf{Description: Le programme doit pouvoir se lancé avec la ligne de commande suivante: \newline \$ scrabble [OPTION] [FILENAME]}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit analyser les options fournies en ligne de commande.
+    \item Afficher un message d'erreur clair en cas d'option invalide.
+    \item Supporter les options.
+    \item Vérifier si le fichier spécifié existe et est accessible.
+    \item Si aucun fichier n'est fourni, lancer un mode interactif.
+    \item Mise en place de tests pour vérifier les spécifications de notre implémentation. 
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{highlightbox}[F16 - Aide en ligne de commande]
+\textbf{Description: L'option '-h', '--help' affiche l'aide puis quitte.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Une fois le message affiché, le programme doit quitter proprement sans exécuter d'autres actions.
+    \item En cas de conflit avec d'autres options fournies, l'option `--help` doit avoir la priorité et afficher l'aide.
+    \item Mise en place de tests pour vérifier les spécifications de notre implémentation. 
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F17 - Commande de version]
+\textbf{Description: L'option '-v', '--version' affiche la version puis quitte.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item La version est affichée sous la forme "Version x.y.z".
+    \item En cas d'erreur, un message approprié est affiché.
+    \item Cette option ne doit pas interférer avec les autres options.
+    \item Mise en place de tests pour vérifier les spécifications de notre implémentation. 
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F22 - Choisir le nombre de joueurs]
+\textbf{Description: L'option '-p N', '--players N' permettra de spécifier le nombre de joueurs pour une partie (de 2 à 4). Par défaut le jeu se joueura à deux joueurs.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item F6 - Test
+        \item F7 - Bugs
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le nombre de joueurs doit être compris entre 2 et 4.
+    \item Si une valeur en dehors de cette plage est spécifiée, un message d'erreur approprié est affiché.
+    \item Cette option ne doit pas interférer avec les autres options du jeu.
+    \item Mise en place de tests pour vérifier les spécifications de notre implémentation. 
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{highlightbox}[F23 - Choisir la langue de jeu]
+\textbf{Description: L'option '-l LANG', '--language LANG' permettra de spécifier la langue du jeu. Par défaut, le jeu sera en anglais(en). Les langues supportées seront au moins: anglais (en), français (fr). Il devra être possible de lister les langues supportées avec l'option 'list-languages'.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item F13 - Internationalisation
+        \item F6 - Test
+        \item F7 - Bugs
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Implementer une intertionalisation du jeu de manière simple et éfficace.
+    \item Par défaut, le jeu est en anglais (en).
+    \item Les langues supportées incluent au moins l'anglais (en) et le français (fr).
+    \item Si une langue non supportée est spécifiée, un message d'erreur approprié est affiché.
+    \item Cette option ne doit pas interférer avec les autres options du jeu.
+    \item Mise en place de tests pour vérifier les spécifications de notre implémentation. 
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F25 - Dictionnaire personnalisé]
+\textbf{Description: L'option '-D FILENAME', '--dictionary FILENAME' permettra de spécifier un fichier de dictionnaire personnalisé. Par défaut, le programme utilisera le dictionnaires fourni avec le programme.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item F6 - Test
+        \item F7 - Bugs
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Par défaut, le programme utilise le dictionnaire fourni avec le programme.
+    \item Le fichier de dictionnaire personnalisé peut être au format texte, avec un mot par ligne (ou json).
+    \item Le fichier de dictionnaire personnalisé peut être au format json.
+    \item Si le fichier spécifié n'existe pas ou n'est pas au bon format, un message d'erreur approprié est affiché.
+    \item Cette option ne doit pas interférer avec les autres options du jeu.
+    \item Mise en place de tests pour vérifier les spécifications de notre implémentation. 
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Besoins du Jeu}
+\label{ref:besoins_jeu}
+
+\thispagestyle{empty} % Pas de numéro de page
+\titlepagewithbox{Besoins du Jeu}
+
+\begin{highlightbox}[]
+\textbf{\begin{itemize}
+    \item Configuration
+    \item Actions
+    \item Gestion
+\end{itemize}}
+\end{highlightbox}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F31 - Nommer les joueurs]
+\textbf{Description: Les utilisateurs pourront remplacer leur numéro de joueur par un nom à tout moment de la partie. C'est ce nom qui sera affiché à l'écran pour indiquer le joueur courant et les scores.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin technique}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Les utilisateurs peuvent remplacer leur numéro de joueur par un nom à tout moment de la partie.
+    \item Le nom choisi sera affiché à l'écran pour indiquer le joueur courant et les scores.
+    \item Si un nom inapproprié ou vide est entré, un message d'erreur approprié est affiché.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité.
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{highlightbox}[F43 - Format de fichier simplifié]
+\textbf{Description: Le programme devra être capable de sauvegarder et restaurer des fichiers dans un format ASCII qui représente un plateau de jeu de taille quelconque. Une erreur de lecture dans un fichier devra être signalée par une erreur à l'utilisateur en spécifiant le type d'erreur et la ligne où elle a été trouvée et le programme dera s'arrêter.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F30 - Affichage du plateau
+        \item F38 - Sauvegarder une partie
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le format ASCII doit être simple et lisible.
+    \item En cas d'erreur de lecture dans un fichier, une erreur doit être signalée à l'utilisateur, spécifiant le type d'erreur et la ligne où elle a été trouvée.
+    \item Le programme doit s'arrêter immédiatement en cas d'erreur de lecture.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité.
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F44 - Format de l'historique]
+\textbf{Description: Le programme devra être capable de lire et d'écrire des historique de coups joués avec des commentaires marqués par les caractères '{}'. Ils se présenteront comme une liste de mots placés par les joueurs.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F29 - Interface graphique
+        \item F40 - Naviguer dans l'historique
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit pouvoir sauvegarder les coups joués dans un fichier texte.
+    \item Les commentaires doivent être encadrés par les caractères \{\}.
+    \item Le programme doit pouvoir charger un fichier texte existant contenant des coups joués.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité.
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F45 - Fichier de configuration]
+\textbf{Description: Le programme devra être capable de lire un fichier de configuration (.scrabblerc) qui contiendra les options par défaut du programme. Ce fichier sera lu au démarrage du programme et les options qu'il contient seront utilisées par défaut. Les options passées en ligne de commandes devront écraser les options du fichier de configuration. On utilisera le format INI pour ce fichier.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F11 - Gestion des options
+        \item F15 - Usage général
+        \item F20 - Blitz
+        \item F22 - Nombre de joueurs
+        \item F23 - Langue du jeu
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit pouvoir lire et interpréter un fichier de configuration au format INI.
+    \item Les options du fichier de configuration doivent être lues au démarrage du programme et utilisées par défaut.
+    \item Les options passées en ligne de commandes doivent écraser celles du fichier de configuration.
+    \item Le programme doit permettre la modification des options de configuration via une interface utilisateur.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est a dire la lecture du fichier et l'ecrire si on veut override des configurations.
+\end{itemize}
+
+\vspace{0.5 cm}
+\hrule
+\vspace{0.5 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F39 - Sauvegarde de l'historique]
+\textbf{Description: Le programme devra pouvoir sauvegarder l'historique des coups joués dans un fichier à la demande de l'utilisateur.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F38 - Quitter et sauvegarde une partie
+        \item F40 - Naviguer dans l'historique
+        \item F44 - Format de l'historique
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit permettre de sauvegarder l'historique des coups joués dans un fichier texte à la demande de l'utilisateur.
+    \item Le format du fichier doit respecter le format défini dans la fonctionnalité F44.
+    \item L'interface utilisateur doit inclure une option pour sauvegarder l'historique à tout moment pendant le jeu.
+    \item Le programme doit gérer les erreurs potentielles lors de la sauvegarde.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire écrire et lire correctement ce fichier de sauvegarde généré.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F40 - Naviguer dans l'historique]
+\textbf{Description: Il doit être possible de revenir en arrière ou d’aller en avant
+dans l’historique des coups joués si tous les joueurs humains sont d’accord.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F32 - Placement d'un mot sur le plateau
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item Le programme doit permettre de faire ou defaire les coups en avancant ou reculant dans l'historique si tous les joueurs humains sont d'accord.
+    \item Les mots doivent être correctement placé ou retiré du plateau comme défini dans le besoin F32.
+    \item L'interface utilisateur doit inclure deux options pour avancer et reculer dans l'historique si tous les joueurs humains sont d'accord.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire que le l'emplacement et le mot du coup ajouté ou retiré du plateau correspond bien au coup dans l'historique.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F41 - Recommencer une partie]
+\textbf{Description: À tout moment, il doit être possible de recommencer une
+partie depuis le début en abandonnant la partie en cours}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F29 - Interface graphique
+        \item F65 - Initialiser la partie
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item le programme doit permetre de recommencer une partie en abandonnant la partie actuelle
+    \item l'interface utilisateur doit inclure une option pour recommencer la partie à tout moment de celle-ci.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire que la partie doit être de retour dans un état de début de partie.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F42 - Rejouer une partie]
+\textbf{Description: Il doit être possible de rejouer une partie depuis le début en
+chargeant un fichier d’historique. Il doit être possible d’avancer et de reculer dans l’historique des coups voire de recommencer une partie depuis une position choisie par l’utilisateur (mais l’historique de la partie initiale au-delà de la position choisie par l’utilisateur sera perdu). \\ Par défaut, le programme affichera initialement l’état qui se situe à la fin de l’historique après son chargement. }
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item Modelisation objet + Diagramme UML
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item F38 - Quitter et sauvegarde une partie
+        \item F39 - Sauvegarde dans l'historique
+        \item F44 - Format de l'historique
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item le programme doit permettre de charger un fichier d'historique et de commencer la partie à une position choisie par l'utilisateur.
+    \item le fichier doit respecter le format défini dans la fonctionnalité F44.
+    \item Les mots doivent être correctement placé ou retiré du plateau comme défini dans le besoin F32.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire que la partie commence bien à la position choisie par l'utilisateur et que par défaut la parti commence au dernier coup dans l'historique.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F35 - Gestion du sac de lettre]
+\textbf{Description: Le programme devra gérer un sac de lettres qui contiendra toutes les lettres du jeu. À chaque fois qu’un joueur pioche des lettres, elles devront être retirées du sac. Si le sac est vide, le programme devra afficher un message et la partie sera terminée.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item le programme doit gérer un sac de lettres contenant toutes les lettres du jeu en vérifiant que chaque lettre tiré par un joueur est retiré, que le tirage des lettres est bien aléatoire et que la partie se finisse quand le sac est vide.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. Si on retire une lettre "x" le nombre de "x" est égale au nombre de "x" avant le tirage - 1. Si tire un grand nombre de lettre, qu'on les remet dans le sac et qu'on retire le même nombre de lettre, les deux suites de lettre devrait être différente.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F37.1 - Comptage des scores]
+\textbf{Description: Le programme doit compter le score des joueurs à chaque coups. Les scores attribués à chaque lettre dépendent de la langue utilisée, le programme devra être capable de gérer plusieurs langues et donc plusieurs valeurs de lettres. Par défaut, le programme utilisera les valeurs des lettres qui correspondent à la locale de l’utilisateur qui lance le programme ou bien l’anglais si la langue n’est pas supportée.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F23 - Langue du jeu
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item le programme doit compter le score des joueurs à chaque tour selon les lettres posé, les cases sur lesquelles sont posé et la langue du jeu.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire compter correctement le score donné par les mots des joueurs.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F61 - Vérification d’un mot valide ]
+\textbf{Description: Le programme doit s'assurer qu'un mot donné par l'utilisateur est bien un mot valide dans le dictionnaire de la partie et qu'il rentre dans la grille de jeu. Le programme devra être capable d'utiliser un dictionnaire dépendant de la langue choisie ou du dictionnaire donné par l'utilisateur et devra marcher quelque soit la taille de la grille.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F23 - Langue du jeu
+        \item F25 - Dictionnaire personnalisé 
+        \item F46 - Dictionnaire
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit s'assurer qu'un mot donné par l'utilisateur est bien un mot valide en utilisant une fonction valid\_word() qui va vérifier si le mot donné fait partie du dictionnaire et si il rentre bien dans le plateau de jeu.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire qu'un mot ne faisant pas partie du dictionnaire de la partie ou dépassant les limites de la grille ne peut pas être posé.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F62 - Vérification de la fin de partie ]
+\textbf{Description: Le programme doit s'assurer que la partie finie bien quand une des conditions de fin de partie est remplie. C'est à dire : si il n'y a plus assez de joueurs, si il n'y a plus lettres dans le sac, si il y a refus de jeu ou si il y a blocage}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F35 - Gestion du sac de lettre
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit s'assurer que la partie finie bien quand une condition de fin de partie est remplie à l'aide de la fonction game\_is\_over().
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire que notre game\_is\_over() doit être vrai si et seulement si une condition de fin est remplie.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F63 - Vérification d’une action valide]
+\textbf{Description: Le programme doit s'assurer qu'une action demandé par un joueur est bien valide dans l'état actuel du jeu et vérifiant qu'il existe bien une transition entre l'état actuel du jeu et l'action que cherche à faire le joueur.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit s'assurer que l'action demandé par le joueur est bien valide en utilisant la fonction valid\_action().
+    \item  Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire qu'il faut vérifier que valid\_action() qui est vrai si et seulement si il existe une transition entre l'état actuel du jeu et l'action visé.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F64 - Passer au tour d’un autre joueur ]
+\textbf{Description: Le programme doit passer du tour d'un joueur au tour d'un autre joueur encore dans la partie en respectant un ordre établie.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit passer du tour d'un joueur au tour d'un autre joueur en utilisant la fonction next\_player().
+    \item  Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire que next\_player() permet bien de passer à un joueur encore en jeu en suivant l'ordre de jeu.
+    
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F65 - Initialiser la partie]
+\textbf{Description: Le programme doit initialiser une partie de jeu avec tout les parametres initiaux du jeu, une grille vide, tout les joueurs avec un score nul et un sac de lettres remplie avec toutes les lettres.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F35 - Gestion du sac de lettres
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit initialiser une partie de jeu avec tout les parametres initiaux du jeu à l'aide de la fonction init\_game().
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire qu'à l'initialisation les différents éléments du jeu sont tous à leur état de base.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F66 - Finir la partie]
+\textbf{Description: Le programme doit définir un vainqueur ainsi que le classement de autres joueurs à la fin d'une partie. Si la partie finie parce que le sac est vide, le dernier joueur à avoir joué gagne un nombre de points correspondant au lettres restantes des autres joueur sur leur chevalet et on regarde les scores de chaque joueurs. Si la partie est finie d'une autre maniere on regarde juste les scores de chaque joueurs. en cas d'égalité les deux joueurs se partagent la même place. }
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F37.1 - Comptage des scores
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit être capable de donner les points de chaque joueur à la fin d'une partie et de faire la classement avec la fonction end\_game().
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire la fonction end\_game donne un classement correpondant au joueurs ayant le plus de points.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+
+\subsection{Interface en ligne de commande}
+\label{ref:techniques}
+
+\thispagestyle{empty} % Pas de numéro de page
+\titlepagewithbox{Interface en ligne de commande}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F28 - Interface en ligne de commande]
+\textbf{Description: Le programme devra posséder une interface en ligne de commande qui permette une interaction avec l’utilisateur via le terminal. Cette interface textuelle sera lancée par défaut par le programme.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme devra posseder une interface en ligne de commande.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire que si nous faisons une action en utilisant le terminale c'est bien l'action correspondante qui se fait dans le programme et la repercussion graphique est la bonne. Si nous voulons placer un mot "x" à l'emplacement "y,z" en verticale nous trouverons bien le mot "x" qui commence à la position "y,z" et qui continue en verticale.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F30 - Affichage du plateau]
+\textbf{Description: À chaque coup pour un humain, le programme devra
+afficher le plateau ainsi que le temps pris par chaque joueur
+si la partie est en blitz \\ 
+En mode ASCII les cases vides seront représentées par un \_
+et les lettres par leur lettre majuscule. Les cases spéciales seront
+mises en exergue par des couleurs différentes en utilisant les
+codes ANSI pour changer la couleur de background. Les cases
+’lettre compte double’ seront cyans, les cases ’lettre compte
+triple’ seront bleues, les cases ’mot compte double’ seront
+rouge et les cases ’mot compte triple’ seront violettes \\
+Dans le cas du Super-scrabble, les cases ’lettre compte
+double’ seront cyans léger (light cyan), ’lettre compte triple’
+seront cyans, les cases ’lettre compte quadruple’ seront
+violettes, les cases ’mot compte double’ seront rouges léger
+(light red), les cases ’mot compte triple’ seront rouges et les
+cases ’mot compte quadruple’ seront violettes.
+}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit afficher le plateau ainsi que le temps pris par chaque joueur
+    si la partie est en blitz. les lettres seront affiché en majuscule et les cases modifiants le score seront coloré en fonction de leur effet.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire qu'il faudra verifier qu'une case modifiant d'une certaines manière le score la modifie bien comme écrit dans les règles.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F37.2 - affichage des scores]
+\textbf{Description:Le programme devra afficher les scores des joueurs à
+chaque coup. }
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item le programme devra afficher le scire de chaque joueur à chaque coup.
+     \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire que le score affiché doit bien correspondre à la somme des points du joueur.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+
+\subsection{Interface graphique}
+\label{ref:techniques}
+
+\thispagestyle{empty} % Pas de numéro de page
+\titlepagewithbox{Interface graphique}
+
+\begin{highlightbox}[]
+\textbf{\begin{itemize}
+    \item Visuel
+    \item Fonctionnalité
+\end{itemize}}
+\end{highlightbox}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F29 - Interface graphique]
+\textbf{Description: Le programme devra posséder une interface graphique qui
+permette les mêmes interactions que sur le CLI avec l’utilisateur via une fenêtre graphique. Cette interface graphique sera lancée si l’option ’-g’, ’–-gui’ est donnée. }
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item  Le programme devra posséder une interface graphique qui permette les mêmes interactions que sur le CLI avec l’utilisateur via une fenêtre graphique.
+    \item On utilisera la bibliotheque PyGObject pour l'interface graphique.
+    \item  Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. c'est à dire qu'il faudra faire les mêmes tests que pour le CLI et nous devrons voir les mêmes résultats.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F52 - Affichage d'une partie en cours]
+\textbf{Description: L’interface graphique devra afficher le plateau de la partie en cours ainsi que les informations habituellement présentes sur l’interface en ligne de commandes.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F29 - Interface graphique
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit avoir une interface graphique qui affiche le plateau de la partie en cours et toutes les informations de jeu de la même maniere que l'interface en ligne de commande.
+    \item  Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire que le plateau et toutes les informations de jeu affiché correspondent bien à l'état du jeu.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F53 - Affichage des coups joués]
+\textbf{Description: L’interface graphique devra afficher sur un côté de l’interface,
+les coups joués lors de la partie en les numérotant.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F29 - Interface graphique
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme sur son interface graphique, sur le côté droit les coups joué par les joueurs durant la partie.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire que le programme doit verifier que les actions affiché sont bien les actions joué par les joueurs dans le bon ordre.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F48 - Fonctions de base]
+\textbf{Description: Toutes les fonctions demandées pour l’interface en console
+devront être implémentées dans l’interface graphique.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface en ligne de commande
+        \item F29 - Interface graphique
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit avoir une interface graphique qui implémente les mêmes fonctionnalité que l'interface en ligne de commande.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire qu'on va faire les même test que sur l'interface en ligne de commande et vérifier que les résultats sont conforme.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F49. Menu File]
+\textbf{Description: L’interface graphique devra comporter un menu principal qui permettra de lancer une nouvelle partie (’New Game’), de charger une partie depuis un fichier (’Load Game’), de sauvegarder la partie en cours dans un fichier (’Save Game’), de quitter le programme (’Quit’), d’afficher l’aide (’Help’) ou d’éditer la configuration par défaut (’Settings’).
+}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F11 - Gestion des options
+        \item F16 - Aide en ligne de commande
+        \item F28 - Interface graphique
+        \item F38 - Quitter et sauvegarder une partie
+        \item F39 - Sauvegarde de l'historique
+        \item F41 - Recommencer une partie
+        \item F42 - Rejouer une partie
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme doit avoir dans son interface graphique un menu File permettant de gérer tout ce qui concerne les fichiers dans le jeu ainsi l'aide et les paramètres.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire qu'il faut que chaque bouton s'affiche correctement et fasse bien l'action qui lui est attribué.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F50 - Menu Game]
+\textbf{Description: L’interface graphique devra comporter un menu de jeu qui permettra de demander un conseil (’Hint’), naviguer dans l’historique (revenir en arrière, aller en avant, etc). }
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F55. Recherche de mots possible
+        \item F28 - Interface graphique
+        \item F40 - Naviguer dans l'historique
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+     \item Le programme doit avoir dans son interface graphique un menu Game permettant de demander un mot avec le 'Hint' le joueur sera limité à 3 conseils par partie.
+     \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire qu'il faut que le bouton 'Hint' donne bien un mot à jouer et que l'historique affiché soit correct.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F51 - Menu About]
+\textbf{Description: L’interface graphique devra comporter un menu d’options qui permettra de consulter des informations sur le programme (version, auteurs, ...).}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface graphique
+        \item F11 - Gestion des options
+        \item F17 - Version
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+     \item Le programme doit avoir dans son interface graphique un menu About qui permettra de consulter toutes les informations relative au programmes
+     \item  Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire qu'il faut que les informations affiché soit affiché quand on le demande et qu'elles soient correct.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hrule
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[F54 - Configuration d'une nouvelle partie]
+\textbf{Description: L’item ’New Game’ du menu ’File’ permettra de mener l’utilisateur à une fenêtre de configuration de la partie qui sera déjà remplie avec les paramètres par défaut. Qu’ils soient modifiés ou non, l’utilisateur pourra lancer la partie en cliquant sur ’Start’.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F28 - Interface graphique
+        \item F65 - Initialiser la partie
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+
+\begin{itemize}
+    \item Le programme devra avoir pouvoir ouvrir une fenetre permettant de configurer une partie à lancer.
+    \item Des tests automatisés doivent être implémentés pour vérifier la conformité de cette fonctionnalité. C'est à dire que nous devons vérifier que la fenêtre comporte bien tout les parametres pour créer une partie et que la partie créé est bien conforme au parametre.
+\end{itemize}
+
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+
+\subsection{Besoins des Modes de jeu}
+\label{ref:techniques}
+
+\thispagestyle{empty} % Pas de numéro de page
+\titlepagewithbox{Besoins des Modes de jeu}\
+
+\begin{highlightbox}[]
+\textbf{\begin{itemize}
+    \item Concepteur
+    \item Utilisateur
+\end{itemize}}
+\end{highlightbox}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F27 - Mode IA]
+\textbf{Description: Le projet implementera une option permettant à un joueur de lancer une partie avec une IA remplacant un joueur.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F46 - Dictionnaire
+        \item F58 - Recherche du meilleur coup (Monte-Carlo)
+        \item F11 - Gestion des options
+        \item Besoins du jeu - Actions
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item On pourra activer l'option IA avec la ligne de commande '-a[PLAYER]','--ai[=PLAYER]'
+    \item On pourra choisir le nombre de joueur à remplacer par des IA, et sera par défaut égal à 2
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F55 - Recherche de mots possible]
+\textbf{Description: Le programme devra être capable de trouver tout les mots possibles à partir des lettres d'un joueur et d'un plateau de jeu.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F46 - Dictionnaire
+        \item F47 - Module gaddag
+        \item F58 - Recherche du meilleur coup (Monte-Carlo)
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item La recherche de mots possible devra utiliser le module gaddag
+\end{itemize}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F59 - Profondeur de recherche]
+\textbf{Description: Ajout d'une option permettant de spécifier la profondeur de recherche sur un algorithme spécifié.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F46 - Dictionnaire
+        \item F58 - Recherche du meilleur coup (Monte-Carlo)
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item L'option sera appelé sous la forme '--ai-time TIME'
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F60 - Temps de réflexion bornée]
+\textbf{Description: Option à implémenter permettant de spécifier le temps de calcul maximum d'un algorithme avant qu'il renvoie le meilleur coup trouvé jusque la.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F46 - Dictionnaire
+        \item F58 - Recherche du meilleur coup (Monte-Carlo)
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item L'option se lancera avec la commande '--ai-time TIME' 
+    \item Par défaut le temps de recherche sera de 5 secondes
+\end{itemize}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F20 - Mode blitz]
+\textbf{L’option ’-b’, ’–-blitz’ permettra de jouer en mode blitz. Dans ce mode, un temps limite sera donné à chaque joueur pour jouer un coup. Si le temps d’un des joueur est écoulé,il perd la partie.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item catégorie : besoin du jeu
+        \item Modelisation objet + Diagramme UML
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item Le mode blitz requière que tout le jeu soit codé et fonctionnel.
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F21 - Durée de blitz]
+\textbf{L’option ’-t TIME’, ’–-time TIME’ permettra de spécifier le temps limite en minutes pour chaque joueur en mode blitz. Par défaut, le temps limite sera de 30 minutes par joueur. Si cette option est donnée sans l’option ’-b’, ’–-blitz’, elle sera ignorée mais un message d’avertissement sera affiché}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F20 - Mode blitz
+        \item F6 - Test
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item L'option time nous permettra d'avoir un temps personnalisé pour la clock du mode blitz 
+    \item il faut vérifier dans les tests que si on utilise l'option sans le mode blitz activé l'option sera ignoré et un message d'erreur sera affiché.
+\end{itemize}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F24 - Mode super-scrabble]
+\textbf{L’option ’-s’, ’–-super’ permettra de jouer en mode Super-scrabble. Dans ce mode, le plateau de jeu sera plus grand (21 par 21) et le nombre de lettres est augmenté.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnelle}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item catégorie : besoin du jeu
+        \item Modelisation objet + Diagramme UML
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item Le programme doit permettre de lancer le jeu avec un mode super scrabble pour avoir un plateau plus grand et plus de lettres.
+    \item pour pouvoir implementer ce mode il faut que le jeu soit deja implementé et fonctionelle.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+
+\subsection{Besoins d'Optimisation}
+\label{ref:techniques}
+
+\thispagestyle{empty} % Pas de numéro de page
+\titlepagewithbox{Besoins d'Optimisation}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F46 - Dictionnaire]
+\textbf{Description: Le projet devra utiliser un module de dictionnaire de mot qui sera utilisé pour voir savoir si un mot est valide ou non.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F63 - Vérification d’une action valide
+        \item F32 - Placer un mot sur le plateau
+        \item f13 - Internationalisation
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item Le dictionnaire sera sous la fornme d'un fichier .txt
+    \item Le dictionnaire sera généré dans la langue du jeu, et sera en anglais par défaut si ce n'est pas preçisé
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F47 - Module gaddag]
+\textbf{Description: Pour trouver un mot rapidement, on utilisera le module gaddag qui génère un arbre de recherche de mots en fonction des lettres que l'on possède.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F46 - Dictionnaire
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item Utilisation d'une revue de Andrew W. Appel et Guy J. Jacobson sur des algorithmes permettant de résoudre rapidement une recherche de mot
+    \item Utilisation d'une ressource de Steven A. Gordon qui présente lui aussi des algorithmes de resolution pour le scrabble
+\end{itemize}
+
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F56 - Heuristique d'évaluation de position]
+\textbf{Description: Création d'une heuristique qui calculera le score d'un plateau dans un état donné en fonction de différents critère d'évaluation.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F32 - Placer un mot sur le plateau
+        \item F37.1 - Comptage des scores
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item L'heuristique devra prendre en compte les mots déjà posé sur le plateau
+    \item Doit également prendre en compte le plateau de jeu avec ses cases spéciales
+\end{itemize}
+
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{highlightbox}[F58 - Recherche du meilleur coup (Monte-Carlo Tree Search]
+\textbf{Description: Utilisation de l'algorithme de Monte-Carlo pour trouver le mot qui rapporte le plus de points en fonction des lettres disponibles.}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\begin{highlightbox}[Dépendances]
+\begin{itemize}
+    \item \textbf{Besoin non fonctionnel}
+    \item \textbf{Prérequis :} 
+    \begin{itemize}
+        \item Modelisation objet + Diagramme UML
+        \item F32 - Placer un mot sur le plateau
+        \item F37.1 - Comptage des scores
+    \end{itemize}
+\end{itemize}
+\end{highlightbox}
+
+\vspace{0.5cm}
+
+\subsection*{\color{teal}\textbf{Spécifications étendues :}}
+\begin{itemize}
+    \item Par défaut, cette option sera désactivé
+    \item Pour activer l'option il faudra préciser "--ai-mode mcts" lors du lancement du jeu
+\end{itemize}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}
