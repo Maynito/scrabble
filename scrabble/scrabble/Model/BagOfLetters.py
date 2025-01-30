@@ -1,0 +1,56 @@
+from scrabble.utils import printDebug, printVerbose
+from scrabble.Model.Letter import Letter
+
+class BagOfLetters:
+
+    """This class represents the bag of letters in the game. It contains all the letters that can be drawn by the players.
+
+    :param letters: A list of Letter objects
+    :type letters: list[Letter]
+    """
+
+    def __init__(self, letters: list[Letter]):
+        """Constructor method"""
+        self.letters = letters
+        printDebug("BagOfLetters created: " + str(self))
+
+    def is_empty(self) -> bool:
+        """This method checks if the bag is empty.
+
+        :return: True if the bag is empty, False otherwise
+        :rtype: bool
+        """
+        return len(self.letters) == 0
+
+    def draw(self, n: int) -> list[Letter]:
+        """This method draws n random letters from the bag.
+
+        :param n: The number of letters to draw
+        :type n: int
+        :return: A list of n random letters from the bag or an empty list if the bag is empty
+        :rtype: list[Letter]
+        """
+        assert False, "Not implemented yet"
+
+    def add(self, letter: Letter) -> None:
+        """This method adds a letter to the bag.
+
+        :param letter: The letter to add
+        :type letter: Letter
+        :return: None
+        """
+        assert False, "Not implemented yet"
+
+    def get_letters(self) -> list[Letter]:
+        """This method returns the list of letters in the bag.
+
+        :return: The list of letters in the bag
+        :rtype: list[Letter]
+        """
+        return self.letters
+
+    def __str__(self):
+        return "BagOfLetters(" + str(self.letters) + ")"
+
+
+

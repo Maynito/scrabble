@@ -18,7 +18,7 @@ def printDebug(message: str):
 
 
 def printVerbose(message: str):
-    """This function prints a verbose message. (if the verbose option or debug option is set)
+    """This function prints a verbose message. (if the verbose option is set)
 
     :param message: The message to print
     :type message: str
@@ -26,5 +26,5 @@ def printVerbose(message: str):
 
     """
     assert type(message) == str, "The message must be a string"
-    if getOption('verbose') or getOption('debug'):
+    if getOption('verbose'):
         print(message)

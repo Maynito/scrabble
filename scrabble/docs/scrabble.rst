@@ -6,11 +6,9 @@ scrabble package
    :undoc-members:
    :show-inheritance:
 
-Submodules
----------
 
 scrabble.i18n module
----------------------
+--------------------
 
 .. automodule:: scrabble.i18n
    :members:

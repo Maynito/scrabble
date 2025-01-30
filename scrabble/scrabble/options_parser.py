@@ -9,7 +9,7 @@ options = None
 
 # Define the printDebug and printVerbose functions (for not circular import)
 printDebug = lambda message: print("DEBUG: " + message) if getOption('debug') else None
-printVerbose = lambda message: print(message) if getOption('verbose') or getOption('debug') else None
+printVerbose = lambda message: print(message) if getOption('verbose') else None
 
 
 def optionsDefault():

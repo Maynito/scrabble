@@ -1,0 +1,82 @@
+from scrabble.utils import printDebug, printVerbose
+from scrabble.Model.Tile import Tile
+from scrabble.Model.Letter import Letter
+
+
+class Board:
+    """This class represents the game board. It contains all the tiles for place the letters.
+
+    :param width: The width of the board, must be greater than 0
+    :type width: int
+    :param height: The height of the board, must be greater than 0
+    :type height: int
+    """
+
+    def __init__(self, width: int, height: int):
+        """Constructor method"""
+        assert width > 0, "The width must be greater than 0"
+        assert height > 0, "The height must be greater than 0"
+        self.width = width
+        self.height = height
+        self.tiles: list[list[Tile | None]] = [[None for _ in range(width)] for _ in range(height)]
+        printDebug("Board created: " + str(self))
+
+    def set_tile(self, x: int, y: int, tile: Tile) -> None:
+        """This method sets the tile at the given position.
+
+        :param x: The x position of the tile, must be in the range [0, width[
+        :type x: int
+        :param y: The y position of the tile, must be in the range [0, height[
+        :type y: int
+        :param tile: The tile to set
+        :type tile: Tile
+        :return: None
+        """
+        self.tiles[y][x] = tile
+
+    def fill_tile(self, x: int, y: int, letter: Letter) -> None:
+        """This method fills the tile at the given position with the given letter.
+
+        :param x: The x position of the tile, must be in the range [0, width[
+        :type x: int
+        :param y: The y position of the tile, must be in the range [0, height[
+        :type y: int
+        :param letter: The letter to set
+        :type letter: Letter
+        :return: None
+        """
+        self.tiles[y][x].set_letter(letter)
+
+    def get_width(self) -> int:
+        """This method returns the width of the board.
+
+        :return: The width of the board
+        :rtype: int
+        """
+        return self.width
+
+    def get_height(self) -> int:
+        """This method returns the height of the board.
+
+        :return: The height of the board
+        :rtype: int
+        """
+        return self.height
+
+    def get_tile(self, x: int, y: int) -> Tile | None:
+        """This method returns the tile at the given position.
+
+        :param x: The x position of the tile, must be in the range [0, width[
+        :type x: int
+        :param y: The y position of the tile, must be in the range [0, height[
+        :type y: int
+        :return: The tile at the given position, or None if the position is empty
+        :rtype: Tile
+        """
+        return self.tiles[y][x]
+
+    def __str__(self):
+        msg = "Board(" + str(self.width) + ", " + str(self.height) + "\n"
+        for row in self.tiles:
+            msg += str(row) + "\n"
+        return msg + ")"
