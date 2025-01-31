@@ -1,0 +1,43 @@
+from scrabble.utils import printDebug, printVerbose
+from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.GameMode import GameMode
+
+class Model:
+    """This class represents the model of the game. It contains the game and the game mode.
+
+    :param game_mode: The game mode of the game.
+    :type game_mode: GameMode
+    """
+
+    def __init__(self, game_mode: GameMode):
+        self.game_mode = game_mode
+        self.game = None
+
+        printDebug("Model created: " + str(self))
+
+    def get_game(self) -> Game:
+        """This method returns the game.
+
+        :return: The game
+        :rtype: Game
+        """
+        return self.game
+
+    def set_game(self, game: Game) -> None:
+        """This method sets the game.
+
+        :param game: The game
+        :type game: Game
+        """
+        self.game = game
+
+    def get_game_mode(self) -> GameMode:
+        """This method returns the game mode.
+
+        :return: The game mode
+        :rtype: GameMode
+        """
+        return self.game_mode
+
+    def __str__(self):
+        return "Model(" + str(self.game) + ", " + str(self.game_mode) + ")"

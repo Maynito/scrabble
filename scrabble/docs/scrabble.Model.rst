@@ -1,6 +1,16 @@
 scrabble.Model package
 ======================
 
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   scrabble.Model.AI
+   scrabble.Model.Action
+   scrabble.Model.GameMode
+
 Submodules
 ----------
 
@@ -32,6 +42,14 @@ scrabble.Model.Letter module
 ----------------------------
 
 .. automodule:: scrabble.Model.Letter
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+scrabble.Model.Model module
+---------------------------
+
+.. automodule:: scrabble.Model.Model
    :members:
    :undoc-members:
    :show-inheritance:

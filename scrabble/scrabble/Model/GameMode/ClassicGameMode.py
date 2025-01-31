@@ -1,5 +1,5 @@
 from scrabble.utils import printDebug, printVerbose
-from scrabble.Model.GameMode import GameMode
+from scrabble.Model.GameMode.GameMode import GameMode
 
 
 class ClassicGameMode(GameMode):

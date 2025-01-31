@@ -78,5 +78,10 @@ class Board:
     def __str__(self):
         msg = "Board(" + str(self.width) + ", " + str(self.height) + "\n"
         for row in self.tiles:
-            msg += str(row) + "\n"
+            for tile in row:
+                if tile is None:
+                    msg += "  None"
+                else:
+                    msg += "  " + str(tile)
+            msg += "\n"
         return msg + ")"

@@ -1,5 +1,6 @@
 from scrabble.utils import printDebug, printVerbose
-from scrabble.Model.GameMode import GameMode
+from scrabble.Communication.Request.StartGame import StartGame
+from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.Game import Game
 
 
@@ -12,9 +13,11 @@ class SuperGameMode(GameMode):
 
         printDebug("SuperGameMode created")
 
-    def init_game(self) -> Game:
+    def init_game(self, start_game: StartGame) -> Game:
         """This method initializes the game.
 
+        :param start_game: The start game request
+        :type start_game: StartGame
         :return: The game
         :rtype: Game
         """

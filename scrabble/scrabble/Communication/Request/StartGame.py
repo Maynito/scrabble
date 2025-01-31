@@ -1,0 +1,167 @@
+from argparse import Namespace
+
+from scrabble.Communication.Request.RequestType import RequestType
+from scrabble.utils import printDebug, printVerbose
+from scrabble.Model.GameMode.GameModeType import GameModeType
+from scrabble.Model.AI.AiType import AiType
+
+
+class StartGame:
+    """This class represents a request to start the game.
+
+
+    :param game_path: The game path to load. (optional)
+    :type game_path: str
+    :param nb_players: The number of players. (default 2)
+    :type nb_players: int
+    :param player_names: The names of the players. (default [])
+    :type player_names: list[str]
+    :param blitz: Whether to play in blitz mode. (default False)
+    :type blitz: bool
+    :param blitz_time: The time in seconds for the blitz mode. (default 1800 (30 minutes))
+    :type blitz_time: int
+    :param game_mode: The game mode. (default "classic")
+    :type game_mode: GameModeType
+    :param game_mode_options: The options of the game mode. (default {})
+    :type game_mode_options: dict[str, any]
+    :param dictionary_path: The dictionary path to load. (optional)
+    :type dictionary_path: str
+    :param player_ai: The player AI. (default [])
+    :type player_ai: list[int]
+    :param ai_modes: The AI mode. (default "random" for all)
+    :type ai_modes: list[AiType]
+    :param ai_options: The AI options. (default {} for all)
+    :type ai_options: list[dict[str, any]]
+    """
+
+    def __init__(self, game_path: str = None, nb_players: int = 2, player_names: list[str] = [], blitz: bool = False,
+                 blitz_time: int = 1800, game_mode: GameModeType = GameModeType.CLASSIC,
+                 game_mode_options: dict[str, any] = {}, dictionary_path: str = None, player_ai: list[int] = [],
+                 ai_modes: list[AiType] = [], ai_options: list[dict[str, any]] = []):
+
+        self.game_path = game_path
+        self.nb_players = nb_players
+        self.player_names = player_names
+        self.blitz = blitz
+        self.blitz_time = blitz_time
+        self.game_mode = game_mode
+        self.game_mode_options = game_mode_options
+        self.dictionary_path = dictionary_path
+        self.player_ai = player_ai
+        self.ai_modes = ai_modes
+        self.ai_options = ai_options
+
+        printDebug("StartGame created: " + str(self))
+
+
+    def get_game_path(self) -> str:
+        """This method returns the game path to load.
+
+        :return: The game path to load
+        :rtype: str
+        """
+        return self.game_path
+
+    def get_nb_players(self) -> int:
+        """This method returns the number of players.
+
+        :return: The number of players
+        :rtype: int
+        """
+        return self.nb_players
+
+    def get_player_names(self) -> list[str]:
+        """This method returns the names of the players.
+
+        :return: The names of the players
+        :rtype: list[str]
+        """
+        return self.player_names
+
+    def is_blitz(self) -> bool:
+        """This method returns whether to play in blitz mode.
+
+        :return: Whether to play in blitz mode
+        :rtype: bool
+        """
+        return self.blitz
+
+    def get_blitz_time(self) -> int:
+        """This method returns the time in seconds for the blitz mode.
+
+        :return: The time in seconds for the blitz mode
+        :rtype: int
+        """
+        return self.blitz_time
+
+    def get_game_mode(self) -> GameModeType:
+        """This method returns the game mode.
+
+        :return: The game mode
+        :rtype: GameModeType
+        """
+        return self.game_mode
+
+    def get_game_mode_options(self) -> dict[str, any]:
+        """This method returns the options of the game mode.
+
+        :return: The options of the game mode
+        :rtype: dict[str, any]
+        """
+        return self.game_mode_options
+
+    def get_dictionary_path(self) -> str:
+        """This method returns the dictionary path to load.
+
+        :return: The dictionary path to load
+        :rtype: str
+        """
+        return self.dictionary_path
+
+    def get_player_ai(self) -> list[int]:
+        """This method returns the player AI.
+
+        :return: The player AI
+        :rtype: list[int]
+        """
+        return self.player_ai
+
+    def get_ai_modes(self) -> list[AiType]:
+        """This method returns the AI mode.
+
+        :return: The AI mode
+        :rtype: list[AiType]
+        """
+        return self.ai_modes
+
+    def get_ai_options(self) -> list[dict[str, any]]:
+        """This method returns the AI options.
+
+        :return: The AI options
+        :rtype: list[dict[str, any]]
+        """
+        return self.ai_options
+
+    def __str__(self):
+        return "StartGame(" + str(self.game_path) + ", " + str(self.nb_players) + ", " + str(
+            self.player_names) + ", " + str(self.blitz) + ", " + str(self.blitz_time) + ", " + str(
+            self.game_mode) + ", " + str(self.game_mode_options) + ", " + str(self.dictionary_path) + ", " + str(
+            self.player_ai) + ", " + str(self.ai_modes) + ", " + str(self.ai_options) + ")"
+
+
+
+
+def options_to_StartGame(options: Namespace) -> StartGame:
+    start_game = StartGame(
+        game_path=options.filename,
+        nb_players=options.players,
+        player_names=options.players_names,
+        blitz=options.blitz,
+        blitz_time=options.time,
+        game_mode= GameModeType.CLASSIC if not options.super else GameModeType.SUPER,
+        dictionary_path=options.dictionary,
+        player_ai=list(map(int, options.ai)) if options.ai else [],
+        #todo : parse ai_modes
+    )
+
+    return start_game

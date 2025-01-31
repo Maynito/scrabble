@@ -1,4 +1,5 @@
 """This module is responsible for parsing the command line options for the Scrabble game."""
+import json
 
 import scrabble
 import argparse
@@ -30,7 +31,7 @@ def optionsParser():
     # Create an ArgumentParser object
     parser = argparse.ArgumentParser(
         description="Scrabble game for 2 to 4 players.",
-        epilog="Usage example: scrabble -p 3 -l fr -b -t 20"
+        epilog="Usage example: scrabble -p 3 -pn Alice Bob Wall-E -l fr -b -t 1200"
     )
 
     # Add positional arguments
@@ -67,15 +68,21 @@ def optionsParser():
         '-t', '--time',
         nargs='?',
         type=int,
-        const=30,
-        help="Specify the time limit in minutes for each player in blitz mode (default: 30)."
+        const=1800,
+        help="Specify the time limit in seconds for each player in blitz mode (default: 1800 (30 minutes)."
     )
     parser.add_argument(
         '-p', '--players',
         type=int,
-        choices=[2, 3, 4],
+        choices=[1, 2, 3, 4],
         default=2,
-        help="Specify the number of players for a game (2 to 4, default: 2)."
+        help="Specify the number of players for a game (1 to 4, default: 2)."
+    )
+    parser.add_argument(
+        '-pn', '--players-names',
+        nargs='+',
+        type=str,
+        help="Specify the names of the players."
     )
     parser.add_argument(
         '-l', '--language',
@@ -99,40 +106,57 @@ def optionsParser():
         help="Specify a custom dictionary file."
     )
     parser.add_argument(
-        '-c', '--contest',
-        type=str,
-        help="Run the program in contest mode by loading a game from a file."
-    )
-    parser.add_argument(
         '-a', '--ai',
-        nargs='?',
+        nargs='+',
         type=str,
         choices=['1', '2', '3', '4', 'A'],
-        const='2',
-        help="Run the program in AI mode for the specified player (1, 2, 3, 4, A for all, default: 2 if no argument is provided)."
+        help="Run the program in AI mode for the specified player (1, 2, 3, 4, A for all, ex: --ai 1 3)."
     )
     parser.add_argument(
         '-g', '--gui',
-        action='store_true',
+        nargs='?',
+        type=bool,
+        const=False,
         help="Launch the graphical interface."
     )
     parser.add_argument(
-        '--ai-mode',
-        choices=['minimax', 'mcts'],
-        help="Specify the AI mode (minimax or mcts)."
+        '--ai-modes',
+        nargs='+',
+        type=str,
+        help="""Specify AI modes and options. Format: mode_name options
+        random: {} (no options)
+        Monte-Carlo: {depth:int, time:int}
+        (ex : --ai-modes random \'{}\' Monte-Carlo \'{depth:5,time:10}\').
+        """
     )
-    parser.add_argument(
-        '--ai-depth',
-        type=int,
-        help="Specify the search depth for the AI algorithm."
-    )
-    parser.add_argument(
-        '--ai-time',
-        nargs='?',
-        type=int,
-        const=5,
-        help="Specify the reflection time for the AI algorithm in seconds (default: 5)."
-    )
+
+    def parse_ai_modes(ai_modes):
+        parsed_modes = {}
+        for i in range(0, len(ai_modes), 2):
+            mode = ai_modes[i]
+            if i + 1 >= len(ai_modes):
+                print("Error: Missing options for AI mode.")
+                exit(1)
+            if ai_modes[i + 1][0] != '{' or ai_modes[i + 1][-1] != '}':
+                print("Error: Invalid options for AI mode " + mode + ".")
+                exit(1)
+
+            #add double quotes to the keys, if there are ':' in the value
+            if ":" in ai_modes[i + 1]:
+                ai_modes[i + 1] = ai_modes[i + 1].replace("{", "{\"").replace(":", "\":").replace(",", ",\"")
+                #remove all the spaces at the beginning of the keys
+                ai_modes[i + 1] = " ".join(ai_modes[i + 1].split())
+                ai_modes[i + 1] = ai_modes[i + 1].replace("\" ", "\"")
+
+            try:
+                options = json.loads(ai_modes[i + 1])
+            except json.JSONDecodeError as e:
+                print("Error: Invalid options for AI mode " + mode + ".")
+                exit(1)
+
+            parsed_modes[mode] = options
+
+        return parsed_modes
 
     # Parse the arguments
     options = parser.parse_args()
@@ -142,7 +166,7 @@ def optionsParser():
         print("Warning: The --time option is ignored without the --blitz option.", file=sys.stderr)
 
     if options.list_languages:
-        print("Supported languages: en, fr")
+        print("Supported languages:", ", ".join(i18n.LANGUAGES))
         exit(0)
 
     if options.language:
@@ -165,10 +189,16 @@ def optionsParser():
         printVerbose("Starting a new game.")
 
     if options.blitz:
-        printVerbose(f"Blitz mode enabled with a time limit of {options.time} minutes per player.")
+        printVerbose(f"Blitz mode enabled with a time limit of {options.time} seconds per player.")
 
     if options.players:
         printVerbose(f"Number of players: {options.players}")
+
+    if options.players_names:
+        if not len(options.players_names) == options.players:
+            print("Number of players names must match the number of players.")
+            exit(1)
+        printVerbose(f"Players names: {options.players_names}")
 
     if options.language:
         printVerbose(f"Game language: {options.language}")
@@ -179,23 +209,35 @@ def optionsParser():
     if options.dictionary:
         printVerbose(f"Custom dictionary: {options.dictionary}")
 
-    if options.contest:
-        printVerbose(f"Contest mode enabled with file: {options.contest}")
-
-    if options.ai:
-        printVerbose(f"AI mode enabled for player: {options.ai}")
-
     if options.gui:
         printVerbose("Graphical interface enabled.")
 
-    if options.ai_mode:
-        printVerbose(f"AI mode: {options.ai_mode}")
+    if options.ai:
+        if not len(options.ai) <= options.players:
+            print("Number of AI players must be less or equal to the number of players.")
+            exit(1)
 
-    if options.ai_depth:
-        printVerbose(f"AI search depth: {options.ai_depth}")
+        printVerbose(f"AI mode enabled for player: {options.ai}")
 
-    if options.ai_time:
-        printVerbose(f"AI reflection time: {options.ai_time} seconds")
+    if options.ai_modes:
+        if options.ai is None:
+            print("No AI mode specified.")
+            exit(1)
+
+        options.ai_modes = parse_ai_modes(options.ai_modes)
+
+        if not (len(options.ai) == len(options.ai_modes)) :
+            print("Number of AI modes must match the number of players.")
+            exit(1)
+
+        printVerbose(f"AI modes and options: {options.ai_modes}")
+
+
+    # Return the options
+    return options
+
+
+
 
 
 

@@ -11,9 +11,6 @@ import scrabble
 import sys
 
 sys.path.append('../scrabble')
-sys.path.append('../scrabble/Model')
-sys.path.append('../scrabble/View')
-sys.path.append('../scrabble/Controller')
 
 project = 'scrabble'
 copyright = '2025, Bastien Prevot, Kenzo Farrugia, Lucas Autret, Maxime Terrien, Romain Wach, Theo Grandsart'
