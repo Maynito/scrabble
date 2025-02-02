@@ -155,7 +155,7 @@ def options_to_StartGame(options: Namespace) -> StartGame:
     start_game = StartGame(
         game_path=options.filename,
         nb_players=options.players,
-        player_names=options.players_names,
+        player_names= [] if options.players_names is None else options.player_names,
         blitz=options.blitz,
         blitz_time=options.time,
         game_mode= GameModeType.CLASSIC if not options.super else GameModeType.SUPER,
