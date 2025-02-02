@@ -2,6 +2,7 @@ from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Board import Board
 from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
+from scrabble.Model.Dictionary import Dictionary
 
 
 class Game:
@@ -13,14 +14,17 @@ class Game:
     :type players: list[Player]
     :param bag: The bag of letters
     :type bag: BagOfLetters
+    :param dictionary: The dictionary of the game
+    :type dictionary: Dictionary
     """
 
-    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters):
+    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary):
         """Constructor method"""
         self.board = board
         self.players = players
         self.bag = bag
         self.current_player : Player = players[0]
+        self.dictionary = dictionary
 
         printDebug("Game created: " + str(self))
 
@@ -48,6 +52,14 @@ class Game:
         :rtype: BagOfLetters
         """
         return self.bag
+    
+    def get_dictionary(self) -> Dictionary:
+        """This method returns the game dictionary.
+
+        :return: The game dictionary
+        :rtype: Dictionary
+        """
+        return self.dictionary
 
     def get_current_player(self) -> Player:
         """This method returns the current player.
