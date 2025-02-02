@@ -1,6 +1,6 @@
 """This module is responsible some utility functions for the Scrabble game."""
 
-from options_parser import getOption
+from scrabble.options_parser import getOption
 
 __all__ = ['printDebug', 'printVerbose']
 

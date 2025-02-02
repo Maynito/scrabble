@@ -4,6 +4,8 @@ from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Dictionary import Dictionary
 
+from copy import deepcopy
+
 
 class Game:
     """This class represents the game.
@@ -77,6 +79,16 @@ class Game:
         :return: None
         """
         self.current_player = player
+
+    def get_copy(self) -> 'Game':
+        """This method returns a copy of the game.
+
+        :return: A copy of the game
+        :rtype: Game
+        """
+
+        return deepcopy(self)
+
 
     def __str__(self):
         msg = "Game(\n"

@@ -103,6 +103,6 @@ class Player:
         self.score += score
 
     def __str__(self):
-        return "Player(" + str(self.id) + ", " + str(self.name) + ", " + str(self.rack) + ", " + str(self.score) + ")"
+        return "Player(" + str(self.id) + ", " + str(self.name) + ", " + str(self.rack) + ", " + str(self.score) + ", " + str(self.surrendered) + ")"
 
 

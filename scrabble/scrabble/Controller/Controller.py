@@ -15,6 +15,8 @@ from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 from scrabble.Model.GameMode.SuperGameMode import SuperGameMode
 
+from scrabble.Communication.Response.ControllerException import ControllerException
+
 
 class Controller:
     """This class represents the controller of the game.
@@ -60,6 +62,8 @@ class Controller:
             return self.handle_start_game(request.get_request())
         elif request.get_type() == RequestType.GAME:
             return Response(ResponseType.GAME, self.model.get_game())
+        elif request.get_type() == RequestType.CHANGE_NAME:
+            return self.handle_change_name(request.get_request())
 
         return None
 
@@ -79,6 +83,28 @@ class Controller:
             self.model = Model(SuperGameMode())
 
         self.model.set_game(self.model.get_game_mode().init_game(start_game))
+
+        return Response(ResponseType.GAME, self.model.get_game())
+
+    def handle_change_name(self, change_name: ChangeName) -> Response:
+        """This method handles a change name request.
+        It checks if the name is already taken and changes the name of the player.
+
+        :param change_name: The change name request to handle
+        :type change_name: ChangeName
+        :return: The response
+        :rtype: Response
+        """
+        printDebug("Change name handled: " + str(change_name))
+
+        controller_exception = ControllerException("Name already taken")
+
+        # Check if name is already taken
+        for player in self.model.get_game().get_players():
+            if player.get_name() == change_name.get_name():
+                return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
+
+        self.model.get_game().get_players()[change_name.get_player_id()].set_name(change_name.get_name())
 
         return Response(ResponseType.GAME, self.model.get_game())
 

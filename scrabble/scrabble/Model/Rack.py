@@ -51,3 +51,12 @@ class Rack:
 
     def __str__(self):
         return "Rack(" + str(self.letters) + ")"
+
+    def __eq__(self, other):
+        for letter in self.letters:
+            if letter not in other.letters:
+                return False
+            # check if the number of each letter is the same
+            if self.letters.count(letter) != other.letters.count(letter):
+                return False
+        return True
