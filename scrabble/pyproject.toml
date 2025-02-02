@@ -38,3 +38,8 @@ addopts = [ # Add options for pytest
   "--cov-report=term",
   "--cov-branch",
 ]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scrabble*"]
+exclude = ["Scripts*"]
