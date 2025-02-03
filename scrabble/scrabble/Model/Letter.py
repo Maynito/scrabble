@@ -35,3 +35,10 @@ class Letter:
     def __str__(self):
         return "Letter(" + str(self.letter) + ", " + str(self.value) + ")"
 
+    def __eq__(self, other):
+        if not isinstance(other, Letter):
+            return False
+        return self.letter == other.letter and self.value == other.value
+
+    def __ne__(self, other):
+        return not self.__eq__(other)

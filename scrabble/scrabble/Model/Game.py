@@ -2,6 +2,9 @@ from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Board import Board
 from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
+from scrabble.Model.Dictionary import Dictionary
+
+from copy import deepcopy
 
 
 class Game:
@@ -13,14 +16,17 @@ class Game:
     :type players: list[Player]
     :param bag: The bag of letters
     :type bag: BagOfLetters
+    :param dictionary: The dictionary of the game
+    :type dictionary: Dictionary
     """
 
-    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters):
+    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary):
         """Constructor method"""
         self.board = board
         self.players = players
         self.bag = bag
         self.current_player : Player = players[0]
+        self.dictionary = dictionary
 
         printDebug("Game created: " + str(self))
 
@@ -48,6 +54,14 @@ class Game:
         :rtype: BagOfLetters
         """
         return self.bag
+    
+    def get_dictionary(self) -> Dictionary:
+        """This method returns the game dictionary.
+
+        :return: The game dictionary
+        :rtype: Dictionary
+        """
+        return self.dictionary
 
     def get_current_player(self) -> Player:
         """This method returns the current player.
@@ -66,6 +80,16 @@ class Game:
         """
         self.current_player = player
 
+    def get_copy(self) -> 'Game':
+        """This method returns a copy of the game.
+
+        :return: A copy of the game
+        :rtype: Game
+        """
+
+        return deepcopy(self)
+
+
     def __str__(self):
         msg = "Game(\n"
         msg += "  board=\n"
@@ -81,4 +105,9 @@ class Game:
 
         return msg
 
+    def __eq__(self, other):
+        #todo compare dictionary
+        return self.board == other.board and self.players == other.players and self.bag == other.bag and self.current_player == other.current_player
 
+    def __ne__(self, other):
+        return not self.__eq__(other)

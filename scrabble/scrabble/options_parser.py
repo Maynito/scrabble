@@ -4,7 +4,7 @@ import json
 import scrabble
 import argparse
 import sys
-import i18n
+import scrabble.i18n as i18n
 
 options = None
 
@@ -254,5 +254,7 @@ def getOption(name: str):
     :raises: AttributeError: If the option does not exist
 
     """
-    assert options, "The options must be parsed first"
+    #assert options, "The options must be parsed first"
+    if options is None:
+        return None
     return getattr(options, name)

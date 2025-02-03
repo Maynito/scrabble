@@ -36,6 +36,15 @@ class WordPlacement:
         """
         return self.word
 
+    def get_size(self) -> int:
+        """This method returns the size of the word to place.
+
+        :return: The size of the word to place
+        :rtype: int
+        """
+        return len(self.word)
+
+
     def get_x(self) -> int:
         """This method returns the x position of the start of the word.
 
