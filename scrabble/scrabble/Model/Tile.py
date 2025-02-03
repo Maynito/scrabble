@@ -64,3 +64,11 @@ class Tile:
 
     def __str__(self):
         return "Tile(" + str(self.letter) + ", " + str(self.word_multiplier) + ", " + str(self.letter_multiplier) + ")"
+
+    def __eq__(self, other):
+        if other is None:
+            return False
+        return self.letter == other.letter and self.word_multiplier == other.word_multiplier and self.letter_multiplier == other.letter_multiplier
+
+    def __ne__(self, other):
+        return not self.__eq__(other)

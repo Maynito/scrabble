@@ -105,4 +105,10 @@ class Player:
     def __str__(self):
         return "Player(" + str(self.id) + ", " + str(self.name) + ", " + str(self.rack) + ", " + str(self.score) + ", " + str(self.surrendered) + ")"
 
+    def __eq__(self, other):
+        return self.id == other.id and self.name == other.name and self.rack == other.rack and self.score == other.score and self.surrendered == other.surrendered
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
 
