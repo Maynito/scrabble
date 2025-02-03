@@ -23,3 +23,5 @@ class Dictionary:
         """
         
         return False
+
+    #todo __eq__ and __ne__ methods

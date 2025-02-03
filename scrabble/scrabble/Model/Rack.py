@@ -53,10 +53,20 @@ class Rack:
         return "Rack(" + str(self.letters) + ")"
 
     def __eq__(self, other):
-        for letter in self.letters:
-            if letter not in other.letters:
+        if not isinstance(other, Rack):
+            return False
+
+        if len(self.get_letters()) != len(other.get_letters()):
+            return False
+
+        for letter in self.get_letters():
+            if letter not in other.get_letters():
                 return False
-            # check if the number of each letter is the same
-            if self.letters.count(letter) != other.letters.count(letter):
+
+            if self.get_letters().count(letter) != other.get_letters().count(letter):
                 return False
+
         return True
+
+    def __ne__(self, other):
+        return not self.__eq__(other)

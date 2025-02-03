@@ -85,3 +85,16 @@ class Board:
                     msg += "  " + str(tile)
             msg += "\n"
         return msg + ")"
+
+    def __eq__(self, other):
+        same_tiles = True
+        for i in range(self.height):
+            for j in range(self.width):
+                if self.tiles[i][j] != other.tiles[i][j]:
+                    same_tiles = False
+                    break
+
+        return self.width == other.width and self.height == other.height and same_tiles
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
