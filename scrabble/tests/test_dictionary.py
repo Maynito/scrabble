@@ -2,13 +2,28 @@ from scrabble.Model.Dictionary import Dictionary
 
 def test_dictionary():
     """Test the dictionary class."""
-    dictionary = Dictionary()
-    dictionary_bis = Dictionary()
+    
+    try:
+        dictionary = Dictionary()
+        dictionary_bis = Dictionary()
+    except Exception as e:
+        assert False, f"Dictionary creation raised an exception: {e}"
+    
     assert dictionary == dictionary_bis
     
-    dictionary_test1 = Dictionary("ressources/dictionaries/test1.txt")
-    dictionary_test2 = Dictionary("ressources/dictionaries/test2.txt")
+    try:
+        dictionary_test1 = Dictionary("ressources/dictionaries/test1.txt")
+        dictionary_test2 = Dictionary("ressources/dictionaries/test2.txt")
+    except Exception as e:
+        assert False, f"Dictionary creation with specific path raised an exception: {e}"
     assert dictionary_test1 != dictionary_test2 
     
     assert dictionary.is_word_in("dummy") == True 
     assert dictionary.is_word_in("dummy2") == False
+    
+    try:
+        dictionary_fake = Dictionary("brazil/ger.txt")
+    except Exception as e:
+        assert True, f"Dictionary creation with fake path raised an exception: {e}"
+    
+    

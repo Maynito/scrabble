@@ -14,18 +14,26 @@ class Dictionary:
     def __init__(self,path : str = None):
         """Constructor method"""
         
-        if(path == None):
+        if path == None :
             optionsParser()
-            lang = getOption("language")
-            path = "ressources/dictionaries/" + lang + ".txt"
+            filename = getOption("filename")
+            if filename != None:
+                path = filename
+            else: 
+                lang = getOption("language")
+                path = "ressources/dictionaries/" + lang + ".txt"
             
         self.path = path
         self.dict = {}
         
-        reader = open(self.path, "r")
-        for line in reader:
-            self.dict[line.strip()] = True
-        reader.close()
+        try:
+            reader = open(self.path, "r")
+            for line in reader:
+                self.dict[line.strip()] = True
+            reader.close()
+        except FileNotFoundError:
+            printDebug("Dictionary could not be create: " + str(self))
+            raise FileNotFoundError(f"No such file or directory: '{self.path}'")
         
         printDebug("Dictionary created: " + str(self))
         
