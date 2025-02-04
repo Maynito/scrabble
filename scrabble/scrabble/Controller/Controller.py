@@ -1,4 +1,4 @@
-from scrabble.utils import printDebug, printVerbose
+from scrabble.services.Logger import Logger
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.StartGame import StartGame
@@ -26,12 +26,11 @@ class Controller:
     """
 
 
-    def __init__(self, communication: Communication):
+    def __init__(self, communication: Communication, logger: Logger):
         """Constructor method"""
         self.communication = communication
         self.model = None
-
-        printDebug("Controller created: " + str(self))
+        self.logger = logger
 
     def start(self):
         """This method starts the controller."""
@@ -54,7 +53,7 @@ class Controller:
         :return: The response
         :rtype: Response
         """
-        printDebug("Request handled: " + str(request))
+        self.logger.debug("Request handled: " + str(request))
 
         if request.get_type() == RequestType.PING:
             return Response(ResponseType.PING, None)
@@ -75,7 +74,7 @@ class Controller:
         :return: The response
         :rtype: Response
         """
-        printDebug("Start game handled: " + str(start_game))
+        self.logger.debug("Start game handled: " + str(start_game))
 
         if start_game.get_game_mode() == GameModeType.CLASSIC:
             self.model = Model(ClassicGameMode())
@@ -95,7 +94,7 @@ class Controller:
         :return: The response
         :rtype: Response
         """
-        printDebug("Change name handled: " + str(change_name))
+        self.logger.debug("Change name handled: " + str(change_name))
 
         controller_exception = ControllerException("Name already taken")
 

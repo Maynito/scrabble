@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.Game import Game
@@ -10,8 +9,6 @@ class SuperGameMode(GameMode):
     def __init__(self):
         """Constructor method"""
         super().__init__()
-
-        printDebug("SuperGameMode created")
 
     def init_game(self, start_game: StartGame) -> Game:
         """This method initializes the game.

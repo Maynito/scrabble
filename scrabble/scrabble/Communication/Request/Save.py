@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 
 class Save:
 
@@ -11,7 +10,6 @@ class Save:
     def __init__(self, path: str):
         self.path = path
 
-        printDebug("Save created: " + str(self))
 
     def get_path(self) -> str:
         """This method returns the path where to save the game.

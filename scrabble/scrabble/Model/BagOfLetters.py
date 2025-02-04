@@ -1,6 +1,4 @@
-from docutils.utils.math.latex2mathml import letters
 
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Letter import Letter
 
 import random
@@ -16,7 +14,6 @@ class BagOfLetters:
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
         self.letters = letters
-        printDebug("BagOfLetters created: " + str(self))
 
     def is_empty(self) -> bool:
         """This method checks if the bag is empty.

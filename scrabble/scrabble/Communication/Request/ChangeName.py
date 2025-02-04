@@ -1,4 +1,4 @@
-from scrabble.utils import printDebug, printVerbose
+
 
 
 class ChangeName:
@@ -15,7 +15,6 @@ class ChangeName:
         self.player_id = player_id
         self.name = name
 
-        printDebug("ChangeName created: " + str(self))
 
     def get_player_id(self) -> int:
         """This method returns the id of the player.

@@ -1,7 +1,6 @@
 from argparse import Namespace
 
 from scrabble.Communication.Request.RequestType import RequestType
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.AI.AiType import AiType
 
@@ -12,6 +11,8 @@ class StartGame:
 
     :param game_path: The game path to load. (optional)
     :type game_path: str
+    :param game_language: The game language. (default "en")
+    :type game_language: str
     :param nb_players: The number of players. (default 2)
     :type nb_players: int
     :param player_names: The names of the players. (default [])
@@ -34,12 +35,13 @@ class StartGame:
     :type ai_options: list[dict[str, any]]
     """
 
-    def __init__(self, game_path: str = None, nb_players: int = 2, player_names: list[str] = [], blitz: bool = False,
+    def __init__(self, game_path: str = None, game_language: str = 'en', nb_players: int = 2, player_names: list[str] = [], blitz: bool = False,
                  blitz_time: int = 1800, game_mode: GameModeType = GameModeType.CLASSIC,
                  game_mode_options: dict[str, any] = {}, dictionary_path: str = None, player_ai: list[int] = [],
                  ai_modes: list[AiType] = [], ai_options: list[dict[str, any]] = []):
 
         self.game_path = game_path
+        self.game_language = game_language
         self.nb_players = nb_players
         self.player_names = player_names
         self.blitz = blitz
@@ -51,7 +53,6 @@ class StartGame:
         self.ai_modes = ai_modes
         self.ai_options = ai_options
 
-        printDebug("StartGame created: " + str(self))
 
 
     def get_game_path(self) -> str:
@@ -61,6 +62,14 @@ class StartGame:
         :rtype: str
         """
         return self.game_path
+
+    def get_game_language(self) -> str:
+        """This method returns the game language.
+
+        :return: The game language
+        :rtype: str
+        """
+        return self.game_language
 
     def get_nb_players(self) -> int:
         """This method returns the number of players.

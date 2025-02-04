@@ -1,4 +1,4 @@
-from scrabble.utils import printDebug, printVerbose
+
 
 class Load:
 
@@ -11,7 +11,6 @@ class Load:
     def __init__(self, path: str):
         self.path = path
 
-        printDebug("Load created: " + str(self))
 
     def get_path(self) -> str:
         """This method returns the path where to load the game.

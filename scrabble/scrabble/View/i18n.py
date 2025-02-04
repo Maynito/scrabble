@@ -10,7 +10,7 @@ _ = None
 # List of supported languages
 LANGUAGES = ['en', 'fr']
 
-def setup_translations(language: str = 'en'):
+def change_language(language: str = 'en'):
     """
     Set up the translations for the given language.
 
@@ -30,20 +30,6 @@ def setup_translations(language: str = 'en'):
     gettext.bindtextdomain('scrabble', 'scrabble/locales')
     _ = gettext.gettext
 
-def change_language(language:str):
-    """
-    Change the current language for translations.
-
-    This function updates the translation settings to the specified language and
-    reconfigures the global translation function `_`.
-
-    :param language: The language code to use for translations.
-    :type language: str
-
-    :return: None
-    """
-    assert type(language) == str, "The language must be a string"
-    setup_translations(language)
-
 # Default setup for English
-setup_translations()
+if _ is None:
+    change_language()

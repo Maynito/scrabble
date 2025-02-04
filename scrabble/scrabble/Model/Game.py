@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Board import Board
 from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
@@ -28,7 +27,6 @@ class Game:
         self.current_player : Player = players[0]
         self.dictionary = dictionary
 
-        printDebug("Game created: " + str(self))
 
 
     def get_board(self) -> Board:

@@ -1,6 +1,6 @@
-from scrabble.utils import printDebug, printVerbose
-from scrabble.i18n import _
+from scrabble.View.i18n import _
 from scrabble.View.View import View
+from scrabble.services.Logger import Logger
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
@@ -21,12 +21,13 @@ class ConsoleView(View):
 
     :param communication: The communication of the view.
     :type communication: Communication
+    :param logger: The logger to use
+    :type logger: Logger
     """
 
-    def __init__(self, communication: Communication):
+    def __init__(self, communication: Communication, logger: Logger):
         """Constructor method"""
-        super().__init__(communication)
-        printDebug("ConsoleView created")
+        super().__init__(communication, logger)
 
     def run(self):
         """This method runs the console view."""
@@ -52,7 +53,7 @@ class ConsoleView(View):
         :param command: The command to handle
         :type command: str
         """
-        printDebug("Command handling: " + command)
+        self.logger.debug("Command handling: " + command)
 
         if command == "quit":
             return Request(RequestType.QUIT, None)
@@ -81,7 +82,7 @@ class ConsoleView(View):
         :param response: The response to handle
         :type response: Response
         """
-        printDebug("Response handling: " + str(response))
+        self.logger.debug("Response handling: " + str(response))
 
         if response.get_type() == ResponseType.GAME:
             self.print_game(response.get_response())

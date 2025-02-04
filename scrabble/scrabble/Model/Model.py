@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.GameMode import GameMode
 
@@ -12,8 +11,6 @@ class Model:
     def __init__(self, game_mode: GameMode):
         self.game_mode = game_mode
         self.game = None
-
-        printDebug("Model created: " + str(self))
 
     def get_game(self) -> Game:
         """This method returns the game.

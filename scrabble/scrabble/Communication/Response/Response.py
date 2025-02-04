@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Model.Game import Game
@@ -18,7 +17,6 @@ class Response:
         self.response_type = response_type
         self.response = response
 
-        printDebug("Response created: " + str(self))
 
     def get_type(self) -> ResponseType:
         """This method returns the type of the response.

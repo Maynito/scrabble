@@ -1,0 +1,54 @@
+from scrabble.services.GlobalSettings import GlobalSettings
+
+class Logger:
+
+    """This class represents a logger. It logs messages to the console.
+
+    :param settings: The global settings
+    :type settings: GlobalSettings
+    :param file_path: The path of the log file (default: None)
+    :type file_path: str
+    """
+    def __init__(self, settings : GlobalSettings, file_path : str = None):
+        self.settings = settings
+        self.file_path = file_path
+
+    def log(self, level: str, message: str):
+
+        """This method logs a message with the given level.
+
+        :param level: The level of the message
+        :type level: str
+        :param message: The message to log
+        :type message: str
+        """
+
+        if not isinstance(message, str):
+            raise ValueError("The message must be a string")
+        if self.file_path:
+            with open(self.file_path, "a") as file:
+                file.write(f"[{level}] {message}\n")
+        else:
+            print(f"[{level}] {message}")
+
+
+
+    def debug(self, message: str):
+        """This method logs a debug message if debug mode is enabled.
+
+        :param message: The message to log
+        :type message: str
+        """
+
+        if self.settings.get_debug():
+            self.log("debug", message)
+
+    def verbose(self, message: str):
+        """This method logs a verbose message if verbose mode is enabled.
+
+        :param message: The message to log
+        :type message: str
+        """
+
+        if self.settings.get_verbose():
+            self.log("verbose", message)

@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Letter import Letter
 
@@ -19,7 +18,6 @@ class Board:
         self.width = width
         self.height = height
         self.tiles: list[list[Tile | None]] = [[None for _ in range(width)] for _ in range(height)]
-        printDebug("Board created: " + str(self))
 
     def set_tile(self, x: int, y: int, tile: Tile) -> None:
         """This method sets the tile at the given position.

@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 
 class ControllerException:
 
@@ -11,7 +10,6 @@ class ControllerException:
     def __init__(self, message: str):
         self.message = message
 
-        printDebug("ControllerException created: " + str(self))
 
     def get_message(self) -> str:
         """This method returns the message of the exception.

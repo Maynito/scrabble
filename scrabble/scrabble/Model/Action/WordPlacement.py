@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug
 from scrabble.Model.Action.Direction import Direction
 
 class WordPlacement:
@@ -26,7 +25,6 @@ class WordPlacement:
         self.direction = direction
         self.blank_positions = blank_positions
 
-        printDebug("WordPlacement created: " + str(self))
 
     def get_word(self) -> str:
         """This method returns the word to place.

@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Rack import Rack
 
 
@@ -23,8 +22,6 @@ class Player:
         self.rack = rack
         self.score = score
         self.surrendered = False
-
-        printDebug("Player created: " + str(self))
 
     def get_id(self) -> int:
         """This method returns the id of the player.

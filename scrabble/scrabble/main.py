@@ -1,25 +1,31 @@
 from threading import Thread
-from options_parser import optionsParser, getOption
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Controller.Controller import Controller
 from scrabble.View.ConsoleView import ConsoleView
-from scrabble.Communication.Request.StartGame import options_to_StartGame
+from scrabble.Communication.Request.StartGame import StartGame
+from scrabble.services.GlobalSettings import GlobalSettings
+from scrabble.services.Logger import Logger
+from scrabble.services.options_parser import parse_and_get_sl_sg
 
 def main():
-    options = optionsParser()
-    communication = Communication()
-    controller = Controller(communication)
-    view = None
-    if not getOption("gui"):
-        view = ConsoleView(communication)
 
+    global_settings, start_game = parse_and_get_sl_sg()
+
+    logger = Logger(global_settings)
+    communication = Communication(logger)
+
+    controller = Controller(communication, logger)
     controller_thread = Thread(target=controller.start, daemon=True)
     controller_thread.start()
 
-    if not getOption("gui"):
-        communication.send_request(Request(RequestType.START_GAME, options_to_StartGame(options)))
+    view = None
+
+    if start_game:
+        view = ConsoleView(communication, logger)
+        communication.send_request(Request(RequestType.START_GAME, start_game))
+
 
     view.run()
 

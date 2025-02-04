@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.WordPlacement import WordPlacement
@@ -23,7 +22,6 @@ class Action:
         else:
             assert action_data is None
 
-        printDebug("Action created: " + str(self))
 
     def get_action_type(self) -> ActionType:
         """This method returns the type of action.

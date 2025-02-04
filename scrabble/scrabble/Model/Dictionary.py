@@ -1,5 +1,4 @@
 import os
-# from scrabble.utils import printDebug, printVerbose
 
 class Dictionary: 
     """This class represents the dictionary.
@@ -11,18 +10,13 @@ class Dictionary:
     
     """
 
-    def __init__(self,path : str = None):
+    def __init__(self, path : str = None, lang : str = "en"):
         """Constructor method"""
         
         if path == None :
-            filename = None #temporary, getOption isn't working
-            if filename != None:
-                path = filename
-            else: 
-                lang = "en" #temporary, getOption isn't working
-                script_dir = os.path.dirname(os.path.abspath(__file__))
-                project_dir = os.path.dirname(os.path.dirname(script_dir))
-                path = os.path.join(project_dir, "ressources/dictionaries", lang + ".txt")
+            script_dir = os.path.dirname(os.path.abspath(__file__))
+            project_dir = os.path.dirname(os.path.dirname(script_dir))
+            path = os.path.join(project_dir, "ressources/dictionaries", lang + ".txt")
             
         self.path = path
         self.dict = {}
@@ -33,10 +27,8 @@ class Dictionary:
                 self.dict[line.strip()] = True
             reader.close()
         except FileNotFoundError:
-            # printDebug("Dictionary could not be create: " + str(self))
             raise FileNotFoundError(f"No such file or directory: '{self.path}'")
-        
-        # printDebug("Dictionary created: " + str(self))
+
         
     def is_word_in(self, word : str):
         """This method checks if a word is in the dictionary.

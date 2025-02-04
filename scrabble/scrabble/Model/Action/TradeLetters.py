@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Letter import Letter
 
 
@@ -13,7 +12,6 @@ class TradeLetters:
         """Constructor method"""
         self.letter = letter
 
-        printDebug("TradeLetters created: " + str(self))
 
     def get_letter(self) -> Letter:
         """This method returns the letter to trade.

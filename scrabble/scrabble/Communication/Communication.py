@@ -1,17 +1,19 @@
-from scrabble.utils import printDebug, printVerbose
 from queue import Queue
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Response.Response import Response
+from scrabble.services.Logger import Logger
 
 
 class Communication:
-    """This class represents the communication between the view and the controller."""
+    """This class represents the communication between the view and the controller.
 
-    def __init__(self):
+    :param logger: The logger to use
+    :type logger: Logger"""
+
+    def __init__(self, logger: Logger):
         self.request_queue = Queue()
         self.response_queue = Queue()
-
-        printDebug("Communication created: " + str(self))
+        self.logger = logger
 
     def send_request(self, request: Request, block=True):
         """This method sends a request to the controller.
@@ -23,7 +25,7 @@ class Communication:
         """
         self.request_queue.put(request, block=block)
 
-        printDebug("Request sent: " + str(request))
+        self.logger.debug("Request sent: " + str(request))
 
     def receive_request(self, block=True) -> Request:
         """This method receives a request from the view.
@@ -35,7 +37,7 @@ class Communication:
         """
         request = self.request_queue.get(block=block)
 
-        printDebug("Request received: " + str(request))
+        self.logger.debug("Request received: " + str(request))
 
         return request
 
@@ -49,7 +51,7 @@ class Communication:
         """
         self.response_queue.put(response, block=block)
 
-        printDebug("Response sent: " + str(response))
+        self.logger.debug("Response sent: " + str(response))
 
     def receive_response(self, block=True) -> Response:
         """This method receives a response from the controller.
@@ -61,7 +63,7 @@ class Communication:
         """
         response = self.response_queue.get(block=block)
 
-        printDebug("Response received: " + str(response))
+        self.logger.debug("Response received: " + str(response))
 
         return response
 

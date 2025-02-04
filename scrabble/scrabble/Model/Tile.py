@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Letter import Letter
 
 
@@ -19,7 +18,6 @@ class Tile:
         self.word_multiplier = word_multiplier
         self.letter_multiplier = letter_multiplier
 
-        printDebug("Tile created: " + str(self))
 
     def is_empty(self) -> bool:
         """This method checks if the tile is empty.

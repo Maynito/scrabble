@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Communication.Communication import Communication
+from scrabble.services.Logger import Logger
 
 
 
@@ -9,12 +9,13 @@ class View(ABC):
 
     :param communication: The communication of the view.
     :type communication: Communication
+    :param logger: The logger to use
+    :type logger: Logger
     """
 
-    def __init__(self, communication: Communication):
+    def __init__(self, communication: Communication, logger: Logger):
         self.communication = communication
-
-        printDebug("View created: " + str(self))
+        self.logger = logger
 
     @abstractmethod
     def run(self):

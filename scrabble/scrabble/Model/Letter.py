@@ -1,4 +1,4 @@
-from scrabble.utils import printDebug, printVerbose
+
 class Letter:
 
     """This class represents a letter in the game. It has a letter and a value.
@@ -13,8 +13,6 @@ class Letter:
         """Constructor method"""
         self.letter = letter
         self.value = value
-
-        printDebug("Letter created: " + str(self))
 
     def get_letter(self) -> str:
         """This method returns the letter of the tile.

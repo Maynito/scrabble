@@ -1,4 +1,3 @@
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Model.Action.Action import Action
 from scrabble.Communication.Request.StartGame import StartGame
@@ -23,7 +22,6 @@ class Request:
         self.request_type = request_type
         self.request = request
 
-        printDebug("Request created: " + str(self))
 
     def get_type(self) -> RequestType:
         """This method returns the type of the request.

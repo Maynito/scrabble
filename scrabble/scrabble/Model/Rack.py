@@ -1,6 +1,5 @@
 from tokenize import String
 
-from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Letter import Letter
 
 
@@ -15,7 +14,6 @@ class Rack:
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
         self.letters = letters
-        printDebug("Rack created: " + str(self))
 
     def is_empty(self) -> bool:
         """This method checks if the rack is empty.
