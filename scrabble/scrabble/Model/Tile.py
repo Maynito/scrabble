@@ -38,13 +38,13 @@ class Tile:
         """
         self.letter = letter
 
-    def get_letter(self) -> str:
+    def get_letter(self) -> Letter:
         """This method returns the letter of the tile.
 
         :return: The letter of the tile
-        :rtype: str
+        :rtype: Letter
         """
-        return self.letter.get_letter()
+        return self.letter
 
     def get_word_multiplier(self) -> int:
         """This method returns the word multiplier for the tile.
