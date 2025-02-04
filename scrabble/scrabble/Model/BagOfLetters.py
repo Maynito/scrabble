@@ -42,7 +42,7 @@ class BagOfLetters:
 
         # self.shuffles()
         drawn_letters = self.letters[:n]
-        self.letters = self.letters[n:]
+        # self.letters = self.letters[n:]
         return drawn_letters
 
     def add(self, letter: Letter) -> None:
@@ -72,7 +72,12 @@ class BagOfLetters:
         return True
 
     def __str__(self):
-        return "BagOfLetters(" + str(self.letters) + ")"
+        if len(self.letters) == 0:
+            return "BagOfLetters([])"
+        result = "BagOfLetters(["
+        for letter in self.letters:
+            result += str(letter) + ", "
+        return result[:-2] + "])"
 
     def __eq__(self, other):
         if isinstance(other, BagOfLetters):

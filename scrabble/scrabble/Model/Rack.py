@@ -1,3 +1,5 @@
+from tokenize import String
+
 from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Letter import Letter
 
@@ -50,7 +52,12 @@ class Rack:
         self.letters.append(letter)
 
     def __str__(self):
-        return "Rack(" + str(self.letters) + ")"
+        if len(self.letters) == 0:
+            return "Rack([])"
+        result = "Rack(["
+        for letter in self.letters:
+            result += str(letter) + ", "
+        return result[:-2] + "])"
 
     def __eq__(self, other):
         if not isinstance(other, Rack):
