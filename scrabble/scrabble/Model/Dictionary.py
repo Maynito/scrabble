@@ -11,7 +11,7 @@ class Dictionary:
     
     """
 
-    def __init__(self,path : str):
+    def __init__(self,path : str = None):
         """Constructor method"""
         
         if(path == None):
