@@ -33,8 +33,17 @@ class GameMode(ABC):
         :return: The game
         :rtype: Game
         """
-
+        
         #todo: implement this method (for now it's juste a test)
+
+        # Get the language of the game
+        lang = start_game.get_game_language()
+
+        # Generate all the letters for the bag
+        letters = self.get_letters_to_draw(lang)
+
+        # Generate the bag of letters
+        bag = BagOfLetters(letters)
 
         # Generate the players
         players = []
@@ -45,9 +54,6 @@ class GameMode(ABC):
             score = 0
             players.append(Player(_id, name, rack, score))
 
-        # Generate the bag of letters
-        bag = BagOfLetters([])
-
         # Generate the board
         board = Board(3,3)
         for i in range(3):
@@ -56,10 +62,40 @@ class GameMode(ABC):
         board.fill_tile(1,1, Letter('A', 1))
 
         # Generate the game
-        dictionary = Dictionary()
+        dictionary = Dictionary(lang=lang)
+
         game = Game(board, players, bag, dictionary)
 
         return game
+
+
+
+    def get_letters_to_draw(self, lang: str) -> list[str]:
+        """This method returns the letters to draw.
+
+        :param lang: The language
+        :type lang: str
+        :return: The letters to draw
+        :rtype: list[str]
+        """
+
+        letters_for_each_language = {
+            'en': (
+                [' '] * 2 + ['E'] * 12 + ['A'] * 9 + ['I'] * 9 + ['O'] * 8 + ['R'] * 6 + ['N'] * 6 + ['T'] * 6 +
+                ['L'] * 4 + ['S'] * 4 + ['U'] * 4 + ['D'] * 4 + ['G'] * 3 + ['B'] * 2 + ['C'] * 2 + ['M'] * 2 +
+                ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['W'] * 2 + ['Y'] * 2 + ['K'] * 1 + ['J'] * 1 +
+                ['X'] * 1 + ['Q'] * 1 + ['Z'] * 1
+            ),
+            'fr': (
+                [' '] * 2 + ['E'] * 15 + ['A'] * 9 + ['I'] * 8 + ['N'] * 6 + ['O'] * 6 + ['R'] * 6 + ['S'] * 6 +
+                ['T'] * 6 + ['U'] * 6 + ['L'] * 5 + ['D'] * 3 + ['G'] * 2 + ['M'] * 3 + ['B'] * 2 + ['C'] * 2 +
+                ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['J'] * 1 + ['Q'] * 1 + ['K'] * 1 + ['W'] * 1 +
+                ['X'] * 1 + ['Y'] * 1 + ['Z'] * 1
+            )
+        }
+
+        return letters_for_each_language[lang] if lang in letters_for_each_language else letters_for_each_language['en']
+    
 
 
 
