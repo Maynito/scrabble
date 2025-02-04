@@ -1,5 +1,5 @@
 from scrabble.utils import printDebug, printVerbose
-from scrabble.options_parser import getOption, OptionParser
+from scrabble.options_parser import getOption, optionsParser
 
 class Dictionary: 
     """This class represents the dictionary.
@@ -15,7 +15,7 @@ class Dictionary:
         """Constructor method"""
         
         if(path == None):
-            OptionParser()
+            optionsParser()
             lang = getOption("language")
             path = "ressources/dictionaries/" + lang + ".txt"
             
@@ -24,7 +24,7 @@ class Dictionary:
         
         reader = open(self.path, "r")
         for line in reader:
-            self.dict[line] = True
+            self.dict[line.strip()] = True
         reader.close()
         
         printDebug("Dictionary created: " + str(self))
