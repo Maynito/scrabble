@@ -1,5 +1,5 @@
-from scrabble.utils import printDebug, printVerbose
-from scrabble.options_parser import getOption, optionsParser
+import os
+# from scrabble.utils import printDebug, printVerbose
 
 class Dictionary: 
     """This class represents the dictionary.
@@ -15,13 +15,14 @@ class Dictionary:
         """Constructor method"""
         
         if path == None :
-            optionsParser()
-            filename = getOption("filename")
+            filename = None #temporary, getOption isn't working
             if filename != None:
                 path = filename
             else: 
-                lang = getOption("language")
-                path = "ressources/dictionaries/" + lang + ".txt"
+                lang = "en" #temporary, getOption isn't working
+                script_dir = os.path.dirname(os.path.abspath(__file__))
+                project_dir = os.path.dirname(os.path.dirname(script_dir))
+                path = os.path.join(project_dir, "ressources/dictionaries", lang + ".txt")
             
         self.path = path
         self.dict = {}
@@ -32,10 +33,10 @@ class Dictionary:
                 self.dict[line.strip()] = True
             reader.close()
         except FileNotFoundError:
-            printDebug("Dictionary could not be create: " + str(self))
+            # printDebug("Dictionary could not be create: " + str(self))
             raise FileNotFoundError(f"No such file or directory: '{self.path}'")
         
-        printDebug("Dictionary created: " + str(self))
+        # printDebug("Dictionary created: " + str(self))
         
     def is_word_in(self, word : str):
         """This method checks if a word is in the dictionary.
