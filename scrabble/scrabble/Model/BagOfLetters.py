@@ -1,5 +1,9 @@
+from docutils.utils.math.latex2mathml import letters
+
 from scrabble.utils import printDebug, printVerbose
 from scrabble.Model.Letter import Letter
+
+import random
 
 class BagOfLetters:
 
@@ -30,7 +34,16 @@ class BagOfLetters:
         :return: A list of n random letters from the bag or an empty list if the bag is empty
         :rtype: list[Letter]
         """
-        assert False, "Not implemented yet"
+        if self.is_empty():
+            return []
+
+        if n > len(self.letters):
+            n = len(self.letters)
+
+        # self.shuffles()
+        drawn_letters = self.letters[:n]
+        # self.letters = self.letters[n:]
+        return drawn_letters
 
     def add(self, letter: Letter) -> None:
         """This method adds a letter to the bag.
@@ -39,7 +52,7 @@ class BagOfLetters:
         :type letter: Letter
         :return: None
         """
-        assert False, "Not implemented yet"
+        self.letters.append(letter)
 
     def get_letters(self) -> list[Letter]:
         """This method returns the list of letters in the bag.
@@ -49,8 +62,22 @@ class BagOfLetters:
         """
         return self.letters
 
+    def shuffles(self) -> bool:
+        """This method shuffles the bag of letters.
+
+        :return: True if the bag has been shuffled, False otherwise
+        :rtype: bool
+        """
+        random.shuffle(self.letters)
+        return True
+
     def __str__(self):
-        return "BagOfLetters(" + str(self.letters) + ")"
+        if len(self.letters) == 0:
+            return "BagOfLetters([])"
+        result = "BagOfLetters(["
+        for letter in self.letters:
+            result += str(letter) + ", "
+        return result[:-2] + "])"
 
     def __eq__(self, other):
         if isinstance(other, BagOfLetters):

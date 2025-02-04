@@ -8,8 +8,8 @@ from scrabble.Model.Dictionary import Dictionary
 
 from scrabble.Model.Game import Game
 
-def test_board():
-    """Test the board class."""
+def test_game():
+    """Test the Game class."""
     board = Board(2, 2)
     letter = Letter("A", 1)
     player = Player(0, "player", Rack([]), 0)
