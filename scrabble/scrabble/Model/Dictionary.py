@@ -1,5 +1,5 @@
+import os
 from scrabble.utils import printDebug, printVerbose
-from scrabble.options_parser import getOption, optionsParser
 
 class Dictionary: 
     """This class represents the dictionary.
@@ -15,13 +15,14 @@ class Dictionary:
         """Constructor method"""
         
         if path == None :
-            optionsParser()
-            filename = getOption("filename")
+            filename = None #temporary, getOption isn't working
             if filename != None:
                 path = filename
             else: 
-                lang = getOption("language")
-                path = "ressources/dictionaries/" + lang + ".txt"
+                lang = "en" #temporary, getOption isn't working
+                script_dir = os.path.dirname(os.path.abspath(__file__))
+                project_dir = os.path.join(os.path.dirname(script_dir),'..')
+                path = os.path.join(project_dir, "ressources/dictionaries", lang + ".txt")
             
         self.path = path
         self.dict = {}
