@@ -22,4 +22,21 @@ def test_rack():
     assert rack != rack_bis
     assert rack == rack2
 
+    #other tests
+
+    assert rack_bis.is_empty() == True
+    assert rack.is_empty() == False
+
+    assert rack.get_letters() == [letter2, letter]
+    assert rack_bis.get_letters() == []
+
+    rack.remove(letter)
+    assert rack.get_letters() == [letter2]
+    assert rack.is_empty() == False
+
+    rack.remove(letter2)
+    assert rack.get_letters() == []
+    assert rack.is_empty() == True
+    assert rack == rack_bis
+
     #todo all tests
