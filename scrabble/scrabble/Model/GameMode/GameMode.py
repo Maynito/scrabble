@@ -20,9 +20,10 @@ from scrabble.Communication.Request.StartGame import StartGame
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
-    def __init__(self):
+    def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
         assert self.__class__ != GameMode, "You cannot create an instance of GameMode"
+        self.options = options
 
     def init_game(self, start_game: StartGame) -> Game:
         """This method initializes the game.

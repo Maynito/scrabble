@@ -6,9 +6,9 @@ from scrabble.Model.Game import Game
 class SuperGameMode(GameMode):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
-    def __init__(self):
+    def __init__(self, options: dict[str, any] = {}):
         """Constructor method"""
-        super().__init__()
+        super().__init__(options)
 
     def init_game(self, start_game: StartGame) -> Game:
         """This method initializes the game.
