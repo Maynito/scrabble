@@ -45,21 +45,24 @@ class GameMode(ABC):
         # Generate the bag of letters
         bag = BagOfLetters(letters)
 
+
         # Generate the players
         players = []
         for i in range(start_game.get_nb_players()):
             _id = i
             name = str(i) if start_game.get_player_names() == [] else start_game.get_player_names()[i]
-            rack = Rack([])
+            rack = Rack(bag.draw(7))
             score = 0
             players.append(Player(_id, name, rack, score))
 
+
         # Generate the board
-        board = Board(3,3)
-        for i in range(3):
-            for j in range(3):
+
+        board = Board(15,15)
+        for i in range(15):
+            for j in range(15):
                 board.set_tile(i,j, Tile())
-        board.fill_tile(1,1, Letter('A', 1))
+
 
         # Generate the game
         dictionary = Dictionary(lang=lang)
