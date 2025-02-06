@@ -5,8 +5,8 @@ class Dictionary:
 
     :param path : the path to the dictionary file
     :type path : str
-    :param : 
-    :type : 
+    :param lang : the language of the dictionary
+    :type : str
     
     """
 
