@@ -104,8 +104,7 @@ class Game:
         return msg
 
     def __eq__(self, other):
-        #todo compare dictionary
-        return self.board == other.board and self.players == other.players and self.bag == other.bag and self.current_player == other.current_player
+        return self.board == other.board and self.players == other.players and self.bag == other.bag and self.current_player == other.current_player and self.dictionary == other.dictionary
 
     def __ne__(self, other):
         return not self.__eq__(other)

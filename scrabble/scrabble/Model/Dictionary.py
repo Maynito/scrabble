@@ -30,7 +30,7 @@ class Dictionary:
             raise FileNotFoundError(f"No such file or directory: '{self.path}'")
 
         
-    def is_word_in(self, word : str):
+    def is_word_in(self, word : str) -> bool:
         """This method checks if a word is in the dictionary.
         
         :param word: the word we want to checks
