@@ -26,6 +26,11 @@ def test_dictionary():
     assert dictionary.is_word_in("dummy") == True 
     assert dictionary.is_word_in("dummy2") == False
     
+    try: 
+        dictionary_hin = Dictionary(lang = "hin")
+    except FileNotFoundError:
+        assert True, "Dictionary creation with a not existing language raised a FileNotFoundError"
+    
     try:
         dictionary_fake = Dictionary("brazil/ger.txt")
     except Exception as e:
