@@ -31,11 +31,16 @@ def test_bag_of_letter():
     assert bag.is_empty() == False
 
     assert len(empty_bag.draw(0)) == 0
-    assert len(empty_bag.draw(1)) == 0
 
     assert len(bag.draw(0)) == 0
     assert len(bag.draw(1)) == 1
-    assert len(bag.draw(2)) == 0
+
+    assert len(bag.get_letters()) == 0
+    try:
+        bag.draw(1)
+        assert False
+    except ValueError:
+        assert True
 
     test = True
     for l in bag.get_letters():

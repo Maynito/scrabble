@@ -28,9 +28,13 @@ class BagOfLetters:
 
         :param n: The number of letters to draw
         :type n: int
-        :return: A list of n random letters from the bag or an empty list if the bag is empty
+        :return: A list of n random letters from the bag or an empty list if the bag is empty or raise an error if n is greater than the number of letters in the bag
         :rtype: list[Letter]
         """
+
+        if n > len(self.letters):
+            raise ValueError("The number of letters to draw is greater than the number of letters in the bag")
+
         if self.is_empty():
             return []
 
