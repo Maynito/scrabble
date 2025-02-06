@@ -2,6 +2,7 @@ from abc import ABC
 
 from copy import deepcopy
 
+from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Game import Game
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Player import Player
@@ -116,7 +117,17 @@ class GameMode(ABC):
         :return: True if the action is valid, False otherwise
         :rtype: bool
         """
-        assert False, "Not implemented yet"
+
+        if action.get_action_type() == ActionType.WORD_PLACEMENT:
+            return self._is_word_placement_valid(action.get_action_data(), game)
+        if action.get_action_type() == ActionType.TRADE_LETTERS:
+            assert False, "Not implemented yet"
+        if action.get_action_type() == ActionType.PASS:
+            return True
+        if action.get_action_type() == ActionType.SURRENDER:
+            return True
+
+
 
     def apply_action(self, action: Action, game: Game) -> None:
         """This method applies an action to the game.
@@ -173,7 +184,7 @@ class GameMode(ABC):
         """
         assert False, "Not implemented yet"
 
-    def _is_word_valid(self, action : WordPlacement, game : Game):
+    def _is_word_placement_valid(self, action : WordPlacement, game : Game):
         """This method checks a word placement is valid.
 
         :param action: The placement to check

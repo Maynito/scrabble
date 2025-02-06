@@ -76,11 +76,11 @@ def test_init_game():
 def test_is_action_valid():
 
     # Test word placement
-    _test_is_word_valid()
+    _test_is_word_placement_valid()
     
 
     
-def _test_is_word_valid():
+def _test_is_word_placement_valid():
     
     """
                         -----*10-----
@@ -124,7 +124,7 @@ def _test_is_word_valid():
     gamemode = ClassicGameMode()
     
     actionPlacement = WordPlacement("sausage", 7, 7, Direction.HORIZONTAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == True
     assert gamemode._get_entire_score_word(actionPlacement, game) == 7
     
     board.fill_tile(7, 7, Letter('s', 1))
@@ -136,7 +136,7 @@ def _test_is_word_valid():
     board.fill_tile(13, 7, Letter('e', 1))
     
     actionPlacement = WordPlacement("onions", 14, 2, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == True
     assert gamemode._get_entire_score_word(actionPlacement, game) == 14
     
     board.fill_tile(14, 2, Letter('o', 1))
@@ -147,13 +147,13 @@ def _test_is_word_valid():
     board.fill_tile(14, 7, Letter('s', 1))
     
     actionPlacement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == True
     assert gamemode._get_entire_score_word(actionPlacement, game) == 2
     
     board.fill_tile(8, 8, Letter('a', 1))
     
     actionPlacement = WordPlacement("argon", 10, 3, Direction.HORIZONTAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == True
     assert gamemode._get_entire_score_word(actionPlacement, game) == 5
     
     board.fill_tile(10, 3, Letter('a', 1))
@@ -162,7 +162,7 @@ def _test_is_word_valid():
     board.fill_tile(13, 3, Letter('o', 1))
     
     actionPlacement = WordPlacement("trio", 11, 5, Direction.HORIZONTAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == True
     assert gamemode._get_entire_score_word(actionPlacement, game) == 4
     
     board.fill_tile(11, 5, Letter('t', 1))
@@ -170,7 +170,7 @@ def _test_is_word_valid():
     board.fill_tile(13, 5, Letter('i', 1))
     
     actionPlacement = WordPlacement("aggregate", 12, 2, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == True
     assert gamemode._get_entire_score_word(actionPlacement, game) == 9
     
     board.fill_tile(12, 2, Letter('a', 1))
@@ -181,7 +181,7 @@ def _test_is_word_valid():
     board.fill_tile(12, 10, Letter('e', 1))
     
     actionPlacement = WordPlacement("cats", 9, 11, Direction.HORIZONTAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == True
     assert gamemode._get_entire_score_word(actionPlacement, game) == 14
     
     board.fill_tile(9, 11, Letter('c', 1))
@@ -190,16 +190,16 @@ def _test_is_word_valid():
     board.fill_tile(12, 11, Letter('s', 1))
 
     actionPlacement = WordPlacement("dsfsqfqs", 2, 13, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == False
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == False
 
     actionPlacement = WordPlacement("GSQFQSFDQSF", 2, 13, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == False
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == False
 
     actionPlacement = WordPlacement("495454151", 2, 13, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == False
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == False
     
     actionPlacement = WordPlacement("onions", 35, 15, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == False
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == False
     
     actionPlacement = WordPlacement("onions", 14, 35, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == False
+    assert gamemode._is_word_placement_valid(actionPlacement, game) == False
