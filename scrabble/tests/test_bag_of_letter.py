@@ -35,7 +35,7 @@ def test_bag_of_letter():
 
     assert len(bag.draw(0)) == 0
     assert len(bag.draw(1)) == 1
-    assert len(bag.draw(2)) == 1
+    assert len(bag.draw(2)) == 0
 
     test = True
     for l in bag.get_letters():
@@ -44,7 +44,7 @@ def test_bag_of_letter():
     assert test == True
 
     bag.add(letter2)
-    assert len(bag.get_letters()) == 2
+    assert len(bag.get_letters()) == 1
 
     test = True
     for l in bag.get_letters():
@@ -53,7 +53,4 @@ def test_bag_of_letter():
     assert test == True
 
     assert str(empty_bag) == "BagOfLetters([])"
-    assert str(bag) == "BagOfLetters([Letter(A, 1), Letter(B, 2)])"
-
-    assert bag.shuffles() == True
-    assert empty_bag.shuffles() == True
+    assert str(bag) == "BagOfLetters([Letter(B, 2)])"

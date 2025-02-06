@@ -34,13 +34,11 @@ class BagOfLetters:
         if self.is_empty():
             return []
 
-        if n > len(self.letters):
-            n = len(self.letters)
+        draw_list = random.sample(self.letters, n)
+        for letter in draw_list:
+            self.letters.remove(letter)
 
-        # self.shuffles()
-        drawn_letters = self.letters[:n]
-        # self.letters = self.letters[n:]
-        return drawn_letters
+        return draw_list
 
     def add(self, letter: Letter) -> None:
         """This method adds a letter to the bag.
@@ -58,15 +56,6 @@ class BagOfLetters:
         :rtype: list[Letter]
         """
         return self.letters
-
-    def shuffles(self) -> bool:
-        """This method shuffles the bag of letters.
-
-        :return: True if the bag has been shuffled, False otherwise
-        :rtype: bool
-        """
-        random.shuffle(self.letters)
-        return True
 
     def __str__(self):
         if len(self.letters) == 0:
