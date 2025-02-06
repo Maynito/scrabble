@@ -136,9 +136,13 @@ class GameMode(ABC):
         :type action: Action
         :param game: The game
         :type game: Game
-        :return: None
+        :return: None ( score for the moment if action is word placement)
         """
+        if action.get_action_type() == ActionType.WORD_PLACEMENT:
+            return self._get_entire_score_word(action.get_action_data(), game)
+        
         assert False, "Not implemented yet"
+
 
     def get_next_player(self, game: Game) -> Player:
         """This method returns the next player.
