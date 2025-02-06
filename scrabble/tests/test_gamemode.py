@@ -21,6 +21,22 @@ from scrabble.Communication.Request.StartGame import StartGame
 
 def test_gamemode():
     """Test the game mode class."""
+    test_is_word_valid()
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+def test_is_word_valid():
+    """Test all functions of is_valid_word."""
     
     """
                         -----*10-----
@@ -36,16 +52,17 @@ def test_gamemode():
     i |_|_|_|_|_|_|_|_|A|_|_|_|A|_|_|
     j |_|_|_|_|_|_|_|_|_|_|_|_|T|_|_|
     k |_|_|_|_|_|_|_|_|_|_|_|_|E|_|_|
-    l |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
+    l |_|_|_|_|_|_|_|_|_|C|A|T|S|_|_|
     m |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
     n |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
     o |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
     
     >> h8h SAUSAGE
-    >> c13v AGGREGATE
     >> c15v ONIONS
     >> d11h ARGON
     >> f12h TRIO
+    >> c13v AGGREGATE
+    >> l10h CATS
     """
     board = Board(15, 15)
     
@@ -62,14 +79,9 @@ def test_gamemode():
     
     gamemode = ClassicGameMode()
     
-    # put all words on the board
-    
-    #todo all tests
-    
-    #todo _is_word_valid
-    
     actionPlacement = WordPlacement("sausage", 7, 7, Direction.HORIZONTAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == 7
+    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._get_entire_score_word(actionPlacement, game) == 7
     
     board.fill_tile(7, 7, Letter('s', 1))
     board.fill_tile(8, 7, Letter('a', 1))
@@ -80,7 +92,8 @@ def test_gamemode():
     board.fill_tile(13, 7, Letter('e', 1))
     
     actionPlacement = WordPlacement("onions", 14, 2, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == 14
+    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._get_entire_score_word(actionPlacement, game) == 14
     
     board.fill_tile(14, 2, Letter('o', 1))
     board.fill_tile(14, 3, Letter('n', 1))
@@ -90,12 +103,14 @@ def test_gamemode():
     board.fill_tile(14, 7, Letter('s', 1))
     
     actionPlacement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == 10
+    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._get_entire_score_word(actionPlacement, game) == 2
     
     board.fill_tile(8, 8, Letter('a', 1))
     
     actionPlacement = WordPlacement("argon", 10, 3, Direction.HORIZONTAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == 11
+    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._get_entire_score_word(actionPlacement, game) == 5
     
     board.fill_tile(10, 3, Letter('a', 1))
     board.fill_tile(11, 3, Letter('r', 1))
@@ -103,14 +118,16 @@ def test_gamemode():
     board.fill_tile(13, 3, Letter('o', 1))
     
     actionPlacement = WordPlacement("trio", 11, 5, Direction.HORIZONTAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == 10
+    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._get_entire_score_word(actionPlacement, game) == 4
     
     board.fill_tile(11, 5, Letter('t', 1))
     board.fill_tile(12, 5, Letter('r', 1))
     board.fill_tile(13, 5, Letter('i', 1))
     
     actionPlacement = WordPlacement("aggregate", 12, 2, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == 26
+    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._get_entire_score_word(actionPlacement, game) == 9
     
     board.fill_tile(12, 2, Letter('a', 1))
     board.fill_tile(12, 4, Letter('g', 1))
@@ -118,88 +135,27 @@ def test_gamemode():
     board.fill_tile(12, 8, Letter('a', 1))
     board.fill_tile(12, 9, Letter('t', 1))
     board.fill_tile(12, 10, Letter('e', 1))
+    
+    actionPlacement = WordPlacement("cats", 9, 11, Direction.HORIZONTAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == True
+    assert gamemode._get_entire_score_word(actionPlacement, game) == 14
+    
+    board.fill_tile(9, 11, Letter('c', 1))
+    board.fill_tile(10, 11, Letter('a', 1))
+    board.fill_tile(11, 11, Letter('t', 1))
+    board.fill_tile(12, 11, Letter('s', 1))
 
     actionPlacement = WordPlacement("dsfsqfqs", 2, 13, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == -1
+    assert gamemode._is_word_valid(actionPlacement, game) == False
 
     actionPlacement = WordPlacement("GSQFQSFDQSF", 2, 13, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == -1
+    assert gamemode._is_word_valid(actionPlacement, game) == False
 
     actionPlacement = WordPlacement("495454151", 2, 13, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == -1
+    assert gamemode._is_word_valid(actionPlacement, game) == False
     
     actionPlacement = WordPlacement("onions", 35, 15, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == -1
+    assert gamemode._is_word_valid(actionPlacement, game) == False
     
     actionPlacement = WordPlacement("onions", 14, 35, Direction.VERTICAL)
-    assert gamemode._is_word_valid(actionPlacement, game) == -1
-
-    
-    """
-    check a valid word
-    and compare with the score of the word returned by the function
-    
-    check a invalid word
-    and compare with the score of the word returned by the function 
-    should return -1
-    """
-    
-    #todo _get_all_word_created
-    # check word ONIONS
-    """
-    word = "ONIONS"
-    
-    real_word_created = [
-        # ARGON
-        [
-            board.get_tile(3, 10),
-            board.get_tile(3, 11),
-            board.get_tile(3, 12),
-            board.get_tile(3, 13),
-            board.get_tile(3, 14),
-        ],
-        # TRIO
-        [
-            board.get_tile(5, 11),
-            board.get_tile(5, 12),
-            board.get_tile(5, 13),
-            board.get_tile(5, 14),
-        ],
-        # SAUSAGES
-        [
-            board.get_tile(7, 7),
-            board.get_tile(7, 8),
-            board.get_tile(7, 9),
-            board.get_tile(7, 10),
-            board.get_tile(7, 11),
-            board.get_tile(7, 12),
-            board.get_tile(7, 13),
-            board.get_tile(7, 14),
-        ]
-    ]
-    
-    check_word_created = game._get_all_word_created(3, 14, Direction.VERTICAL, len(word), board)
-    
-    assert real_word_created == check_word_created
-    """
-    
-    #todo _get_adjacent_word
-    """
-    check Tile h8h
-    should return []
-    
-    check Tile h13h
-    should return all tiles of AGGREGATE
-    """
-    
-    #todo _get_word_score
-    """
-    check differents words
-    """
-    
-    #todo _list_of_tile_to_word
-    """
-    give a list of tiles
-    should return a string
-    compare with the real word
-    """
+    assert gamemode._is_word_valid(actionPlacement, game) == False

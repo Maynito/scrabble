@@ -28,19 +28,21 @@ class BagOfLetters:
 
         :param n: The number of letters to draw
         :type n: int
-        :return: A list of n random letters from the bag or an empty list if the bag is empty
+        :return: A list of n random letters from the bag or an empty list if the bag is empty or raise an error if n is greater than the number of letters in the bag
         :rtype: list[Letter]
         """
+
+        if n > len(self.letters):
+            raise ValueError("The number of letters to draw is greater than the number of letters in the bag")
+
         if self.is_empty():
             return []
 
-        if n > len(self.letters):
-            n = len(self.letters)
+        draw_list = random.sample(self.letters, n)
+        for letter in draw_list:
+            self.letters.remove(letter)
 
-        # self.shuffles()
-        drawn_letters = self.letters[:n]
-        # self.letters = self.letters[n:]
-        return drawn_letters
+        return draw_list
 
     def add(self, letter: Letter) -> None:
         """This method adds a letter to the bag.
@@ -58,15 +60,6 @@ class BagOfLetters:
         :rtype: list[Letter]
         """
         return self.letters
-
-    def shuffles(self) -> bool:
-        """This method shuffles the bag of letters.
-
-        :return: True if the bag has been shuffled, False otherwise
-        :rtype: bool
-        """
-        random.shuffle(self.letters)
-        return True
 
     def __str__(self):
         if len(self.letters) == 0:
