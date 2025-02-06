@@ -14,6 +14,8 @@ from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.Direction import Direction
 
+from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
+
 from scrabble.Communication.Request.StartGame import StartGame
 
 
@@ -31,7 +33,7 @@ def test_gamemode():
     f |_|_|_|_|_|_|_|_|_|_|_|T|R|I|O|
     g |_|_|_|_|_|_|_|_|_|_|_|_|E|_|N|
     h |_|_|_|_|_|_|_|S|A|U|S|A|G|E|S|
-    i |_|_|_|_|_|_|_|_|_|_|_|_|A|_|_|
+    i |_|_|_|_|_|_|_|_|A|_|_|_|A|_|_|
     j |_|_|_|_|_|_|_|_|_|_|_|_|T|_|_|
     k |_|_|_|_|_|_|_|_|_|_|_|_|E|_|_|
     l |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
@@ -45,19 +47,94 @@ def test_gamemode():
     >> d11h ARGON
     >> f12h TRIO
     """
-    
     board = Board(15, 15)
+    
+    for i in range(15):
+        for j in range(15):
+            board.set_tile(i, j, Tile())
+    
     player = Player(0, "player", Rack([]), 0)
     player2 = Player(1, "player2", Rack([]), 0)
     bag = BagOfLetters([])
     dictionary = Dictionary()
 
     game = Game(board, [player, player2], bag, dictionary)
+    
+    gamemode = ClassicGameMode()
+    
     # put all words on the board
     
     #todo all tests
     
     #todo _is_word_valid
+    
+    actionPlacement = WordPlacement("sausage", 7, 7, Direction.HORIZONTAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == 7
+    
+    board.fill_tile(7, 7, Letter('s', 1))
+    board.fill_tile(8, 7, Letter('a', 1))
+    board.fill_tile(9, 7, Letter('u', 1))
+    board.fill_tile(10, 7, Letter('s', 1))
+    board.fill_tile(11, 7, Letter('a', 1))
+    board.fill_tile(12, 7, Letter('g', 1))
+    board.fill_tile(13, 7, Letter('e', 1))
+    
+    actionPlacement = WordPlacement("onions", 14, 2, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == 14
+    
+    board.fill_tile(14, 2, Letter('o', 1))
+    board.fill_tile(14, 3, Letter('n', 1))
+    board.fill_tile(14, 4, Letter('i', 1))
+    board.fill_tile(14, 5, Letter('o', 1))
+    board.fill_tile(14, 6, Letter('n', 1))
+    board.fill_tile(14, 7, Letter('s', 1))
+    
+    actionPlacement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == 10
+    
+    board.fill_tile(8, 8, Letter('a', 1))
+    
+    actionPlacement = WordPlacement("argon", 10, 3, Direction.HORIZONTAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == 11
+    
+    board.fill_tile(10, 3, Letter('a', 1))
+    board.fill_tile(11, 3, Letter('r', 1))
+    board.fill_tile(12, 3, Letter('g', 1))
+    board.fill_tile(13, 3, Letter('o', 1))
+    
+    actionPlacement = WordPlacement("trio", 11, 5, Direction.HORIZONTAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == 10
+    
+    board.fill_tile(11, 5, Letter('t', 1))
+    board.fill_tile(12, 5, Letter('r', 1))
+    board.fill_tile(13, 5, Letter('i', 1))
+    
+    actionPlacement = WordPlacement("aggregate", 12, 2, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == 26
+    
+    board.fill_tile(12, 2, Letter('a', 1))
+    board.fill_tile(12, 4, Letter('g', 1))
+    board.fill_tile(12, 6, Letter('e', 1))
+    board.fill_tile(12, 8, Letter('a', 1))
+    board.fill_tile(12, 9, Letter('t', 1))
+    board.fill_tile(12, 10, Letter('e', 1))
+
+    actionPlacement = WordPlacement("dsfsqfqs", 2, 13, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == -1
+
+    actionPlacement = WordPlacement("GSQFQSFDQSF", 2, 13, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == -1
+
+    actionPlacement = WordPlacement("495454151", 2, 13, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == -1
+    
+    actionPlacement = WordPlacement("onions", 35, 15, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == -1
+    
+    actionPlacement = WordPlacement("onions", 14, 35, Direction.VERTICAL)
+    assert gamemode._is_word_valid(actionPlacement, game) == -1
+
+    
     """
     check a valid word
     and compare with the score of the word returned by the function
