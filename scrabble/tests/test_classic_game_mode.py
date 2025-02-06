@@ -19,11 +19,7 @@ from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 from scrabble.Communication.Request.StartGame import StartGame
 
 
-def test_gamemode():
-    """Test the game mode class."""
-    test_is_word_valid()
-
-    """Test init_game."""
+def test_init_game():
 
     start_game = StartGame()
 
@@ -77,14 +73,14 @@ def test_gamemode():
     
     
     
+def test_is_action_valid():
+
+    # Test word placement
+    _test_is_word_valid()
     
+
     
-    
-    
-    
-    
-def test_is_word_valid():
-    """Test all functions of is_valid_word."""
+def _test_is_word_valid():
     
     """
                         -----*10-----
