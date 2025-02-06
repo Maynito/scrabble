@@ -23,7 +23,55 @@ def test_gamemode():
     """Test the game mode class."""
     test_is_word_valid()
 
+    """Test init_game."""
+
+    start_game = StartGame()
+
+    start_game.game_language = "en"
+    start_game.nb_players = 2
+    start_game.players_name = ["player1", "player2"]
+
+    game_mode = ClassicGameMode()
+
+    game = game_mode.init_game(start_game)
+
+    assert len(game.get_bag().get_letters()) == len(game_mode.get_letters_to_draw("en")) - len(game.get_players()) * 7
     
+    for i in range(len(game.get_players())):
+        assert game.get_players()[i].get_name() == str(i) if start_game.get_player_names() == [] else start_game.get_player_names()[i]
+        assert game.get_players()[i].get_score() == 0
+        assert game.get_players()[i].get_id() == i
+        assert len(game.get_players()[i].get_rack().get_letters()) == 7
+
+    assert game.get_dictionary() == Dictionary(lang="en")
+    
+    for i in range (game.get_board().get_height()):
+        for j in range (game.get_board().get_width()):
+            assert game.get_board().get_tile(i, j) == Tile()
+
+
+    """Test get_letters_to_draw."""
+
+    assert game_mode.get_letters_to_draw(lang="en") == (
+                [' '] * 2 + ['E'] * 12 + ['A'] * 9 + ['I'] * 9 + ['O'] * 8 + ['R'] * 6 + ['N'] * 6 + ['T'] * 6 +
+                ['L'] * 4 + ['S'] * 4 + ['U'] * 4 + ['D'] * 4 + ['G'] * 3 + ['B'] * 2 + ['C'] * 2 + ['M'] * 2 +
+                ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['W'] * 2 + ['Y'] * 2 + ['K'] * 1 + ['J'] * 1 +
+                ['X'] * 1 + ['Q'] * 1 + ['Z'] * 1
+            )
+    
+    assert game_mode.get_letters_to_draw(lang="fr") == (
+                [' '] * 2 + ['E'] * 15 + ['A'] * 9 + ['I'] * 8 + ['N'] * 6 + ['O'] * 6 + ['R'] * 6 + ['S'] * 6 +
+                ['T'] * 6 + ['U'] * 6 + ['L'] * 5 + ['D'] * 3 + ['G'] * 2 + ['M'] * 3 + ['B'] * 2 + ['C'] * 2 +
+                ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['J'] * 1 + ['Q'] * 1 + ['K'] * 1 + ['W'] * 1 +
+                ['X'] * 1 + ['Y'] * 1 + ['Z'] * 1
+            )
+    
+    assert game_mode.get_letters_to_draw(lang=" ") == (
+                [' '] * 2 + ['E'] * 12 + ['A'] * 9 + ['I'] * 9 + ['O'] * 8 + ['R'] * 6 + ['N'] * 6 + ['T'] * 6 +
+                ['L'] * 4 + ['S'] * 4 + ['U'] * 4 + ['D'] * 4 + ['G'] * 3 + ['B'] * 2 + ['C'] * 2 + ['M'] * 2 +
+                ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['W'] * 2 + ['Y'] * 2 + ['K'] * 1 + ['J'] * 1 +
+                ['X'] * 1 + ['Q'] * 1 + ['Z'] * 1
+            )    
     
     
     
