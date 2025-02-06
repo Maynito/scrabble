@@ -1,6 +1,6 @@
 """This module is responsible for parsing the command line options for the Scrabble game."""
 import json
-
+import os
 import scrabble
 import argparse
 import sys
@@ -8,6 +8,63 @@ from scrabble.services.GlobalSettings import GlobalSettings
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Communication.Request.StartGame import StartGame
+import scrabble.View.i18n as i18n
+
+
+def get_default() -> dict[str, any]:
+    """This function returns the default options for the game, from the file .default_config .
+
+    :return: The default options for the game
+    :rtype: dict[str, any]
+    """
+
+    # Get the directory of the current script
+    SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+    # Path to the default configuration file
+    DEFAULT_CONFIG_FILE = os.path.join(os.path.dirname(SCRIPT_DIR), '.default_config')
+
+    default_config = {}
+    try:
+        with open(DEFAULT_CONFIG_FILE, 'r') as file:
+            default_config = json.load(file)
+    except FileNotFoundError:
+        print("Error: Default configuration file not found.", file=sys.stderr)
+        sys.exit(1)
+    except json.JSONDecodeError:
+        print("Error: Invalid default configuration file.", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        assert (
+                "game_language" in default_config and
+                "game_path" in default_config and
+                "game_mode" in default_config and
+                "dictionary_path" in default_config and
+                "nb_player" in default_config and
+                "player_names" in default_config and
+                "blitz" in default_config and
+                "blitz_time" in default_config and
+                "player_ai" in default_config and
+                "ai_modes" in default_config and
+                "ai_options" in default_config
+        )
+    except:
+        print("Error: Invalid default configuration file.", file=sys.stderr)
+        exit(1)
+
+
+    if not default_config["nb_player"] in [1, 2, 3, 4]:
+        print("Error: Invalid default config number of players.", file=sys.stderr)
+        sys.exit(1)
+    if not default_config["game_mode"] in ["classic", "super"]:
+        print("Error: Invalid default config game mode.", file=sys.stderr)
+        sys.exit(1)
+    if not default_config["game_language"] in i18n.LANGUAGES:
+        print("Error: Invalid default config game language.", file=sys.stderr)
+        sys.exit(1)
+
+
+    return default_config
 
 
 def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
@@ -49,6 +106,17 @@ def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
         help="Display debug information during execution."
     )
     parser.add_argument(
+        '-l', '--language',
+        choices=i18n.LANGUAGES,
+        # default='en',
+        help="Specify the game language (default: en)."
+    )
+    parser.add_argument(
+        '-ll', '--list-languages',
+        action='store_true',
+        help="List supported languages."
+    )
+    parser.add_argument(
         '-b', '--blitz',
         action='store_true',
         help="Play in blitz mode with a time limit per player."
@@ -57,14 +125,14 @@ def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
         '-bt', '--blitz-time',
         nargs='?',
         type=int,
-        const=1800,
+        # const=1800,
         help="Specify the time limit in seconds for each player in blitz mode (default: 1800 (30 minutes)."
     )
     parser.add_argument(
         '-p', '--players',
         type=int,
         choices=[1, 2, 3, 4],
-        default=2,
+        # default=2,
         help="Specify the number of players for a game (1 to 4, default: 2)."
     )
     parser.add_argument(
@@ -77,7 +145,7 @@ def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
         '-gm', '--game_mode',
         type=str,
         choices=['classic', 'super'],
-        default='classic',
+        # default='classic',
         help="Specify the game mode (classic or super, default: classic)."
     )
     parser.add_argument(
@@ -141,6 +209,9 @@ def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
     # Parse the arguments
     args = parser.parse_args()
 
+    if args.debug:
+        print('[debug]',args)
+
     global_settings = GlobalSettings(args.verbose, args.debug)
 
     if args.gui:
@@ -153,10 +224,12 @@ def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
     }
 
     game_mode = None
-    try:
-        game_mode = game_mode_map[args.game_mode]
-    except KeyError:
-        print("Error: Invalid game mode.", file=sys.stderr)
+    if args.game_mode:
+        try:
+            game_mode = game_mode_map[args.game_mode]
+        except KeyError:
+            print("Error: Invalid game mode.", file=sys.stderr)
+            exit(1)
 
     # Blitz mode
     if args.blitz_time and not args.blitz:
@@ -172,6 +245,8 @@ def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
     player_ai = []
     if args.ai:
         player_ai = [int(a) for a in args.ai] if 'A' not in args.ai else [1, 2, 3, 4]
+    else:
+        player_ai = None
 
     # Advanced AI modes
     ai_modes = []
@@ -185,23 +260,30 @@ def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
         except Exception as e:
             print("Error: Invalid AI modes.", file=sys.stderr)
             sys.exit(1)
+    else:
+        ai_modes = None
+        ai_options = None
 
     # Final validation
-    if args.players < 1 or args.players > 4:
+    if args.players and (args.players < 1 or args.players > 4):
         print("Invalid number of players (1-4)", file=sys.stderr)
         sys.exit(1)
 
+
+    default = get_default()
+
     start_game = StartGame(
-        game_path=args.filename,
-        nb_players=args.players,
-        player_names=args.players_names or [],
-        blitz=args.blitz or False,
-        blitz_time=args.blitz_time or 1800,
-        game_mode=game_mode,
-        dictionary_path=args.dictionary,
-        player_ai=player_ai,
-        ai_modes=ai_modes,
-        ai_options=ai_options
+        game_language=args.language or default['game_language'],
+        game_path=args.filename or default['game_path'],
+        game_mode=game_mode or game_mode_map[default['game_mode']],
+        dictionary_path=args.dictionary or default['dictionary_path'],
+        nb_players=args.players or default['nb_player'],
+        player_names=args.players_names or default['player_names'],
+        blitz=args.blitz or default['blitz'],
+        blitz_time=args.blitz_time or default['blitz_time'],
+        player_ai=player_ai or default['player_ai'],
+        ai_modes=ai_modes or default['ai_modes'],
+        ai_options=ai_options or default['ai_options']
     )
 
     return global_settings, start_game

@@ -35,11 +35,11 @@ class StartGame:
     :type ai_options: list[dict[str, any]]
     """
 
-    def __init__(self, game_path: str = None, game_language: str = 'en', nb_players: int = 2, player_names: list[str] = [], blitz: bool = False,
+    def __init__(self, game_path: str = None, game_language: str = 'en', nb_players: int = 2,
+                 player_names: list[str] = [], blitz: bool = False,
                  blitz_time: int = 1800, game_mode: GameModeType = GameModeType.CLASSIC,
                  game_mode_options: dict[str, any] = {}, dictionary_path: str = None, player_ai: list[int] = [],
                  ai_modes: list[AiType] = [], ai_options: list[dict[str, any]] = []):
-
         self.game_path = game_path
         self.game_language = game_language
         self.nb_players = nb_players
@@ -52,8 +52,6 @@ class StartGame:
         self.player_ai = player_ai
         self.ai_modes = ai_modes
         self.ai_options = ai_options
-
-
 
     def get_game_path(self) -> str:
         """This method returns the game path to load.
@@ -152,25 +150,9 @@ class StartGame:
         return self.ai_options
 
     def __str__(self):
-        return "StartGame(" + str(self.game_path) + ", " + str(self.nb_players) + ", " + str(
-            self.player_names) + ", " + str(self.blitz) + ", " + str(self.blitz_time) + ", " + str(
-            self.game_mode) + ", " + str(self.game_mode_options) + ", " + str(self.dictionary_path) + ", " + str(
-            self.player_ai) + ", " + str(self.ai_modes) + ", " + str(self.ai_options) + ")"
-
-
-
-
-def options_to_StartGame(options: Namespace) -> StartGame:
-    start_game = StartGame(
-        game_path=options.filename,
-        nb_players=options.players,
-        player_names= [] if options.players_names is None else options.player_names,
-        blitz=options.blitz,
-        blitz_time=options.time,
-        game_mode= GameModeType.CLASSIC if not options.super else GameModeType.SUPER,
-        dictionary_path=options.dictionary,
-        player_ai=list(map(int, options.ai)) if options.ai else [],
-        #todo : parse ai_modes
-    )
-
-    return start_game
+        return "StartGame(" + "game_path=" + str(self.game_path) + ", game_language=" + str(
+            self.game_language) + ", nb_players=" + str(self.nb_players) + ", player_names=" + str(
+            self.player_names) + ", blitz=" + str(self.blitz) + ", blitz_time=" + str(
+            self.blitz_time) + ", game_mode=" + str(self.game_mode) + ", game_mode_options=" + str(
+            self.game_mode_options) + ", dictionary_path=" + str(self.dictionary_path) + ", player_ai=" + str(
+            self.player_ai) + ", ai_modes=" + str(self.ai_modes) + ", ai_options=" + str(self.ai_options) + ")"
