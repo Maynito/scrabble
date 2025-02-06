@@ -21,7 +21,7 @@ from scrabble.Communication.Request.StartGame import StartGame
 
 def test_gamemode():
     """Test the game mode class."""
-    test_all_unction_of_is_word_valid()
+    test_is_word_valid()
 
     
     
@@ -35,8 +35,8 @@ def test_gamemode():
     
     
     
-def test_all_unction_of_is_word_valid():
-    """Test all function of is_valid_word."""
+def test_is_word_valid():
+    """Test all functions of is_valid_word."""
     
     """
                         -----*10-----
@@ -78,11 +78,6 @@ def test_all_unction_of_is_word_valid():
     game = Game(board, [player, player2], bag, dictionary)
     
     gamemode = ClassicGameMode()
-    
-    #todo all tests
-    
-    # Test _is_word_valid
-    # test _get_entire_score_word
     
     actionPlacement = WordPlacement("sausage", 7, 7, Direction.HORIZONTAL)
     assert gamemode._is_word_valid(actionPlacement, game) == True
@@ -164,64 +159,3 @@ def test_all_unction_of_is_word_valid():
     
     actionPlacement = WordPlacement("onions", 14, 35, Direction.VERTICAL)
     assert gamemode._is_word_valid(actionPlacement, game) == False
-    
-    #todo _get_all_word_created
-    # check word ONIONS
-    """
-    word = "ONIONS"
-    
-    real_word_created = [
-        # ARGON
-        [
-            board.get_tile(3, 10),
-            board.get_tile(3, 11),
-            board.get_tile(3, 12),
-            board.get_tile(3, 13),
-            board.get_tile(3, 14),
-        ],
-        # TRIO
-        [
-            board.get_tile(5, 11),
-            board.get_tile(5, 12),
-            board.get_tile(5, 13),
-            board.get_tile(5, 14),
-        ],
-        # SAUSAGES
-        [
-            board.get_tile(7, 7),
-            board.get_tile(7, 8),
-            board.get_tile(7, 9),
-            board.get_tile(7, 10),
-            board.get_tile(7, 11),
-            board.get_tile(7, 12),
-            board.get_tile(7, 13),
-            board.get_tile(7, 14),
-        ]
-    ]
-    
-    check_word_created = game._get_all_word_created(3, 14, Direction.VERTICAL, len(word), board)
-    
-    assert real_word_created == check_word_created
-    """
-    
-    #todo _get_adjacent_word
-    """
-    check Tile h8h
-    should return []
-    
-    check Tile h13h
-    should return all tiles of AGGREGATE
-    """
-    
-    #todo _get_word_score
-    """
-    check differents words
-    """
-    
-    #todo _list_of_tile_to_word
-    """
-    give a list of tiles
-    should return a string
-    compare with the real word
-    """
-    
