@@ -12,15 +12,18 @@ class Player:
     :type rack: Rack
     :param score: The score of the player
     :type score: int
+    :param nb_skips: The number of skip of the player
+    :type nb_skips: int
 
     """
 
-    def __init__(self, id: int, name: str, rack: Rack, score: int = 0):
+    def __init__(self, id: int, name: str, rack: Rack, score: int = 0, nb_skips: int = 0):
         """Constructor method"""
         self.id = id
         self.name = name
         self.rack = rack
         self.score = score
+        self.nb_skips = nb_skips
         self.surrendered = False
 
     def get_id(self) -> int:
@@ -62,6 +65,30 @@ class Player:
         :rtype: bool
         """
         return self.surrendered
+    
+    def get_nb_skips(self) -> int:
+        """This method returns the number of consecutive skips of the player.
+
+        :return: The number of consecutive skips of the player
+        :rtype: int
+        """
+        return self.nb_skips
+    
+    def set_nb_skips(self, nb_skips: int) -> None:
+        """This method sets the number of consecutive skips of the player.
+
+        :param nbskips: The number of consecutive skips to set
+        :type nbskips: int
+        :return: None
+        """
+        self.nb_skips = nb_skips
+
+    def add_nb_skips(self) -> None:
+        """This method increments the number of consecutive skips of the player by one.
+
+        :return: None
+        """
+        self.nb_skips += 1
 
     def set_surrendered(self, surrendered: bool) -> None:
         """This method sets the surrendered status of the player.

@@ -144,10 +144,23 @@ class GameMode(ABC):
 
         :param game: The game
         :type game: Game
-        :return: True if the game is over, False otherwise
-        :rtype: bool
+        :return: The end type
+        :rtype: EndType
         """
-        assert False, "Not implemented yet"
+        if Player.get_rack().is_empty() and BagOfLetters.is_empty():
+            return EndType.FINAL_PLAY
+        elif list[Player].length < 2: 
+            return EndType.FINAL_PLAY
+        elif Player.get_nb_skips() >= 3 and BagOfLetters.length < 7:
+            for player in list[Player] :
+                if player.get_nb_skips() >= 3:
+                    return EndType.BLOCKING
+        elif Player.get_nb_skips() >= 3:
+            for player in list[Player] :
+                if player.get_nb_skips() >= 3:
+                    return EndType.REFUSAL_TO_PLAY
+        else:
+            return EndType.NOT_ENDED
 
     def end_game(self, game: Game, end_type: EndType) -> None:
         """This method ends the game.
