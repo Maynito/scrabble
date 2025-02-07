@@ -1,61 +1,64 @@
 from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Letter import Letter
 
-def test_bag_of_letter():
-    """Test the bag of letters class."""
-    letter = Letter("A", 1)
-    bag = BagOfLetters([letter])
-    bag_bis = BagOfLetters([letter])
-    assert bag == bag_bis
+# Initialize test cases
+letter_a = Letter("A", 1)
+letter_b = Letter("B", 2)
+letter_c = Letter("C", 1)
+bag = BagOfLetters([letter_a, letter_b, letter_c])
+empty_bag = BagOfLetters([])
 
-    letter2 = Letter("B", 2)
-    bag2 = BagOfLetters([letter, letter2])
-    assert bag != bag2
+# Test str
+assert str(empty_bag) == "BagOfLetters([])"
+assert str(bag) == "BagOfLetters([Letter(A, 1), Letter(B, 2), Letter(C, 1)])"
 
-    bag3 = BagOfLetters([letter, letter])
-    assert bag2 != bag3
+# Test equality
+bag_bis = BagOfLetters([letter_a])
+assert bag_bis != bag
 
-    letter3 = Letter("C", 1)
-    bag4 = BagOfLetters([letter, letter3])
-    assert bag != bag4
-    assert bag2 != bag4
-    assert bag3 != bag4
+bag_different = BagOfLetters([letter_a, letter_b])
+assert bag != bag_different
 
-    not_bag = "not a bag"
-    assert bag != not_bag
+bag_duplicate = BagOfLetters([letter_a, letter_a])
+assert bag_different != bag_duplicate
 
-    #other tests
-    empty_bag = BagOfLetters([])
-    assert bag != empty_bag
-    assert empty_bag.is_empty() == True
-    assert bag.is_empty() == False
+bag_other_letter = BagOfLetters([letter_a, letter_c])
+assert bag != bag_other_letter
+assert bag_different != bag_other_letter
+assert bag_duplicate != bag_other_letter
 
-    assert len(empty_bag.draw(0)) == 0
+assert bag != "not a bag"
 
-    assert len(bag.draw(0)) == 0
-    assert len(bag.draw(1)) == 1
+# Test is_empty method
+assert empty_bag.is_empty() == True
+assert bag.is_empty() == False
 
-    assert len(bag.get_letters()) == 0
-    try:
-        bag.draw(1)
-        assert False
-    except ValueError:
-        assert True
+# Test draw method
+assert len(empty_bag.draw(0)) == 0
+assert len(bag.draw(0)) == 0
 
-    test = True
-    for l in bag.get_letters():
-        if l != letter:
-            test = False
-    assert test == True
+drawn_letters = bag.draw(1)
+assert len(drawn_letters) == 1
+assert drawn_letters[0] not in bag.get_letters()
 
-    bag.add(letter2)
-    assert len(bag.get_letters()) == 1
+bag.add(drawn_letters[0])
+assert drawn_letters[0] in bag.get_letters()
 
-    test = True
-    for l in bag.get_letters():
-        if l not in [letter, letter2]:
-            test = False
-    assert test == True
+initial_size = len(bag.get_letters())
+drawn_letters = bag.draw(2)
+assert len(drawn_letters) == 2
+for letter in drawn_letters:
+    assert letter not in bag.get_letters()
+assert len(bag.get_letters()) == initial_size - 2
 
-    assert str(empty_bag) == "BagOfLetters([])"
-    assert str(bag) == "BagOfLetters([Letter(B, 2)])"
+# Test drawing more letters than available
+try:
+    bag.draw(10)
+    assert False
+except ValueError:
+    assert True
+
+# Test adding a letter to the bag
+bag.add(letter_b)
+assert len(bag.get_letters()) == initial_size - 1
+assert letter_b in bag.get_letters()
