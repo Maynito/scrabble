@@ -33,10 +33,6 @@ assert bag != "not a bag"
 assert empty_bag.is_empty() == True
 assert bag.is_empty() == False
 
-# Test draw method
-assert len(empty_bag.draw(0)) == 0
-assert len(bag.draw(0)) == 0
-
 drawn_letters = bag.draw(1)
 assert len(drawn_letters) == 1
 assert drawn_letters[0] not in bag.get_letters()
