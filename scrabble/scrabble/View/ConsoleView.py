@@ -27,6 +27,8 @@ class ConsoleView(View):
 
     def __init__(self, communication: Communication, logger: Logger):
         """Constructor method"""
+        assert isinstance(communication, Communication), "communication must be a Communication object"
+        assert isinstance(logger, Logger), "logger must be a Logger object"
         super().__init__(communication, logger)
 
     def run(self):
@@ -53,6 +55,8 @@ class ConsoleView(View):
         :param command: The command to handle
         :type command: str
         """
+        assert isinstance(command, str), "command must be a string"
+
         self.logger.debug("Command handling: " + command)
 
         if command == "quit":
@@ -82,6 +86,8 @@ class ConsoleView(View):
         :param response: The response to handle
         :type response: Response
         """
+        assert isinstance(response, Response), "response must be a Response object"
+
         self.logger.debug("Response handling: " + str(response))
 
         if response.get_type() == ResponseType.GAME:
@@ -95,7 +101,59 @@ class ConsoleView(View):
         :param game: The game to print
         :type game: Game
         """
-        print("todo print game")
-        print(game)
+        assert isinstance(game, Game), "game must be a Game object"
+
+        ## show players
+
+        players = game.get_players()
+        print("| ", end="")
+        for player in players:
+            print(player.get_name(), player.get_score(), end=" | ")
+
+        print("")
+        print("")
+
+        ## show board
+        board = game.get_board()
+        print(" ", end="")
+        for i in range(int(board.get_width()/10)):
+            print(" "*20 + str((i+1)*10))
+
+
+
+        print(" ", end=" ")
+        for i in range(board.get_width()):
+            print(i%10, end=" ")
+        print("")
+
+
+        for i in range(board.get_height()):
+            print(chr(ord('A') + i), end=" ")
+            for j in range(board.get_width()):
+                letter = board.get_tile(i,j).get_letter()
+                if letter:
+                    print(letter.get_letter(), end=" ")
+                else:
+                    if i == int(board.get_height()/2) and j == int(board.get_width()/2):
+                        print("#", end=" ")
+                    else:
+                        print("_", end=" ")
+            print("")
+
+        print("")
+
+
+        ## show current player
+        current_player = game.get_current_player()
+        print("### turn of", current_player.get_name(), "###")
+        print("rack :", end=" ")
+        for letter in current_player.get_rack():
+            if letter.get_letter() != ' ':
+                print(letter.get_letter(), end=" ")
+            else:
+                print('[]', end=" ")
+
+        print("")
+        print("")
 
 
