@@ -13,6 +13,7 @@ class BagOfLetters:
 
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
+        assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
         self.letters = letters
 
     def is_empty(self) -> bool:
@@ -23,7 +24,7 @@ class BagOfLetters:
         """
         return len(self.letters) == 0
 
-    def draw(self, n: int) -> list[Letter]:
+    def draw(self, n: int = 1) -> list[Letter]:
         """This method draws n random letters from the bag.
 
         :param n: The number of letters to draw
@@ -31,6 +32,7 @@ class BagOfLetters:
         :return: A list of n random letters from the bag or an empty list if the bag is empty or raise an error if n is greater than the number of letters in the bag
         :rtype: list[Letter]
         """
+        assert isinstance(n, int) and n > 0, "n must be a positive integer"
 
         if n > len(self.letters):
             raise ValueError("The number of letters to draw is greater than the number of letters in the bag")
@@ -51,6 +53,7 @@ class BagOfLetters:
         :type letter: Letter
         :return: None
         """
+        assert isinstance(letter, Letter), "letter must be a Letter object"
         self.letters.append(letter)
 
     def get_letters(self) -> list[Letter]:

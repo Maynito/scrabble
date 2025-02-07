@@ -8,6 +8,7 @@ class SuperGameMode(GameMode):
 
     def __init__(self, options: dict[str, any] = {}):
         """Constructor method"""
+        assert isinstance(options, dict), "options must be a dictionary"
         super().__init__(options)
 
     def init_game(self, start_game: StartGame) -> Game:
@@ -18,6 +19,8 @@ class SuperGameMode(GameMode):
         :return: The game
         :rtype: Game
         """
+        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
+
         assert False, "Not implemented yet"
 
 

@@ -10,11 +10,13 @@ class Logger:
     :type file_path: str
     """
     def __init__(self, settings : GlobalSettings, file_path : str = None):
+        """Constructor method"""
+        assert isinstance(settings, GlobalSettings), "settings must be a GlobalSettings object"
+        assert file_path is None or isinstance(file_path, str), "file_path must be a str"
         self.settings = settings
         self.file_path = file_path
 
     def log(self, level: str, message: str):
-
         """This method logs a message with the given level.
 
         :param level: The level of the message
@@ -22,6 +24,10 @@ class Logger:
         :param message: The message to log
         :type message: str
         """
+        assert isinstance(level, str), "level must be a string"
+        assert isinstance(message, str), "message must be a string"
+        if level not in ["debug", "verbose"]:
+            raise ValueError("The level must be 'debug' or 'verbose'")
 
         if not isinstance(message, str):
             raise ValueError("The message must be a string")
@@ -39,6 +45,7 @@ class Logger:
         :param message: The message to log
         :type message: str
         """
+        assert isinstance(message, str), "message must be a string"
 
         if self.settings.get_debug():
             self.log("debug", message)
@@ -49,6 +56,7 @@ class Logger:
         :param message: The message to log
         :type message: str
         """
+        assert isinstance(message, str), "message must be a string"
 
         if self.settings.get_verbose():
             self.log("verbose", message)

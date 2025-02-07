@@ -11,6 +11,8 @@ class Letter:
 
     def __init__(self, letter : str, value : int):
         """Constructor method"""
+        assert isinstance(letter, str), "letter must be a str"
+        assert isinstance(value, int), "value must be an int"
         self.letter = letter
         self.value = value
 

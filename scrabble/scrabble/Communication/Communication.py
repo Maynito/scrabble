@@ -11,11 +11,12 @@ class Communication:
     :type logger: Logger"""
 
     def __init__(self, logger: Logger):
+        assert isinstance(logger, Logger), "logger must be a Logger"
         self.request_queue = Queue()
         self.response_queue = Queue()
         self.logger = logger
 
-    def send_request(self, request: Request, block=True):
+    def send_request(self, request: Request, block: bool = True):
         """This method sends a request to the controller.
 
         :param request: The request to send
@@ -23,11 +24,14 @@ class Communication:
         :param block: If the method should block until the request is sent (default is True)
         :type block: bool
         """
+        assert isinstance(request, Request), "request must be a Request"
+        assert isinstance(block, bool), "block must be a bool"
+
         self.request_queue.put(request, block=block)
 
         self.logger.debug("Request sent: " + str(request))
 
-    def receive_request(self, block=True) -> Request:
+    def receive_request(self, block: bool = True) -> Request:
         """This method receives a request from the view.
 
         :param block: If the method should block until a request is received (default is True)
@@ -35,13 +39,15 @@ class Communication:
         :return: The request received
         :rtype: Request
         """
+        assert isinstance(block, bool), "block must be a bool"
+
         request = self.request_queue.get(block=block)
 
         self.logger.debug("Request received: " + str(request))
 
         return request
 
-    def send_response(self, response: Response, block=True):
+    def send_response(self, response: Response, block: bool = True):
         """This method sends a response to the view.
 
         :param response: The response to send
@@ -49,11 +55,14 @@ class Communication:
         :param block: If the method should block until the response is sent (default is True)
         :type block: bool
         """
+        assert isinstance(response, Response), "response must be a Response"
+        assert isinstance(block, bool), "block must be a bool"
+
         self.response_queue.put(response, block=block)
 
         self.logger.debug("Response sent: " + str(response))
 
-    def receive_response(self, block=True) -> Response:
+    def receive_response(self, block: bool = True) -> Response:
         """This method receives a response from the controller.
 
         :param block: If the method should block until a response is received (default is True)
@@ -61,6 +70,8 @@ class Communication:
         :return: The response received
         :rtype: Response
         """
+        assert isinstance(block, bool), "block must be a bool"
+
         response = self.response_queue.get(block=block)
 
         self.logger.debug("Response received: " + str(response))
@@ -68,4 +79,5 @@ class Communication:
         return response
 
     def __str__(self):
-        return "Communication(" + str(list(self.request_queue.queue)) + ", " + str(list(self.response_queue.queue)) + ")"
+        return "Communication(" + str(list(self.request_queue.queue)) + ", " + str(
+            list(self.response_queue.queue)) + ")"

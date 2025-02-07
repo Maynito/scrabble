@@ -19,6 +19,14 @@ class WordPlacement:
 
     def __init__(self, word: str, x: int, y: int, direction: Direction, blank_positions: list[int] = None):
         """Constructor method"""
+        blank_positions = blank_positions or []
+
+        assert isinstance(word, str), "word must be a str"
+        assert isinstance(x, int), "x must be an int"
+        assert isinstance(y, int), "y must be an int"
+        assert isinstance(direction, Direction), "direction must be a Direction"
+        assert isinstance(blank_positions, list) and all(isinstance(x, int) for x in blank_positions), "blank_positions must be a list of int"
+
         self.word = word
         self.x = x
         self.y = y

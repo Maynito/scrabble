@@ -36,10 +36,31 @@ class StartGame:
     """
 
     def __init__(self, game_path: str = None, game_language: str = 'en', nb_players: int = 2,
-                 player_names: list[str] = [], blitz: bool = False,
+                 player_names: list[str] = None, blitz: bool = False,
                  blitz_time: int = 1800, game_mode: GameModeType = GameModeType.CLASSIC,
-                 game_mode_options: dict[str, any] = {}, dictionary_path: str = None, player_ai: list[int] = [],
-                 ai_modes: list[AiType] = [], ai_options: list[dict[str, any]] = []):
+                 game_mode_options: dict[str, any] = None, dictionary_path: str = None, player_ai: list[int] = None,
+                 ai_modes: list[AiType] = None, ai_options: list[dict[str, any]] = None):
+
+        player_names = player_names or []
+        game_mode_options = game_mode_options or {}
+        player_ai = player_ai or []
+        ai_modes = ai_modes or []
+        ai_options = ai_options or []
+
+        assert game_path is None or isinstance(game_path, str), "game_path must be a str"
+        assert isinstance(game_language, str), "game_language must be a str"
+        assert isinstance(nb_players, int), "nb_players must be a int"
+        assert isinstance(player_names, list) and all(isinstance(x, str) for x in player_names), "player_names must be a list[str]"
+        assert isinstance(blitz, int), "blitz must be a int"
+        assert isinstance(blitz_time, int), "blitz_time must be a int"
+        assert isinstance(game_mode, GameModeType), "game_mode must be a GameModeType"
+        assert isinstance(game_mode_options, dict), "game_mode_options must be a dict[str, any]"
+        assert dictionary_path is None or isinstance(dictionary_path, str), "dictionary_path must be a str"
+        assert isinstance(player_ai, list) and all(isinstance(x, int) for x in player_ai), "player_ai must be a list[int]"
+        assert isinstance(ai_modes, list) and all(isinstance(x, AiType) for x in ai_modes), "ai_modes must be a list[AiType]"
+        assert isinstance(ai_options, list) and all(isinstance(x, dict) for x in ai_options), "ai_options must be a list[dict[str, any]]"
+
+
         self.game_path = game_path
         self.game_language = game_language
         self.nb_players = nb_players

@@ -9,6 +9,7 @@ class Load:
     """
 
     def __init__(self, path: str):
+        assert isinstance(path, str), "path must be a str"
         self.path = path
 
 

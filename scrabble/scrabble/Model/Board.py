@@ -13,6 +13,7 @@ class Board:
 
     def __init__(self, width: int, height: int):
         """Constructor method"""
+        assert isinstance(width, int) and isinstance(height, int), "width and height must be integers"
         assert width > 0, "The width must be greater than 0"
         assert height > 0, "The height must be greater than 0"
         self.width = width
@@ -30,6 +31,8 @@ class Board:
         :type tile: Tile
         :return: None
         """
+        assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
+        assert isinstance(tile, Tile), "tile must be a Tile object"
         self.tiles[y][x] = tile
 
     def fill_tile(self, x: int, y: int, letter: Letter) -> None:
@@ -43,6 +46,8 @@ class Board:
         :type letter: Letter
         :return: None
         """
+        assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
+        assert isinstance(letter, Letter), "letter must be a Letter object"
         self.tiles[y][x].set_letter(letter)
 
     def get_width(self) -> int:
@@ -71,6 +76,7 @@ class Board:
         :return: The tile at the given position, or None if the position is empty
         :rtype: Tile
         """
+        assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
         return self.tiles[y][x]
 
     def __str__(self):

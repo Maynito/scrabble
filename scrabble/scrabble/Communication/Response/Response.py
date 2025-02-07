@@ -14,6 +14,10 @@ class Response:
     """
 
     def __init__(self, response_type: ResponseType, response: Game | ControllerException | None):
+        assert isinstance(response_type, ResponseType), "response_type must be a ResponseType"
+        assert response is None or isinstance(response, Game) or isinstance(response, ControllerException), (
+            "response must be Game | ControllerException | None"
+        )
         self.response_type = response_type
         self.response = response
 

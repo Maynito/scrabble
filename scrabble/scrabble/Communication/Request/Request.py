@@ -7,9 +7,7 @@ from scrabble.Communication.Request.ChangeName import ChangeName
 from scrabble.Model.Game import Game
 
 
-
 class Request:
-
     """This class represents a request that can be sent by a view. It contains a type and a data field.
 
     :param request_type: The type of the response.
@@ -19,9 +17,15 @@ class Request:
     """
 
     def __init__(self, request_type: RequestType, request: Action | StartGame | Save | Load | ChangeName | Game | None):
+        assert isinstance(request_type, RequestType), "request_type must be a RequestType"
+        assert (request is None
+                or isinstance(request, Action) or isinstance(request, StartGame)
+                or isinstance(request, Save) or isinstance(request, Load)
+                or isinstance(request, ChangeName) or isinstance(request, Game)), (
+            "request must be Action | StartGame | Save | Load | ChangeName | Game | None")
+
         self.request_type = request_type
         self.request = request
-
 
     def get_type(self) -> RequestType:
         """This method returns the type of the request.

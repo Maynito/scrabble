@@ -12,6 +12,8 @@ class ChangeName:
     """
 
     def __init__(self, player_id: int, name: str):
+        assert isinstance(player_id, int), "player_id must be a int"
+        assert isinstance(name, str), "name must be a str"
         self.player_id = player_id
         self.name = name
 

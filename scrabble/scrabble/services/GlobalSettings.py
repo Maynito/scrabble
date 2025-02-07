@@ -9,6 +9,8 @@ class GlobalSettings:
 
     def __init__(self,verbose: bool = False,debug: bool = False):
         """Constructor method"""
+        assert isinstance(verbose, bool), "verbose must be a bool"
+        assert isinstance(debug, bool), "debug must be a bool"
         self._verbose = verbose
         self._debug = debug
 

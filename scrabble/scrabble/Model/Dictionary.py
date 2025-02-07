@@ -12,8 +12,11 @@ class Dictionary:
 
     def __init__(self, path : str = None, lang : str = "en"):
         """Constructor method"""
+
+        assert path is None or isinstance(path, str), "path must be a str"
+        assert isinstance(lang, str), "lang must be a str"
         
-        if path == None :
+        if path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
             project_dir = os.path.dirname(os.path.dirname(script_dir))
             path = os.path.join(project_dir, "ressources/dictionaries", lang + ".txt")
@@ -38,6 +41,7 @@ class Dictionary:
         :return: True if the word exist in the dictionary, False otherwise
         :rtype: bool
         """
+        assert isinstance(word, str), "word must be a str"
         return word in self.dict
     
     def __str__(self):

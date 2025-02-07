@@ -2,25 +2,34 @@ from scrabble.Model.Letter import Letter
 
 
 class TradeLetters:
-    """This class represents the trade of a letter in the game.
+    """This class represents the trade of letters in the game.
 
-    :param letter: The letter to trade
-    :type letter: Letter
+    :param letters: The letters to trade
+    :type letters: list[Letter]
     """
 
-    def __init__(self, letter: Letter):
-        """Constructor method"""
-        self.letter = letter
+    def __init__(self, letters: list[Letter]):
+        assert len(letters) > 0, "The list of letters to trade must not be empty"
+        assert all(isinstance(letter, Letter) for letter in letters), "All elements in the list must be of type Letter"
+        self.letters = letters
 
+    def get_letters(self) -> list[Letter]:
+        """Returns the letters to trade.
 
-    def get_letter(self) -> Letter:
-        """This method returns the letter to trade.
-
-        :return: The letter to trade
-        :rtype: Letter
+        :return: The letters to trade
+        :rtype: list[Letter]
         """
-        return self.letter
+        return self.letters
+
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, TradeLetters):
+            return False
+
+        for letter in self.letters:
+            if letter not in other.letters:
+                return False
+
+        return True
 
     def __str__(self):
-        return "TradeLetters(" + str(self.letter) + ")"
-
+        return "TradeLetters(" + str(self.letters) + ")"

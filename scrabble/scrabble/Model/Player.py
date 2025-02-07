@@ -19,6 +19,11 @@ class Player:
 
     def __init__(self, id: int, name: str, rack: Rack, score: int = 0, nb_skips: int = 0):
         """Constructor method"""
+        assert isinstance(id, int), "id must be an int"
+        assert isinstance(name, str), "name must be a str"
+        assert isinstance(rack, Rack), "rack must be a Rack object"
+        assert isinstance(score, int), "score must be an int"
+        assert isinstance(nb_skips, int), "nb_skips must be an int"
         self.id = id
         self.name = name
         self.rack = rack
@@ -77,10 +82,11 @@ class Player:
     def set_nb_skips(self, nb_skips: int) -> None:
         """This method sets the number of consecutive skips of the player.
 
-        :param nbskips: The number of consecutive skips to set
-        :type nbskips: int
+        :param nb_skips: The number of consecutive skips to set
+        :type nb_skips: int
         :return: None
         """
+        assert isinstance(nb_skips, int), "nb_skips must be an int"
         self.nb_skips = nb_skips
 
     def add_nb_skips(self) -> None:
@@ -97,6 +103,7 @@ class Player:
         :type surrendered: bool
         :return: None
         """
+        assert isinstance(surrendered, bool), "surrendered must be a bool"
         self.surrendered = surrendered
 
     def set_name(self, name: str) -> None:
@@ -106,6 +113,7 @@ class Player:
         :type name: str
         :return: None
         """
+        assert isinstance(name, str), "name must be a str"
         self.name = name
 
     def set_score(self, score: int) -> None:
@@ -115,6 +123,7 @@ class Player:
         :type score: int
         :return: None
         """
+        assert isinstance(score, int), "score must be an int"
         self.score = score
 
     def add_score(self, score: int) -> None:
@@ -124,6 +133,7 @@ class Player:
         :type score: int
         :return: None
         """
+        assert isinstance(score, int), "score must be an int"
         self.score += score
 
     def __str__(self):

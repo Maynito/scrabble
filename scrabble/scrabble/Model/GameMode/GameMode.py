@@ -26,6 +26,7 @@ class GameMode(ABC):
     def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
         assert self.__class__ != GameMode, "You cannot create an instance of GameMode"
+        assert options is None or isinstance(options, dict), "options must be a dictionary"
         self.options = options
 
     def init_game(self, start_game: StartGame) -> Game:
@@ -37,7 +38,7 @@ class GameMode(ABC):
         :rtype: Game
         """
         
-        #todo: implement this method (for now it's juste a test)
+        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
 
         # Get the language of the game
         lang = start_game.get_game_language()
@@ -61,6 +62,8 @@ class GameMode(ABC):
 
         # Generate the board
 
+        # todo : add the multipliers of the tiles
+
         board = Board(15,15)
         for i in range(15):
             for j in range(15):
@@ -76,14 +79,18 @@ class GameMode(ABC):
 
 
 
-    def get_letters_to_draw(self, lang: str) -> list[str]:
+    def get_letters_to_draw(self, lang: str) -> list[Letter]:
         """This method returns the letters to draw.
 
         :param lang: The language
         :type lang: str
         :return: The letters to draw
-        :rtype: list[str]
+        :rtype: list[Letter]
         """
+
+        assert lang in ['en', 'fr'], "lang must be 'en' or 'fr'"
+
+        #todo : add the value of the letter
 
         letters_for_each_language = {
             'en': (
@@ -100,7 +107,7 @@ class GameMode(ABC):
             )
         }
 
-        return letters_for_each_language[lang] if lang in letters_for_each_language else letters_for_each_language['en']
+        return [Letter(letter, 1) for letter in letters_for_each_language[lang]]
     
 
 
@@ -117,6 +124,8 @@ class GameMode(ABC):
         :return: True if the action is valid, False otherwise
         :rtype: bool
         """
+        assert isinstance(action, Action), "action must be an Action object"
+        assert isinstance(game, Game), "game must be a Game object"
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
             return self._is_word_placement_valid(action.get_action_data(), game)
@@ -126,6 +135,8 @@ class GameMode(ABC):
             return True
         if action.get_action_type() == ActionType.SURRENDER:
             return True
+
+        assert False, "Other action ???"
 
 
 
@@ -138,8 +149,12 @@ class GameMode(ABC):
         :type game: Game
         :return: None ( score for the moment if action is word placement)
         """
+
+        assert isinstance(action, Action), "action must be an Action object"
+        assert isinstance(game, Game), "game must be a Game object"
+
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
-            return self._get_entire_score_word(action.get_action_data(), game)
+            return self._get_entire_score_word(action.get_action_data(), game) #todo: no return, need to update the score of the player
         
         assert False, "Not implemented yet"
 
@@ -152,6 +167,8 @@ class GameMode(ABC):
         :return: The next player
         :rtype: Player
         """
+        assert isinstance(game, Game), "game must be a Game object"
+
         assert False, "Not implemented yet"
 
     def is_game_over(self, game: Game) -> EndType:
@@ -162,20 +179,23 @@ class GameMode(ABC):
         :return: The end type
         :rtype: EndType
         """
-        if Player.get_rack().is_empty() and BagOfLetters.is_empty():
-            return EndType.FINAL_PLAY
-        elif list[Player].length < 2: 
-            return EndType.FINAL_PLAY
-        elif Player.get_nb_skips() >= 3 and BagOfLetters.length < 7:
-            for player in list[Player] :
-                if player.get_nb_skips() >= 3:
-                    return EndType.BLOCKING
-        elif Player.get_nb_skips() >= 3:
-            for player in list[Player] :
-                if player.get_nb_skips() >= 3:
-                    return EndType.REFUSAL_TO_PLAY
-        else:
-            return EndType.NOT_ENDED
+        assert isinstance(game, Game), "game must be a Game object"
+
+        # todo : get the players from the Game !
+        # if Player.get_rack().is_empty() and BagOfLetters.is_empty():
+        #     return EndType.FINAL_PLAY
+        # elif list[Player].length < 2: #
+        #     return EndType.FINAL_PLAY
+        # elif Player.get_nb_skips() >= 3 and BagOfLetters.length < 7:
+        #     for player in list[Player] :
+        #         if player.get_nb_skips() >= 3:
+        #             return EndType.BLOCKING
+        # elif Player.get_nb_skips() >= 3:
+        #     for player in list[Player] :
+        #         if player.get_nb_skips() >= 3:
+        #             return EndType.REFUSAL_TO_PLAY
+        # else:
+        #     return EndType.NOT_ENDED
 
     def end_game(self, game: Game, end_type: EndType) -> None:
         """This method ends the game.
@@ -186,6 +206,8 @@ class GameMode(ABC):
         :type end_type: EndType
         :return: None
         """
+        assert isinstance(game, Game), "game must be a Game object"
+        assert isinstance(end_type, EndType), "end_type must be an EndType object"
         assert False, "Not implemented yet"
 
     def _is_word_placement_valid(self, action : WordPlacement, game : Game):
@@ -198,6 +220,8 @@ class GameMode(ABC):
         :return: True if the placement is valid, False otherwise
         :rtype: bool
         """
+        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(game, Game), "game must be a Game object"
         
         # Check position of the word
         if action.get_x() < 0 or action.get_y() < 0 :
@@ -257,6 +281,8 @@ class GameMode(ABC):
         :return: the score of the word with all the word created
         :rtype: int
         """
+        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(game, Game), "game must be a Game object"
         
         new_board = deepcopy(game.get_board())
         for i in range(len(action.get_word())):
@@ -309,6 +335,10 @@ class GameMode(ABC):
         :return: the list of words in form of list of tile
         :rtype: List[[Tile]]
         """
+
+        assert isinstance(coords, list) and all(isinstance(coord, tuple) for coord in coords), "coords must be a list of tuple"
+        assert isinstance(direction, Direction), "direction must be a Direction object"
+        assert isinstance(board, Board), "board must be a Board object"
         
         # Init the list of words
         words = []
@@ -336,6 +366,10 @@ class GameMode(ABC):
         :return: the he list of tile of the word
         :rtype: List[Tile]
         """
+        assert isinstance(x, int), "x must be an int"
+        assert isinstance(y, int), "y must be an int"
+        assert isinstance(direction, Direction), "direction must be a Direction object"
+        assert isinstance(board, Board), "board must be a Board object"
         
         word = []
         current_tile = board.get_tile(x, y)
@@ -390,6 +424,9 @@ class GameMode(ABC):
         :return: the score of the word
         :rtype: int
         """
+
+        assert isinstance(list_of_tile, list) and all(isinstance(tile, Tile) for tile in list_of_tile), "list_of_tile must be a list of Tile"
+
         score = 0
         word_multiplier = 1
         
@@ -407,6 +444,7 @@ class GameMode(ABC):
         :return: the word
         :rtype: str
         """
+        assert isinstance(list_of_tile, list) and all(isinstance(tile, Tile) for tile in list_of_tile), "list_of_tile must be a list of Tile"
         
         word = ""
         

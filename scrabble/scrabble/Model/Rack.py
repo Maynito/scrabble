@@ -13,6 +13,7 @@ class Rack:
 
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
+        assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
         self.letters = letters
 
     def is_empty(self) -> bool:
@@ -38,6 +39,7 @@ class Rack:
         :type letter: Letter
         :return: None
         """
+        assert isinstance(letter, Letter), "letter must be a Letter object"
         self.letters.remove(letter)
 
     def add(self, letter: Letter) -> None:
@@ -47,6 +49,7 @@ class Rack:
         :type letter: Letter
         :return: None
         """
+        assert isinstance(letter, Letter), "letter must be a Letter object"
         self.letters.append(letter)
 
     def __str__(self):
@@ -56,6 +59,9 @@ class Rack:
         for letter in self.letters:
             result += str(letter) + ", "
         return result[:-2] + "])"
+
+    def __iter__(self):
+        return iter(self.letters)
 
     def __eq__(self, other):
         if not isinstance(other, Rack):

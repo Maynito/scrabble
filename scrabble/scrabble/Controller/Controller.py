@@ -28,6 +28,8 @@ class Controller:
 
     def __init__(self, communication: Communication, logger: Logger):
         """Constructor method"""
+        assert isinstance(communication, Communication), "communication must be a Communication"
+        assert isinstance(logger, Logger), "logger must be a Logger"
         self.communication = communication
         self.model = None
         self.logger = logger
@@ -53,6 +55,8 @@ class Controller:
         :return: The response
         :rtype: Response
         """
+        assert isinstance(request, Request), "request must be a Request"
+
         self.logger.debug("Request handled: " + str(request))
 
         if request.get_type() == RequestType.PING:
@@ -74,6 +78,8 @@ class Controller:
         :return: The response
         :rtype: Response
         """
+        assert isinstance(start_game, StartGame), "start_game must be a StartGame"
+
         self.logger.debug("Start game handled: " + str(start_game))
 
         if start_game.get_game_mode() == GameModeType.CLASSIC:
@@ -94,6 +100,8 @@ class Controller:
         :return: The response
         :rtype: Response
         """
+        assert isinstance(change_name, ChangeName), "change_name must be a ChangeName"
+
         self.logger.debug("Change name handled: " + str(change_name))
 
         controller_exception = ControllerException("Name already taken")

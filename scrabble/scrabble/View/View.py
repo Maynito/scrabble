@@ -14,6 +14,8 @@ class View(ABC):
     """
 
     def __init__(self, communication: Communication, logger: Logger):
+        assert isinstance(communication, Communication), "communication must be a Communication object"
+        assert isinstance(logger, Logger), "logger must be a Logger object"
         self.communication = communication
         self.logger = logger
 

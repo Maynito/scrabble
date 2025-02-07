@@ -8,6 +8,7 @@ class ControllerException:
     """
 
     def __init__(self, message: str):
+        assert isinstance(message, str), "message must be a str"
         self.message = message
 
 

@@ -2,6 +2,7 @@ from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.WordPlacement import WordPlacement
 
+
 class Action:
     """This class represents an action that can be performed during a game of Scrabble.
 
@@ -12,6 +13,11 @@ class Action:
     """
 
     def __init__(self, action_type: ActionType, action_data: WordPlacement | TradeLetters | None):
+
+        assert isinstance(action_type, ActionType), "action_type must be an ActionType"
+        assert isinstance(action_data, WordPlacement) or isinstance(action_data, TradeLetters) or action_data is None, (
+            "action_data must be a WordPlacement, TradeLetters or None")
+
         self.action_type = action_type
         self.action_data = action_data
 
@@ -21,7 +27,6 @@ class Action:
             assert isinstance(action_data, TradeLetters)
         else:
             assert action_data is None
-
 
     def get_action_type(self) -> ActionType:
         """This method returns the type of action.
@@ -38,7 +43,6 @@ class Action:
         :rtype: WordPlacement | TradeLetters | None
         """
         return self.action_data
-
 
     def __str__(self):
         return "Action(" + str(self.action_type.name) + ", " + str(self.action_data) + ")"

@@ -21,6 +21,11 @@ class Game:
 
     def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary):
         """Constructor method"""
+        assert isinstance(board, Board), "board must be a Board object"
+        assert isinstance(players, list) and all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
+        assert isinstance(bag, BagOfLetters), "bag must be a BagOfLetters object"
+        assert isinstance(dictionary, Dictionary), "dictionary must be a Dictionary object"
+
         self.board = board
         self.players = players
         self.bag = bag
@@ -76,6 +81,7 @@ class Game:
         :type player: Player
         :return: None
         """
+        assert isinstance(player, Player), "player must be a Player object"
         self.current_player = player
 
     def get_copy(self) -> 'Game':

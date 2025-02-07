@@ -14,6 +14,9 @@ class Tile:
 
     def __init__(self, letter: Letter = None, word_multiplier: int = 1, letter_multiplier: int = 1):
         """Constructor method"""
+        assert letter is None or isinstance(letter, Letter), "letter must be a Letter object"
+        assert isinstance(word_multiplier, int), "word_multiplier must be an int"
+        assert isinstance(letter_multiplier, int), "letter_multiplier must be an int"
         self.letter = letter
         self.word_multiplier = word_multiplier
         self.letter_multiplier = letter_multiplier
@@ -34,6 +37,7 @@ class Tile:
         :type letter: Letter
         :return: None
         """
+        assert isinstance(letter, Letter), "letter must be a Letter object"
         self.letter = letter
 
     def get_letter(self) -> Letter:

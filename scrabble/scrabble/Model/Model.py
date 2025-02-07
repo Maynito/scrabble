@@ -9,6 +9,8 @@ class Model:
     """
 
     def __init__(self, game_mode: GameMode):
+        """Constructor method"""
+        assert isinstance(game_mode, GameMode), "game_mode must be a GameMode object"
         self.game_mode = game_mode
         self.game = None
 
@@ -26,6 +28,7 @@ class Model:
         :param game: The game
         :type game: Game
         """
+        assert isinstance(game, Game), "game must be a Game object"
         self.game = game
 
     def get_game_mode(self) -> GameMode:
