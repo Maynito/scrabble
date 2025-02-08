@@ -1,0 +1,31 @@
+from scrabble.Model.Model import Model
+from scrabble.Communication.Request.StartGame import StartGame
+
+from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
+from scrabble.Model.SaveLoadManager import SaveLoadManager
+from scrabble.Model.Tile import Tile
+from scrabble.Model.Letter import Letter
+from scrabble.Model.Board import Board
+from scrabble.Model.Player import Player
+from scrabble.Model.Rack import Rack
+from scrabble.Model.BagOfLetters import BagOfLetters
+from scrabble.Model.Dictionary import Dictionary
+from scrabble.Model.Game import Game
+
+def test_SaveManager():
+    gamemode = ClassicGameMode()
+    model = Model(gamemode)
+    start_game = StartGame(player_names=["player1", "player2"])
+    model.set_game(model.get_game_mode().init_game(start_game))
+    
+    model.get_game().get_board().set_tile(7,7,Tile(Letter('A',5), 11, 3))
+    model.get_game().get_board().set_tile(7,8,Tile(Letter('B',5), 11, 3))
+    model.get_game().get_board().set_tile(7,9,Tile(Letter('C',5), 11, 3))
+    model.get_game().get_board().set_tile(7,10,Tile(Letter('D',5), 11, 3))
+    
+    saveloadmanager = SaveLoadManager()
+    saveloadmanager.save(model)
+    assert True
+    
+def test_LoadManager():
+    assert True

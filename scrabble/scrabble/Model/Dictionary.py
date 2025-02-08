@@ -19,7 +19,7 @@ class Dictionary:
         if path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
             project_dir = os.path.dirname(os.path.dirname(script_dir))
-            path = os.path.join(project_dir, "ressources/dictionaries", lang + ".txt")
+            path = os.path.join(project_dir, "resources/dictionaries", lang + ".txt")
             
         self.path = path
         self.dict = {}

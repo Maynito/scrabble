@@ -153,8 +153,8 @@ class GameMode(ABC):
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        if action.get_action_type() == ActionType.WORD_PLACEMENT:
-            return self._get_entire_score_word(action.get_action_data(), game) #todo: no return, need to update the score of the player
+        # if action.get_action_type() == ActionType.WORD_PLACEMENT:
+            # score = self._get_entire_score_word(action.get_action_data(), game) #todo: need to update the score of the player and put the word on the board
         
         assert False, "Not implemented yet"
 
@@ -223,7 +223,7 @@ class GameMode(ABC):
         assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
         
-        # Check position of the word
+        # Check position of the word in the board
         if action.get_x() < 0 or action.get_y() < 0 :
             return False
         if action.get_x() >= game.get_board().get_width() or action.get_y() >= game.get_board().get_height() :
@@ -237,22 +237,26 @@ class GameMode(ABC):
         dictionary = game.get_dictionary()
         
         # Check in first if the word we want to put is valid
-        if not dictionary.is_word_in(action.get_word()) : 
+        if not dictionary.is_word_in(action.get_word().lower()) : 
             return False
         
-        new_board = deepcopy(game.get_board())
-        for i in range(len(action.get_word())):
-            if action.get_direction() == Direction.HORIZONTAL:
-                new_board.fill_tile(action.get_x() + i, action.get_y(), Letter(action.get_word()[i],1))
-            else:
-                new_board.fill_tile(action.get_x(), action.get_y() + i, Letter(action.get_word()[i],1))
-            
+        # the list of the coord of the tiles add by the word
         coord = []
+        # Create the new board with the word
+        new_board = deepcopy(game.get_board())
+        
         for i in range(len(action.get_word())):
+            # Check if the word is in horizontal or vertical
             if action.get_direction() == Direction.HORIZONTAL:
+                # Fill the tile with the letter of the word
+                new_board.fill_tile(action.get_x() + i, action.get_y(), Letter(action.get_word()[i],1))
+                # Add the coord of the tile only if the tile is empty
                 if game.get_board().get_tile(action.get_x() + i, action.get_y()).is_empty():
                     coord.append((action.get_x() + i, action.get_y()))
             else:
+                # Fill the tile with the letter of the word
+                new_board.fill_tile(action.get_x(), action.get_y() + i, Letter(action.get_word()[i],1))
+                # Add the coord of the tile only if the tile is empty
                 if game.get_board().get_tile(action.get_x(), action.get_y() + i).is_empty():
                     coord.append((action.get_x(), action.get_y() + i))
     
@@ -284,25 +288,32 @@ class GameMode(ABC):
         assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
         
-        new_board = deepcopy(game.get_board())
-        for i in range(len(action.get_word())):
-            if action.get_direction() == Direction.HORIZONTAL:
-                new_board.fill_tile(action.get_x() + i, action.get_y(), Letter(action.get_word()[i],1))
-            else:
-                new_board.fill_tile(action.get_x(), action.get_y() + i, Letter(action.get_word()[i],1))
-            
+        # list of tiles of the word
         word = []
+        # list of coord of the tiles add by the word
         coord = []
+        # Create the new board with the word
+        new_board = deepcopy(game.get_board())
+        
         for i in range(len(action.get_word())):
+            # Check if the word is in horizontal or vertical
             if action.get_direction() == Direction.HORIZONTAL:
+                # Fill the tile with the letter of the word
+                new_board.fill_tile(action.get_x() + i, action.get_y(), Letter(action.get_word()[i],1))
+                # Add the tile to the list of the word
                 word.append(new_board.get_tile(action.get_x() + i, action.get_y()))
+                # Add the coord of the tile only if the tile is empty
                 if game.get_board().get_tile(action.get_x() + i, action.get_y()).is_empty():
                     coord.append((action.get_x() + i, action.get_y()))
             else:
+                # Fill the tile with the letter of the word
+                new_board.fill_tile(action.get_x(), action.get_y() + i, Letter(action.get_word()[i],1))
+                # Add the tile to the list of the word
                 word.append(new_board.get_tile(action.get_x(), action.get_y() + i))
+                # Add the coord of the tile only if the tile is empty
                 if game.get_board().get_tile(action.get_x(), action.get_y() + i).is_empty():
                     coord.append((action.get_x(), action.get_y() + i))
-
+        
         # Init the score
         score = self._get_one_word_score(word)
     
@@ -322,14 +333,10 @@ class GameMode(ABC):
     def _get_all_word_created(self, coords : list[tuple], direction : Direction, board : Board):
         """This method compile all the words created by the new word.
 
-        :param start_x: The x position of the first letter of the word
-        :type start_x: int
-        :param start_y: The y position of the first letter of the word
-        :type start_y: int
+        :param coords: a list of tuple of the coord of the tiles add by the word
+        :type coords: list[tuple]
         :param direction: The direction of the word
         :type direction: Direction
-        :param size: The size of the word
-        :type size: int
         :param board: The board
         :type board: Board
         :return: the list of words in form of list of tile
@@ -371,8 +378,11 @@ class GameMode(ABC):
         assert isinstance(direction, Direction), "direction must be a Direction object"
         assert isinstance(board, Board), "board must be a Board object"
         
+        # Init the list of the word
         word = []
+        # Get the first tile of the word
         current_tile = board.get_tile(x, y)
+        # init the futur next tile
         next_tile = board.get_tile(x, y)
 
         # go all up or left
@@ -417,7 +427,7 @@ class GameMode(ABC):
         return word if len(word) > 1 else []
     
     def _get_one_word_score(self, list_of_tile : list[Tile]):
-        """This method calculate the score of a word.
+        """This method calculate the score of one word.
 
         :param list_of_tile: The list of tile of the word
         :type list_of_tile: list[Tile]
@@ -427,13 +437,19 @@ class GameMode(ABC):
 
         assert isinstance(list_of_tile, list) and all(isinstance(tile, Tile) for tile in list_of_tile), "list_of_tile must be a list of Tile"
 
+        # init the score
         score = 0
+        # init the word multiplier
         word_multiplier = 1
         
+        # for all tile in the word
         for tile in list_of_tile:
+            # add the score of the tile with the multiplier
             score += tile.get_letter().get_value() * tile.get_letter_multiplier()
+            # update the word multiplier
             word_multiplier *= tile.get_word_multiplier()
         
+        # apply the word multiplier
         return score * word_multiplier
     
     def _list_of_tile_to_word(self, list_of_tile : list[Tile]):
@@ -446,9 +462,13 @@ class GameMode(ABC):
         """
         assert isinstance(list_of_tile, list) and all(isinstance(tile, Tile) for tile in list_of_tile), "list_of_tile must be a list of Tile"
         
+        # init the word
         word = ""
         
+        # for all tile in the word
         for tile in list_of_tile:
+            # add the letter of the tile to the word
             word += tile.get_letter().get_letter()
         
+        # return the word
         return word

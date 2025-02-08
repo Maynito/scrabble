@@ -17,8 +17,8 @@ def test_dictionary():
         assert False, f"Dictionary creation with specific language raised an exception: {e}"
     
     try:
-        dictionary_test1 = Dictionary("ressources/dictionaries/test1.txt")
-        dictionary_test2 = Dictionary("ressources/dictionaries/test2.txt")
+        dictionary_test1 = Dictionary("resources/dictionaries/test1.txt")
+        dictionary_test2 = Dictionary("resources/dictionaries/test2.txt")
     except Exception as e:
         assert False, f"Dictionary creation with specific path raised an exception: {e}"
     assert dictionary_test1 != dictionary_test2 

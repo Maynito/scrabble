@@ -1,21 +1,27 @@
 from scrabble.services.Logger import Logger
+
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Request.ChangeName import ChangeName
 from scrabble.Communication.Request.Save import Save
 from scrabble.Communication.Request.Load import Load
-from scrabble.Model.Action.Action import Action
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
+
+from scrabble.Model.Action.Action import Action
 from scrabble.Model.Model import Model
+from scrabble.Model.SaveLoadManager import SaveLoadManager
+
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 from scrabble.Model.GameMode.SuperGameMode import SuperGameMode
 
+
 from scrabble.Communication.Response.ControllerException import ControllerException
+
 
 
 class Controller:
@@ -67,7 +73,11 @@ class Controller:
             return Response(ResponseType.GAME, self.model.get_game())
         elif request.get_type() == RequestType.CHANGE_NAME:
             return self.handle_change_name(request.get_request())
-
+        elif request.get_type() == RequestType.SAVE:
+            SaveLoadManager.save(self.model, request.get_request().get_path())
+        elif request.get_type() == RequestType.LOAD:
+            self.model = SaveLoadManager.load()
+            
         return None
 
     def handle_start_game(self, start_game: StartGame) -> Response:

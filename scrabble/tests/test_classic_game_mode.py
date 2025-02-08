@@ -85,7 +85,7 @@ def test_is_action_valid():
 def _testis_action_valid():
     
     """
-                        -----*10-----
+                        -----+10-----
        1 2 3 4 5 6 7 8 9 0 1 2 3 4 5   ( -1 for indice )
     a |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
     b |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
@@ -128,7 +128,22 @@ def _testis_action_valid():
     actionPlacement = WordPlacement("sausage", 7, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == True
-    assert gamemode.apply_action(action, game) == 7
+    
+    actionPlacement = WordPlacement("SAUSAGE", 7, 7, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    assert gamemode.is_action_valid(action, game) == True
+    
+    actionPlacement = WordPlacement("SaUsAgE", 7, 7, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    assert gamemode.is_action_valid(action, game) == True
+    
+    """
+    player = game.get_current_player()
+    score_before = player.get_score()
+    gamemode.apply_action(action, game)
+    score_after = player.get_score()
+    assert score_after == score_before
+    """
     
     board.fill_tile(7, 7, Letter('s', 1))
     board.fill_tile(8, 7, Letter('a', 1))
@@ -141,7 +156,14 @@ def _testis_action_valid():
     actionPlacement = WordPlacement("onions", 14, 2, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == True
-    assert gamemode.apply_action(action, game) == 14
+    
+    """
+    player = game.get_current_player()
+    score_before = player.get_score()
+    gamemode.apply_action(action, game)
+    score_after = player.get_score()
+    assert score_after == score_before
+    """
     
     board.fill_tile(14, 2, Letter('o', 1))
     board.fill_tile(14, 3, Letter('n', 1))
@@ -153,14 +175,28 @@ def _testis_action_valid():
     actionPlacement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == True
-    assert gamemode.apply_action(action, game) == 2
+    
+    """
+    player = game.get_current_player()
+    score_before = player.get_score()
+    gamemode.apply_action(action, game)
+    score_after = player.get_score()
+    assert score_after == score_before
+    """
     
     board.fill_tile(8, 8, Letter('a', 1))
     
     actionPlacement = WordPlacement("argon", 10, 3, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == True
-    assert gamemode.apply_action(action, game) == 5
+    
+    """
+    player = game.get_current_player()
+    score_before = player.get_score()
+    gamemode.apply_action(action, game)
+    score_after = player.get_score()
+    assert score_after == score_before
+    """
     
     board.fill_tile(10, 3, Letter('a', 1))
     board.fill_tile(11, 3, Letter('r', 1))
@@ -170,7 +206,14 @@ def _testis_action_valid():
     actionPlacement = WordPlacement("trio", 11, 5, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == True
-    assert gamemode.apply_action(action, game) == 4
+    
+    """
+    player = game.get_current_player()
+    score_before = player.get_score()
+    gamemode.apply_action(action, game)
+    score_after = player.get_score()
+    assert score_after == score_before
+    """
     
     board.fill_tile(11, 5, Letter('t', 1))
     board.fill_tile(12, 5, Letter('r', 1))
@@ -179,7 +222,14 @@ def _testis_action_valid():
     actionPlacement = WordPlacement("aggregate", 12, 2, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == True
-    assert gamemode.apply_action(action, game) == 9
+    
+    """
+    player = game.get_current_player()
+    score_before = player.get_score()
+    gamemode.apply_action(action, game)
+    score_after = player.get_score()
+    assert score_after == score_before
+    """
     
     board.fill_tile(12, 2, Letter('a', 1))
     board.fill_tile(12, 4, Letter('g', 1))
@@ -191,7 +241,14 @@ def _testis_action_valid():
     actionPlacement = WordPlacement("cats", 9, 11, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == True
-    assert gamemode.apply_action(action, game) == 14
+    
+    """
+    player = game.get_current_player()
+    score_before = player.get_score()
+    gamemode.apply_action(action, game)
+    score_after = player.get_score()
+    assert score_after == score_before
+    """
     
     board.fill_tile(9, 11, Letter('c', 1))
     board.fill_tile(10, 11, Letter('a', 1))
