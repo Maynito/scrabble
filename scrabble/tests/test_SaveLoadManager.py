@@ -23,8 +23,8 @@ def test_SaveManager():
     model.get_game().get_board().set_tile(7,9,Tile(Letter('C',5), 11, 3))
     model.get_game().get_board().set_tile(7,10,Tile(Letter('D',5), 11, 3))
     
-    saveloadmanager = SaveLoadManager()
-    saveloadmanager.save(model)
+    save_load_manager = SaveLoadManager()
+    save_load_manager.save(model)
     assert True
     
 def test_LoadManager():

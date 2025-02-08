@@ -16,12 +16,16 @@ class SaveLoadManager:
     def save(self, model: Model, path: str = None) -> None:
         """This method saves the model to a file.
         
-        :param path: The model to save
-        :type path: Model
-        :param filename: The filename to save the model to
-        :type filename: str
+        :param model: The model to save
+        :type model: Model
+        :param path: The filename to save the model to
+        :type path: str
         :return: None
         """
+
+        assert isinstance(model, Model)
+        assert isinstance(path, str | None)
+
         if path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
             project_dir = os.path.dirname(os.path.dirname(script_dir))
@@ -31,31 +35,33 @@ class SaveLoadManager:
         if file is None:
             assert False, "File not found"
             
-        TABLE = {}
+        table = {}
         
-        TABLE["game_mode"] = str(model.get_game_mode())
+        table["game_mode"] = str(model.get_game_mode())
         
         game = model.get_game()
         
-        TABLE["game"] = {
+        table["game"] = {
             "board" : self._board_to_dict(game.get_board()),
             "current_player" : self._player_to_dict(game.get_current_player()),
             "players" : [self._player_to_dict(player) for player in game.get_players()],
             "bag" : self._bag_to_dict(game.get_bag())
         }
         
-        json.dump(TABLE, file)
+        json.dump(table, file)
         
         file.close()
         
-    def load(self, filename: str) -> Model:
+    def load(self, path: str) -> Model:
         """This method loads a model from a file.
         
-        :param filename: The filename to load the model from
-        :type filename: str
+        :param path: The filename to load the model from
+        :type path: str
         :return: The loaded model
         :rtype: Model
         """
+
+        assert isinstance(path, str | None)
         
         return None
     
@@ -68,6 +74,8 @@ class SaveLoadManager:
         :return: The converted board
         :rtype: dict
         """
+
+        assert isinstance(board, Board)
         
         dict_board = {
             "width" : board.get_width(),
@@ -115,7 +123,9 @@ class SaveLoadManager:
         :return: The converted player
         :rtype: dict
         """
-        
+
+        assert isinstance(player, Player)
+
         rack_dict = []
         for letter in player.get_rack():
             rack_dict.append({
@@ -144,6 +154,8 @@ class SaveLoadManager:
         :return: The converted bag
         :rtype: dict
         """
+
+        assert isinstance(bag, BagOfLetters)
         
         bag_dict = []
         for tile in bag.get_letters():
