@@ -57,6 +57,9 @@ class GameMode(ABC):
             _id = i
             name = str(i) if start_game.get_player_names() == [] else start_game.get_player_names()[i]
             rack = Rack(bag.draw(7))
+            print("====================================")
+            print(rack)
+            print("====================================")
             score = 0
             players.append(Player(_id, name, rack, score))
 
@@ -100,8 +103,8 @@ class GameMode(ABC):
             for line in file:
                 value, letter, nb = line.split()
                 for i in range(int(nb)):
-                    letter = Letter(str(letter), int(value))
-                    letters.append(letter)
+                    _letter = Letter(str(letter), int(value))
+                    letters.append(_letter)
 
         return letters
     
