@@ -20,6 +20,7 @@ from scrabble.Model.Action.Direction import Direction
 from scrabble.Communication.Request.StartGame import StartGame
 
 
+
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
@@ -92,22 +93,17 @@ class GameMode(ABC):
 
         #todo : add the value of the letter
 
-        letters_for_each_language = {
-            'en': (
-                [' '] * 2 + ['E'] * 12 + ['A'] * 9 + ['I'] * 9 + ['O'] * 8 + ['R'] * 6 + ['N'] * 6 + ['T'] * 6 +
-                ['L'] * 4 + ['S'] * 4 + ['U'] * 4 + ['D'] * 4 + ['G'] * 3 + ['B'] * 2 + ['C'] * 2 + ['M'] * 2 +
-                ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['W'] * 2 + ['Y'] * 2 + ['K'] * 1 + ['J'] * 1 +
-                ['X'] * 1 + ['Q'] * 1 + ['Z'] * 1
-            ),
-            'fr': (
-                [' '] * 2 + ['E'] * 15 + ['A'] * 9 + ['I'] * 8 + ['N'] * 6 + ['O'] * 6 + ['R'] * 6 + ['S'] * 6 +
-                ['T'] * 6 + ['U'] * 6 + ['L'] * 5 + ['D'] * 3 + ['G'] * 2 + ['M'] * 3 + ['B'] * 2 + ['C'] * 2 +
-                ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['J'] * 1 + ['Q'] * 1 + ['K'] * 1 + ['W'] * 1 +
-                ['X'] * 1 + ['Y'] * 1 + ['Z'] * 1
-            )
-        }
+        letters = []
+        file_path = f"resources/bags/letters_{lang}.txt"
 
-        return [Letter(letter, 1) for letter in letters_for_each_language[lang]]
+        with open(file_path, 'r') as file:
+            for line in file:
+                value, letter, nb = line.split()
+                for i in range(int(nb)):
+                    letter = Letter(str(letter), int(value))
+                    letters.append(letter)
+
+        return letters
     
 
 
