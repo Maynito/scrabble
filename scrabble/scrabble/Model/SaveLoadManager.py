@@ -8,6 +8,12 @@ from scrabble.Model.Tile import Tile
 from scrabble.Model.Board import Board
 from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
+from scrabble.Model.Letter import Letter
+from scrabble.Model.Rack import Rack
+from scrabble.Model.Dictionary import Dictionary
+
+from scrabble.Model.GameMode.GameMode import GameMode
+from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 
 class SaveLoadManager:
     """This class represents the 
@@ -29,8 +35,17 @@ class SaveLoadManager:
         if path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
             project_dir = os.path.dirname(os.path.dirname(script_dir))
-            path = os.path.join(project_dir, "resources/saves/save.json")
-        
+            path = os.path.join(project_dir,"resources/saves/ScrabblePythonSave.json")
+        else :
+            filename, ext = os.path.splitext(path)
+            if os.path.isdir(path):
+                path = path + "ScrabblePythonSave.json"
+            elif not ext == ".json" :
+                path = filename + ".json"
+
+        if os.path.exists(path) :
+            path = self._get_unique_filename(path)
+
         file = open(path, "w")
         if file is None:
             assert False, "File not found"
@@ -45,7 +60,8 @@ class SaveLoadManager:
             "board" : self._board_to_dict(game.get_board()),
             "current_player" : self._player_to_dict(game.get_current_player()),
             "players" : [self._player_to_dict(player) for player in game.get_players()],
-            "bag" : self._bag_to_dict(game.get_bag())
+            "bag" : self._bag_to_dict(game.get_bag()),
+            "dictionary" : game.get_dictionary().get_path()
         }
         
         json.dump(table, file)
@@ -62,8 +78,51 @@ class SaveLoadManager:
         """
 
         assert isinstance(path, str | None)
-        
-        return None
+
+        file = open(path, 'r')
+        table = json.load(file)
+        if table is None:
+            assert False, "File not found"
+
+        gamemode = None
+        if table["game_mode"] == "ClassicGameMode":
+            gamemode = ClassicGameMode()
+
+        model = Model(gamemode)
+
+        game = Game(
+            self._dict_to_board(table["game"]["board"]),
+            [self._dict_to_player(player) for player in table["game"]["players"]],
+            self._dict_to_bag(table["game"]["bag"]),
+            Dictionary(table["game"]["dictionary"])
+        )
+
+        game.set_current_player(self._dict_to_player(table["game"]["current_player"]))
+
+        model.set_game(game)
+        return model
+
+    def _get_unique_filename(self, path : str):
+        """This method build a unique name for a file
+
+        :param path: The path of the file we want to make unique
+        :type path: str
+        :return: A unique name for a file
+        :rtype: str
+        """
+
+        assert isinstance(path, str)
+
+        filename, ext = os.path.splitext(path)
+
+        counter = 1
+        new_path = filename
+
+        while os.path.exists(new_path + ext):
+            new_path = f"{filename}({counter})"
+            counter += 1
+
+        return new_path + ext
     
     
     def _board_to_dict(self, board: Board) -> dict:
@@ -146,13 +205,13 @@ class SaveLoadManager:
         
         return player_dict
     
-    def _bag_to_dict(self, bag: BagOfLetters) -> dict:
+    def _bag_to_dict(self, bag: BagOfLetters) -> list[dict]:
         """This method converts a BagOfLetters to a dictionary.
         
         :param bag: The bag to convert
         :type bag: BagOfLetters
         :return: The converted bag
-        :rtype: dict
+        :rtype: list[dict]
         """
 
         assert isinstance(bag, BagOfLetters)
@@ -167,3 +226,90 @@ class SaveLoadManager:
             })
         
         return bag_dict
+
+
+    def _dict_to_board(self, table : dict) -> Board:
+        """This method converts a dictionary to a board.
+
+        :param table: The dictionary to convert
+        :type table: dict
+        :return: The converted dictionary
+        :rtype: Board
+        """
+        # table = table["game"]["board"]
+        assert isinstance(table, dict)
+
+        width = table["width"]
+        height = table["height"]
+
+        board = Board(width, height)
+
+        for x in range(width) :
+            for y in range(height) :
+                case = table["grid"][x][y]
+                if case["tile"]["letter"] is not None :
+                    letter = Letter(case["tile"]["letter"]["letter"], case["tile"]["letter"]["value"])
+                else:
+                    letter = None
+                tile = Tile(letter, case["tile"]["word_multiplier"], case["tile"]["letter_multiplier"])
+
+                board.set_tile(x, y, tile)
+
+        return board
+
+
+    def _dict_to_player(self, table : dict) -> Player:
+        """This method converts a dictionary to a Player.
+
+        :param table: The dictionary to convert
+        :type table: dict
+        :return: The converted dict
+        :rtype: Player
+        """
+
+        assert isinstance(table, dict)
+
+        rack = []
+        for letter in table["rack"]:
+            rack.append(
+                Letter(
+                    letter["letter"]["letter"],
+                    letter["letter"]["value"]
+                )
+            )
+
+        player = Player(
+            table["id"],
+            table["name"],
+            Rack(rack),
+            table["score"],
+            table["nb_skips"]
+        )
+
+        player.set_surrendered(bool(table["surrendered"]))
+
+        return player
+
+
+    def _dict_to_bag(self, table : list[dict]) -> BagOfLetters:
+        """This method converts a list of dictionary to a BagOfLetters.
+
+        :param table: The bag to convert
+        :type table: list[dict]
+        :return: The converted list
+        :rtype: BagOfLetters
+        """
+
+        assert isinstance(table, list)
+
+        bag = []
+
+        for letter in table:
+            bag.append(
+                Letter(
+                    letter["letter"]["letter"],
+                    letter["letter"]["value"]
+                )
+            )
+
+        return BagOfLetters(bag)

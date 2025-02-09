@@ -41,3 +41,8 @@ class Model:
 
     def __str__(self):
         return "Model(" + str(self.game) + ", " + str(self.game_mode) + ")"
+    
+    def __eq__(self, other):
+        if isinstance(other, Model):
+            return self.game == other.game and str(self.game_mode) == str(other.game_mode)
+        return False

@@ -44,6 +44,14 @@ class Dictionary:
         assert isinstance(word, str), "word must be a str"
         return word in self.dict
     
+    def get_path(self) -> str:
+        """This method returns the path of the dictionary.
+        
+        :return: The path of the dictionary
+        :rtype: str
+        """
+        return self.path
+    
     def __str__(self):
         return "Dictionary(" + str(self.dict) + ")"
     

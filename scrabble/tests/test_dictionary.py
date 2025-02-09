@@ -36,4 +36,6 @@ def test_dictionary():
     except Exception as e:
         assert True, f"Dictionary creation with fake path raised an exception: {e}"
     
-    
+    path = ""
+    dictionary = Dictionary("resources/dictionaries/test1.txt")
+    assert dictionary.get_path() == "resources/dictionaries/test1.txt"
