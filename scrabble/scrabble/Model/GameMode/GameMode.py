@@ -57,9 +57,6 @@ class GameMode(ABC):
             _id = i
             name = str(i) if start_game.get_player_names() == [] else start_game.get_player_names()[i]
             rack = Rack(bag.draw(7))
-            print("====================================")
-            print(rack)
-            print("====================================")
             score = 0
             players.append(Player(_id, name, rack, score))
 
