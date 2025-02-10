@@ -33,6 +33,7 @@ assert bag != "not a bag"
 assert empty_bag.is_empty() == True
 assert bag.is_empty() == False
 
+# Test drawing
 drawn_letters = bag.draw(1)
 assert len(drawn_letters) == 1
 assert drawn_letters[0] not in bag.get_letters()
@@ -52,6 +53,20 @@ try:
     bag.draw(10)
     assert False
 except ValueError:
+    assert True
+
+not_a_number = "not a number"
+try:
+    bag.draw(not_a_number)
+    assert False
+except AssertionError:
+    assert True
+
+negative_number = -1
+try:
+    bag.draw(negative_number)
+    assert False
+except AssertionError:
     assert True
 
 # Test adding a letter to the bag

@@ -37,9 +37,6 @@ class BagOfLetters:
         if n > len(self.letters):
             raise ValueError("The number of letters to draw is greater than the number of letters in the bag")
 
-        if self.is_empty():
-            return []
-
         draw_list = random.sample(self.letters, n)
         for letter in draw_list:
             self.letters.remove(letter)
