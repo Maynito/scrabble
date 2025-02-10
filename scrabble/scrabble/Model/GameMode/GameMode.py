@@ -165,7 +165,16 @@ class GameMode(ABC):
         """
         assert isinstance(game, Game), "game must be a Game object"
 
-        assert False, "Not implemented yet"
+        current_player = game.get_current_player()
+        players = game.get_players()
+        index = players.index(current_player)
+
+        # check if next player surrendered
+        while players[index].get_surrendered():
+            # todo : order of the list ?
+            index = (index + 1) % len(players)
+
+        return players[index]
 
     def is_game_over(self, game: Game) -> EndType:
         """This method checks if the game is over.
