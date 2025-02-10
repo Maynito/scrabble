@@ -26,7 +26,7 @@ class GameMode(ABC):
 
     def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
-        assert self.__class__ != GameMode, "You cannot create an instance of GameMode"
+        # assert self.__class__ != GameMode, "You cannot create an instance of GameMode"
         assert options is None or isinstance(options, dict), "options must be a dictionary"
         self.options = options
 
