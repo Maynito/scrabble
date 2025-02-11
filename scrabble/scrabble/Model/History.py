@@ -35,6 +35,8 @@ class History:
         :return: the last action
         :rtype: Action
         """
+        if len(self.historyStack) == 0:
+            return None
         return self.historyStack[-1]
     
     def save_WordPlacement_as_json(self, player : Player, word: str, x: int, y: int, direction: Direction, blank_positions: list[int]) -> dict:
@@ -72,15 +74,15 @@ class History:
                 }
     
     def __str__(self):
-        return "History(" + str(self.history) + ")"
+        return "History(" + str(self.historyStack) + ")"
     
     def __eq__(self, other):
         if isinstance(other, History):
-            if len(self.history) != len(other.history):
+            if len(self.historyStack) != len(other.historyStack):
                 return False
             
-            for i in range(len(self.history)):
-                if self.history[i] != other.history[i]:
+            for i in range(len(self.historyStack)):
+                if self.historyStack[i] != other.historyStack[i]:
                     return False
                 
             return True
