@@ -12,6 +12,7 @@ from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Dictionary import Dictionary
+from scrabble.Model.History import History
 
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.WordPlacement import WordPlacement
@@ -49,6 +50,8 @@ class GameMode(ABC):
 
         # Generate the bag of letters
         bag = BagOfLetters(letters)
+        
+        history = History()
 
 
         # Generate the players
