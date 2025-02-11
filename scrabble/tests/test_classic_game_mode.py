@@ -67,8 +67,57 @@ def test_init_game():
     #             ['X'] * 1 + ['Q'] * 1 + ['Z'] * 1
     #         )
     
+
+def test_end_game():
     
+    game_mode = ClassicGameMode()
+
+    # FINAL_PLAY
+
+    players = [Player(0, "player1", Rack([Letter(letter="a", value= 1 )]), 100), Player(1, "player2", Rack([Letter(letter="a", value= 10)]), 150)]
+    game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
+    game.set_current_player(players[0])
+    game_mode.end_game(game, EndType.FINAL_PLAY)
+
+    assert players[0].get_score() == 150 - players[0].get_rack().get_letters()[0].get_value()
+    assert players[1].get_score() == 100 - players[1].get_rack().get_letters()[0].get_value() + players[0].get_rack().get_letters()[0].get_value()
     
+    # BLOCKING
+
+    players = [Player(0, "player1", Rack([Letter(letter="a", value= 1 )]), 100), Player(1, "player2", Rack([Letter(letter="a", value= 10)]), 150)]
+    game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
+    game.set_current_player(players[0])
+    game_mode.end_game(game, EndType.BLOCKING)
+
+    assert players[1].get_score() == 100 - players[1].get_rack().get_letters()[0].get_value()
+    assert players[0].get_score() == 150 - players[0].get_rack().get_letters()[0].get_value()
+
+    # REFUSAL_TO_PLAY
+
+    players = [Player(0, "player1", Rack([Letter(letter="a", value= 1 )]), 100), Player(1, "player2", Rack([Letter(letter="a", value= 10)]), 150)]
+    game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
+    game.set_current_player(players[0])
+    game_mode.end_game(game, EndType.REFUSAL_TO_PLAY)
+
+    assert players[1].get_score() == 100 - players[1].get_rack().get_letters()[0].get_value()
+    assert players[0].get_score() == 150 - players[0].get_rack().get_letters()[0].get_value()
+
+    # NOT_ENDED
+
+    players = [Player(0, "player1", Rack([Letter(letter="a", value= 1 )]), 100), Player(1, "player2", Rack([Letter(letter="a", value= 10)]), 150)]
+    game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
+    game.set_current_player(players[0])
+    game_mode.end_game(game, EndType.NOT_ENDED)
+
+    assert players[0].get_score() == 100
+    assert players[1].get_score() == 150
+
+
+
+
+    # Test refusal to play end type
+
+
     
     
 def test_is_action_valid():

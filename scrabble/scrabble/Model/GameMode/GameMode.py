@@ -240,16 +240,18 @@ class GameMode(ABC):
                 if player != last_player:
                     for letter in player.get_rack().get_letters():
                         last_player.set_score(last_player.get_score() + letter.get_value())
+            players.sort(key=lambda player: player.get_score(), reverse=True)
 
         elif end_type == EndType.REFUSAL_TO_PLAY or end_type == EndType.BLOCKING:
             for player in players:
                 for letter in player.get_rack().get_letters():
                     player.set_score(player.get_score() - letter.get_value())
+            players.sort(key=lambda player: player.get_score(), reverse=True)
+            
 
         elif end_type == EndType.NOT_ENDED:
             pass
 
-        players.sort(key=lambda player: player.get_score(), reverse=True)
         return None
 
     def _is_word_placement_valid(self, action : WordPlacement, game : Game):
