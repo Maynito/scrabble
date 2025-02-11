@@ -41,10 +41,6 @@ def test_init_game():
         assert len(game.get_players()[i].get_rack().get_letters()) == 7
 
     assert game.get_dictionary() == Dictionary(lang="en")
-    
-    for i in range (game.get_board().get_height()):
-        for j in range (game.get_board().get_width()):
-            assert game.get_board().get_tile(i, j) == Tile()
 
 
     # todo: don't test private methods ! (add _ to the method name please)

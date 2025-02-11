@@ -68,7 +68,21 @@ class GameMode(ABC):
         board = Board(15,15)
         for i in range(15):
             for j in range(15):
-                board.set_tile(i,j, Tile())
+                # red tiles : triple the value of the word
+                if (i % 14 == 0 and j % 14 == 0) or (i % 7 == 0 and j % 7 == 0 and i != j):
+                    board.set_tile(i,j, Tile(letter= None,word_multiplier=3))
+                # pink tiles : double the value of the word
+                elif (i == j and ((i < 5) or (i > 9))) or (i == 14-j and ((i < 5) or (i > 9))):
+                    board.set_tile(i,j, Tile(letter= None, word_multiplier=2))
+                # light blue tiles : double the value of the letter
+                elif (i,j) in [(0,3),(0,11),(2,6),(2,8),(3,0),(3,7),(3,14),(6,2),(6,6),(6,8),(6,12),(7,3),(7,11),
+                             (8,2),(8,6),(8,8),(8,12),(11,0),(11,7),(11,14),(12,6),(12,8),(14,3),(14,11)]:
+                    board.set_tile(i,j, Tile(letter= None,letter_multiplier=2))
+                # blue tiles : triple the value of the letter
+                elif (i,j) in [(1,5),(1,9),(5,1),(5,5),(5,9),(5,13),(9,1),(9,5),(9,9),(9,13),(13,5),(13,9)]:
+                    board.set_tile(i,j, Tile(letter= None,letter_multiplier=3))
+                else:
+                    board.set_tile(i,j, Tile())
 
 
         # Generate the game
