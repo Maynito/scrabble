@@ -230,27 +230,19 @@ class GameMode(ABC):
 
         players = game.get_players()
 
-        if end_type == EndType.FINAL_PLAY:
-            for player in players: 
-                for letter in player.get_rack().get_letters():
-                    player.set_score(player.get_score() - letter.get_value())
-
-            last_player = game.get_current_player()
-            for player in players:
-                if player != last_player:
-                    for letter in player.get_rack().get_letters():
-                        last_player.set_score(last_player.get_score() + letter.get_value())
-            players.sort(key=lambda player: player.get_score(), reverse=True)
-
-        elif end_type == EndType.REFUSAL_TO_PLAY or end_type == EndType.BLOCKING:
+        if end_type != EndType.NOT_ENDED:
             for player in players:
                 for letter in player.get_rack().get_letters():
                     player.set_score(player.get_score() - letter.get_value())
-            players.sort(key=lambda player: player.get_score(), reverse=True)
             
+            if end_type == EndType.FINAL_PLAY:
+                last_player = game.get_current_player()
+                for player in players:
+                    if player != last_player:
+                        for letter in player.get_rack().get_letters():
+                            last_player.set_score(last_player.get_score() + letter.get_value())
 
-        elif end_type == EndType.NOT_ENDED:
-            pass
+            players.sort(key=lambda player: player.get_score(), reverse=True)
 
         return None
 

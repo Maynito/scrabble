@@ -113,12 +113,6 @@ def test_end_game():
     assert players[1].get_score() == 150
 
 
-
-
-    # Test refusal to play end type
-
-
-    
     
 def test_is_action_valid():
 
