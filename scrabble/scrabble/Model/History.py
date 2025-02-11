@@ -51,12 +51,13 @@ class History:
                 "blank_positions": blank_positions
                 }
     
-    def save_TradeLetters_as_json(self, player : Player, letters: list[str]) -> dict:
+    def save_TradeLetters_as_json(self, player : Player, IniLetters: list[str], NewLetters: list[str]) -> dict:
         """This method saves the TradeLetters as a json format
         """
         return {"player": player.get_id(),
                 "action_type" :  ActionType.TRADE_LETTERS,
-                "letters": letters
+                "initial_letters": IniLetters,
+                "new_letters": NewLetters
                 }
         
     def save_Pass_as_json(self, player : Player) -> dict:
