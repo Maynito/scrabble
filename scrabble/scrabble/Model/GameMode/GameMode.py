@@ -227,7 +227,30 @@ class GameMode(ABC):
         """
         assert isinstance(game, Game), "game must be a Game object"
         assert isinstance(end_type, EndType), "end_type must be an EndType object"
-        assert False, "Not implemented yet"
+
+        players = game.get_players()
+
+        if end_type == EndType.FINAL_PLAY:
+            for player in players: 
+                for letter in player.get_rack().get_letters():
+                    player.set_score(player.get_score() - letter.get_value())
+
+            last_player = game.get_current_player()
+            for player in players:
+                if player != last_player:
+                    for letter in player.get_rack().get_letters():
+                        last_player.set_score(last_player.get_score() + letter.get_value())
+
+        elif end_type == EndType.REFUSAL_TO_PLAY or end_type == EndType.BLOCKING:
+            for player in players:
+                for letter in player.get_rack().get_letters():
+                    player.set_score(player.get_score() - letter.get_value())
+
+        elif end_type == EndType.NOT_ENDED:
+            pass
+
+        players.sort(key=lambda player: player.get_score(), reverse=True)
+        return None
 
     def _is_word_placement_valid(self, action : WordPlacement, game : Game):
         """This method checks a word placement is valid.
