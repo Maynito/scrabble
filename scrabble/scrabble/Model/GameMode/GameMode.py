@@ -200,21 +200,26 @@ class GameMode(ABC):
         """
         assert isinstance(game, Game), "game must be a Game object"
 
-        # todo : get the players from the Game !
-        # if Player.get_rack().is_empty() and BagOfLetters.is_empty():
-        #     return EndType.FINAL_PLAY
-        # elif list[Player].length < 2: #
-        #     return EndType.FINAL_PLAY
-        # elif Player.get_nb_skips() >= 3 and BagOfLetters.length < 7:
-        #     for player in list[Player] :
-        #         if player.get_nb_skips() >= 3:
-        #             return EndType.BLOCKING
-        # elif Player.get_nb_skips() >= 3:
-        #     for player in list[Player] :
-        #         if player.get_nb_skips() >= 3:
-        #             return EndType.REFUSAL_TO_PLAY
-        # else:
-        #     return EndType.NOT_ENDED
+        # check if the player is the last one to play
+        if game.get_current_player().get_surrendered() == False: 
+            for p in game.get_players() and p != game.get_current_player():
+                if p.get_surrendered() == True:
+                    return EndType.FINAL_PLAY
+        # check if the player has no more letters and the bag is empty
+        elif game.get_current_player().get_rack().is_empty() and game.get_bag().is_empty():
+            return EndType.FINAL_PLAY
+        # check if all players have skip their turn once and the bag is not full enough to exchange letters
+        elif game.get_current_player().get_nb_skips() >= 1 and game.get_bag().length < 7:
+            for p in game.get_players():
+                if p.get_nb_skips() >= 1:
+                    return EndType.BLOCKING
+        # check if the current player and the other players have skip 3 times or more in a row 
+        elif game.get_current_player().get_nb_skips() >= 3:
+             for p in game.get_players() :
+                 if p.get_nb_skips() >= 3:
+                    return EndType.REFUSAL_TO_PLAY
+        else:
+            return EndType.NOT_ENDED
 
     def end_game(self, game: Game, end_type: EndType) -> None:
         """This method ends the game.

@@ -14,6 +14,8 @@ class Player:
     :type score: int
     :param nb_skips: The number of skip of the player
     :type nb_skips: int
+    :param surrendered: The surrendered status of the player
+    :type surrendered: bool
 
     """
 

@@ -313,3 +313,60 @@ def _testis_action_valid():
     actionPlacement = WordPlacement("onions", 14, 35, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == False
+
+def _test_is_game_over():
+        
+        game_mode = ClassicGameMode()
+        
+        players = [Player(0, "player1", Rack([]), 0), Player(1, "player2", Rack([]), 0), Player(2, "player3", Rack([]), 0)]
+        game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
+        
+        assert game_mode.is_game_over(game) == False
+
+        # Test surrender
+        players[0].set_surrendered(False)
+        players[1].set_surrendered(True)
+        players[2].set_surrendered(False)
+        assert game_mode.is_game_over(game) == False
+        
+        players[2].set_surrendered(True)
+        assert game_mode.is_game_over(game) == True
+
+        # Test rack and bag empty
+        players[0].get_rack().is_empty() == True and game.get_bag().is_empty() == True
+        assert game_mode.is_game_over(game) == True
+        
+        players[0].get_rack().add(Letter(letter="a", value= 1 ))
+        players[1].get_rack().add(Letter(letter="a", value= 1 ))
+        assert game_mode.is_game_over(game) == False
+
+        players[1].get_rack().remove(Letter(letter="a", value= 1 ))
+        assert game_mode.is_game_over(game) == True
+        
+        
+        # Test refusal to play
+        players[0].set_nb_skips(3)
+        players[1].set_nb_skips(3)
+        players[2].set_nb_skips(2)
+        assert game_mode.is_game_over(game) == False
+        
+        players[2].add_nb_skips(1)
+        assert game_mode.is_game_over(game) == True
+
+        # Test Blocking
+        players[0].set_nb_skips(2)
+        players[1].set_nb_skips(1)
+        players[2].set_nb_skips(0)
+        game.get_bag().is_empty() == True
+        assert game_mode.is_game_over(game) == False
+
+        players[2].set_nb_skips(1)
+        assert game_mode.is_game_over(game) == True
+        
+        
+        
+        
+        
+        
+        
+        
