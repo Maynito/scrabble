@@ -1,5 +1,5 @@
 from abc import ABC
-
+import os
 from copy import deepcopy
 
 from scrabble.Model.Action.ActionType import ActionType
@@ -66,7 +66,6 @@ class GameMode(ABC):
 
         # Generate the board
 
-        # todo : add the multipliers of the tiles
 
         board = Board(15,15)
         for i in range(15):
@@ -108,10 +107,14 @@ class GameMode(ABC):
 
         assert lang in ['en', 'fr'], "lang must be 'en' or 'fr'"
 
-        #todo : add the value of the letter
 
         letters = []
-        file_path = f"resources/bags/letters_{lang}.txt"
+        SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
+        SCRABBLE_PATH = os.path.dirname(os.path.dirname(SCRIPT_PATH))
+        RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
+        BAGS_PATH = os.path.join(RESOURCES_PATH, "bags")
+
+        file_path = os.path.join(BAGS_PATH, lang + ".txt")
 
         with open(file_path, 'r') as file:
             for line in file:

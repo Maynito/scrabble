@@ -18,19 +18,18 @@ class Dictionary:
         
         if path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
-            project_dir = os.path.dirname(os.path.dirname(script_dir))
+            project_dir = os.path.dirname(script_dir)
             path = os.path.join(project_dir, "resources/dictionaries", lang + ".txt")
             
         self.path = path
         self.dict = {}
         
-        try:
-            reader = open(self.path, "r")
-            for line in reader:
-                self.dict[line.strip()] = True
-            reader.close()
-        except FileNotFoundError:
-            raise FileNotFoundError(f"No such file or directory: '{self.path}'")
+
+        reader = open(self.path, "r")
+        for line in reader:
+            self.dict[line.strip()] = True
+        reader.close()
+
 
         
     def is_word_in(self, word : str) -> bool:

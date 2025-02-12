@@ -1,5 +1,6 @@
 import json
 import os
+import time
 
 from scrabble.Model.Model import Model
 
@@ -19,7 +20,7 @@ class SaveLoadManager:
     """This class represents the 
     """
     
-    def save(self, model: Model, path: str = None) -> None:
+    def save(self, model: Model, path: str = None) -> bool:
         """This method saves the model to a file.
         
         :param model: The model to save
@@ -32,28 +33,37 @@ class SaveLoadManager:
         assert isinstance(model, Model)
         assert isinstance(path, str | None)
 
+        SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
+        SCRABBLE_PATH = os.path.dirname(SCRIPT_PATH)
+        RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
+        SAVE_PATH = os.path.join(RESOURCES_PATH, "saves")
+
+        def _get_default_filename():
+            date_time = time.strftime("%Y%m%d-%H%M%S")
+            return f"ScrabbleSave_{date_time}.json"
+
+
         if path is None:
-            script_dir = os.path.dirname(os.path.abspath(__file__))
-            project_dir = os.path.dirname(os.path.dirname(script_dir))
-            path = os.path.join(project_dir,"resources/saves/ScrabblePythonSave.json")
+            path = os.path.join(SAVE_PATH, _get_default_filename())
         else :
             filename, ext = os.path.splitext(path)
             if os.path.isdir(path):
-                path = path + "ScrabblePythonSave.json"
+                path = os.path.join(path, _get_default_filename())
             elif not ext == ".json" :
-                path = filename + ".json"
+                path += ".json"
 
         if os.path.exists(path) :
             path = self._get_unique_filename(path)
 
-        file = open(path, "w")
-        if file is None:
-            assert False, "File not found"
+        try:
+            file = open(path, "w")
+        except:
+            return False
             
         table = {}
-        
+
         table["game_mode"] = str(model.get_game_mode())
-        
+
         game = model.get_game()
         
         table["game"] = {
@@ -63,32 +73,45 @@ class SaveLoadManager:
             "bag" : self._bag_to_dict(game.get_bag()),
             "dictionary" : game.get_dictionary().get_path()
         }
-        
-        json.dump(table, file)
+
+        try:
+            json.dump(table, file)
+        except:
+            return False
         
         file.close()
+
+        return True
         
-    def load(self, path: str) -> Model:
+    def load(self, path: str) -> Model | None:
         """This method loads a model from a file.
         
         :param path: The filename to load the model from
         :type path: str
         :return: The loaded model
-        :rtype: Model
+        :rtype: Model | None
         """
 
         assert isinstance(path, str | None)
 
-        file = open(path, 'r')
-        table = json.load(file)
-        if table is None:
-            assert False, "File not found"
+        try:
+            file = open(path, 'r')
+            table = json.load(file)
+            if table is None:
+                return None
+        except:
+            return None
 
-        gamemode = None
+        game_mode = None
         if table["game_mode"] == "ClassicGameMode":
-            gamemode = ClassicGameMode()
+            game_mode = ClassicGameMode()
 
-        model = Model(gamemode)
+
+        if game_mode is None :
+            return None
+
+
+        model = Model(game_mode)
 
         game = Game(
             self._dict_to_board(table["game"]["board"]),

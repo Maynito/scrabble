@@ -44,5 +44,5 @@ class Model:
     
     def __eq__(self, other):
         if isinstance(other, Model):
-            return self.game == other.game and str(self.game_mode) == str(other.game_mode)
+            return self.game == other.game and str(self.game_mode) == str(other.game_mode) #todo str maybe not the best
         return False
