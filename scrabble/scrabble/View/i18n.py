@@ -8,7 +8,7 @@ import gettext
 _ = None
 
 # List of supported languages
-LANGUAGES = ['en', 'fr']
+LANGUAGES = ['en', 'fr', 'es']
 
 def change_language(language: str = 'en'):
     """
@@ -27,7 +27,9 @@ def change_language(language: str = 'en'):
     global _
     os.environ['LANGUAGE'] = language
     gettext.textdomain('scrabble')
-    gettext.bindtextdomain('scrabble', 'scrabble/locales')
+    FILE_DIR = os.path.dirname(os.path.abspath(__file__))
+    LOCALES_DIR = os.path.join(os.path.dirname(FILE_DIR), 'locales')
+    gettext.bindtextdomain('scrabble', LOCALES_DIR)
     _ = gettext.gettext
 
 # Default setup for English

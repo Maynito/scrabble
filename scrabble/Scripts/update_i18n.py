@@ -8,6 +8,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # Path to the project directory
 PROJECT_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), 'scrabble')
 
+VIEW_DIR = os.path.join(PROJECT_DIR, 'View')
+
 # Path to the locales directory
 LOCALES_DIR = os.path.join(PROJECT_DIR, 'locales')
 
@@ -29,7 +31,7 @@ def run_command(command):
     return result.stdout.decode('utf-8')
 
 def extract_strings():
-    command = ['xgettext', '-o', POT_FILE] + [os.path.join(PROJECT_DIR, f) for f in os.listdir(PROJECT_DIR) if f.endswith('.py')]
+    command = ['xgettext', '-o', POT_FILE] + [os.path.join(VIEW_DIR, f) for f in os.listdir(VIEW_DIR) if f.endswith('.py')]
     run_command(command)
 
 def update_po_files():

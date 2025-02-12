@@ -14,6 +14,9 @@ from scrabble.Model.Action.Action import Action
 from scrabble.Model.Game import Game
 
 
+#for test
+_("test_en")
+
 
 
 class ConsoleView(View):
