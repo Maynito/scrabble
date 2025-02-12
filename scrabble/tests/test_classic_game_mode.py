@@ -317,51 +317,90 @@ def _testis_action_valid():
 def _test_is_game_over():
         
         game_mode = ClassicGameMode()
-        
-        players = [Player(0, "player1", Rack([]), 0), Player(1, "player2", Rack([]), 0), Player(2, "player3", Rack([]), 0)]
-        game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
-        
-        assert game_mode.is_game_over(game) == False
 
-        # Test surrender
-        players[0].set_surrendered(False)
+        start_game = StartGame()
+        start_game.nb_players = 3
+
+        game = game_mode.init_game(start_game)
+
+        
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
+
+        players = game.get_players()
+
+        #### Test surrender ####
         players[1].set_surrendered(True)
-        players[2].set_surrendered(False)
-        assert game_mode.is_game_over(game) == False
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
         
         players[2].set_surrendered(True)
-        assert game_mode.is_game_over(game) == True
+        assert game_mode.is_game_over(game) == EndType.FORFEIT
 
-        # Test rack and bag empty
-        players[0].get_rack().is_empty() == True and game.get_bag().is_empty() == True
-        assert game_mode.is_game_over(game) == True
-        
-        players[0].get_rack().add(Letter(letter="a", value= 1 ))
-        players[1].get_rack().add(Letter(letter="a", value= 1 ))
-        assert game_mode.is_game_over(game) == False
 
-        players[1].get_rack().remove(Letter(letter="a", value= 1 ))
-        assert game_mode.is_game_over(game) == True
-        
-        
-        # Test refusal to play
+        #### test final play ####
+
+        game = Game(
+            Board(1,1),
+            [Player(0, "player1", Rack([Letter(letter="a", value= 1 )])), Player(1, "player2", Rack([]))],
+            BagOfLetters([Letter(letter="a", value= 1 )]),
+            Dictionary(lang="en")
+        )
+
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
+
+        game.get_bag().draw(1)
+        letter = Letter(letter="a", value= 1 )
+        game.get_players()[1].get_rack().add(letter)
+
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
+
+        game.get_players()[1].get_rack().remove(letter)
+
+        assert game_mode.is_game_over(game) == EndType.FINAL_PLAY
+
+
+        #### test refusal to play ####
+
+        bag = BagOfLetters([])
+
+        for i in range(7):
+            bag.add(Letter(letter="a", value= 1 ))
+
+        game = Game(
+            Board(1,1),
+            [Player(0, "player1", Rack([Letter(letter="a", value= 1 )])), Player(1, "player2", Rack([])), Player(2, "player3", Rack([]))],
+            bag,
+            Dictionary(lang="en")
+        )
+
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
+
+        players = game.get_players()
+
+        for player in players:
+            player.set_nb_skips(2)
+
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
+
         players[0].set_nb_skips(3)
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
         players[1].set_nb_skips(3)
-        players[2].set_nb_skips(2)
-        assert game_mode.is_game_over(game) == False
-        
-        players[2].add_nb_skips(1)
-        assert game_mode.is_game_over(game) == True
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
+        players[2].set_nb_skips(3)
+        assert game_mode.is_game_over(game) == EndType.REFUSAL_TO_PLAY
 
-        # Test Blocking
-        players[0].set_nb_skips(2)
-        players[1].set_nb_skips(1)
-        players[2].set_nb_skips(0)
-        game.get_bag().is_empty() == True
-        assert game_mode.is_game_over(game) == False
+        #### test blocking ####
+        game.get_bag().draw(1) # 6 letters left
 
-        players[2].set_nb_skips(1)
-        assert game_mode.is_game_over(game) == True
+        assert game_mode.is_game_over(game) == EndType.BLOCKING
+        players[0].set_nb_skips(0)
+        assert game_mode.is_game_over(game) == EndType.NOT_ENDED
+        players[0].add_nb_skips()
+        assert game_mode.is_game_over(game) == EndType.BLOCKING
+        for player in players:
+            player.set_nb_skips(1)
+        assert game_mode.is_game_over(game) == EndType.BLOCKING
+
+
         
         
         

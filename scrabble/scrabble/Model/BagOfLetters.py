@@ -69,6 +69,14 @@ class BagOfLetters:
             result += str(letter) + ", "
         return result[:-2] + "])"
 
+    def __len__(self):
+        """This method returns the number of letters in the bag."""
+        return len(self.letters)
+
+    def __iter__(self):
+        """This method returns an iterator over the letters in the bag."""
+        return iter(self.letters)
+
     def __eq__(self, other):
         if isinstance(other, BagOfLetters):
             if len(self.get_letters()) != len(other.get_letters()):

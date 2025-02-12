@@ -203,26 +203,46 @@ class GameMode(ABC):
         """
         assert isinstance(game, Game), "game must be a Game object"
 
-        # check if the player is the last one to play
-        if game.get_current_player().get_surrendered() == False: 
-            for p in game.get_players() and p != game.get_current_player():
-                if p.get_surrendered() == True:
-                    return EndType.FINAL_PLAY
-        # check if the player has no more letters and the bag is empty
-        elif game.get_current_player().get_rack().is_empty() and game.get_bag().is_empty():
+
+        #CHECK END BY FORFEIT
+        if len(game.get_players()) > 1:
+            nb_surrendered = 0
+            for player in game.get_players():
+                if player.get_surrendered():
+                    nb_surrendered += 1
+            if nb_surrendered == len(game.get_players()) - 1:
+                return EndType.FORFEIT
+
+        #CHECK END BY FINAL PLAY
+        if game.get_current_player().get_rack().is_empty() and game.get_bag().is_empty():
             return EndType.FINAL_PLAY
-        # check if all players have skip their turn once and the bag is not full enough to exchange letters
-        elif game.get_current_player().get_nb_skips() >= 1 and game.get_bag().length < 7:
-            for p in game.get_players():
-                if p.get_nb_skips() >= 1:
-                    return EndType.BLOCKING
-        # check if the current player and the other players have skip 3 times or more in a row 
-        elif game.get_current_player().get_nb_skips() >= 3:
-             for p in game.get_players() :
-                 if p.get_nb_skips() >= 3:
-                    return EndType.REFUSAL_TO_PLAY
-        else:
-            return EndType.NOT_ENDED
+
+        #CHECK END BY BLOCKING
+        if len(game.get_bag()) < 7:
+            ret = True
+            for player in game.get_players():
+                if player.get_nb_skips() < 1:
+                    ret = False
+                    break
+            if ret:
+                return EndType.BLOCKING
+
+        #CHECK END BY REFUSAL TO PLAY
+        if len(game.get_bag()) >= 7:
+            ret = True
+            for player in game.get_players():
+                if player.get_nb_skips() < 3:
+                    ret = False
+                    break
+            if ret:
+                return EndType.REFUSAL_TO_PLAY
+
+        return EndType.NOT_ENDED
+
+
+
+
+
 
     def end_game(self, game: Game, end_type: EndType) -> None:
         """This method ends the game.
