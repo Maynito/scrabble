@@ -29,13 +29,21 @@ class History:
         """
         self.historyStack.pop()
         
+    def isEmpty(self) -> bool:
+        """This method checks if the history is empty.
+        
+        :return: True if the history is empty, False otherwise
+        :rtype: bool
+        """
+        return len(self.historyStack) == 0
+        
     def get_last_action(self) -> Action:
         """This method returns the last action from the history.
         
         :return: the last action
         :rtype: Action
         """
-        if len(self.historyStack) == 0:
+        if self.isEmpty():
             return None
         return self.historyStack[-1]
     

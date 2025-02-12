@@ -14,22 +14,33 @@ def test_dictionary():
 
     SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
     SCRABBLE_PATH = os.path.dirname(SCRIPT_PATH)
-    SCRRABLE2_PATH = os.path.join(SCRABBLE_PATH, "scrabble")
-    RESOURCES_PATH = os.path.join(SCRRABLE2_PATH, "resources")
+    TEST_PATH = os.path.join(SCRABBLE_PATH, "tests")
+    RESOURCES_PATH = os.path.join(TEST_PATH, "resources")
     DICT_PATH = os.path.join(RESOURCES_PATH, "dictionaries")
+    
+    with pytest.raises(Exception):
+        dictionary_path_not_str = Dictionary(path=1)
+        
+    with pytest.raises(Exception):
+        dictionary_lang_not_str = Dictionary(lang=1)
 
     dictionary_test1 = Dictionary(os.path.join(DICT_PATH, "test1.txt"))
     dictionary_test2 = Dictionary(os.path.join(DICT_PATH, "test2.txt"))
     assert dictionary_test1 != dictionary_test2 
+    assert dictionary_test1.is_word_in("dummy") == dictionary_test2.is_word_in("dummy")
     
-    assert dictionary.is_word_in("dummy") == True 
-    assert dictionary.is_word_in("dummy2") == False
+    assert dictionary_test1.is_word_in("dummy") == True
+    assert dictionary_test1.is_word_in("sausage") == True
+    assert dictionary_test1.is_word_in("gamble") == True
+    assert dictionary_test1.is_word_in("franck") == True
+    
+    assert dictionary_test1.is_word_in("gumble") == False
     
     with pytest.raises(Exception):
-        dictionary_hin = Dictionary(lang = "hin")
-
+        dictionary_hin = Dictionary(lang="hin")
+        
     with pytest.raises(Exception):
-        dictionary_fake = Dictionary("brazil/ger.txt")
+        dictionary_fake = Dictionary(path="brazil/ger.txt")
     
-
     assert dictionary_test1.get_path() == os.path.join(DICT_PATH, "test1.txt")
+    assert dictionary_test2.get_path() != os.path.join(DICT_PATH, "test1.txt")
