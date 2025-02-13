@@ -5,6 +5,10 @@ default:
 stages:
      - test
 
+cache:
+  paths:
+    - scrabble/.venv
+
 
 test-job1:
   stage: test
