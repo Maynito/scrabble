@@ -217,7 +217,7 @@ class GameMode(ABC):
                 return EndType.FORFEIT
 
         #CHECK END BY FINAL PLAY
-        if game.get_current_player().get_rack().is_empty() and game.get_bag().is_empty():
+        if any(player.get_rack().is_empty() for player in game.get_players()) and len(game.get_bag()) == 0:
             return EndType.FINAL_PLAY
 
         #CHECK END BY BLOCKING

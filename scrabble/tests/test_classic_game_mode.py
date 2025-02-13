@@ -315,12 +315,11 @@ def _testis_action_valid():
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert gamemode.is_action_valid(action, game) == False
 
-def _test_is_game_over():
+def test_is_game_over():
         
         game_mode = ClassicGameMode()
 
-        start_game = StartGame()
-        start_game.nb_players = 3
+        start_game = StartGame(nb_players=3)
 
         game = game_mode.init_game(start_game)
 
