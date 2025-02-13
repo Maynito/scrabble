@@ -1,0 +1,13 @@
+{
+"game_language": "en",
+"game_path": null,
+"game_mode": "classic",
+"dictionary_path": null,
+"nb_player": 2,
+"player_names": [],
+"blitz_error": false,
+"blitz_time": 1800,
+"player_ai": [],
+"ai_modes": [],
+"ai_options": []
+}

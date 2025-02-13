@@ -7,11 +7,11 @@ from scrabble.View.ConsoleView import ConsoleView
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.services.GlobalSettings import GlobalSettings
 from scrabble.services.Logger import Logger
-from scrabble.services.options_parser import parse_and_get_sl_sg
+from scrabble.services.options_parser import parse_and_get_gs_sg
 
 def main():
 
-    global_settings, start_game = parse_and_get_sl_sg()
+    global_settings, start_game = parse_and_get_gs_sg()
 
     logger = Logger(global_settings)
     communication = Communication(logger)
@@ -25,6 +25,9 @@ def main():
     if start_game:
         view = ConsoleView(communication, logger)
         communication.send_request(Request(RequestType.START_GAME, start_game))
+    else:
+        print("GUI not implemented yet.")
+        exit(1)
 
 
     view.run()

@@ -11,24 +11,27 @@ from scrabble.Communication.Request.StartGame import StartGame
 import scrabble.View.i18n as i18n
 
 
-def get_default() -> dict[str, any]:
+def get_default(path: str = None) -> dict[str, any]:
     """This function returns the default options for the game, from the file .default_config .
+
+    :param path: The path to the default configuration file (default: .default_config on main root)
+    :type path: str
 
     :return: The default options for the game
     :rtype: dict[str, any]
     """
-
-    # Get the directory of the current script
-    SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-    # Path to the default configuration file
-    DEFAULT_CONFIG_FILE = os.path.join(os.path.dirname(SCRIPT_DIR), '.default_config')
+    if path is None :
+        SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+        SCRABBLE_DIR = os.path.dirname(SCRIPT_DIR)
+        DEFAULT_CONFIG_FILE = os.path.join(SCRABBLE_DIR, '.default_config')
+        path = DEFAULT_CONFIG_FILE
 
     default_config = {}
     try:
-        with open(DEFAULT_CONFIG_FILE, 'r') as file:
+        with open(path, 'r') as file:
             default_config = json.load(file)
     except FileNotFoundError:
-        print("Error: Default configuration file not found.", file=sys.stderr)
+        print("Error: Default configuration file not found.", path, file=sys.stderr)
         sys.exit(1)
     except json.JSONDecodeError:
         print("Error: Invalid default configuration file.", file=sys.stderr)
@@ -67,7 +70,7 @@ def get_default() -> dict[str, any]:
     return default_config
 
 
-def parse_and_get_sl_sg() -> (GlobalSettings, StartGame):
+def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     """This function parses the command line options and returns the global settings and the game settings.
 
     :return: The global settings and the game settings
