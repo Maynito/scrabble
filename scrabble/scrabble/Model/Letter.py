@@ -1,36 +1,60 @@
-
 class Letter:
-
     """This class represents a letter in the game. It has a letter and a value.
 
-    :param letter: The letter of the tile
+    :param letter: The letter (default: "")
     :type letter: str
-    :param value: The value of the tile
+    :param value: The value of the letter (default: 0)
     :type value: int
+    :param blank: Whether the letter is a blank letter (default: False)
+    :type blank: bool
     """
 
-    def __init__(self, letter : str, value : int):
+    def __init__(self, letter: str = "", value: int = 0, blank: bool = False):
         """Constructor method"""
         assert isinstance(letter, str), "letter must be a str"
+        assert letter == "" or len(letter) == 1, "letter must be a single character"
         assert isinstance(value, int), "value must be an int"
         self._letter = letter
         self._value = value
+        self._blank = blank
 
     def get_letter(self) -> str:
-        """This method returns the letter of the tile.
+        """This method returns the letter.
 
-        :return: The letter of the tile
+        :return: The letter
         :rtype: str
         """
         return self._letter
 
     def get_value(self) -> int:
-        """This method returns the value of the tile.
+        """This method returns the value of the letter.
 
-        :return: The value of the tile
+        :return: The value of the letter
         :rtype: int
         """
         return self._value
+
+    def is_blank(self) -> bool:
+        """This method returns whether the letter is a blank letter.
+
+        :return: True if the letter is a blank letter, False otherwise
+        :rtype: bool
+        """
+        return self._blank
+
+    def set_blank_letter(self, letter: str):
+        """This method sets the letter to a blank letter.
+        Only if the letter is a blank letter and the letter is not already set.
+
+        :param letter: The letter to set
+        :type letter: str
+        """
+        assert isinstance(letter, str), "letter must be a str"
+        assert len(letter) == 1, "letter must be a single character"
+        assert self._blank, "Letter must be a blank letter"
+        assert self._letter == "", "Letter must not be set already"
+
+        self._letter = letter
 
     def __str__(self):
         return "Letter(" + str(self._letter) + ", " + str(self._value) + ")"

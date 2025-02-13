@@ -121,6 +121,8 @@ class GameMode(ABC):
             for line in file:
                 value, letter, nb = line.split()
                 for i in range(int(nb)):
+                    if str(letter) == "Joker":
+                        letter =""
                     _letter = Letter(str(letter), int(value))
                     letters.append(_letter)
 
@@ -300,9 +302,17 @@ class GameMode(ABC):
         assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        #todo : implement the word placement
-
         # Get the player
+        player = game.get_current_player()
+        # Get the word
+        word = action.get_word()
+        # Get the coord of the word
+        x = action.get_x()
+        y = action.get_y()
+        # Get the direction of the word
+        direction = action.get_direction()
+        # Get the blank positions
+        blank_positions = action.get_blank_positions()
 
         return None
 
