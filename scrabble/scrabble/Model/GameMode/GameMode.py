@@ -146,7 +146,7 @@ class GameMode(ABC):
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
             return self._is_word_placement_valid(action.get_action_data(), game)
         if action.get_action_type() == ActionType.TRADE_LETTERS:
-            assert False, "Not implemented yet"
+            return len(game.get_bag()) >= 7
         if action.get_action_type() == ActionType.PASS:
             return True
         if action.get_action_type() == ActionType.SURRENDER:
