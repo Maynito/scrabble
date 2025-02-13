@@ -46,7 +46,7 @@ class GameMode(ABC):
         lang = start_game.get_game_language()
 
         # Generate all the letters for the bag
-        letters = self.get_letters_to_draw(lang)
+        letters = self._get_letters_to_draw(lang)
 
         # Generate the bag of letters
         bag = BagOfLetters(letters)
@@ -96,7 +96,7 @@ class GameMode(ABC):
 
 
 
-    def get_letters_to_draw(self, lang: str) -> list[Letter]:
+    def _get_letters_to_draw(self, lang: str) -> list[Letter]:
         """This method returns the letters to draw.
 
         :param lang: The language

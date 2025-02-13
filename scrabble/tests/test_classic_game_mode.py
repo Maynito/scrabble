@@ -32,7 +32,8 @@ def test_init_game():
 
     game = game_mode.init_game(start_game)
 
-    assert len(game.get_bag().get_letters()) == len(game_mode.get_letters_to_draw("en")) - len(game.get_players()) * 7
+    #todo: don't test private methods !
+    assert len(game.get_bag().get_letters()) == len(game_mode._get_letters_to_draw("en")) - len(game.get_players()) * 7
     
     for i in range(len(game.get_players())):
         assert game.get_players()[i].get_name() == str(i) if start_game.get_player_names() == [] else start_game.get_player_names()[i]
@@ -43,7 +44,7 @@ def test_init_game():
     assert game.get_dictionary() == Dictionary(lang="en")
 
 
-    # todo: don't test private methods ! (add _ to the method name please)
+    # todo: don't test private methods !
     # """Test get_letters_to_draw."""
     #
     # assert game_mode.get_letters_to_draw(lang="en") == (
