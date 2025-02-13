@@ -14,7 +14,7 @@ class BagOfLetters:
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
         assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
-        self.letters = letters
+        self._letters = letters
 
     def is_empty(self) -> bool:
         """This method checks if the bag is empty.
@@ -22,7 +22,7 @@ class BagOfLetters:
         :return: True if the bag is empty, False otherwise
         :rtype: bool
         """
-        return len(self.letters) == 0
+        return len(self._letters) == 0
 
     def draw(self, n: int = 1) -> list[Letter]:
         """This method draws n random letters from the bag.
@@ -34,12 +34,12 @@ class BagOfLetters:
         """
         assert isinstance(n, int) and n > 0, "n must be a positive integer"
 
-        if n > len(self.letters):
+        if n > len(self._letters):
             raise ValueError("The number of letters to draw is greater than the number of letters in the bag")
 
-        draw_list = random.sample(self.letters, n)
+        draw_list = random.sample(self._letters, n)
         for letter in draw_list:
-            self.letters.remove(letter)
+            self._letters.remove(letter)
 
         return draw_list
 
@@ -51,7 +51,7 @@ class BagOfLetters:
         :return: None
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
-        self.letters.append(letter)
+        self._letters.append(letter)
 
     def get_letters(self) -> list[Letter]:
         """This method returns the list of letters in the bag.
@@ -59,23 +59,23 @@ class BagOfLetters:
         :return: The list of letters in the bag
         :rtype: list[Letter]
         """
-        return self.letters
+        return self._letters
 
     def __str__(self):
-        if len(self.letters) == 0:
+        if len(self._letters) == 0:
             return "BagOfLetters([])"
         result = "BagOfLetters(["
-        for letter in self.letters:
+        for letter in self._letters:
             result += str(letter) + ", "
         return result[:-2] + "])"
 
     def __len__(self):
         """This method returns the number of letters in the bag."""
-        return len(self.letters)
+        return len(self._letters)
 
     def __iter__(self):
         """This method returns an iterator over the letters in the bag."""
-        return iter(self.letters)
+        return iter(self._letters)
 
     def __eq__(self, other):
         if isinstance(other, BagOfLetters):

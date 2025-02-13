@@ -9,7 +9,7 @@ class Save:
 
     def __init__(self, path: str):
         assert isinstance(path, str), "path must be a str"
-        self.path = path
+        self._path = path
 
 
     def get_path(self) -> str:
@@ -18,7 +18,7 @@ class Save:
         :return: The path where to save the game
         :rtype: str
         """
-        return self.path
+        return self._path
 
     def __str__(self):
-        return "Save(" + str(self.path) + ")"
+        return "Save(" + str(self._path) + ")"

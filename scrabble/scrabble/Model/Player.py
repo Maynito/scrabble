@@ -24,12 +24,12 @@ class Player:
         assert isinstance(rack, Rack), "rack must be a Rack object"
         assert isinstance(score, int), "score must be an int"
         assert isinstance(nb_skips, int), "nb_skips must be an int"
-        self.id = id
-        self.name = name
-        self.rack = rack
-        self.score = score
-        self.nb_skips = nb_skips
-        self.surrendered = False
+        self._id = id
+        self._name = name
+        self._rack = rack
+        self._score = score
+        self._nb_skips = nb_skips
+        self._surrendered = False
 
     def get_id(self) -> int:
         """This method returns the id of the player.
@@ -37,7 +37,7 @@ class Player:
         :return: The id of the player
         :rtype: int
         """
-        return self.id
+        return self._id
 
     def get_name(self) -> str:
         """This method returns the name of the player.
@@ -45,7 +45,7 @@ class Player:
         :return: The name of the player
         :rtype: str
         """
-        return self.name
+        return self._name
 
     def get_rack(self) -> Rack:
         """This method returns the rack of the player.
@@ -53,7 +53,7 @@ class Player:
         :return: The rack of the player
         :rtype: Rack
         """
-        return self.rack
+        return self._rack
 
     def get_score(self) -> int:
         """This method returns the score of the player.
@@ -61,7 +61,7 @@ class Player:
         :return: The score of the player
         :rtype: int
         """
-        return self.score
+        return self._score
 
     def get_surrendered(self) -> bool:
         """This method returns the surrendered status of the player.
@@ -69,7 +69,7 @@ class Player:
         :return: The surrendered status of the player
         :rtype: bool
         """
-        return self.surrendered
+        return self._surrendered
     
     def get_nb_skips(self) -> int:
         """This method returns the number of consecutive skips of the player.
@@ -77,7 +77,7 @@ class Player:
         :return: The number of consecutive skips of the player
         :rtype: int
         """
-        return self.nb_skips
+        return self._nb_skips
     
     def set_nb_skips(self, nb_skips: int) -> None:
         """This method sets the number of consecutive skips of the player.
@@ -87,14 +87,14 @@ class Player:
         :return: None
         """
         assert isinstance(nb_skips, int), "nb_skips must be an int"
-        self.nb_skips = nb_skips
+        self._nb_skips = nb_skips
 
     def add_nb_skips(self) -> None:
         """This method increments the number of consecutive skips of the player by one.
 
         :return: None
         """
-        self.nb_skips += 1
+        self._nb_skips += 1
 
     def set_surrendered(self, surrendered: bool) -> None:
         """This method sets the surrendered status of the player.
@@ -104,7 +104,7 @@ class Player:
         :return: None
         """
         assert isinstance(surrendered, bool), "surrendered must be a bool"
-        self.surrendered = surrendered
+        self._surrendered = surrendered
 
     def set_name(self, name: str) -> None:
         """This method sets the name of the player.
@@ -114,7 +114,7 @@ class Player:
         :return: None
         """
         assert isinstance(name, str), "name must be a str"
-        self.name = name
+        self._name = name
 
     def set_score(self, score: int) -> None:
         """This method sets the score of the player.
@@ -124,7 +124,7 @@ class Player:
         :return: None
         """
         assert isinstance(score, int), "score must be an int"
-        self.score = score
+        self._score = score
 
     def add_score(self, score: int) -> None:
         """This method adds the given score to the player's score.
@@ -134,13 +134,13 @@ class Player:
         :return: None
         """
         assert isinstance(score, int), "score must be an int"
-        self.score += score
+        self._score += score
 
     def __str__(self):
-        return "Player(" + str(self.id) + ", " + str(self.name) + ", " + str(self.rack) + ", " + str(self.score) + ", " + str(self.surrendered) + ")"
+        return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(self._score) + ", " + str(self._surrendered) + ")"
 
     def __eq__(self, other):
-        return self.id == other.id and self.name == other.name and self.rack == other.rack and self.score == other.score and self.surrendered == other.surrendered
+        return self._id == other.get_id() and self._name == other.get_name() and self._rack == other.get_rack() and self._score == other.get_score() and self._surrendered == other.get_surrendered()
 
     def __ne__(self, other):
         return not self.__eq__(other)

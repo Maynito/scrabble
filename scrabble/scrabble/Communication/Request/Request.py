@@ -24,8 +24,8 @@ class Request:
                 or isinstance(request, ChangeName) or isinstance(request, Game)), (
             "request must be Action | StartGame | Save | Load | ChangeName | Game | None")
 
-        self.request_type = request_type
-        self.request = request
+        self._request_type = request_type
+        self._request = request
 
     def get_type(self) -> RequestType:
         """This method returns the type of the request.
@@ -33,7 +33,7 @@ class Request:
         :return: The type of the request
         :rtype: RequestType
         """
-        return self.request_type
+        return self._request_type
 
     def get_request(self) -> Action | StartGame | Save | Load | ChangeName | Game | None:
         """This method returns the data of the request.
@@ -41,7 +41,7 @@ class Request:
         :return: The data of the request
         :rtype: Action | StartGame | Save | Load | ChangeName | Game | None
         """
-        return self.request
+        return self._request
 
     def __str__(self):
-        return "Request(" + str(self.request_type.name) + ", " + str(self.request) + ")"
+        return "Request(" + str(self._request_type.name) + ", " + str(self._request) + ")"

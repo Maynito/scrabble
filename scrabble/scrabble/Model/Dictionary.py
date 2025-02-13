@@ -21,13 +21,13 @@ class Dictionary:
             project_dir = os.path.dirname(script_dir)
             path = os.path.join(project_dir, "resources/dictionaries", lang + ".txt")
             
-        self.path = path
-        self.dict = {}
+        self._path = path
+        self._dict = {}
         
 
-        reader = open(self.path, "r")
+        reader = open(self._path, "r")
         for line in reader:
-            self.dict[line.strip()] = True
+            self._dict[line.strip()] = True
         reader.close()
 
 
@@ -41,7 +41,7 @@ class Dictionary:
         :rtype: bool
         """
         assert isinstance(word, str), "word must be a str"
-        return word in self.dict
+        return word in self._dict
     
     def get_path(self) -> str:
         """This method returns the path of the dictionary.
@@ -49,18 +49,26 @@ class Dictionary:
         :return: The path of the dictionary
         :rtype: str
         """
-        return self.path
+        return self._path
+
+    def get_dict(self):
+        """This method return the dictionary of the class
+
+        :return: The dictionary
+        :rtype: dict
+        """
+        return self._dict
     
     def __str__(self):
-        return "Dictionary(" + str(self.dict) + ")"
+        return "Dictionary(" + str(self._dict) + ")"
     
     def __eq__(self, other):
         if isinstance(other, Dictionary):
-            if len(self.dict) != len(other.dict):
+            if len(self._dict) != len(other.get_dict()):
                 return False
             
-            for word in self.dict:
-                if not word in other.dict:
+            for word in self._dict:
+                if not word in other.get_dict():
                     return False
                 
             return True

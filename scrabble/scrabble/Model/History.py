@@ -10,7 +10,16 @@ class History:
     def __init__(self):
         """Constructor method"""
         
-        self.historyStack = []
+        self._historyStack = []
+
+
+    def get_history(self):
+        """This method return the history of the game
+
+        :return: The history
+        :rtype: list
+        """
+        return self._historyStack
         
     def stack_action(self, action : Action) -> None:
         """This method adds an action to the history.
@@ -19,7 +28,7 @@ class History:
         :type action: Action
         :return: None
         """
-        self.historyStack.append(action)
+        self._historyStack.append(action)
         
     def unstack_action(self) -> None:
         """This method removes the last action from the history.
@@ -27,7 +36,7 @@ class History:
         :return: the last action
         :rtype: Action
         """
-        self.historyStack.pop()
+        self._historyStack.pop()
         
     def isEmpty(self) -> bool:
         """This method checks if the history is empty.
@@ -35,7 +44,7 @@ class History:
         :return: True if the history is empty, False otherwise
         :rtype: bool
         """
-        return len(self.historyStack) == 0
+        return len(self._historyStack) == 0
         
     def get_last_action(self) -> Action:
         """This method returns the last action from the history.
@@ -45,7 +54,7 @@ class History:
         """
         if self.isEmpty():
             return None
-        return self.historyStack[-1]
+        return self._historyStack[-1]
     
     def save_WordPlacement_as_json(self, player : Player, word: str, x: int, y: int, direction: Direction, blank_positions: list[int]) -> dict:
         """This method saves the WordPlacement as a json format
@@ -83,15 +92,15 @@ class History:
                 }
     
     def __str__(self):
-        return "History(" + str(self.historyStack) + ")"
+        return "History(" + str(self._historyStack) + ")"
     
     def __eq__(self, other):
         if isinstance(other, History):
-            if len(self.historyStack) != len(other.historyStack):
+            if len(self._historyStack) != len(other.get_history()):
                 return False
             
-            for i in range(len(self.historyStack)):
-                if self.historyStack[i] != other.historyStack[i]:
+            for i in range(len(self._historyStack)):
+                if self._historyStack[i] != other.get_history()[i]:
                     return False
                 
             return True

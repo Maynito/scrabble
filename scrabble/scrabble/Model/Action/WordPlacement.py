@@ -27,11 +27,11 @@ class WordPlacement:
         assert isinstance(direction, Direction), "direction must be a Direction"
         assert isinstance(blank_positions, list) and all(isinstance(x, int) for x in blank_positions), "blank_positions must be a list of int"
 
-        self.word = word
-        self.x = x
-        self.y = y
-        self.direction = direction
-        self.blank_positions = blank_positions
+        self._word = word
+        self._x = x
+        self._y = y
+        self._direction = direction
+        self._blank_positions = blank_positions
 
 
     def get_word(self) -> str:
@@ -40,7 +40,7 @@ class WordPlacement:
         :return: The word to place
         :rtype: str
         """
-        return self.word
+        return self._word
 
     def get_size(self) -> int:
         """This method returns the size of the word to place.
@@ -48,7 +48,7 @@ class WordPlacement:
         :return: The size of the word to place
         :rtype: int
         """
-        return len(self.word)
+        return len(self._word)
 
 
     def get_x(self) -> int:
@@ -57,7 +57,7 @@ class WordPlacement:
         :return: The x position of the start of the word
         :rtype: int
         """
-        return self.x
+        return self._x
 
     def get_y(self) -> int:
         """This method returns the y position of the start of the word.
@@ -65,7 +65,7 @@ class WordPlacement:
         :return: The y position of the start of the word
         :rtype: int
         """
-        return self.y
+        return self._y
 
     def get_direction(self) -> Direction:
         """This method returns the direction of the word.
@@ -73,7 +73,7 @@ class WordPlacement:
         :return: The direction of the word
         :rtype: Direction
         """
-        return self.direction
+        return self._direction
 
     def get_blank_positions(self) -> list[int]:
         """This method returns the positions of the blank letters in the word.
@@ -81,10 +81,10 @@ class WordPlacement:
         :return: The positions of the blank letters in the word
         :rtype: list[int]
         """
-        return self.blank_positions
+        return self._blank_positions
 
     def __str__(self):
-        return "WordPlacement(" + str(self.word) + ", " + str(self.x) + ", " + str(self.y) + ", " + str(self.direction) + ", " + str(self.blank_positions) + ")"
+        return "WordPlacement(" + str(self._word) + ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ", " + str(self._blank_positions) + ")"
 
 
 

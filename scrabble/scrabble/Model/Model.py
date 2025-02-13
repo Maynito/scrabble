@@ -11,8 +11,8 @@ class Model:
     def __init__(self, game_mode: GameMode):
         """Constructor method"""
         assert isinstance(game_mode, GameMode), "game_mode must be a GameMode object"
-        self.game_mode = game_mode
-        self.game = None
+        self._game_mode = game_mode
+        self._game = None
 
     def get_game(self) -> Game:
         """This method returns the game.
@@ -20,7 +20,7 @@ class Model:
         :return: The game
         :rtype: Game
         """
-        return self.game
+        return self._game
 
     def set_game(self, game: Game) -> None:
         """This method sets the game.
@@ -29,7 +29,7 @@ class Model:
         :type game: Game
         """
         assert isinstance(game, Game), "game must be a Game object"
-        self.game = game
+        self._game = game
 
     def get_game_mode(self) -> GameMode:
         """This method returns the game mode.
@@ -37,12 +37,12 @@ class Model:
         :return: The game mode
         :rtype: GameMode
         """
-        return self.game_mode
+        return self._game_mode
 
     def __str__(self):
-        return "Model(" + str(self.game) + ", " + str(self.game_mode) + ")"
+        return "Model(" + str(self._game) + ", " + str(self._game_mode) + ")"
     
     def __eq__(self, other):
         if isinstance(other, Model):
-            return self.game == other.game and str(self.game_mode) == str(other.game_mode) #todo str maybe not the best
+            return self._game == other.get_game() and str(self._game_mode) == str(other.get_game_mode()) #todo str maybe not the best
         return False

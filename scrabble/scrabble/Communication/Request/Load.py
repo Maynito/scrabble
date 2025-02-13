@@ -10,7 +10,7 @@ class Load:
 
     def __init__(self, path: str):
         assert isinstance(path, str), "path must be a str"
-        self.path = path
+        self._path = path
 
 
     def get_path(self) -> str:
@@ -19,7 +19,7 @@ class Load:
         :return: The path where to load the game
         :rtype: str
         """
-        return self.path
+        return self._path
 
     def __str__(self):
-        return "Load(" + str(self.path) + ")"
+        return "Load(" + str(self._path) + ")"

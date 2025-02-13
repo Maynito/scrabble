@@ -16,9 +16,9 @@ class Board:
         assert isinstance(width, int) and isinstance(height, int), "width and height must be integers"
         assert width > 0, "The width must be greater than 0"
         assert height > 0, "The height must be greater than 0"
-        self.width = width
-        self.height = height
-        self.tiles: list[list[Tile | None]] = [[None for _ in range(width)] for _ in range(height)]
+        self._width = width
+        self._height = height
+        self._tiles: list[list[Tile | None]] = [[None for _ in range(width)] for _ in range(height)]
 
     def set_tile(self, x: int, y: int, tile: Tile) -> None:
         """This method sets the tile at the given position.
@@ -33,7 +33,7 @@ class Board:
         """
         assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
         assert isinstance(tile, Tile), "tile must be a Tile object"
-        self.tiles[y][x] = tile
+        self._tiles[y][x] = tile
 
     def fill_tile(self, x: int, y: int, letter: Letter) -> None:
         """This method fills the tile at the given position with the given letter.
@@ -48,7 +48,7 @@ class Board:
         """
         assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
         assert isinstance(letter, Letter), "letter must be a Letter object"
-        self.tiles[y][x].set_letter(letter)
+        self._tiles[y][x].set_letter(letter)
 
     def get_width(self) -> int:
         """This method returns the width of the board.
@@ -56,7 +56,7 @@ class Board:
         :return: The width of the board
         :rtype: int
         """
-        return self.width
+        return self._width
 
     def get_height(self) -> int:
         """This method returns the height of the board.
@@ -64,7 +64,7 @@ class Board:
         :return: The height of the board
         :rtype: int
         """
-        return self.height
+        return self._height
 
     def get_tile(self, x: int, y: int) -> Tile | None:
         """This method returns the tile at the given position.
@@ -77,11 +77,11 @@ class Board:
         :rtype: Tile
         """
         assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
-        return self.tiles[y][x]
+        return self._tiles[y][x]
 
     def __str__(self):
-        msg = "Board(" + str(self.width) + ", " + str(self.height) + "\n"
-        for row in self.tiles:
+        msg = "Board(" + str(self._width) + ", " + str(self._height) + "\n"
+        for row in self._tiles:
             for tile in row:
                 if tile is None:
                     msg += "  None"
@@ -92,13 +92,13 @@ class Board:
 
     def __eq__(self, other):
         same_tiles = True
-        for i in range(self.height):
-            for j in range(self.width):
-                if self.tiles[i][j] != other.tiles[i][j]:
+        for i in range(self._height):
+            for j in range(self._width):
+                if self._tiles[i][j] != other.get_tile(j,i):
                     same_tiles = False
                     break
 
-        return self.width == other.width and self.height == other.height and same_tiles
+        return self._width == other.get_width() and self._height == other.get_height() and same_tiles
 
     def __ne__(self, other):
         return not self.__eq__(other)

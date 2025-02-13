@@ -14,7 +14,7 @@ class Rack:
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
         assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
-        self.letters = letters
+        self._letters = letters
 
     def is_empty(self) -> bool:
         """This method checks if the rack is empty.
@@ -22,7 +22,7 @@ class Rack:
         :return: True if the rack is empty, False otherwise
         :rtype: bool
         """
-        return len(self.letters) == 0
+        return len(self._letters) == 0
 
     def get_letters(self) -> list[Letter]:
         """This method returns the list of letters in the rack.
@@ -30,7 +30,7 @@ class Rack:
         :return: The list of letters in the rack
         :rtype: list[Letter]
         """
-        return self.letters
+        return self._letters
 
     def remove(self, letter: Letter) -> None:
         """This method removes a letter from the rack.
@@ -40,7 +40,7 @@ class Rack:
         :return: None
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
-        self.letters.remove(letter)
+        self._letters.remove(letter)
 
     def add(self, letter: Letter) -> None:
         """This method adds a letter to the rack.
@@ -50,18 +50,18 @@ class Rack:
         :return: None
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
-        self.letters.append(letter)
+        self._letters.append(letter)
 
     def __str__(self):
-        if len(self.letters) == 0:
+        if len(self._letters) == 0:
             return "Rack([])"
         result = "Rack(["
-        for letter in self.letters:
+        for letter in self._letters:
             result += str(letter) + ", "
         return result[:-2] + "])"
 
     def __iter__(self):
-        return iter(self.letters)
+        return iter(self._letters)
 
     def __eq__(self, other):
         if not isinstance(other, Rack):

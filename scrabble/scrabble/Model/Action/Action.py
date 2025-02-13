@@ -18,8 +18,8 @@ class Action:
         assert isinstance(action_data, WordPlacement) or isinstance(action_data, TradeLetters) or action_data is None, (
             "action_data must be a WordPlacement, TradeLetters or None")
 
-        self.action_type = action_type
-        self.action_data = action_data
+        self._action_type = action_type
+        self._action_data = action_data
 
         if action_type == ActionType.WORD_PLACEMENT:
             assert isinstance(action_data, WordPlacement)
@@ -34,7 +34,7 @@ class Action:
         :return: The type of action
         :rtype: ActionType
         """
-        return self.action_type
+        return self._action_type
 
     def get_action_data(self) -> WordPlacement | TradeLetters | None:
         """This method returns the data associated with the action.
@@ -42,7 +42,7 @@ class Action:
         :return: The data associated with the action
         :rtype: WordPlacement | TradeLetters | None
         """
-        return self.action_data
+        return self._action_data
 
     def __str__(self):
-        return "Action(" + str(self.action_type.name) + ", " + str(self.action_data) + ")"
+        return "Action(" + str(self._action_type.name) + ", " + str(self._action_data) + ")"

@@ -8,13 +8,14 @@ class Communication:
     """This class represents the communication between the view and the controller.
 
     :param logger: The logger to use
-    :type logger: Logger"""
+    :type logger: Logger
+    """
 
     def __init__(self, logger: Logger):
         assert isinstance(logger, Logger), "logger must be a Logger"
-        self.request_queue = Queue()
-        self.response_queue = Queue()
-        self.logger = logger
+        self._request_queue = Queue()
+        self._response_queue = Queue()
+        self._logger = logger
 
     def send_request(self, request: Request, block: bool = True):
         """This method sends a request to the controller.
@@ -27,9 +28,9 @@ class Communication:
         assert isinstance(request, Request), "request must be a Request"
         assert isinstance(block, bool), "block must be a bool"
 
-        self.request_queue.put(request, block=block)
+        self._request_queue.put(request, block=block)
 
-        self.logger.debug("Request sent: " + str(request))
+        self._logger.debug("Request sent: " + str(request))
 
     def receive_request(self, block: bool = True) -> Request:
         """This method receives a request from the view.
@@ -41,9 +42,9 @@ class Communication:
         """
         assert isinstance(block, bool), "block must be a bool"
 
-        request = self.request_queue.get(block=block)
+        request = self._request_queue.get(block=block)
 
-        self.logger.debug("Request received: " + str(request))
+        self._logger.debug("Request received: " + str(request))
 
         return request
 
@@ -58,9 +59,9 @@ class Communication:
         assert isinstance(response, Response), "response must be a Response"
         assert isinstance(block, bool), "block must be a bool"
 
-        self.response_queue.put(response, block=block)
+        self._response_queue.put(response, block=block)
 
-        self.logger.debug("Response sent: " + str(response))
+        self._logger.debug("Response sent: " + str(response))
 
     def receive_response(self, block: bool = True) -> Response:
         """This method receives a response from the controller.
@@ -72,12 +73,12 @@ class Communication:
         """
         assert isinstance(block, bool), "block must be a bool"
 
-        response = self.response_queue.get(block=block)
+        response = self._response_queue.get(block=block)
 
-        self.logger.debug("Response received: " + str(response))
+        self._logger.debug("Response received: " + str(response))
 
         return response
 
     def __str__(self):
-        return "Communication(" + str(list(self.request_queue.queue)) + ", " + str(
-            list(self.response_queue.queue)) + ")"
+        return "Communication(" + str(list(self._request_queue.queue)) + ", " + str(
+            list(self._response_queue.queue)) + ")"

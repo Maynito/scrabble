@@ -16,8 +16,8 @@ class View(ABC):
     def __init__(self, communication: Communication, logger: Logger):
         assert isinstance(communication, Communication), "communication must be a Communication object"
         assert isinstance(logger, Logger), "logger must be a Logger object"
-        self.communication = communication
-        self.logger = logger
+        self._communication = communication
+        self._logger = logger
 
     @abstractmethod
     def run(self):
@@ -25,4 +25,4 @@ class View(ABC):
         pass
 
     def __str__(self):
-        return "View(" + str(self.communication) + ")"
+        return "View(" + str(self._communication) + ")"

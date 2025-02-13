@@ -37,21 +37,21 @@ def test_handle_change_name():
     model = Model(GameMode())
     model.set_game(game)
 
-    controller.model = model
+    controller.set_model(model)
 
     # Test successful name change
     request = ChangeName(0, "Charlie")
     response = controller.handle_change_name(request)
-    assert response.response_type == ResponseType.GAME
+    assert response.get_type() == ResponseType.GAME
     assert game.get_players()[0].get_name() == "Charlie"
 
     # Test name conflict
     request = ChangeName(1, "Charlie")
     response = controller.handle_change_name(request)
 
-    assert response.response_type == ResponseType.CONTROLLER_EXCEPTION
+    assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
     assert str(response) == "Response(CONTROLLER_EXCEPTION, ControllerException(Name already taken))"
 
 def test_controller():
-    test_handle_change_name()
+    pass

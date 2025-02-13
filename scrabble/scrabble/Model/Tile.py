@@ -17,9 +17,9 @@ class Tile:
         assert letter is None or isinstance(letter, Letter), "letter must be a Letter object"
         assert isinstance(word_multiplier, int), "word_multiplier must be an int"
         assert isinstance(letter_multiplier, int), "letter_multiplier must be an int"
-        self.letter = letter
-        self.word_multiplier = word_multiplier
-        self.letter_multiplier = letter_multiplier
+        self._letter = letter
+        self._word_multiplier = word_multiplier
+        self._letter_multiplier = letter_multiplier
 
 
     def is_empty(self) -> bool:
@@ -28,7 +28,7 @@ class Tile:
         :return: True if the tile is empty, False otherwise
         :rtype: bool
         """
-        return self.letter is None
+        return self._letter is None
 
     def set_letter(self, letter: Letter) -> None:
         """This method sets the letter of the tile.
@@ -38,7 +38,7 @@ class Tile:
         :return: None
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
-        self.letter = letter
+        self._letter = letter
 
     def get_letter(self) -> Letter:
         """This method returns the letter of the tile.
@@ -46,7 +46,7 @@ class Tile:
         :return: The letter of the tile
         :rtype: Letter
         """
-        return self.letter
+        return self._letter
 
     def get_word_multiplier(self) -> int:
         """This method returns the word multiplier for the tile.
@@ -54,7 +54,7 @@ class Tile:
         :return: The word multiplier for the tile
         :rtype: int
         """
-        return self.word_multiplier
+        return self._word_multiplier
 
     def get_letter_multiplier(self) -> int:
         """This method returns the letter multiplier for the tile.
@@ -62,15 +62,15 @@ class Tile:
         :return: The letter multiplier for the tile
         :rtype: int
         """
-        return self.letter_multiplier
+        return self._letter_multiplier
 
     def __str__(self):
-        return "Tile(" + str(self.letter) + ", " + str(self.word_multiplier) + ", " + str(self.letter_multiplier) + ")"
+        return "Tile(" + str(self._letter) + ", " + str(self._word_multiplier) + ", " + str(self._letter_multiplier) + ")"
 
     def __eq__(self, other):
         if other is None:
             return False
-        return self.letter == other.letter and self.word_multiplier == other.word_multiplier and self.letter_multiplier == other.letter_multiplier
+        return self._letter == other.get_letter() and self._word_multiplier == other.get_word_multiplier() and self._letter_multiplier == other.get_letter_multiplier()
 
     def __ne__(self, other):
         return not self.__eq__(other)

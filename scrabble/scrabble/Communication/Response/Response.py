@@ -18,8 +18,8 @@ class Response:
         assert response is None or isinstance(response, Game) or isinstance(response, ControllerException), (
             "response must be Game | ControllerException | None"
         )
-        self.response_type = response_type
-        self.response = response
+        self._response_type = response_type
+        self._response = response
 
 
     def get_type(self) -> ResponseType:
@@ -28,7 +28,7 @@ class Response:
         :return: The type of the response
         :rtype: ResponseType
         """
-        return self.response_type
+        return self._response_type
 
     def get_response(self) -> Game | ControllerException | None:
         """This method returns the data of the response.
@@ -36,7 +36,7 @@ class Response:
         :return: The data of the response
         :rtype: Game | ControllerException | None
         """
-        return self.response
+        return self._response
 
     def __str__(self):
-        return "Response(" + str(self.response_type.name) + ", " + str(self.response) + ")"
+        return "Response(" + str(self._response_type.name) + ", " + str(self._response) + ")"

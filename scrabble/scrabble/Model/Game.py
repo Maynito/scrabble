@@ -26,11 +26,11 @@ class Game:
         assert isinstance(bag, BagOfLetters), "bag must be a BagOfLetters object"
         assert isinstance(dictionary, Dictionary), "dictionary must be a Dictionary object"
 
-        self.board = board
-        self.players = players
-        self.bag = bag
-        self.current_player : Player = players[0]
-        self.dictionary = dictionary
+        self._board = board
+        self._players = players
+        self._bag = bag
+        self._current_player : Player = players[0]
+        self._dictionary = dictionary
 
 
 
@@ -40,7 +40,7 @@ class Game:
         :return: The game board
         :rtype: Board
         """
-        return self.board
+        return self._board
 
     def get_players(self) -> list[Player]:
         """This method returns the list of players.
@@ -48,7 +48,7 @@ class Game:
         :return: The list of players
         :rtype: list[Player]
         """
-        return self.players
+        return self._players
 
     def get_bag(self) -> BagOfLetters:
         """This method returns the bag of letters.
@@ -56,7 +56,7 @@ class Game:
         :return: The bag of letters
         :rtype: BagOfLetters
         """
-        return self.bag
+        return self._bag
     
     def get_dictionary(self) -> Dictionary:
         """This method returns the game dictionary.
@@ -64,7 +64,7 @@ class Game:
         :return: The game dictionary
         :rtype: Dictionary
         """
-        return self.dictionary
+        return self._dictionary
 
     def get_current_player(self) -> Player:
         """This method returns the current player.
@@ -72,7 +72,7 @@ class Game:
         :return: The current player
         :rtype: Player
         """
-        return self.current_player
+        return self._current_player
 
     def set_current_player(self, player: Player) -> None:
         """This method sets the current player.
@@ -82,7 +82,7 @@ class Game:
         :return: None
         """
         assert isinstance(player, Player), "player must be a Player object"
-        self.current_player = player
+        self._current_player = player
 
     def get_copy(self) -> 'Game':
         """This method returns a copy of the game.
@@ -97,20 +97,20 @@ class Game:
     def __str__(self):
         msg = "Game(\n"
         msg += "  board=\n"
-        msg += str(self.board) + "\n"
+        msg += str(self._board) + "\n"
         msg += "  current_player=\n"
-        msg += str(self.current_player) + "\n"
+        msg += str(self._current_player) + "\n"
         msg += "  players=\n"
-        for player in self.players:
+        for player in self._players:
             msg += str(player) + "\n"
         msg += "  bag=\n"
-        msg += str(self.bag) + "\n"
+        msg += str(self._bag) + "\n"
         msg += ")"
 
         return msg
 
     def __eq__(self, other):
-        return self.board == other.board and self.players == other.players and self.bag == other.bag and self.current_player == other.current_player and self.dictionary == other.dictionary
+        return self._board == other.get_board() and self._players == other.get_players() and self._bag == other.get_bag() and self._current_player == other.get_current_player() and self._dictionary == other.get_dictionary()
 
     def __ne__(self, other):
         return not self.__eq__(other)

@@ -46,7 +46,7 @@ class ConsoleView(View):
             command = input(">")
             request = self.handle_command(command)
             if request is not None:
-                self.communication.send_request(request)
+                self._communication.send_request(request)
                 if request.get_type() == RequestType.QUIT:
                     break
                 self.wait_for_response()
@@ -60,7 +60,7 @@ class ConsoleView(View):
         """
         assert isinstance(command, str), "command must be a string"
 
-        self.logger.debug("Command handling: " + command)
+        self._logger.debug("Command handling: " + command)
 
         if command == "quit":
             return Request(RequestType.QUIT, None)
@@ -80,7 +80,7 @@ class ConsoleView(View):
 
     def wait_for_response(self):
         """This method waits for a response."""
-        response = self.communication.receive_response()
+        response = self._communication.receive_response()
         self.handle_response(response)
 
     def handle_response(self, response: Response):
@@ -91,7 +91,7 @@ class ConsoleView(View):
         """
         assert isinstance(response, Response), "response must be a Response object"
 
-        self.logger.debug("Response handling: " + str(response))
+        self._logger.debug("Response handling: " + str(response))
 
         if response.get_type() == ResponseType.GAME:
             self.print_game(response.get_response())

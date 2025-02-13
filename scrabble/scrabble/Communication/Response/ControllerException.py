@@ -9,7 +9,7 @@ class ControllerException:
 
     def __init__(self, message: str):
         assert isinstance(message, str), "message must be a str"
-        self.message = message
+        self._message = message
 
 
     def get_message(self) -> str:
@@ -18,7 +18,7 @@ class ControllerException:
         :return: The message of the exception
         :rtype: str
         """
-        return self.message
+        return self._message
 
     def __str__(self):
-        return "ControllerException(" + str(self.message) + ")"
+        return "ControllerException(" + str(self._message) + ")"

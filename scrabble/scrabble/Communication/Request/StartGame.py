@@ -61,18 +61,18 @@ class StartGame:
         assert isinstance(ai_options, list) and all(isinstance(x, dict) for x in ai_options), "ai_options must be a list[dict[str, any]]"
 
 
-        self.game_path = game_path
-        self.game_language = game_language
-        self.nb_players = nb_players
-        self.player_names = player_names
-        self.blitz = blitz
-        self.blitz_time = blitz_time
-        self.game_mode = game_mode
-        self.game_mode_options = game_mode_options
-        self.dictionary_path = dictionary_path
-        self.player_ai = player_ai
-        self.ai_modes = ai_modes
-        self.ai_options = ai_options
+        self._game_path = game_path
+        self._game_language = game_language
+        self._nb_players = nb_players
+        self._player_names = player_names
+        self._blitz = blitz
+        self._blitz_time = blitz_time
+        self._game_mode = game_mode
+        self._game_mode_options = game_mode_options
+        self._dictionary_path = dictionary_path
+        self._player_ai = player_ai
+        self._ai_modes = ai_modes
+        self._ai_options = ai_options
 
     def get_game_path(self) -> str:
         """This method returns the game path to load.
@@ -80,7 +80,7 @@ class StartGame:
         :return: The game path to load
         :rtype: str
         """
-        return self.game_path
+        return self._game_path
 
     def get_game_language(self) -> str:
         """This method returns the game language.
@@ -88,7 +88,7 @@ class StartGame:
         :return: The game language
         :rtype: str
         """
-        return self.game_language
+        return self._game_language
 
     def get_nb_players(self) -> int:
         """This method returns the number of players.
@@ -96,7 +96,7 @@ class StartGame:
         :return: The number of players
         :rtype: int
         """
-        return self.nb_players
+        return self._nb_players
 
     def get_player_names(self) -> list[str]:
         """This method returns the names of the players.
@@ -104,7 +104,7 @@ class StartGame:
         :return: The names of the players
         :rtype: list[str]
         """
-        return self.player_names
+        return self._player_names
 
     def is_blitz(self) -> bool:
         """This method returns whether to play in blitz mode.
@@ -112,7 +112,7 @@ class StartGame:
         :return: Whether to play in blitz mode
         :rtype: bool
         """
-        return self.blitz
+        return self._blitz
 
     def get_blitz_time(self) -> int:
         """This method returns the time in seconds for the blitz mode.
@@ -120,7 +120,7 @@ class StartGame:
         :return: The time in seconds for the blitz mode
         :rtype: int
         """
-        return self.blitz_time
+        return self._blitz_time
 
     def get_game_mode(self) -> GameModeType:
         """This method returns the game mode.
@@ -128,7 +128,7 @@ class StartGame:
         :return: The game mode
         :rtype: GameModeType
         """
-        return self.game_mode
+        return self._game_mode
 
     def get_game_mode_options(self) -> dict[str, any]:
         """This method returns the options of the game mode.
@@ -136,7 +136,7 @@ class StartGame:
         :return: The options of the game mode
         :rtype: dict[str, any]
         """
-        return self.game_mode_options
+        return self._game_mode_options
 
     def get_dictionary_path(self) -> str:
         """This method returns the dictionary path to load.
@@ -144,7 +144,7 @@ class StartGame:
         :return: The dictionary path to load
         :rtype: str
         """
-        return self.dictionary_path
+        return self._dictionary_path
 
     def get_player_ai(self) -> list[int]:
         """This method returns the player AI.
@@ -152,7 +152,7 @@ class StartGame:
         :return: The player AI
         :rtype: list[int]
         """
-        return self.player_ai
+        return self._player_ai
 
     def get_ai_modes(self) -> list[AiType]:
         """This method returns the AI mode.
@@ -160,7 +160,7 @@ class StartGame:
         :return: The AI mode
         :rtype: list[AiType]
         """
-        return self.ai_modes
+        return self._ai_modes
 
     def get_ai_options(self) -> list[dict[str, any]]:
         """This method returns the AI options.
@@ -168,12 +168,12 @@ class StartGame:
         :return: The AI options
         :rtype: list[dict[str, any]]
         """
-        return self.ai_options
+        return self._ai_options
 
     def __str__(self):
-        return "StartGame(" + "game_path=" + str(self.game_path) + ", game_language=" + str(
-            self.game_language) + ", nb_players=" + str(self.nb_players) + ", player_names=" + str(
-            self.player_names) + ", blitz=" + str(self.blitz) + ", blitz_time=" + str(
-            self.blitz_time) + ", game_mode=" + str(self.game_mode) + ", game_mode_options=" + str(
-            self.game_mode_options) + ", dictionary_path=" + str(self.dictionary_path) + ", player_ai=" + str(
-            self.player_ai) + ", ai_modes=" + str(self.ai_modes) + ", ai_options=" + str(self.ai_options) + ")"
+        return "StartGame(" + "game_path=" + str(self._game_path) + ", game_language=" + str(
+            self._game_language) + ", nb_players=" + str(self._nb_players) + ", player_names=" + str(
+            self._player_names) + ", blitz=" + str(self._blitz) + ", blitz_time=" + str(
+            self._blitz_time) + ", game_mode=" + str(self._game_mode) + ", game_mode_options=" + str(
+            self._game_mode_options) + ", dictionary_path=" + str(self._dictionary_path) + ", player_ai=" + str(
+            self._player_ai) + ", ai_modes=" + str(self._ai_modes) + ", ai_options=" + str(self._ai_options) + ")"

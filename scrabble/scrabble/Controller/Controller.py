@@ -36,20 +36,20 @@ class Controller:
         """Constructor method"""
         assert isinstance(communication, Communication), "communication must be a Communication"
         assert isinstance(logger, Logger), "logger must be a Logger"
-        self.communication = communication
-        self.model = None
-        self.logger = logger
+        self._communication = communication
+        self._model = None
+        self._logger = logger
 
     def start(self):
         """This method starts the controller."""
 
         while True:
-            request = self.communication.receive_request()
+            request = self._communication.receive_request()
             if request.get_type() == RequestType.QUIT:
                 break
 
             response = self.handle_request(request)
-            self.communication.send_response(response)
+            self._communication.send_response(response)
 
 
 
@@ -63,20 +63,20 @@ class Controller:
         """
         assert isinstance(request, Request), "request must be a Request"
 
-        self.logger.debug("Request handled: " + str(request))
+        self._logger.debug("Request handled: " + str(request))
 
         if request.get_type() == RequestType.PING:
             return Response(ResponseType.PING, None)
         elif request.get_type() == RequestType.START_GAME:
             return self.handle_start_game(request.get_request())
         elif request.get_type() == RequestType.GAME:
-            return Response(ResponseType.GAME, self.model.get_game())
+            return Response(ResponseType.GAME, self._model.get_game())
         elif request.get_type() == RequestType.CHANGE_NAME:
             return self.handle_change_name(request.get_request())
         elif request.get_type() == RequestType.SAVE:
-            SaveLoadManager.save(self.model, request.get_request().get_path())
+            SaveLoadManager.save(self._model, request.get_request().get_path())
         elif request.get_type() == RequestType.LOAD:
-            self.model = SaveLoadManager.load()
+            self._model = SaveLoadManager.load()
             
         return None
 
@@ -90,16 +90,16 @@ class Controller:
         """
         assert isinstance(start_game, StartGame), "start_game must be a StartGame"
 
-        self.logger.debug("Start game handled: " + str(start_game))
+        self._logger.debug("Start game handled: " + str(start_game))
 
         if start_game.get_game_mode() == GameModeType.CLASSIC:
-            self.model = Model(ClassicGameMode())
+            self._model = Model(ClassicGameMode())
         elif start_game.get_game_mode() == GameModeType.SUPER:
-            self.model = Model(SuperGameMode())
+            self._model = Model(SuperGameMode())
 
-        self.model.set_game(self.model.get_game_mode().init_game(start_game))
+        self._model.set_game(self._model.get_game_mode().init_game(start_game))
 
-        return Response(ResponseType.GAME, self.model.get_game())
+        return Response(ResponseType.GAME, self._model.get_game())
 
     def handle_change_name(self, change_name: ChangeName) -> Response:
         """This method handles a change name request.
@@ -112,22 +112,28 @@ class Controller:
         """
         assert isinstance(change_name, ChangeName), "change_name must be a ChangeName"
 
-        self.logger.debug("Change name handled: " + str(change_name))
+        self._logger.debug("Change name handled: " + str(change_name))
 
         controller_exception = ControllerException("Name already taken")
 
         # Check if name is already taken
-        for player in self.model.get_game().get_players():
+        for player in self._model.get_game().get_players():
             if player.get_name() == change_name.get_name():
                 return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
 
-        self.model.get_game().get_players()[change_name.get_player_id()].set_name(change_name.get_name())
+        self._model.get_game().get_players()[change_name.get_player_id()].set_name(change_name.get_name())
 
-        return Response(ResponseType.GAME, self.model.get_game())
+        return Response(ResponseType.GAME, self._model.get_game())
+
+
+    def set_model(self, model : Model):
+        """This method change the current model of the controller
+        """
+        self._model = model
 
 
     def __str__(self):
-        return "Controller(" + str(self.communication) + ", " + str(self.model) + ")"
+        return "Controller(" + str(self._communication) + ", " + str(self._model) + ")"
 
 
 
