@@ -173,10 +173,16 @@ class GameMode(ABC):
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        # if action.get_action_type() == ActionType.WORD_PLACEMENT:
-            # score = self._get_entire_score_word(action.get_action_data(), game) #todo: need to update the score of the player and put the word on the board
+        if action.get_action_type() == ActionType.WORD_PLACEMENT:
+            self._apply_word_placement(action.get_action_data(), game)
+        if action.get_action_type() == ActionType.TRADE_LETTERS:
+            self._apply_trade_letters(action.get_action_data(), game)
+        if action.get_action_type() == ActionType.PASS:
+            self._apply_pass(game)
+        if action.get_action_type() == ActionType.SURRENDER:
+            self._apply_surrender(game)
         
-        assert False, "Not implemented yet"
+        assert False, "Other action ???"
 
 
     def get_next_player(self, game: Game) -> Player:
@@ -278,6 +284,76 @@ class GameMode(ABC):
                             last_player.set_score(last_player.get_score() + letter.get_value())
 
             players.sort(key=lambda player: player.get_score(), reverse=True)
+
+        return None
+
+    def _apply_word_placement(self, action: WordPlacement, game: Game) -> None:
+        """This method applies a word placement to the game and add the score to the player.
+
+        :param action: The word placement
+        :type action: WordPlacement
+        :param game: The game
+        :type game: Game
+        :return: None
+        """
+
+        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(game, Game), "game must be a Game object"
+
+        #todo : implement the word placement
+
+        # Get the player
+
+        return None
+
+    def _apply_trade_letters(self, action: TradeLetters, game: Game) -> None:
+        """This method applies a trade letters to the game.
+
+        :param action: The trade letters
+        :type action: TradeLetters
+        :param game: The game
+        :type game: Game
+        :return: None
+        """
+
+        assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
+        assert isinstance(game, Game), "game must be a Game object"
+
+        #todo : implement the trade letters
+
+        #todo : update the history (not implemented yet)
+
+        return None
+
+    def _apply_pass(self, game: Game) -> None:
+        """This method applies a pass to the game.
+
+        :param game: The game
+        :type game: Game
+        :return: None
+        """
+
+        assert isinstance(game, Game), "game must be a Game object"
+
+        #todo : implement the pass
+
+        #todo : update the history (not implemented yet)
+
+        return None
+
+    def _apply_surrender(self, game: Game) -> None:
+        """This method applies a surrender to the game.
+
+        :param game: The game
+        :type game: Game
+        :return: None
+        """
+
+        assert isinstance(game, Game), "game must be a Game object"
+
+        #todo : implement the surrender
+
+        #todo : update the history (not implemented yet)
 
         return None
 
