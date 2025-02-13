@@ -140,7 +140,9 @@ class Player:
         return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(self._score) + ", " + str(self._surrendered) + ")"
 
     def __eq__(self, other):
-        return self._id == other.get_id() and self._name == other.get_name() and self._rack == other.get_rack() and self._score == other.get_score() and self._surrendered == other.get_surrendered()
+        if isinstance(other, Player):
+            return self._id == other.get_id() and self._name == other.get_name() and self._rack == other.get_rack() and self._score == other.get_score() and self._surrendered == other.get_surrendered()
+        return False
 
     def __ne__(self, other):
         return not self.__eq__(other)

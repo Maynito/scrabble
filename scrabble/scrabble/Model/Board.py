@@ -91,14 +91,16 @@ class Board:
         return msg + ")"
 
     def __eq__(self, other):
-        same_tiles = True
-        for i in range(self._height):
-            for j in range(self._width):
-                if self._tiles[i][j] != other.get_tile(j,i):
-                    same_tiles = False
-                    break
+        if isinstance(other, Board):
+            same_tiles = True
+            for i in range(self._height):
+                for j in range(self._width):
+                    if self._tiles[i][j] != other.get_tile(j,i):
+                        same_tiles = False
+                        break
 
-        return self._width == other.get_width() and self._height == other.get_height() and same_tiles
+            return self._width == other.get_width() and self._height == other.get_height() and same_tiles
+        return False
 
     def __ne__(self, other):
         return not self.__eq__(other)

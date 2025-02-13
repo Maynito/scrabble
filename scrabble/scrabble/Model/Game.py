@@ -110,7 +110,9 @@ class Game:
         return msg
 
     def __eq__(self, other):
-        return self._board == other.get_board() and self._players == other.get_players() and self._bag == other.get_bag() and self._current_player == other.get_current_player() and self._dictionary == other.get_dictionary()
+        if isinstance(other, Game) :
+            return self._board == other.get_board() and self._players == other.get_players() and self._bag == other.get_bag() and self._current_player == other.get_current_player() and self._dictionary == other.get_dictionary()
+        return False
 
     def __ne__(self, other):
         return not self.__eq__(other)
