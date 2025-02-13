@@ -3,6 +3,7 @@ import os
 from copy import deepcopy
 
 from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Game import Game
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Player import Player
@@ -143,10 +144,13 @@ class GameMode(ABC):
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
+        if game.get_current_player().get_surrendered():
+            return False
+
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
             return self._is_word_placement_valid(action.get_action_data(), game)
         if action.get_action_type() == ActionType.TRADE_LETTERS:
-            return len(game.get_bag()) >= 7
+            return self._is_trade_letters_valid(action.get_action_data(), game)
         if action.get_action_type() == ActionType.PASS:
             return True
         if action.get_action_type() == ActionType.SURRENDER:
@@ -276,6 +280,31 @@ class GameMode(ABC):
             players.sort(key=lambda player: player.get_score(), reverse=True)
 
         return None
+
+    def _is_trade_letters_valid(self, action: TradeLetters, game: Game) -> bool:
+        """This method checks a trade letters is valid.
+
+        :param action: The trade letters
+        :type action: TradeLetters
+        :param game: The game
+        :type game: Game
+        :return: True if the trade letters is valid, False otherwise
+        :rtype: bool
+        """
+        assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
+        assert isinstance(game, Game), "game must be a Game object"
+
+        # Check if the player has the letters in his rack
+        for letter in action.get_letters():
+            if letter not in game.get_current_player().get_rack().get_letters():
+                return False
+
+        # Check if the bag has enough letters (7)
+        if len(game.get_bag()) < 7:
+            return False
+
+        return True
+
 
     def _is_word_placement_valid(self, action : WordPlacement, game : Game):
         """This method checks a word placement is valid.

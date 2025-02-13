@@ -12,7 +12,7 @@ class Action:
     :type action_data: WordPlacement | TradeLetters | None
     """
 
-    def __init__(self, action_type: ActionType, action_data: WordPlacement | TradeLetters | None):
+    def __init__(self, action_type: ActionType, action_data: WordPlacement | TradeLetters | None = None):
 
         assert isinstance(action_type, ActionType), "action_type must be an ActionType"
         assert isinstance(action_data, WordPlacement) or isinstance(action_data, TradeLetters) or action_data is None, (
