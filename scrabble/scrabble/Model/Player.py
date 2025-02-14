@@ -30,6 +30,7 @@ class Player:
         self._score = score
         self._nb_skips = nb_skips
         self._surrendered = False
+        self._rank = -1
 
     def get_id(self) -> int:
         """This method returns the id of the player.
@@ -78,6 +79,27 @@ class Player:
         :rtype: int
         """
         return self._nb_skips
+
+    def get_rank(self) -> int:
+        """This method returns the rank of the player.
+
+        :return: The rank of the player
+        :rtype: int
+        """
+        return self._rank
+
+    def set_rank(self, rank: int) -> None:
+        """This method sets the rank of the player.
+        Only if the player is not already ranked.
+
+        :param rank: The rank to set must be greater than 0
+        :type rank: int
+        :return: None
+        """
+        assert isinstance(rank, int), "rank must be an int"
+        assert rank > 0, "rank must be greater than 0"
+        assert self._rank == -1, "The player is already ranked"
+        self._rank = rank
     
     def set_nb_skips(self, nb_skips: int) -> None:
         """This method sets the number of consecutive skips of the player.
@@ -137,7 +159,7 @@ class Player:
         self._score += score
 
     def __str__(self):
-        return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(self._score) + ", " + str(self._surrendered) + ")"
+        return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(self._score) + ", " + str(self._surrendered) + ", " + str(self._rank) + ")"
 
     def __eq__(self, other):
         if isinstance(other, Player):
