@@ -287,7 +287,15 @@ class GameMode(ABC):
                         for letter in player.get_rack().get_letters():
                             last_player.set_score(last_player.get_score() + letter.get_value())
 
-            players.sort(key=lambda player: player.get_score(), reverse=True)
+            sorted_players = sorted(players, key=lambda x: x.get_score(), reverse=True)
+            rank = 1
+
+            for _rank, player in enumerate(sorted_players):
+                if _rank > 0 and player.get_score() == sorted_players[_rank-1].get_score():
+                    player.set_rank(sorted_players[_rank-1].get_rank())
+                else:
+                    player.set_rank(rank)
+                    rank += 1
 
         return None
 

@@ -30,6 +30,7 @@ class Player:
         self._score = score
         self._nb_skips = nb_skips
         self._surrendered = False
+        self._rank = -1
 
     def get_id(self) -> int:
         """This method returns the id of the player.
@@ -135,6 +136,24 @@ class Player:
         """
         assert isinstance(score, int), "score must be an int"
         self._score += score
+
+    def get_rank(self) -> int:
+        """This method returns the rank of the player.
+
+        :return: The rank of the player
+        :rtype: int
+        """
+        return self._rank
+    
+    def set_rank(self, rank: int) -> None:
+        """This method sets the rank of the player.
+
+        :param rank: The rank to set
+        :type rank: int
+        :return: None
+        """
+        assert isinstance(rank, int), "rank must be an int"
+        self._rank = rank
 
     def __str__(self):
         return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(self._score) + ", " + str(self._surrendered) + ")"
