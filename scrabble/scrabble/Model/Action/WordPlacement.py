@@ -1,4 +1,5 @@
 from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Letter import Letter
 
 class WordPlacement:
 
@@ -6,39 +7,34 @@ class WordPlacement:
     It contains the word, the start position and the direction of the word.
 
     :param word: The word to place
-    :type word: str
+    :type word: list[Letter]
     :param x: The x position of the start of the word
     :type x: int
     :param y: The y position of the start of the word
     :type y: int
     :param direction: The direction of the word
     :type direction: Direction
-    :param blank_positions: The positions of the blank letters in the word (default: None)
-    :type blank_positions: list[int]
     """
 
-    def __init__(self, word: str, x: int, y: int, direction: Direction, blank_positions: list[int] = None):
+    def __init__(self, word: list[Letter], x: int, y: int, direction: Direction):
         """Constructor method"""
-        blank_positions = blank_positions or []
 
-        assert isinstance(word, str), "word must be a str"
+        assert isinstance(word, list) and all(isinstance(x, Letter) for x in word), "word must be a list of Letter"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
         assert isinstance(direction, Direction), "direction must be a Direction"
-        assert isinstance(blank_positions, list) and all(isinstance(x, int) for x in blank_positions), "blank_positions must be a list of int"
 
         self._word = word
         self._x = x
         self._y = y
         self._direction = direction
-        self._blank_positions = blank_positions
 
 
-    def get_word(self) -> str:
+    def get_word(self) -> list[Letter]:
         """This method returns the word to place.
 
         :return: The word to place
-        :rtype: str
+        :rtype: list[Letter]
         """
         return self._word
 
@@ -75,16 +71,8 @@ class WordPlacement:
         """
         return self._direction
 
-    def get_blank_positions(self) -> list[int]:
-        """This method returns the positions of the blank letters in the word.
-
-        :return: The positions of the blank letters in the word
-        :rtype: list[int]
-        """
-        return self._blank_positions
-
     def __str__(self):
-        return "WordPlacement(" + str(self._word) + ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ", " + str(self._blank_positions) + ")"
+        return "WordPlacement(" + str(self._word) + ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
 
 
 
