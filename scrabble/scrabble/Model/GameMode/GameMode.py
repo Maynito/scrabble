@@ -329,7 +329,7 @@ class GameMode(ABC):
                         assert False, "Letter not in rack, is_action_valid wrong ?"
                 else:
                     if game.get_board().get_tile(x_i, y).get_letter() != word[i]:
-                        assert False, "Letter already in board, is_action_valid wrong ?"
+                        assert False, "Letter not the same as the one on the board, is_action_valid wrong ?"
 
         ### update the score of the player
         score = self._get_entire_score_word(action, game, coord_filled)
