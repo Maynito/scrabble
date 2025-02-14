@@ -48,12 +48,12 @@ class Controller:
             if request.get_type() == RequestType.QUIT:
                 break
 
-            response = self.handle_request(request)
+            response = self._handle_request(request)
             self._communication.send_response(response)
 
 
 
-    def handle_request(self, request: Request) -> Response:
+    def _handle_request(self, request: Request) -> Response:
         """This method handles a request.
 
         :param request: The request to handle
@@ -68,11 +68,11 @@ class Controller:
         if request.get_type() == RequestType.PING:
             return Response(ResponseType.PING, None)
         elif request.get_type() == RequestType.START_GAME:
-            return self.handle_start_game(request.get_request())
+            return self._handle_start_game(request.get_request())
         elif request.get_type() == RequestType.GAME:
             return Response(ResponseType.GAME, self._model.get_game())
         elif request.get_type() == RequestType.CHANGE_NAME:
-            return self.handle_change_name(request.get_request())
+            return self._handle_change_name(request.get_request())
         elif request.get_type() == RequestType.SAVE:
             SaveLoadManager.save(self._model, request.get_request().get_path())
         elif request.get_type() == RequestType.LOAD:
@@ -80,7 +80,7 @@ class Controller:
             
         return None
 
-    def handle_start_game(self, start_game: StartGame) -> Response:
+    def _handle_start_game(self, start_game: StartGame) -> Response:
         """This method handles a start game request.
 
         :param start_game: The start game request to handle
@@ -101,7 +101,7 @@ class Controller:
 
         return Response(ResponseType.GAME, self._model.get_game())
 
-    def handle_change_name(self, change_name: ChangeName) -> Response:
+    def _handle_change_name(self, change_name: ChangeName) -> Response:
         """This method handles a change name request.
         It checks if the name is already taken and changes the name of the player.
 
@@ -126,10 +126,7 @@ class Controller:
         return Response(ResponseType.GAME, self._model.get_game())
 
 
-    def set_model(self, model : Model):
-        """This method change the current model of the controller
-        """
-        self._model = model
+
 
 
     def __str__(self):
