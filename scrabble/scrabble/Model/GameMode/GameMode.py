@@ -335,7 +335,14 @@ class GameMode(ABC):
         score = self._get_entire_score_word(action, game, coord_filled)
         player.add_score(score)
 
+        ### Update the rack of the player
+        number_to_draw = min(len(game.get_bag()), len(coord_filled))
+        if number_to_draw > 0:
+            for letter in game.get_bag().draw(number_to_draw):
+                player.get_rack().add(letter)
 
+        # Update the history
+        #todo : not implemented yet
 
         return None
 
