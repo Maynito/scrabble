@@ -74,6 +74,22 @@ class Game:
         """
         return self._current_player
 
+    def get_player_by_id(self, id: int) -> Player:
+        """This method returns the player with the given id.
+
+        :param id: The id of the player
+        :type id: int
+        :return: The player with the given id
+        :rtype: Player
+        """
+        assert isinstance(id, int), "id must be an int"
+
+        for player in self._players:
+            if player.get_id() == id:
+                return player
+
+        assert False, "No player with the given id"
+
     def set_current_player(self, player: Player) -> None:
         """This method sets the current player.
 
@@ -83,6 +99,16 @@ class Game:
         """
         assert isinstance(player, Player), "player must be a Player object"
         self._current_player = player
+
+    def set_current_player_by_id(self, id: int) -> None:
+        """This method sets the current player by its id.
+
+        :param id: The id of the current player
+        :type id: int
+        :return: None
+        """
+        assert isinstance(id, int), "id must be an int"
+        self._current_player = self.get_player_by_id(id)
 
     def get_copy(self) -> 'Game':
         """This method returns a copy of the game.
