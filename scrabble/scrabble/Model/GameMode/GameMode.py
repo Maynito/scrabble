@@ -121,9 +121,11 @@ class GameMode(ABC):
             for line in file:
                 value, letter, nb = line.split()
                 for i in range(int(nb)):
+                    _letter = None
                     if str(letter) == "Joker":
-                        letter =""
-                    _letter = Letter(str(letter), int(value))
+                        _letter = Letter(blank=True)
+                    else:
+                        _letter = Letter(str(letter), int(value))
                     letters.append(_letter)
 
         return letters
