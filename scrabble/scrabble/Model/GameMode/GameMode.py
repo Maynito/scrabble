@@ -298,19 +298,21 @@ class GameMode(ABC):
         coord_filled = []
 
         ### Apply the word to the board
-        if direction == Direction.HORIZONTAL:
-            for i in range(len(word)):
-                x_i = x + i
-                if game.get_board().get_tile(x_i, y).is_empty():
-                    if word[i] in player.get_rack():
-                        game.get_board().fill_tile(x_i, y, word[i])
-                        player.get_rack().remove(word[i])
-                        coord_filled.append((x_i, y))
-                    else:
-                        assert False, "Letter not in rack, is_action_valid wrong ?"
+        inc = {Direction.HORIZONTAL: (1, 0), Direction.VERTICAL: (0, 1)}
+
+        for i in range(len(word)):
+            x_i = x + i * inc[direction][0]
+            y_i = y + i * inc[direction][1]
+            if game.get_board().get_tile(x_i, y_i).is_empty():
+                if word[i] in player.get_rack():
+                    game.get_board().fill_tile(x_i, y_i, word[i])
+                    player.get_rack().remove(word[i])
+                    coord_filled.append((x_i, y_i))
                 else:
-                    if game.get_board().get_tile(x_i, y).get_letter() != word[i]:
-                        assert False, "Letter not the same as the one on the board, is_action_valid wrong ?"
+                    assert False, "Letter not in rack, is_action_valid wrong ?"
+            else:
+                if game.get_board().get_tile(x_i, y_i).get_letter() != word[i]:
+                    assert False, "Letter not the same as the one on the board, is_action_valid wrong ?"
 
         ### update the score of the player
         score = self._get_entire_score_word(action, game, coord_filled)
