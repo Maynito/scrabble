@@ -433,7 +433,7 @@ class GameMode(ABC):
         dictionary = game.get_dictionary()
 
         # Check in first if the word we want to put is valid
-        if not dictionary.is_word_in(action.get_word().lower()):
+        if not dictionary.is_word_in(action.get_word_str().lower()) :
             return False
 
         # the list of the coord of the tiles add by the word
@@ -445,13 +445,13 @@ class GameMode(ABC):
             # Check if the word is in horizontal or vertical
             if action.get_direction() == Direction.HORIZONTAL:
                 # Fill the tile with the letter of the word
-                new_board.fill_tile(action.get_x() + i, action.get_y(), Letter(action.get_word()[i], 1))
+                new_board.fill_tile(action.get_x() + i, action.get_y(), action.get_word()[i])
                 # Add the coord of the tile only if the tile is empty
                 if game.get_board().get_tile(action.get_x() + i, action.get_y()).is_empty():
                     coord.append((action.get_x() + i, action.get_y()))
             else:
                 # Fill the tile with the letter of the word
-                new_board.fill_tile(action.get_x(), action.get_y() + i, Letter(action.get_word()[i], 1))
+                new_board.fill_tile(action.get_x(), action.get_y() + i, action.get_word()[i])
                 # Add the coord of the tile only if the tile is empty
                 if game.get_board().get_tile(action.get_x(), action.get_y() + i).is_empty():
                     coord.append((action.get_x(), action.get_y() + i))

@@ -53,7 +53,7 @@ def test_SaveManager():
     # by regex on list of file
     files = os.listdir(SAVE_PATH)
     pattern = re.compile(r"ScrabbleSave_\d{8}-\d{4}\.json")
-#    assert any(pattern.match(file) for file in files)
+    # assert any(pattern.match(file) for file in files)
 
 
     assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_no_ext"))

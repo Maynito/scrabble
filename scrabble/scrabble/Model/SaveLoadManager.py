@@ -181,7 +181,8 @@ class SaveLoadManager:
                 if not tile.is_empty() :
                     letter = {
                         "letter" : tile.get_letter().get_letter(),
-                        "value" : tile.get_letter().get_value()
+                        "value" : tile.get_letter().get_value(),
+                        "blank" : tile.get_letter().is_blank()
                     }
                 row.append({
                     "tile" : { 
@@ -213,7 +214,8 @@ class SaveLoadManager:
             rack_dict.append({
                 "letter" : {
                     "letter" : letter.get_letter(),
-                    "value" : letter.get_value()
+                    "value" : letter.get_value(),
+                    "blank" : letter.is_blank()
                 }
             })        
         
@@ -240,11 +242,12 @@ class SaveLoadManager:
         assert isinstance(bag, BagOfLetters)
         
         bag_dict = []
-        for tile in bag.get_letters():
+        for letter in bag.get_letters():
             bag_dict.append({
                 "letter" : {
-                    "letter" : tile.get_letter(),
-                    "value" : tile.get_value()
+                    "letter" : letter.get_letter(),
+                    "value" : letter.get_value(),
+                    "blank" : letter.is_blank()
                 }
             })
         
@@ -271,7 +274,7 @@ class SaveLoadManager:
             for y in range(height) :
                 case = table["grid"][x][y]
                 if case["tile"]["letter"] is not None :
-                    letter = Letter(case["tile"]["letter"]["letter"], case["tile"]["letter"]["value"])
+                    letter = Letter(case["tile"]["letter"]["letter"], case["tile"]["letter"]["value"], case["tile"]["letter"]["blank"])
                 else:
                     letter = None
                 tile = Tile(letter, case["tile"]["word_multiplier"], case["tile"]["letter_multiplier"])
@@ -297,7 +300,8 @@ class SaveLoadManager:
             rack.append(
                 Letter(
                     letter["letter"]["letter"],
-                    letter["letter"]["value"]
+                    letter["letter"]["value"],
+                    letter["letter"]["blank"]
                 )
             )
 
@@ -331,7 +335,8 @@ class SaveLoadManager:
             bag.append(
                 Letter(
                     letter["letter"]["letter"],
-                    letter["letter"]["value"]
+                    letter["letter"]["value"],
+                    letter["letter"]["blank"]
                 )
             )
 
