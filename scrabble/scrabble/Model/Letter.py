@@ -57,12 +57,12 @@ class Letter:
         self._letter = letter
 
     def __str__(self):
-        return "Letter(" + str(self._letter) + ", " + str(self._value) + ")"
+        return "Letter(" + str(self._letter) + ", " + str(self._value) + ", " + str(self._blank) + ")"
 
     def __eq__(self, other):
         if not isinstance(other, Letter):
             return False
-        return self._letter == other.get_letter() and self._value == other.get_value()
+        return self._letter == other.get_letter() and self._value == other.get_value() and self._blank == other.is_blank()
 
     def __ne__(self, other):
         return not self.__eq__(other)
