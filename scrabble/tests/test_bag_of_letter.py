@@ -10,7 +10,7 @@ empty_bag = BagOfLetters([])
 
 # Test str
 assert str(empty_bag) == "BagOfLetters([])"
-assert str(bag) == "BagOfLetters([Letter(A, 1), Letter(B, 2), Letter(C, 1)])"
+assert str(bag) == "BagOfLetters([Letter(A, 1, False), Letter(B, 2, False), Letter(C, 1, False)])"
 
 # Test equality
 bag_bis = BagOfLetters([letter_a])

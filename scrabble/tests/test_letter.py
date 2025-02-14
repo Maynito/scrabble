@@ -8,7 +8,7 @@ def test_letter():
 
     assert a.get_letter() == "A"
     assert a.get_value() == 1
-    assert str(a) == "Letter(A, 1)"
+    assert str(a) == "Letter(A, 1, False)"
     assert a == a_bis
     assert a != b
     assert a != a2

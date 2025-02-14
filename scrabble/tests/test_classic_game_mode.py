@@ -232,25 +232,27 @@ def _test_is_word_placement_valid():
 
     gamemode = ClassicGameMode()
 
-    actionPlacement = WordPlacement("sausage", 7, 7, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    word_sausage_valid = [Letter('s', 1), Letter('a', 1), Letter('u', 1), Letter('s', 1), Letter('a', 1), Letter('g', 1),
+                          Letter('e', 1)]
+
+    action_placement = WordPlacement(word_sausage_valid, 7, 7, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    actionPlacement = WordPlacement("SAUSAGE", 7, 7, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    word_sausage_maj = [Letter('S', 1), Letter('A', 1), Letter('U', 1), Letter('S', 1), Letter('A', 1), Letter('G', 1),
+                    Letter('E', 1)]
+
+    action_placement = WordPlacement(word_sausage_maj, 7, 7, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    actionPlacement = WordPlacement("SaUsAgE", 7, 7, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    word_sausage_minmaj = [Letter('S', 1), Letter('a', 1), Letter('U', 1), Letter('s', 1), Letter('A', 1),
+                          Letter('g', 1), Letter('E', 1)]
+
+    action_placement = WordPlacement(word_sausage_minmaj, 7, 7, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    """
-    player = game.get_current_player()
-    score_before = player.get_score()
-    gamemode.apply_action(action, game)
-    score_after = player.get_score()
-    assert score_after == score_before
-    """
 
     board.fill_tile(7, 7, Letter('s', 1))
     board.fill_tile(8, 7, Letter('a', 1))
@@ -260,17 +262,12 @@ def _test_is_word_placement_valid():
     board.fill_tile(12, 7, Letter('g', 1))
     board.fill_tile(13, 7, Letter('e', 1))
 
-    actionPlacement = WordPlacement("onions", 14, 2, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    """
+
+    action_placement = WordPlacement("onions", 14, 2, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    """
-    player = game.get_current_player()
-    score_before = player.get_score()
-    gamemode.apply_action(action, game)
-    score_after = player.get_score()
-    assert score_after == score_before
-    """
 
     board.fill_tile(14, 2, Letter('o', 1))
     board.fill_tile(14, 3, Letter('n', 1))
@@ -279,64 +276,35 @@ def _test_is_word_placement_valid():
     board.fill_tile(14, 6, Letter('n', 1))
     board.fill_tile(14, 7, Letter('s', 1))
 
-    actionPlacement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    """
-    player = game.get_current_player()
-    score_before = player.get_score()
-    gamemode.apply_action(action, game)
-    score_after = player.get_score()
-    assert score_after == score_before
-    """
 
     board.fill_tile(8, 8, Letter('a', 1))
 
-    actionPlacement = WordPlacement("argon", 10, 3, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("argon", 10, 3, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    """
-    player = game.get_current_player()
-    score_before = player.get_score()
-    gamemode.apply_action(action, game)
-    score_after = player.get_score()
-    assert score_after == score_before
-    """
 
     board.fill_tile(10, 3, Letter('a', 1))
     board.fill_tile(11, 3, Letter('r', 1))
     board.fill_tile(12, 3, Letter('g', 1))
     board.fill_tile(13, 3, Letter('o', 1))
 
-    actionPlacement = WordPlacement("trio", 11, 5, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("trio", 11, 5, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
-
-    """
-    player = game.get_current_player()
-    score_before = player.get_score()
-    gamemode.apply_action(action, game)
-    score_after = player.get_score()
-    assert score_after == score_before
-    """
 
     board.fill_tile(11, 5, Letter('t', 1))
     board.fill_tile(12, 5, Letter('r', 1))
     board.fill_tile(13, 5, Letter('i', 1))
 
-    actionPlacement = WordPlacement("aggregate", 12, 2, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("aggregate", 12, 2, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    """
-    player = game.get_current_player()
-    score_before = player.get_score()
-    gamemode.apply_action(action, game)
-    score_after = player.get_score()
-    assert score_after == score_before
-    """
 
     board.fill_tile(12, 2, Letter('a', 1))
     board.fill_tile(12, 4, Letter('g', 1))
@@ -345,43 +313,36 @@ def _test_is_word_placement_valid():
     board.fill_tile(12, 9, Letter('t', 1))
     board.fill_tile(12, 10, Letter('e', 1))
 
-    actionPlacement = WordPlacement("cats", 9, 11, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("cats", 9, 11, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    """
-    player = game.get_current_player()
-    score_before = player.get_score()
-    gamemode.apply_action(action, game)
-    score_after = player.get_score()
-    assert score_after == score_before
-    """
 
     board.fill_tile(9, 11, Letter('c', 1))
     board.fill_tile(10, 11, Letter('a', 1))
     board.fill_tile(11, 11, Letter('t', 1))
     board.fill_tile(12, 11, Letter('s', 1))
 
-    actionPlacement = WordPlacement("dsfsqfqs", 2, 13, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("dsfsqfqs", 2, 13, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    actionPlacement = WordPlacement("GSQFQSFDQSF", 2, 13, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("GSQFQSFDQSF", 2, 13, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    actionPlacement = WordPlacement("495454151", 2, 13, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("495454151", 2, 13, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    actionPlacement = WordPlacement("onions", 35, 15, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("onions", 35, 15, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    actionPlacement = WordPlacement("onions", 14, 35, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
+    action_placement = WordPlacement("onions", 14, 35, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
-
+    """
 
 def test_is_game_over():
     game_mode = ClassicGameMode()

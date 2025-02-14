@@ -20,7 +20,7 @@ def test_player():
     assert player.get_score() == 0
     assert player.get_surrendered() == False
     assert player.get_nb_skips() == 0
-    assert str(player) == "Player(0, player, Rack([]), 0, False)"
+    assert str(player) == "Player(0, player, Rack([]), 0, False, -1)"
     assert player == player2
 
     player.set_name("new_name")
@@ -61,7 +61,7 @@ def test_player():
     assert player.get_score() == 10
     assert player.get_surrendered() == True
     assert player.get_nb_skips() == 1
-    assert str(player) == "Player(0, new_name, Rack([Letter(A, 1)]), 10, True)"
+    assert str(player) == "Player(0, new_name, Rack([Letter(A, 1, False)]), 10, True, -1)"
     assert player != player2
 
     player.add_score(5)
@@ -69,7 +69,7 @@ def test_player():
 
     assert player.get_score() == 15
     assert player.get_nb_skips() == 2
-    assert str(player) == "Player(0, new_name, Rack([Letter(A, 1)]), 15, True)"
+    assert str(player) == "Player(0, new_name, Rack([Letter(A, 1, False)]), 15, True, -1)"
     assert player != player2
 
     player3 = Player(1, "other_player", rack, 20, 0)
