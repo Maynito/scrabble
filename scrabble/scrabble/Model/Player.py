@@ -160,7 +160,7 @@ class Player:
 
     def __eq__(self, other):
         if isinstance(other, Player):
-            return self._id == other.get_id() and self._name == other.get_name() and self._rack == other.get_rack() and self._score == other.get_score() and self._surrendered == other.get_surrendered() and self._nb_skips == other.get_nb_skips()
+            return self._id == other.get_id() and self._name == other.get_name() and self._rack == other.get_rack() and self._score == other.get_score() and self._surrendered == other.get_surrendered()
         return False
 
     def __ne__(self, other):
