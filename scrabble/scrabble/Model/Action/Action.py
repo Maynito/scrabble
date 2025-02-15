@@ -46,3 +46,11 @@ class Action:
 
     def __str__(self):
         return "Action(" + str(self._action_type.name) + ", " + str(self._action_data) + ")"
+    
+    def __eq__ (self, other):
+        if not isinstance(other, Action):
+            return False
+        return self._action_type == other.get_action_type() and self._action_data == other.get_action_data()
+    
+    def __ne__(self, other):
+        return not self.__eq__(other)

@@ -86,6 +86,14 @@ class WordPlacement:
 
     def __str__(self):
         return "WordPlacement(" + self.get_word_str() + ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
+    
+    def __eq__(self, value):
+        if not isinstance(value, WordPlacement):
+            return False
+        return self._word == value.get_word() and self._x == value.get_x() and self._y == value.get_y() and self._direction == value.get_direction()
+    
+    def __ne__(self, value):
+        return not self.__eq__(value)
 
 
 

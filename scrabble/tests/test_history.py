@@ -6,7 +6,7 @@ from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Player import Player
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Letter import Letter
-
+from scrabble.Model.Action.WordPlacement import WordPlacement
 
 def test_history():
     """Test the History class."""
@@ -17,15 +17,15 @@ def test_history():
     
     assert history._get_last_action() == None
     
-    player = Player(0, "player", Rack([]), 0)
+    player = Player(0, "player", Rack([]), 0,0)
     
-    action = (0, ActionType.WORD_PLACEMENT,"sausage", 7, 7, "HORIZONTAL", [], ["s", "a", "u", "s", "a", "g", "e"])
-    action2 = (0,ActionType.TRADE_LETTERS, ["a", "b", "c"], ["d", "e", "f"])
-    action3 = (0, ActionType.PASS)
-    action4 = (0, ActionType.SURRENDER)
+    action = WordPlacement([Letter("S", 1), Letter("A",1), Letter("U", 1), Letter("S", 1), Letter("A", 1), Letter("G", 1), Letter("E", 1)],
+                           7,
+                           7,
+                           Direction.HORIZONTAL,)
     
-    history.add_word_placement(player, [Letter("S", 1), Letter("A",1), Letter("U", 1), Letter("S", 1), Letter("A", 1), Letter("G", 1), Letter("E", 1)], 7, 7, Direction.HORIZONTAL, [], [Letter("E", 1)])
-    
+    history.add_word_placement(player, action, [Letter("S", 1)])
+
     # assert history._get_last_action() == action
     
     # history.add_trade_letters(player, ["a", "b", "c"], ["d", "e", "f"])

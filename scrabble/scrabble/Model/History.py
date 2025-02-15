@@ -3,6 +3,9 @@ from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Player import Player
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Letter import Letter
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Action.Action import Action
 
 class History:
     """This class represents the game history.
@@ -23,7 +26,7 @@ class History:
         """
         return len(self._historyStack) == 0
     
-    def _get_last_action(self) -> Action:
+    def _get_last_action(self) -> tuple[int, ActionType, any]:
         """This method returns the last action from the history.
         
         :return: the last action
@@ -41,7 +44,7 @@ class History:
         if not self._isEmpty():
             self._historyStack.pop()
     
-    def add_word_placement(self, playerID : int, word: list[Letter], x: int, y: int, direction: Direction, blank_positions: list[int], drawn_letters: list[Letter]) -> None:
+    def add_word_placement(self, player : Player, word_placement : WordPlacement, drawn_letters: list[Letter]) -> None:
         """This method adds a word placement to the history.
         
         :param playerID: the ID of the player who placed the word
@@ -54,17 +57,22 @@ class History:
         :type y: int
         :param direction: the direction of the word
         :type direction: Direction
-        :param blank_positions: the positions of the blank tiles
-        :type blank_positions: list[int]
         :param drawn_letters: the letters drawn by the player after the word placement
         :type drawn_letters: list[Letter]
         :return: None
         """
         
-        action = (playerID, ActionType.WORD_PLACEMENT, word, x, y, direction.name , blank_positions, drawn_letters)
-        self._historyStack.append(action)
+        playerID = player.get_id()
         
-    def add_trade_letters(self, playerID : int, IniLetters: list[Letter], NewLetters: list[Letter]) -> None:
+        action = Action(ActionType.WORD_PLACEMENT, word_placement)
+        
+        postActionData = [drawn_letters]
+        
+        tuple = (playerID, action, postActionData)
+        
+        self._historyStack.append(tuple)
+        
+    def add_trade_letters(self, player : Player, trade_letter : TradeLetters, newLetters: list[Letter]) -> None:
         """This method adds a trade letters to the history.
         
         :param playerID: the ID of the player who traded the letters
@@ -75,28 +83,52 @@ class History:
         :type NewLetters: list[Letter]
         :return: None
         """
-        action = (playerID, ActionType.TRADE_LETTERS, IniLetters, NewLetters)
-        self._historyStack.append(action)
         
-    def add_pass(self, playerID : int) -> None:
+        playerID = player.get_id()
+        
+        action = Action(ActionType.TRADE_LETTERS, trade_letter)
+        
+        postActionData = [newLetters]
+         
+        tuple = (playerID, action, postActionData)
+        
+        self._historyStack.append(tuple)
+        
+    def add_pass(self, player : Player) -> None:
         """This method adds a pass to the history.
         
         :param playerID: the ID of the player who passed
         :type playerID: int
         :return: None
         """
-        action = (playerID, ActionType.PASS)
-        self._historyStack.append(action)
         
-    def add_surrender(self, playerID : int) -> None:
+        playerID = player.get_id()
+        
+        action = Action(ActionType.PASS)
+        
+        postActionData = []
+        
+        tuple = (playerID, action, postActionData)
+        
+        self._historyStack.append(tuple)
+        
+    def add_surrender(self, player : Player) -> None:
         """This method adds a surrender to the history.
         
         :param playerID: the ID of player who surrendered
         :type playerID: int
         :return: None
         """
-        action = (playerID, ActionType.SURRENDER)
-        self._historyStack.append(action)
+        
+        playerID = player.get_id()
+        
+        action = Action(ActionType.SURRENDER)
+        
+        postActionData = []
+        
+        tuple = (playerID, action, postActionData)
+        
+        self._historyStack.append(tuple)
     
     def to_dict(self) -> dict:
         """This method returns the history as a dictionary.
@@ -107,65 +139,39 @@ class History:
         dict = {}
         
         for i in range(len(self._historyStack)):
-            if (self._historyStack[i][1] == ActionType.WORD_PLACEMENT):
-                word = {}
-                drawn_letters = {}
-                for j in range (len(self._historyStack[i][2])):
-                    word[j] = {
-                        "letter" : self._historyStack[i][2][j].get_letter(),
-                        "value" : self._historyStack[i][2][j].get_value(),
-                        "blank" : self._historyStack[i][2][j].is_blank()
-                    }
-                for j in range (len(self._historyStack[i][7])):
-                    drawn_letters[j] = {
-                        "letter" : self._historyStack[i][7][j].get_letter(),
-                        "value" : self._historyStack[i][7][j].get_value(),
-                        "blank" : self._historyStack[i][7][j].is_blank()
-                    }
-                dict[i] = {
-                    "action" : "word_placement",
-                    "playerID" : self._historyStack[i][0],
-                    "word" : word,
-                    "x" : self._historyStack[i][3],
-                    "y" : self._historyStack[i][4],
-                    "direction" : self._historyStack[i][5],
-                    "blank_positions" : self._historyStack[i][6],
-                    "drawn_letters" :  drawn_letters
-                }
-            elif (self._historyStack[i][1] == ActionType.TRADE_LETTERS):
-                ini_letters = {}
-                new_letters = {}
-                for j in range (len(self._historyStack[i][2])):
-                    ini_letters[j] = {
-                        "letter" : self._historyStack[i][2][j].get_letter(),
-                        "value" : self._historyStack[i][2][j].get_value(),
-                        "blank" : self._historyStack[i][2][j].is_blank()
-                    }
-                    
-                for j in range (len(self._historyStack[i][3])):
-                    new_letters[j] = {
-                        "letter" : self._historyStack[i][3][j].get_letter(),
-                        "value" : self._historyStack[i][3][j].get_value(),
-                        "blank" : self._historyStack[i][3][j].is_blank()
-                    }
-                    
-                dict[i] = {
-                    "action" : "trade_letters",
-                    "playerID" : self._historyStack[i][0],
-                    "initial_letters" : ini_letters,
-                    "new_letters" : new_letters
-                }
-            elif (self._historyStack[i][1] == ActionType.PASS):
-                dict[i] = {
-                    "action" : "pass",
-                    "playerID" : self._historyStack[i][0]
-                }
-            elif (self._historyStack[i][1] == ActionType.SURRENDER):
-                dict[i] = {
-                    "action" : "surrender",
-                    "playerID" : self._historyStack[i][0]
-                }
+            dict[i] = {}
+            dict[i]["playerID"] = self._historyStack[i][0]
+            dict[i]["action"] = {}
+            dict[i]["action"]["action_type"]= self._historyStack[i][1].get_action_type().name
+            dict[i]["action"]["action_data"] = {}
+            dict[i]["post_action_data"] = {}
+            
+            actionData = self._historyStack[i][1].get_action_data()
+            
+            postActionData = self._historyStack[i][2]
+            
+            if self._historyStack[i][1].get_action_type() == ActionType.WORD_PLACEMENT:
+                dict[i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
+                dict[i]["action"]["action_data"]["x"] = actionData.get_x()
+                dict[i]["action"]["action_data"]["y"] = actionData.get_y()
+                dict[i]["action"]["action_data"]["direction"] = actionData.get_direction().name
+                dict[i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[0])
                 
+            elif self._historyStack[i][1].get_action_type() == ActionType.TRADE_LETTERS:
+                dict[i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_initial_letters())
+                dict[i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[0])
+                
+        return dict
+
+    def _list_letter_to_dict(self, list : list[Letter]) -> dict:
+        """This method converts a list of letters to a dict.
+        """
+        dict = {}
+        for i in range(len(list)):
+            dict[i] = {}
+            dict[i]["letter"] = list[i].get_letter()
+            dict[i]["value"] = list[i].get_value()
+            dict[i]["blank"] = list[i].is_blank()
         return dict
     
     def _list_letter_from_dict(self, dict : dict) -> list[Letter]:
@@ -173,7 +179,10 @@ class History:
         """
         list = []
         for key in dict:
-            list.append(Letter(dict[key]["letter"], dict[key]["value"], dict[key]["blank"]))
+            letter = dict[key]["letter"]
+            value = dict[key]["value"]
+            blank = dict[key]["blank"]
+            list.append(Letter(letter, value, blank))
         return list
     
     def _history_from_dict(self, dict: dict) -> None:
@@ -184,17 +193,35 @@ class History:
         :return: None
         """
         for key in dict:
-            if dict[key]["action"] == "word_placement":
-                word = self._list_letter_from_dict(dict[key]["word"])
-                direction = Direction[dict[key]["direction"]]
-                drawn_letters = self._list_letter_from_dict(dict[key]["drawn_letters"])
-                self.add_word_placement(dict[key]["playerID"], word, dict[key]["x"], dict[key]["y"], direction, dict[key]["blank_positions"], drawn_letters)
-            elif dict[key]["action"] == "trade_letters":
-                self.add_trade_letters(dict[key]["playerID"], dict[key]["initial_letters"], dict[key]["new_letters"])
-            elif dict[key]["action"] == "pass":
-                self.add_pass(dict[key]["playerID"])
-            elif dict[key]["action"] == "surrender":
-                self.add_surrender(dict[key]["playerID"])
+            playerID = dict[key]["playerID"]
+            actionType = dict[key]["action"]["action_type"]
+            actionData = dict[key]["action"]["action_data"]
+            postActionData = dict[key]["post_action_data"]
+            
+            if actionType == ActionType.WORD_PLACEMENT.name:
+                word = self._list_letter_from_dict(actionData["word"])
+                x = actionData["x"]
+                y = actionData["y"]
+                direction = Direction[actionData["direction"]]
+                drawn_letters = self._list_letter_from_dict(postActionData["drawn_letters"])
+                wordPlacement = WordPlacement(word, x, y, direction)
+                
+                action = Action(ActionType.WORD_PLACEMENT, wordPlacement)
+                postActionData = [drawn_letters]
+                
+            elif actionType == ActionType.TRADE_LETTERS.name:
+                initial_letters = self._list_letter_from_dict(actionData["initial_letters"])
+                new_letters = self._list_letter_from_dict(postActionData["new_letters"])
+                tradeLetters = TradeLetters(initial_letters)
+                
+                action = Action(ActionType.TRADE_LETTERS, tradeLetters)
+                postActionData = [new_letters]
+                
+            else:
+                action = Action(ActionType[actionType])
+                postActionData = []
+            
+            self._historyStack.append((playerID, action, postActionData))
     
     def __str__(self):
         return "History(" + str(self._historyStack) + ")"

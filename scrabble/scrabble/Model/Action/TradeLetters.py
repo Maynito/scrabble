@@ -21,6 +21,9 @@ class TradeLetters:
         """
         return self._letters
 
+    def __str__(self):
+        return "TradeLetters(" + str(self._letters) + ")"
+    
     def __eq__(self, other) -> bool:
         if not isinstance(other, TradeLetters):
             return False
@@ -30,6 +33,6 @@ class TradeLetters:
                 return False
 
         return True
-
-    def __str__(self):
-        return "TradeLetters(" + str(self._letters) + ")"
+    
+    def __ne__(self, other) -> bool:
+        return not self.__eq__(other)
