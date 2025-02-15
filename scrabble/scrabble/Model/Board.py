@@ -20,6 +20,34 @@ class Board:
         self._height = height
         self._tiles: list[list[Tile | None]] = [[None for _ in range(width)] for _ in range(height)]
 
+    def is_init(self) -> bool:
+        """This method checks if the board is initialized.
+
+        :return: True if the board is initialized, False otherwise
+        :rtype: bool
+        """
+        for row in self._tiles:
+            for tile in row:
+                if tile is None:
+                    return False
+        return True
+
+    def is_blank(self):
+        """This method checks if the board is blank.
+
+        Board must be initialized before calling this method.
+
+        :return: True if the board is blank, False otherwise
+        :rtype: bool"""
+
+        assert self.is_init(), "Board must be initialized before calling this method"
+
+        for row in self._tiles:
+            for tile in row:
+                if tile.get_letter() is None:
+                    return False
+        return True
+
     def set_tile(self, x: int, y: int, tile: Tile) -> None:
         """This method sets the tile at the given position.
 
@@ -95,7 +123,7 @@ class Board:
             same_tiles = True
             for i in range(self._height):
                 for j in range(self._width):
-                    if self._tiles[i][j] != other.get_tile(j,i):
+                    if self._tiles[i][j] != other.get_tile(j, i):
                         same_tiles = False
                         break
 
