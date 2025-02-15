@@ -38,6 +38,19 @@ class WordPlacement:
         """
         return self._word
 
+    def get_word_str(self) -> str:
+        """This method returns the word to place in type str.
+
+        :return: The word to place
+        :rtype: str
+        """
+        word = ""
+
+        for letter in self._word :
+            word += letter.get_letter()
+
+        return word
+
     def get_size(self) -> int:
         """This method returns the size of the word to place.
 

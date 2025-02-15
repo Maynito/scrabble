@@ -63,6 +63,9 @@ class Rack:
     def __iter__(self):
         return iter(self._letters)
 
+    def __len__(self):
+        return len(self._letters)
+
     def __eq__(self, other):
         if not isinstance(other, Rack):
             return False

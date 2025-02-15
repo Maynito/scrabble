@@ -59,7 +59,7 @@ def test_rack():
 
     # Test string representation
     assert str(rack) == "Rack([])"
-    assert str(rack2) == "Rack([Letter(A, 1), Letter(B, 2)])"
+    assert str(rack2) == "Rack([Letter(A, 1, False), Letter(B, 2, False)])"
 
     # Test equality method (__eq__)
     rack4 = Rack([letter, letter2])

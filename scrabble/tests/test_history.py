@@ -1,10 +1,12 @@
 from scrabble.Model.History import History
+from scrabble.Model.Letter import Letter
 
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Player import Player
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Letter import Letter
+
 
 def test_history():
     """Test the History class."""
