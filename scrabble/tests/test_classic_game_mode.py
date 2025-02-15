@@ -75,48 +75,73 @@ def test_end_game():
     # FINAL_PLAY
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
-               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150)]
+               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
+    
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[0])
     game_mode.end_game(game, EndType.FINAL_PLAY)
 
-    assert players[0].get_score() == 150 - players[0].get_rack().get_letters()[0].get_value()
-    assert players[1].get_score() == 100 - players[1].get_rack().get_letters()[0].get_value() + \
-           players[0].get_rack().get_letters()[0].get_value()
+    assert players[1].get_score() == 150 - players[1].get_rack().get_letters()[0].get_value()
+    assert players[0].get_score() == 100 - players[0].get_rack().get_letters()[0].get_value() + players[1].get_rack().get_letters()[0].get_value() + players[2].get_rack().get_letters()[0].get_value()
+    assert players[2].get_score() == 150 - players[2].get_rack().get_letters()[0].get_value()
+
+    assert players[0].get_rank() == 2
+    assert players[1].get_rank() == 1
+    assert players[2].get_rank() == 1
 
     # BLOCKING
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
-               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150)]
+               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
+    
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[0])
     game_mode.end_game(game, EndType.BLOCKING)
 
-    assert players[1].get_score() == 100 - players[1].get_rack().get_letters()[0].get_value()
-    assert players[0].get_score() == 150 - players[0].get_rack().get_letters()[0].get_value()
+    assert players[1].get_score() == 150 - players[1].get_rack().get_letters()[0].get_value()
+    assert players[0].get_score() == 100 - players[0].get_rack().get_letters()[0].get_value()
+    assert players[2].get_score() == 150 - players[2].get_rack().get_letters()[0].get_value()
+
+    assert players[0].get_rank() == 2
+    assert players[1].get_rank() == 1
+    assert players[2].get_rank() == 1
 
     # REFUSAL_TO_PLAY
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
-               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150)]
+               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
+    
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[0])
     game_mode.end_game(game, EndType.REFUSAL_TO_PLAY)
 
-    assert players[1].get_score() == 100 - players[1].get_rack().get_letters()[0].get_value()
-    assert players[0].get_score() == 150 - players[0].get_rack().get_letters()[0].get_value()
+    assert players[1].get_score() == 150 - players[1].get_rack().get_letters()[0].get_value()
+    assert players[0].get_score() == 100 - players[0].get_rack().get_letters()[0].get_value()
+    assert players[2].get_score() == 150 - players[2].get_rack().get_letters()[0].get_value()
+
+    assert players[0].get_rank() == 2
+    assert players[1].get_rank() == 1
+    assert players[2].get_rank() == 1
 
     # NOT_ENDED
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
-               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150)]
+               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[0])
     game_mode.end_game(game, EndType.NOT_ENDED)
 
     assert players[0].get_score() == 100
     assert players[1].get_score() == 150
+    assert players[2].get_score() == 150
 
+    assert players[0].get_rank() == -1
+    assert players[1].get_rank() == -1
+    assert players[2].get_rank() == -1
 
 def test_is_action_valid():
     # Test word placement
