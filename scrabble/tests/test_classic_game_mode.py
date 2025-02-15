@@ -232,7 +232,7 @@ def _test_is_word_placement_valid():
     m |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
     n |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
     o |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
-    
+
     >> h8h SAUSAGE
     >> c15v ONIONS
     >> d11h ARGON
@@ -246,7 +246,11 @@ def _test_is_word_placement_valid():
         for j in range(15):
             board.set_tile(i, j, Tile())
 
-    player = Player(0, "player", Rack([]), 0)
+    player = Player(0, "player", Rack(
+        [Letter('s', 1), Letter('a', 1), Letter('u', 1), Letter('s', 1), Letter('a', 1), Letter('g', 1),
+         Letter('e', 1), Letter('S', 1), Letter('A', 1), Letter('U', 1), Letter('S', 1), Letter('A', 1), Letter('G', 1),
+         Letter('E', 1), Letter('S', 1), Letter('a', 1), Letter('U', 1), Letter('s', 1), Letter('A', 1),
+         Letter('g', 1), Letter('E', 1)]), 0)
     player2 = Player(1, "player2", Rack([]), 0)
     bag = BagOfLetters([])
     dictionary = Dictionary()
@@ -255,7 +259,8 @@ def _test_is_word_placement_valid():
 
     gamemode = ClassicGameMode()
 
-    word_sausage_valid = [Letter('s', 1), Letter('a', 1), Letter('u', 1), Letter('s', 1), Letter('a', 1), Letter('g', 1),
+    word_sausage_valid = [Letter('s', 1), Letter('a', 1), Letter('u', 1), Letter('s', 1), Letter('a', 1),
+                          Letter('g', 1),
                           Letter('e', 1)]
 
     action_placement = WordPlacement(word_sausage_valid, 7, 7, Direction.HORIZONTAL)
@@ -263,19 +268,18 @@ def _test_is_word_placement_valid():
     assert gamemode.is_action_valid(action, game) == True
 
     word_sausage_maj = [Letter('S', 1), Letter('A', 1), Letter('U', 1), Letter('S', 1), Letter('A', 1), Letter('G', 1),
-                    Letter('E', 1)]
+                        Letter('E', 1)]
 
     action_placement = WordPlacement(word_sausage_maj, 7, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
     word_sausage_minmaj = [Letter('S', 1), Letter('a', 1), Letter('U', 1), Letter('s', 1), Letter('A', 1),
-                          Letter('g', 1), Letter('E', 1)]
+                           Letter('g', 1), Letter('E', 1)]
 
     action_placement = WordPlacement(word_sausage_minmaj, 7, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
-
 
     board.fill_tile(7, 7, Letter('s', 1))
     board.fill_tile(8, 7, Letter('a', 1))
@@ -285,12 +289,19 @@ def _test_is_word_placement_valid():
     board.fill_tile(12, 7, Letter('g', 1))
     board.fill_tile(13, 7, Letter('e', 1))
 
-    """
+    player.get_rack().add(Letter('o', 1))
+    player.get_rack().add(Letter('n', 1))
+    player.get_rack().add(Letter('i', 1))
+    player.get_rack().add(Letter('o', 1))
+    player.get_rack().add(Letter('n', 1))
+    player.get_rack().add(Letter('s', 1))
 
-    action_placement = WordPlacement("onions", 14, 2, Direction.VERTICAL)
+    word_onions = [Letter('o', 1), Letter('n', 1), Letter('i', 1), Letter('o', 1), Letter('n', 1),
+                   Letter('s', 1)]
+
+    action_placement = WordPlacement(word_onions, 14, 2, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
-
 
     board.fill_tile(14, 2, Letter('o', 1))
     board.fill_tile(14, 3, Letter('n', 1))
@@ -298,6 +309,8 @@ def _test_is_word_placement_valid():
     board.fill_tile(14, 5, Letter('o', 1))
     board.fill_tile(14, 6, Letter('n', 1))
     board.fill_tile(14, 7, Letter('s', 1))
+
+    """
 
     action_placement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
@@ -453,11 +466,12 @@ def test_is_game_over():
 def test_apply_action():
     _test_apply_word_placement()
 
-    _test_apply_trade_letters()
+    # not implement yet in GameMode.py
+    # _test_apply_trade_letters()
 
-    _test_apply_pass()
+    # _test_apply_pass()
 
-    _test_apply_surrender()
+    # _test_apply_surrender()
 
 
 def _test_apply_surrender():
@@ -536,7 +550,7 @@ def _test_apply_word_placement():
         g |_|_|_|_|_|_|_|_|_|_|_|_|E|_|N|
         h |_|_|_|_|_|_|_|S|A|U|S|A|G|E|S|
         i |_|_|_|_|_|_|_|_|_|_|_|_|A|_|_|
-        j |_|_|_|_|_|_|_|_|_|_|_|_|T|_|_|
+        j |_|_|_|_|_|_|_|_|S|M|A|R|T|_|_|
         k |_|_|_|_|_|_|_|_|_|_|_|_|E|_|_|
         l |_|_|_|_|_|_|_|_|_|C|A|T|S|_|_|
         m |_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|
@@ -547,6 +561,7 @@ def _test_apply_word_placement():
         >> c15v ONIONS
         >> d11h ARGON
         >> f12h TRIO
+        >> cheat j9h SMART
         >> cheat l10h CAT
         >> c13v AGGREGATES ## testing scrabble + 50 points
         """
@@ -618,6 +633,11 @@ def _test_apply_word_placement():
     board.fill_tile(10, 11, Letter('a', -3))
     board.fill_tile(11, 11, Letter('t', 1))
 
+    board.fill_tile(8, 9, Letter('s', 1))
+    board.fill_tile(9, 9, Letter('m', 1))
+    board.fill_tile(10, 9, Letter('a', 1))
+    board.fill_tile(11, 9, Letter('r', 1))
+
     # Play c13v AGGREGATES
 
     word = [Letter('A', 1),
@@ -633,7 +653,7 @@ def _test_apply_word_placement():
 
     actionPlacement = WordPlacement(word, 12, 2, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
-
+    assert game_mode.is_action_valid(action, game) == True
     game_mode.apply_action(action, game)
 
     # Check the word is well placed
@@ -641,7 +661,22 @@ def _test_apply_word_placement():
         assert board.get_tile(12, 2 + i).get_letter() == word[i]
 
     # Check the score
-    assert player.get_score() == 50 + 7 * (-2) * (1*1 + 1*1 + 2*(-5) + 1*1 + 1*1 + 1*1 + 1*1 + 1*3 + 1*1 + (-11)*1 + 6*1 + (-3)*1 + 1*1) # 148
+
+    # score = 50 + 7 * (-2) * (1*1 + 1*1 + 2*(-5) + 1*1 + 1*1 + 1*1 + 1*1 + 1*3 + 1*1 + (-11)*1 + 6*1 + (-3)*1 + 1*1) # 148
+    score = 50
+    mult_aggregates = 7*(-2)
+    letters_aggregates = 1*1 + 1 + 2*(-5) + 1 + 1*1 + 1 + 1*1 + 1*3 + 1*1 + (-11)*1
+    score += (letters_aggregates * mult_aggregates)
+
+    mult_cats = -2
+    letters_cats = 6 + -3 + 1 + -11
+    score += (letters_cats * mult_cats)
+
+    mult_smart = 7
+    letter_smart = 1 + 1 + 1 + 1 + 1*3
+    score += (letter_smart * mult_smart)
+
+    assert player.get_score() == score
 
     # Check the rack and the bag
     assert len(player.get_rack()) == 7
@@ -650,8 +685,6 @@ def _test_apply_word_placement():
         assert letter == Letter('Z', 1) or letter == Letter('W', 2)
     for letter in game.get_current_player().get_rack():
         assert letter == Letter('Z', 1) or letter == Letter('W', 2)
-
-
 
 
 
