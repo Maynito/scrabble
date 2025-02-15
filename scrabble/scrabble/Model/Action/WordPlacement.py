@@ -85,7 +85,7 @@ class WordPlacement:
         return self._direction
 
     def __str__(self):
-        return "WordPlacement(" + str(self._word) + ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
+        return "WordPlacement(" + self.get_word_str() + ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
 
 
 
