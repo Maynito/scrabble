@@ -21,7 +21,6 @@ from scrabble.Model.Action.Direction import Direction
 
 from scrabble.Communication.Request.StartGame import StartGame
 
-
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
@@ -429,8 +428,13 @@ class GameMode(ABC):
         """
         assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
+        assert game.get_board().is_init(), "The board need to be initialized"
 
         # Check position of the word in the board
+        if game.get_board().is_blank() :
+            if action.get_x() != 7 or action.get_y() != 7 :
+                return False
+
         if action.get_x() < 0 or action.get_y() < 0:
             return False
         if action.get_x() >= game.get_board().get_width() or action.get_y() >= game.get_board().get_height():
@@ -462,12 +466,28 @@ class GameMode(ABC):
             if action.get_word().count(letter) > game.get_current_player().get_rack().get_letters().count(letter):
                 return False
 
+        if len(other_words) > 1:
+            other_words = other_words[-1:]
+        else :
+            other_words = []
+
+        if not other_words and not game.get_board().is_blank() :
+            link = False
+            for i in range(len(action.get_word())):
+                if action.get_direction() == Direction.HORIZONTAL:
+                    if not game.get_board().get_tile(action.get_x() + i, action.get_y()).is_empty():
+                        link = True
+                else:
+                    if not game.get_board().get_tile(action.get_x(), action.get_y() + i).is_empty():
+                        link = True
+            if not link:
+                return False
+
         # Check all the generated words if they are valid
-        for word in other_words[-1:]:
+        for word in other_words:
             word = self._list_of_coord_to_word(word, new_board)
             if not dictionary.is_word_in(word.lower()):
                 return False
-
         return True
 
     def _get_entire_score_word(self, action: WordPlacement, game: Game, coord_filled: list[tuple[int, int]]) -> int:

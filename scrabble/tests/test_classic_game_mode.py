@@ -310,6 +310,12 @@ def _test_is_word_placement_valid():
     board.fill_tile(14, 6, Letter('n', 1))
     board.fill_tile(14, 7, Letter('s', 1))
 
+    word_aa = [Letter('A', 1), Letter('A', 1)]
+
+    action_placement = WordPlacement(word_aa, 0, 0, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
+    assert gamemode.is_action_valid(action, game) == False
+
     """
 
     action_placement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
