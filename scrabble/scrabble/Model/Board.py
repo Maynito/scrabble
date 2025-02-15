@@ -44,7 +44,7 @@ class Board:
 
         for row in self._tiles:
             for tile in row:
-                if tile.get_letter() is None:
+                if tile.get_letter() is not None:
                     return False
         return True
 
