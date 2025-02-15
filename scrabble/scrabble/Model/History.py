@@ -222,6 +222,20 @@ class History:
                 postActionData = []
             
             self._historyStack.append((playerID, action, postActionData))
+            
+    def undo() -> None:
+        """This method undoes the last action.
+        
+        :return: None
+        """
+        # todo
+        
+    def redo() -> None:
+        """This method redoes the last undone action.
+        
+        :return: None
+        """
+        # todo
     
     def __str__(self):
         return "History(" + str(self._historyStack) + ")"
