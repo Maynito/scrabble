@@ -263,9 +263,32 @@ def _test_is_word_placement_valid():
                           Letter('g', 1),
                           Letter('e', 1)]
 
+    # word start at 7 7
     action_placement = WordPlacement(word_sausage_valid, 7, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
+
+    # words passes through 7 7
+    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
+    assert gamemode.is_action_valid(action, game) == True
+
+    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
+    assert gamemode.is_action_valid(action, game) == True
+
+    # words not passes through 7 7
+    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
+    assert gamemode.is_action_valid(action, game) == False
+
+    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.VERTICAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
+    assert gamemode.is_action_valid(action, game) == False
+
+    action_placement = WordPlacement(word_sausage_valid, 5, 5, Direction.HORIZONTAL)
+    action = Action(ActionType.WORD_PLACEMENT, action_placement)
+    assert gamemode.is_action_valid(action, game) == False
 
     word_sausage_maj = [Letter('S', 1), Letter('A', 1), Letter('U', 1), Letter('S', 1), Letter('A', 1), Letter('G', 1),
                         Letter('E', 1)]

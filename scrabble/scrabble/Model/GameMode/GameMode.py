@@ -432,9 +432,12 @@ class GameMode(ABC):
 
         # Check position of the word in the board
         if game.get_board().is_blank() :
-            if action.get_x() != 7 or action.get_y() != 7 :
+            #start <= 7 <= end for HORIZONTAL or VERTICAL
+            if action.get_x() < 7 < action.get_x() + len(action.get_word()) and action.get_direction() == Direction.HORIZONTAL:
                 return False
-
+            if action.get_y() < 7 < action.get_y() + len(action.get_word()) and action.get_direction() == Direction.VERTICAL:
+                return False
+            
         if action.get_x() < 0 or action.get_y() < 0:
             return False
         if action.get_x() >= game.get_board().get_width() or action.get_y() >= game.get_board().get_height():
