@@ -19,9 +19,7 @@ from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 from scrabble.Model.GameMode.SuperGameMode import SuperGameMode
 
-
 from scrabble.Communication.Response.ControllerException import ControllerException
-
 
 
 class Controller:
@@ -30,7 +28,6 @@ class Controller:
     :param communication: The communication between the view and the controller
     :type communication: Communication
     """
-
 
     def __init__(self, communication: Communication, logger: Logger):
         """Constructor method"""
@@ -51,8 +48,6 @@ class Controller:
             response = self._handle_request(request)
             self._communication.send_response(response)
 
-
-
     def _handle_request(self, request: Request) -> Response:
         """This method handles a request.
 
@@ -67,17 +62,19 @@ class Controller:
 
         if request.get_type() == RequestType.PING:
             return Response(ResponseType.PING, None)
+        elif request.get_type() == RequestType.GAME:
+            return Response(ResponseType.GAME, self._model.get_game().get_copy())
         elif request.get_type() == RequestType.START_GAME:
             return self._handle_start_game(request.get_request())
-        elif request.get_type() == RequestType.GAME:
-            return Response(ResponseType.GAME, self._model.get_game())
+        elif request.get_type() == RequestType.ACTION:
+            return self._handle_action(request.get_request())
         elif request.get_type() == RequestType.CHANGE_NAME:
             return self._handle_change_name(request.get_request())
         elif request.get_type() == RequestType.SAVE:
-            SaveLoadManager.save(self._model, request.get_request().get_path())
+            return self._handle_save(request.get_request())
         elif request.get_type() == RequestType.LOAD:
-            self._model = SaveLoadManager.load()
-            
+            return self._handle_load(request.get_request())
+
         return None
 
     def _handle_start_game(self, start_game: StartGame) -> Response:
@@ -99,7 +96,21 @@ class Controller:
 
         self._model.set_game(self._model.get_game_mode().init_game(start_game))
 
-        return Response(ResponseType.GAME, self._model.get_game())
+        return Response(ResponseType.GAME, self._model.get_game().get_copy())
+
+    def _handle_action(self, action: Action) -> Response:
+        """This method handles an action request.
+
+        :param action: The action request to handle
+        :type action: Action
+        :return: The response
+        :rtype: Response
+        """
+        assert isinstance(action, Action), "action must be an Action"
+
+        # todo
+
+        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Handle Action Not implemented"))
 
     def _handle_change_name(self, change_name: ChangeName) -> Response:
         """This method handles a change name request.
@@ -125,15 +136,33 @@ class Controller:
 
         return Response(ResponseType.GAME, self._model.get_game())
 
+    def _handle_save(self, save: Save) -> Response:
+        """This method handles a save request.
 
+        :param save: The save request to handle
+        :type save: Save
+        :return: The response
+        :rtype: Response
+        """
+        assert isinstance(save, Save), "save must be a Save"
 
+        # todo
 
+        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Handle Save Not implemented"))
+
+    def _handle_load(self, load: Load) -> Response:
+        """This method handles a load request.
+
+        :param load: The load request to handle
+        :type load: Load
+        :return: The response
+        :rtype: Response
+        """
+        assert isinstance(load, Load), "load must be a Load"
+
+        # todo
+
+        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Handle Load Not implemented"))
 
     def __str__(self):
         return "Controller(" + str(self._communication) + ", " + str(self._model) + ")"
-
-
-
-
-
-
