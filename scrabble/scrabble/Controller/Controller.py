@@ -34,7 +34,7 @@ class Controller:
         assert isinstance(communication, Communication), "communication must be a Communication"
         assert isinstance(logger, Logger), "logger must be a Logger"
         self._communication = communication
-        self._model = None
+        self._model : Model | None = None
         self._logger = logger
 
     def start(self):
@@ -74,6 +74,8 @@ class Controller:
             return self._handle_save(request.get_request())
         elif request.get_type() == RequestType.LOAD:
             return self._handle_load(request.get_request())
+        else:
+            assert False, "Other request types ???"
 
         return None
 
@@ -108,9 +110,21 @@ class Controller:
         """
         assert isinstance(action, Action), "action must be an Action"
 
-        # todo
+        game_mode = self._model.get_game_mode()
+        game = self._model.get_game()
 
-        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Handle Action Not implemented"))
+
+        if game_mode.is_action_valid(action, game):
+            game_mode.apply_action(action, game)
+            end = game_mode.is_game_over(game)
+            if end:
+                game_mode.end_game(game, end)
+            else:
+                game.set_current_player(game_mode.get_next_player(game))
+        else:
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Invalid action"))
+
+        return Response(ResponseType.GAME, game.get_copy())
 
     def _handle_change_name(self, change_name: ChangeName) -> Response:
         """This method handles a change name request.
