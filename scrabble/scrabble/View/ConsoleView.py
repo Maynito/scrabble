@@ -469,22 +469,22 @@ class ConsoleView(View):
         ## show board
         board = self._game.get_board()
         # print(" ", end="")
-        for i in range(int(board.get_width() / 10)):
-            print(" " * 19 + str((i + 1) * 10))
+        for y in range(int(board.get_width() / 10)):
+            print(" " * 19 + str((y + 1) * 10))
 
         print(" ", end=" ")
-        for i in range(1, board.get_width() + 1):
-            print(i % 10, end=" ")
+        for y in range(1, board.get_width() + 1):
+            print(y % 10, end=" ")
         print("")
 
-        for i in range(board.get_height()):
-            print(chr(ord('A') + i), end=" ")
-            for j in range(board.get_width()):
-                letter = board.get_tile(i, j).get_letter()
+        for y in range(board.get_height()):
+            print(chr(ord('A') + y), end=" ")
+            for x in range(board.get_width()):
+                letter = board.get_tile(x, y).get_letter()
                 if letter:
                     print(letter.get_letter(), end=" ")
                 else:
-                    if i == int(board.get_height() / 2) and j == int(board.get_width() / 2):
+                    if y == int(board.get_height() / 2) and x == int(board.get_width() / 2):
                         print("#", end=" ")
                     else:
                         print("_", end=" ")
