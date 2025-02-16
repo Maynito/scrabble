@@ -158,7 +158,7 @@ class History:
                 dict[i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[0])
                 
             elif self._historyStack[i][1].get_action_type() == ActionType.TRADE_LETTERS:
-                dict[i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_initial_letters())
+                dict[i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_letters())
                 dict[i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[0])
                 
         return dict

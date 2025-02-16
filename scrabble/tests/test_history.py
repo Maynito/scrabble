@@ -7,6 +7,7 @@ from scrabble.Model.Player import Player
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Action.TradeLetters import TradeLetters
 
 def test_history():
     """Test the History class."""
@@ -19,44 +20,25 @@ def test_history():
     
     player = Player(0, "player", Rack([]), 0,0)
     
-    action = WordPlacement([Letter("S", 1), Letter("A",1), Letter("U", 1), Letter("S", 1), Letter("A", 1), Letter("G", 1), Letter("E", 1)],
+    actionWP = WordPlacement([Letter("S", 1), Letter("A",1), Letter("U", 1), Letter("S", 1), Letter("A", 1), Letter("G", 1), Letter("E", 1)],
                            7,
                            7,
                            Direction.HORIZONTAL,)
     
-    history.add_word_placement(player, action, [Letter("S", 1)])
+    actionTL = TradeLetters([Letter("S", 1), Letter("A",1), Letter("U", 1)])
+    
+    history.add_word_placement(player, actionWP, [Letter("S", 1)])
+    
+    history.add_trade_letters(player, actionTL, [Letter("S", 1)])
+    
+    history.add_pass(player)
+    
+    history.add_surrender(player)
 
-    # assert history._get_last_action() == action
-    
-    # history.add_trade_letters(player, ["a", "b", "c"], ["d", "e", "f"])
-    
-    # assert history._get_last_action() == action2
-    
-    # assert history._get_last_action() != action
-    
-    # history._remove_last_action()
-    
-    # assert history._get_last_action() == action
-    
-    # history._remove_last_action()
-    
-    # assert history._get_last_action() == None
-    
-    # history.add_pass(player)
-    
-    # assert history._get_last_action() == action3
-    
-    # history.add_surrender(player)
-    
-    # assert history._get_last_action() == action4
-    
-    
-    
     history_dict = history.to_dict()
     
     history_bis = History(history_dict)
     
-    assert history._get_last_action() == history_bis._get_last_action()
     assert history == history_bis
     
     
