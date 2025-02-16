@@ -730,4 +730,32 @@ def _test_apply_word_placement():
         assert letter == Letter('Z', 1) or letter == Letter('W', 2)
 
 
+def test_get_next_player():
+    game_mode = ClassicGameMode()
 
+    start_game = StartGame(nb_players=3)
+
+    game = game_mode.init_game(start_game)
+
+    assert game_mode.get_next_player(game) == game.get_players()[1]
+
+    game.set_current_player(game.get_players()[1])
+    assert game_mode.get_next_player(game) == game.get_players()[2]
+
+    game.set_current_player(game.get_players()[2])
+    assert game_mode.get_next_player(game) == game.get_players()[0]
+
+    # Test with a player that has surrendered
+    game.set_current_player(game.get_players()[0])
+
+    game.get_current_player().set_surrendered(True)
+    assert game_mode.get_next_player(game) == game.get_players()[1]
+    game.set_current_player(game.get_players()[1])
+    assert game_mode.get_next_player(game) == game.get_players()[2]
+    game.set_current_player(game.get_players()[2])
+    assert game_mode.get_next_player(game) == game.get_players()[1]
+
+    game.get_current_player().set_surrendered(True)
+    assert game_mode.get_next_player(game) == game.get_players()[1]
+    game.set_current_player(game.get_players()[1])
+    assert game_mode.get_next_player(game) == game.get_players()[1]
