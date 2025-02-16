@@ -44,29 +44,27 @@ def test_init_game():
 
     assert game.get_dictionary() == Dictionary(lang="en")
 
-    # todo: don't test private methods !
-    # """Test get_letters_to_draw."""
-    #
-    # assert game_mode.get_letters_to_draw(lang="en") == (
-    #             [' '] * 2 + ['E'] * 12 + ['A'] * 9 + ['I'] * 9 + ['O'] * 8 + ['R'] * 6 + ['N'] * 6 + ['T'] * 6 +
-    #             ['L'] * 4 + ['S'] * 4 + ['U'] * 4 + ['D'] * 4 + ['G'] * 3 + ['B'] * 2 + ['C'] * 2 + ['M'] * 2 +
-    #             ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['W'] * 2 + ['Y'] * 2 + ['K'] * 1 + ['J'] * 1 +
-    #             ['X'] * 1 + ['Q'] * 1 + ['Z'] * 1
-    #         )
-    #
-    # assert game_mode.get_letters_to_draw(lang="fr") == (
-    #             [' '] * 2 + ['E'] * 15 + ['A'] * 9 + ['I'] * 8 + ['N'] * 6 + ['O'] * 6 + ['R'] * 6 + ['S'] * 6 +
-    #             ['T'] * 6 + ['U'] * 6 + ['L'] * 5 + ['D'] * 3 + ['G'] * 2 + ['M'] * 3 + ['B'] * 2 + ['C'] * 2 +
-    #             ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['J'] * 1 + ['Q'] * 1 + ['K'] * 1 + ['W'] * 1 +
-    #             ['X'] * 1 + ['Y'] * 1 + ['Z'] * 1
-    #         )
-    #
-    # assert game_mode.get_letters_to_draw(lang=" ") == (
-    #             [' '] * 2 + ['E'] * 12 + ['A'] * 9 + ['I'] * 9 + ['O'] * 8 + ['R'] * 6 + ['N'] * 6 + ['T'] * 6 +
-    #             ['L'] * 4 + ['S'] * 4 + ['U'] * 4 + ['D'] * 4 + ['G'] * 3 + ['B'] * 2 + ['C'] * 2 + ['M'] * 2 +
-    #             ['P'] * 2 + ['F'] * 2 + ['H'] * 2 + ['V'] * 2 + ['W'] * 2 + ['Y'] * 2 + ['K'] * 1 + ['J'] * 1 +
-    #             ['X'] * 1 + ['Q'] * 1 + ['Z'] * 1
-    #         )
+    board = game.get_board()
+    assert board.get_height() == 15
+    assert board.get_width() == 15
+
+    for i in range(15):
+        for j in range(15):
+            tile = board.get_tile(i, j)
+            if (i % 14 == 0 and j % 14 == 0) or (i % 7 == 0 and j % 7 == 0 and i != j):
+                assert tile.get_word_multiplier() == 3
+            elif (i == j and ((i < 5) or (i > 9))) or (i == 14 - j and ((i < 5) or (i > 9))):
+                assert tile.get_word_multiplier() == 2
+            elif (i, j) in [(0, 3), (0, 11), (2, 6), (2, 8), (3, 0), (3, 7), (3, 14), (6, 2), (6, 6), (6, 8),
+                            (6, 12), (7, 3), (7, 11),
+                            (8, 2), (8, 6), (8, 8), (8, 12), (11, 0), (11, 7), (11, 14), (12, 6), (12, 8), (14, 3),
+                            (14, 11)]:
+                assert tile.get_letter_multiplier() == 2
+            elif (i, j) in [(1, 5), (1, 9), (5, 1), (5, 5), (5, 9), (5, 13), (9, 1), (9, 5), (9, 9), (9, 13),
+                            (13, 5), (13, 9)]:
+                assert tile.get_letter_multiplier() == 3
+            else:
+                assert tile == Tile()
 
 
 def test_end_game():
@@ -510,7 +508,7 @@ def test_apply_action():
     _test_apply_word_placement()
 
     # not implement yet in GameMode.py
-    # _test_apply_trade_letters()
+    _test_apply_trade_letters()
 
     # _test_apply_pass()
 
@@ -576,8 +574,31 @@ def _test_apply_pass():
 
 
 def _test_apply_trade_letters():
-    # todo
-    pass
+
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("A", 1), Letter("B", 1)]))
+    game = Game(Board(15, 15), [Player(0, "player1", Rack([Letter("A", 1), Letter("B", 1)]), 0)],
+                         BagOfLetters([Letter("C", 1), Letter("D", 1)]), Dictionary(lang= "en"))
+    
+    assert Letter("A", 1) in game.get_current_player().get_rack().get_letters()
+    assert Letter("B", 1) in game.get_current_player().get_rack().get_letters()
+
+    assert Letter("C", 1) in game.get_bag().get_letters()
+    assert Letter("D", 1) in game.get_bag().get_letters()
+
+    assert len(game.get_bag().get_letters()) == 2
+    assert len(game.get_current_player().get_rack().get_letters()) == 2
+
+    game_mode = ClassicGameMode()
+    game_mode.apply_action(action, game)
+
+    assert Letter("A", 1) in game.get_bag().get_letters()
+    assert Letter("B", 1) in game.get_bag().get_letters()
+
+    assert Letter("C", 1) in game.get_current_player().get_rack().get_letters()
+    assert Letter("D", 1) in game.get_current_player().get_rack().get_letters()
+
+    assert len(game.get_bag().get_letters()) == 2
+    assert len(game.get_current_player().get_rack().get_letters()) == 2
 
 
 def _test_apply_word_placement():

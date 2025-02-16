@@ -375,6 +375,19 @@ class GameMode(ABC):
 
         # todo : implement the trade letters
 
+        player = game.get_current_player()
+
+        letters_to_trade = action.get_letters()
+
+        letters_to_draw = game.get_bag().draw(len(letters_to_trade))
+
+        for letter in letters_to_trade:
+            player.get_rack().remove(letter)
+            game.get_bag().add(letter)
+
+        for letter in letters_to_draw:
+            player.get_rack().add(letter)
+
         # todo : update the history (not implemented yet)
 
         return None
