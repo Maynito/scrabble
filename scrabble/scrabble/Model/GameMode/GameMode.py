@@ -193,12 +193,31 @@ class GameMode(ABC):
         players = game.get_players()
         index = players.index(current_player)
 
+        index = (index + 1) % len(players)
+
         # check if next player surrendered
-        while players[index].get_surrendered():
-            # todo : order of the list ?
+        while not self._can_play(game, players[index]):
             index = (index + 1) % len(players)
 
         return players[index]
+
+    def _can_play(self, game: Game, player: Player) -> bool:
+        """This method checks if a player can play.
+
+        :param game: The game
+        :type game: Game
+        :param player: The player
+        :type player: Player
+        :return: True if the player can play, False otherwise
+        :rtype: bool
+        """
+        assert isinstance(game, Game), "game must be a Game object"
+        assert isinstance(player, Player), "player must be a Player object"
+
+        if player.get_surrendered():
+            return False
+        else:
+            return True
 
     def is_game_over(self, game: Game) -> EndType:
         """This method checks if the game is over.
