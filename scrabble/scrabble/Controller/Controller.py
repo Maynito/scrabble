@@ -148,12 +148,19 @@ class Controller:
 
         self._logger.debug("Change name handled: " + str(change_name))
 
-        controller_exception = ControllerException("Name already taken")
+        is_id_valid = False
 
         # Check if name is already taken
         for player in self._model.get_game().get_players():
             if player.get_name() == change_name.get_name():
+                controller_exception = ControllerException("Name already taken")
                 return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
+            if player.get_id() == change_name.get_player_id():
+                is_id_valid = True
+
+        if not is_id_valid:
+            controller_exception = ControllerException("Invalid player id")
+            return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
 
         self._model.get_game().get_players()[change_name.get_player_id()].set_name(change_name.get_name())
 

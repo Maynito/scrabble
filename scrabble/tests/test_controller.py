@@ -52,5 +52,13 @@ def test_handle_change_name():
     assert isinstance(response.get_response(), ControllerException)
     assert str(response) == "Response(CONTROLLER_EXCEPTION, ControllerException(Name already taken))"
 
+    # Test invalid player id
+    request = ChangeName(3, "David")
+    communication.send_request(Request(RequestType.CHANGE_NAME, request))
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
+    assert isinstance(response.get_response(), ControllerException)
+    assert str(response) == "Response(CONTROLLER_EXCEPTION, ControllerException(Invalid player id))"
+
 def test_controller():
     pass
