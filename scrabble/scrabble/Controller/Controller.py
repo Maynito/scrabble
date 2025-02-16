@@ -1,3 +1,4 @@
+from scrabble.Model.GameMode.EndType import EndType
 from scrabble.services.Logger import Logger
 
 from scrabble.Communication.Communication import Communication
@@ -110,17 +111,25 @@ class Controller:
         """
         assert isinstance(action, Action), "action must be an Action"
 
+        self._logger.debug("Action handled: " + str(action))
+
         game_mode = self._model.get_game_mode()
         game = self._model.get_game()
 
 
         if game_mode.is_action_valid(action, game):
+            self._logger.debug("Action is valid")
             game_mode.apply_action(action, game)
             end = game_mode.is_game_over(game)
-            if end:
-                game_mode.end_game(game, end)
+
+            if end == EndType.NOT_ENDED:
+                next = game_mode.get_next_player(game)
+                self._logger.debug("Next player is " + str(next))
+                game.set_current_player(next)
             else:
-                game.set_current_player(game_mode.get_next_player(game))
+                self._logger.debug("Game is over " + str(end))
+                game_mode.end_game(game, end)
+
         else:
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Invalid action"))
 
