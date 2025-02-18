@@ -402,14 +402,15 @@ class GameMode(ABC):
 
         assert isinstance(game, Game), "game must be a Game object"
 
-        # todo : implement the pass
+        player = game.get_current_player()
 
-        # todo : update the history (not implemented yet)
+        player.add_nb_skips(1)
 
         return None
+        # todo : update the history (not implemented yet)
 
     def _apply_surrender(self, game: Game) -> None:
-        """This method applies a surrender to the game.
+        """This method applies a surrender to the player and set the rank of the player to the total number of player minus the number of players that surrendered.
 
         :param game: The game
         :type game: Game
@@ -418,11 +419,22 @@ class GameMode(ABC):
 
         assert isinstance(game, Game), "game must be a Game object"
 
-        # todo : implement the surrender
+        player = game.get_current_player()
+
+        nb_surrendered = 0
+        
+        for player in game.get_players():
+            if player.get_surrendered():
+                nb_surrendered += 1
+
+        player.set_rank(len(game.get_players()) - nb_surrendered)
+
+        player.set_surrendered(True)
 
         # todo : update the history (not implemented yet)
 
         return None
+        
 
     def _is_trade_letters_valid(self, action: TradeLetters, game: Game) -> bool:
         """This method checks a trade letters is valid.

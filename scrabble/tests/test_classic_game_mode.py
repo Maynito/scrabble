@@ -510,9 +510,9 @@ def test_apply_action():
     # not implement yet in GameMode.py
     _test_apply_trade_letters()
 
-    # _test_apply_pass()
+    _test_apply_pass()
 
-    # _test_apply_surrender()
+    _test_apply_surrender()
 
 
 def _test_apply_surrender():
