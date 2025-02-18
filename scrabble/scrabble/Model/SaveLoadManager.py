@@ -49,6 +49,8 @@ class SaveLoadManager:
             filename, ext = os.path.splitext(path)
             if os.path.isdir(path):
                 path = os.path.join(path, _get_default_filename())
+            elif ext == ".txt":
+                return self._save_to_ascii(model, path)
             elif not ext == ".json" :
                 path += ".json"
 
@@ -124,6 +126,50 @@ class SaveLoadManager:
 
         model.set_game(game)
         return model
+
+
+    def _save_to_ascii(self, model: Model, path: str = None) -> bool:
+        """This method saves the model to a file in ascii.
+
+        :param model: The model to save
+        :type model: Model
+        :param path: The filename to save the model to
+        :type path: str
+        :return: None
+        """
+        assert isinstance(model, Model)
+        assert isinstance(path, str | None)
+
+        game = model.get_game()
+
+        try :
+            file = open(path, "w")
+        except :
+            return False
+
+        file.write(f"{game.get_current_player().get_id()} # Current Player\n")
+        file.write("# Players scores\n")
+
+        for player in game.get_players() :
+            file.write(f"{player.get_id()} {player.get_score()}\n")
+
+        file.write("# The board :\n")
+        board = game.get_board()
+        for i in range(board.get_height()):
+            for j in range(board.get_width()):
+                tile = board.get_tile(j, i)
+                if tile.is_empty():
+                    file.write("_ ")
+                else:
+                    file.write(f"{tile.get_letter().get_letter()} ")
+            file.write("\n")
+
+        # add history
+
+        return True
+
+    def _load_from_ascii(self):
+        pass
 
     def _get_unique_filename(self, path : str):
         """This method build a unique name for a file
@@ -225,7 +271,8 @@ class SaveLoadManager:
             "rack" : rack_dict,
             "score" : player.get_score(),
             "nb_skips" : player.get_nb_skips(),
-            "surrendered" : player.get_surrendered()
+            "surrendered" : player.get_surrendered(),
+            "rank" : player.get_rank()
         }
         
         return player_dict
@@ -312,7 +359,9 @@ class SaveLoadManager:
             table["score"],
             table["nb_skips"]
         )
-
+        rank = table["rank"]
+        if rank != -1 :
+            player.set_rank(rank)
         player.set_surrendered(bool(table["surrendered"]))
 
         return player

@@ -62,8 +62,8 @@ def test_SaveManager():
     assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_json.json"))
     assert os.path.exists(os.path.join(SAVE_PATH, "test_json.json"))
 
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_no_json.txt"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_no_json.txt.json"))
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_no_json.exe"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_no_json.exe.json"))
 
     assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.json"))
     assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name.json"))
@@ -76,6 +76,8 @@ def test_SaveManager():
     assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.json"))
     assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(4).json"))
 
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_ascii.txt"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_ascii.txt"))
 
     # clear the test folder
     if os.path.exists(SAVE_PATH):
