@@ -781,3 +781,11 @@ def test_get_next_player():
     assert game_mode.get_next_player(game) == game.get_players()[1]
     game.set_current_player(game.get_players()[1])
     assert game_mode.get_next_player(game) == game.get_players()[1]
+
+    # Test all players have surrendered
+    game.get_current_player().set_surrendered(True)
+    try:
+        game_mode.get_next_player(game)
+        assert False
+    except AssertionError:
+        pass

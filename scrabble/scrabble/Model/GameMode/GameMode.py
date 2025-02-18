@@ -189,6 +189,14 @@ class GameMode(ABC):
         """
         assert isinstance(game, Game), "game must be a Game object"
 
+        all_players_surrendered = True
+        for player in game.get_players():
+            if not player.get_surrendered():
+                all_players_surrendered = False
+                break
+
+        assert not all_players_surrendered, "All players surrendered"
+
         current_player = game.get_current_player()
         players = game.get_players()
         index = players.index(current_player)
