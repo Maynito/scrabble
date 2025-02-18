@@ -531,6 +531,7 @@ def _test_apply_surrender():
     for player in game.get_players():
         if player == game.get_current_player():
             assert player.get_surrendered() == True
+            assert player.get_rank() == len(game.get_players())
         else:
             assert player.get_surrendered() == False
 

@@ -404,7 +404,7 @@ class GameMode(ABC):
 
         player = game.get_current_player()
 
-        player.add_nb_skips(1)
+        player.add_nb_skips()
 
         return None
         # todo : update the history (not implemented yet)
@@ -423,8 +423,8 @@ class GameMode(ABC):
 
         nb_surrendered = 0
         
-        for player in game.get_players():
-            if player.get_surrendered():
+        for p in game.get_players():
+            if p.get_surrendered():
                 nb_surrendered += 1
 
         player.set_rank(len(game.get_players()) - nb_surrendered)
