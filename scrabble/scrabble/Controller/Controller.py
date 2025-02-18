@@ -37,6 +37,7 @@ class Controller:
         self._communication = communication
         self._model : Model | None = None
         self._logger = logger
+        self._save_load_manager = SaveLoadManager()
 
     def start(self):
         """This method starts the controller."""
@@ -176,9 +177,10 @@ class Controller:
         """
         assert isinstance(save, Save), "save must be a Save"
 
-        # todo
-
-        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Handle Save Not implemented"))
+        if self._save_load_manager.save(self._model, save.get_path()) :
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Game saved !"))
+        else :
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Error will trying to save the game"))
 
     def _handle_load(self, load: Load) -> Response:
         """This method handles a load request.
@@ -190,9 +192,15 @@ class Controller:
         """
         assert isinstance(load, Load), "load must be a Load"
 
-        # todo
+        model = self._save_load_manager.load(load.get_path())
 
-        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Handle Load Not implemented"))
+        if model is None:
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Error will trying to load a game"))
+
+        self._model = model
+        # start the game ?
+        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Game load successfully, but it's not finish"))
+
 
     def __str__(self):
         return "Controller(" + str(self._communication) + ", " + str(self._model) + ")"
