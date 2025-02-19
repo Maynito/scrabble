@@ -98,7 +98,6 @@ class Player:
         """
         assert isinstance(rank, int), "rank must be an int"
         assert rank > 0, "rank must be greater than 0"
-        assert self._rank == -1, "The player is already ranked"
         self._rank = rank
     
     def set_nb_skips(self, nb_skips: int) -> None:
