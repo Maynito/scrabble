@@ -302,11 +302,12 @@ class GameMode(ABC):
             rank = 1
 
             for _rank, player in enumerate(sorted_players):
-                if _rank > 0 and player.get_score() == sorted_players[_rank-1].get_score():
-                    player.set_rank(sorted_players[_rank-1].get_rank())
-                else:
-                    player.set_rank(rank)
-                    rank += 1
+                if not player.get_surrendered():
+                    if _rank > 0 and player.get_score() == sorted_players[_rank-1].get_score():
+                        player.set_rank(sorted_players[_rank-1].get_rank())
+                    else:
+                        player.set_rank(rank)
+                        rank += 1
 
 
         return None
