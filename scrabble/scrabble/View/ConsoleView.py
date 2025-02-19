@@ -175,19 +175,19 @@ class ConsoleView(View):
             print(_("Usage") + ": play <row><column><direction> <word>")
             return None
 
-        x = ord(coordinates[0].upper()) - ord('A')
-        if x < 0 or x >= 26:
+        y = ord(coordinates[0].upper()) - ord('A')
+        if y < 0 or y >= 26:
             print(_("Row must be a letter between A and Z"))
             return None
 
         try:
-            y = int(coordinates[
+            x = int(coordinates[
                     1:-1]) - 1  # -1 because the board is 0 indexed, [1:-1] to remove the letter and the direction
         except ValueError:
             print(_("Column must be a number"))
             return None
 
-        if y < 0 or y >= 26:
+        if x < 0 or x >= 26:
             print(_("Column must be a number between 1 and 26"))
             return None
 
@@ -200,13 +200,16 @@ class ConsoleView(View):
             print(_("Direction must be 'h' or 'v'"))
             return None
 
+        word = commands[2].upper()
+
         # special check for the first word
         if self._game.get_board().is_blank():
-            if x != int(self._game.get_board().get_width() / 2) or y != int(self._game.get_board().get_height() / 2):
+            if x < int(self._game.get_board().get_width() / 2) < x + len(word) and direction == Direction.VERTICAL:
                 print(_("The first word must go through the center of the board marked by #"))
                 return None
-
-        word = commands[2].upper()
+            if y < int(self._game.get_board().get_height() / 2) < y + len(word) and direction == Direction.HORIZONTAL:
+                print(_("The first word must go through the center of the board marked by #"))
+                return None
 
         if len(word) == 0:
             print(_("You must specify a word to play"))
@@ -215,6 +218,7 @@ class ConsoleView(View):
         # check if the current player has the letters, and get them (currently by left to right, not the best combination)
         word_letters = []
         current_player = self._game.get_current_player()
+
         rack_letters = current_player.get_rack().get_letters().copy()
 
         def has_letter(letter: str, rack_letters: list[Letter]) -> Letter | None:

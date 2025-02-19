@@ -267,20 +267,20 @@ def _test_is_word_placement_valid():
     assert gamemode.is_action_valid(action, game) == True
 
     # words passes through 7 7
-    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.VERTICAL)
+    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
     # words not passes through 7 7
-    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.VERTICAL)
+    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
