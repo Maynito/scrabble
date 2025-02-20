@@ -4,6 +4,7 @@ import copy
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.GameMode.EndType import EndType
 from scrabble.Model.Letter import Letter
 from scrabble.View.i18n import _, LANGUAGES, change_language
 from scrabble.View.View import View
@@ -57,7 +58,7 @@ class ConsoleView(View):
             if request is not None:
                 self._request_time = time.time_ns()
                 self._communication.send_request(request)
-                if request.get_type() == RequestType.QUIT:
+                if request.get_type() == RequestType.QUIT: #todo maybe wait the controller before exiting (maybe later we want to auto save the game)
                     break
                 self._wait_for_response()
 
@@ -227,6 +228,12 @@ class ConsoleView(View):
                     return rack_letter
             return None
 
+        def get_blank(rack_letters: list[Letter]) -> Letter | None:
+            for rack_letter in rack_letters:
+                if rack_letter.is_blank():
+                    return rack_letter
+            return None
+
         inc = {Direction.HORIZONTAL: (1, 0), Direction.VERTICAL: (0, 1)}
 
         for i, w in enumerate(word):
@@ -238,7 +245,12 @@ class ConsoleView(View):
                     word_letters.append(letter_in_rack)
                     rack_letters.remove(letter_in_rack)
                 else:
-                    print(_("You don't have the letter (or not enough)"), w)
+                    blank = get_blank(rack_letters)
+                    if blank:
+                        word_letters.append(blank)
+                        rack_letters.remove(blank)
+                    else:
+                        print(_("You don't have the letter (or not enough)"), w)
                     return None
             else:
                 letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
@@ -442,7 +454,11 @@ class ConsoleView(View):
 
         if response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
-            self._print_game()
+            if self._game.get_end() == EndType.NOT_ENDED:
+                self._print_game()
+            else:
+                self._print_scoreboard()
+                exit(0)
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
             print(_("Error:"), response.get_response().get_message())
         elif response.get_type() == ResponseType.PING:
@@ -512,4 +528,33 @@ class ConsoleView(View):
                 print('*', end=" ")
 
         print("")
+        print("")
+
+
+    def _print_scoreboard(self):
+        """This method prints the scoreboard.
+        """
+        assert self._game is not None, "game must not be None"
+        assert isinstance(self._game, Game), "game must be a Game object"
+
+        print("\n###", _("Scoreboard"), "###\n")
+
+        players = self._game.get_players()
+
+        players.sort(key=lambda x: x.get_rank())
+
+        for player in players:
+            print(_("Rank:"), player.get_rank(), _("Player") + ":", player.get_name(), _("Score") + ":", player.get_score())
+
+        print("")
+
+        end_dict = {
+            EndType.FINAL_PLAY : _("by Final play"),
+            EndType.FORFEIT : _("by Forfeit"),
+            EndType.BLOCKING : _("by Blocking"),
+            EndType.REFUSAL_TO_PLAY : _("by Refusal to play"),
+        }
+
+        print(_("Game is over"), end_dict[self._game.get_end()])
+
         print("")
