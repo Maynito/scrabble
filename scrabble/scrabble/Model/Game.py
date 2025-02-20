@@ -23,20 +23,20 @@ class Game:
     :type history: History
     """
 
-    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary, history : History):
+    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary, history : History = None):
         """Constructor method"""
         assert isinstance(board, Board), "board must be a Board object"
         assert isinstance(players, list) and all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
         assert isinstance(bag, BagOfLetters), "bag must be a BagOfLetters object"
         assert isinstance(dictionary, Dictionary), "dictionary must be a Dictionary object"
-        assert isinstance(history, History), "history must be a History object"
+        assert history is None or isinstance(history, History), "history must be a History object"
 
         self._board = board
         self._players = players
         self._bag = bag
         self._current_player : Player = players[0]
         self._dictionary = dictionary
-        self._history = history
+        self._history = history or History()
         self._end = EndType.NOT_ENDED
 
 
