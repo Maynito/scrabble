@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-20 10:59+0100\n"
+"POT-Creation-Date: 2025-02-20 11:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,75 +30,85 @@ msgid ""
 "\n"
 "Please enter a command:"
 msgstr ""
+"\n"
+"Veuillez entrer une commande:"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:107
 msgid "Unknown command. '>help' for help."
-msgstr ""
+msgstr "Commande inconnue. '>help' pour de l'aide."
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:113
 msgid "Help"
-msgstr ""
+msgstr "Aide"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:114
 msgid "Commands:"
-msgstr ""
+msgstr "Commandes:"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:116
 msgid ""
 "play a word on the board, example: '>play A1h hello' for placing hello "
 "horizontally starting at A1"
 msgstr ""
+"joue un mots sur le plateau, exemple: '>play A1h hello' pour placer hello "
+"horizontalement en commençant en A1"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:118
 msgid ""
 "trade letters, example: '>trade abc' for trading the letters a, b and c (* "
 "for blank)"
 msgstr ""
+"échange des lettres, exemple: '>trade abc' pour échanger les lettres a, b et "
+"c (* pour joker)"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:119
 msgid "pass the turn"
-msgstr ""
+msgstr "passe le tour"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:120
 msgid "surrender the game"
-msgstr ""
+msgstr "abandonne la partie"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:121
 msgid "shuffle the rack"
-msgstr ""
+msgstr "mélange le chevalet"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:123
 msgid ""
 "\n"
 "Other commands:"
 msgstr ""
+"\n"
+"Autres commandes:"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:124
 msgid "print this help"
-msgstr ""
+msgstr "affiche cette aide"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:126
 msgid ""
 "change the language, example: '>lang fr' for French, available languages:"
 msgstr ""
+"change la langue, exemple: '>lang fr' pour le français, langues disponibles:"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:128
 msgid "quit the game"
-msgstr ""
+msgstr "quitte le jeu"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:129
 msgid "save the game"
-msgstr ""
+msgstr "sauvegarde la partie"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:130
-msgid "load the game"
-msgstr ""
+#, fuzzy
+msgid "load a game"
+msgstr "charge une partie"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:132
 msgid ""
 "change the name of a player, example: '>change_name 1 John' for changing the "
 "name of player 1 to John"
-msgstr ""
+msgstr "change le nom d'un joueur, exemple: '>change_name 1 John' pour changer le nom du joueur 1 en John"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:148
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:170
@@ -110,93 +120,93 @@ msgstr ""
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:393
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:406
 msgid "Usage"
-msgstr ""
+msgstr "Utilisation"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:151
 msgid "Unknown language"
-msgstr ""
+msgstr "Langue inconnue"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:152
 msgid "Available languages"
-msgstr ""
+msgstr "Langues disponibles"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:180
 msgid "Row must be a letter between A and Z"
-msgstr ""
+msgstr "La ligne doit être une lettre entre A et Z"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:187
 msgid "Column must be a number"
-msgstr ""
+msgstr "La colonne doit être un nombre"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:191
 msgid "Column must be a number between 1 and 26"
-msgstr ""
+msgstr "La colonne doit être un nombre entre 1 et 26"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:200
 msgid "Direction must be 'h' or 'v'"
-msgstr ""
+msgstr "La direction doit être 'h' ou 'v'"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:208
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:211
 msgid "The first word must go through the center of the board marked by #"
-msgstr ""
+msgstr "Le premier mot doit passer par le centre du plateau marqué par #"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:215
 msgid "You must specify a word to play"
-msgstr ""
+msgstr "Vous devez spécifier un mot à jouer"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:241
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:295
 msgid "You don't have the letter (or not enough)"
-msgstr ""
+msgstr "Vous n'avez pas la lettre (ou pas assez)"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:246
 msgid "You can't place the word here"
-msgstr ""
+msgstr "Vous ne pouvez pas placer le mot ici"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:273
 msgid "You must specify at least one letter to trade"
-msgstr ""
+msgstr "Vous devez spécifier au moins une lettre à échanger"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:316
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:506
 msgid "turn of"
-msgstr ""
+msgstr "tour de"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:317
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:507
 msgid "rack"
-msgstr ""
+msgstr "chevalet"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:345
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:368
 msgid "You must specify a file to load"
-msgstr ""
+msgstr "Vous devez spécifier un fichier à charger"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:392
 msgid "player_id must be a number"
-msgstr ""
+msgstr "l'identifiant du joueur doit être un nombre"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:405
 msgid "player_id must be a valid player id"
-msgstr ""
+msgstr "l'identifiant du joueur doit être un identifiant de joueur valide"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:411
 msgid "You must specify a new name"
-msgstr ""
+msgstr "Vous devez spécifier un nouveau nom"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:447
 msgid "Error:"
-msgstr ""
+msgstr "Erreur:"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:463
 msgid "Players"
-msgstr ""
+msgstr "Joueurs"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:471
 msgid "Board"
-msgstr ""
+msgstr "Plateau"
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:500
 msgid "Remaining letters in the bag"
-msgstr ""
+msgstr "Lettres restantes dans le sac"

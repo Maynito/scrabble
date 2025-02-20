@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-20 10:59+0100\n"
+"POT-Creation-Date: 2025-02-20 11:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -91,7 +91,7 @@ msgid "save the game"
 msgstr ""
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:130
-msgid "load the game"
+msgid "load a game"
 msgstr ""
 
 #: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:132

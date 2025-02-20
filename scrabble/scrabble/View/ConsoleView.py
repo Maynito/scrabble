@@ -127,7 +127,7 @@ class ConsoleView(View):
                   LANGUAGES))
         print(">quit\t\t\t\t\t", _("quit the game"))
         print(">save <path_to_save>\t\t\t", _("save the game"))
-        print(">load <path_to_load>\t\t\t", _("load the game"))
+        print(">load <path_to_load>\t\t\t", _("load a game"))
         print(">change_name <player_id> <new_name>\t",
               _("change the name of a player, example: '>change_name 1 John' for changing the name of player 1 to John"))
         # no StarGame, because not relevant, just relaunch the executable
