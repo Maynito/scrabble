@@ -41,7 +41,7 @@ class GADDAG:
         current_node = self.root
         for char in augmented_word:
             current_node = current_node.add_child(char)
-        current_node.is_end_of_word = True
+        current_node.set_is_end_of_word(True)
 
     def check_word(self, word: str) -> bool:
         """
@@ -70,10 +70,10 @@ class GADDAG:
         """
         current_node = self.root
         for char in augmented_word:
-            if char not in current_node.children:
+            if char not in current_node.get_children():
                 return False
-            current_node = current_node.children[char]
-        return current_node.is_end_of_word
+            current_node = current_node.get_child(char)
+        return current_node.is_end_of_word()
 
     def contains_prefix(self, prefix: str) -> list[str]:
         """
@@ -124,7 +124,7 @@ class GADDAG:
 
         while stack:
             node, path = stack.pop()
-            if node.is_end_of_word:
+            if node.is_end_of_word():
                 original_word = path.replace("+", "")
                 if mode == "prefix" and original_word.startswith(part):
                     words.add(original_word)
@@ -132,7 +132,7 @@ class GADDAG:
                     words.add(original_word)
                 elif mode == "infix" and part in original_word:
                     words.add(original_word)
-            for char, child in node.children.items():
+            for char, child in node.get_children().items():
                 stack.append((child, path + char))
 
         return list(words)
