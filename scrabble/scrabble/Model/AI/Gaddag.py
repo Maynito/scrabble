@@ -1,18 +1,23 @@
 from scrabble.Model.AI.Node import Node
 
+
 class GADDAG:
-    """This class represents a Generalized Additive Directed Acyclic Graph (GADDAG) used for word search.
+    """
+    This class represents a Generalized Additive Directed Acyclic Graph (GADDAG) used for word search.
 
     :param root: The root node of the GADDAG.
     :type root: Node
     """
 
     def __init__(self):
-        """Constructor method."""
+        """
+        Constructor method.
+        """
         self.root = Node()
 
     def add_word(self, word: str) -> None:
-        """Adds a word to the GADDAG.
+        """
+        Adds a word to the GADDAG.
 
         :param word: The word to add
         :type word: str
@@ -20,15 +25,14 @@ class GADDAG:
         """
         word = word.upper()
         for i in range(len(word)):
-            left_part = word[:i]
+            left_part = word[:i][::-1]
             right_part = word[i:]
-            reversed_left_part = left_part[::-1]
-
-            augmented_word = reversed_left_part + '+' + right_part
+            augmented_word = left_part + '+' + right_part
             self._insert(augmented_word)
 
     def _insert(self, augmented_word: str) -> None:
-        """Inserts an augmented word into the GADDAG.
+        """
+        Inserts an augmented word into the GADDAG.
 
         :param augmented_word: The augmented word to insert
         :type augmented_word: str
@@ -40,7 +44,8 @@ class GADDAG:
         current_node.is_end_of_word = True
 
     def check_word(self, word: str) -> bool:
-        """Checks if a word is in the GADDAG.
+        """
+        Checks if a word is in the GADDAG.
 
         :param word: The word to check
         :type word: str
@@ -48,17 +53,16 @@ class GADDAG:
         """
         word = word.upper()
         for i in range(len(word)):
-            left_part = word[:i]
+            left_part = word[:i][::-1]
             right_part = word[i:]
-            reversed_left_part = left_part[::-1]
-
-            augmented_word = reversed_left_part + '+' + right_part
-            if not self._search(augmented_word):
-                return False
-        return True
+            augmented_word = left_part + '+' + right_part
+            if self._search(augmented_word):
+                return True
+        return False
 
     def _search(self, augmented_word: str) -> bool:
-        """Searches for an augmented word in the GADDAG.
+        """
+        Searches for an augmented word in the GADDAG.
 
         :param augmented_word: The augmented word to search
         :type augmented_word: str
@@ -72,107 +76,63 @@ class GADDAG:
         return current_node.is_end_of_word
 
     def contains_prefix(self, prefix: str) -> list[str]:
-        """Returns a list of words that contain a given prefix.
+        """
+        Returns a list of words that contain a given prefix.
 
         :param prefix: The prefix to search for
         :type prefix: str
         :return: list[str]
         """
         prefix = prefix.upper()
-        for i in range(len(prefix)):
-            left_part = prefix[:i]
-            right_part = prefix[i:]
-            reversed_left_part = left_part[::-1]
-
-            augmented_prefix = reversed_left_part + '+' + right_part
-            return self._search_prefix(augmented_prefix)
-
-    def _search_prefix(self, augmented_prefix: str) -> list[str]:
-        """Searches for words that contain a given prefix.
-
-        :param augmented_prefix: The augmented prefix to search for
-        :type augmented_prefix: str
-        :return: list[str]
-        """
-        current_node = self.root
-        for char in augmented_prefix:
-            if char not in current_node.children:
-                return []
-            current_node = current_node.children[char]
-        return self._collect_words(current_node, augmented_prefix)
+        return self._search_partial(prefix, mode="prefix")
 
     def contains_suffix(self, suffix: str) -> list[str]:
-        """Returns a list of words that contain a given suffix.
+        """
+        Returns a list of words that contain a given suffix.
 
         :param suffix: The suffix to search for
         :type suffix: str
         :return: list[str]
         """
         suffix = suffix.upper()
-        for i in range(len(suffix)):
-            left_part = suffix[:i]
-            right_part = suffix[i:]
-            reversed_left_part = left_part[::-1]
-
-            augmented_suffix = reversed_left_part + '+' + right_part
-            return self._search_suffix(augmented_suffix)
-
-    def _search_suffix(self, augmented_suffix: str) -> list[str]:
-        """Searches for words that contain a given suffix.
-
-        :param augmented_suffix: The augmented suffix to search for
-        :type augmented_suffix: str
-        :return: list[str]
-        """
-        current_node = self.root
-        for char in augmented_suffix:
-            if char not in current_node.children:
-                return []
-            current_node = current_node.children[char]
-        return self._collect_words(current_node, augmented_suffix)
+        return self._search_partial(suffix, mode="suffix")
 
     def contains_infix(self, infix: str) -> list[str]:
-        """Returns a list of words that contain a given infix.
+        """
+        Returns a list of words that contain a given infix.
 
         :param infix: The infix to search for
         :type infix: str
         :return: list[str]
         """
         infix = infix.upper()
-        for i in range(len(infix)):
-            left_part = infix[:i]
-            right_part = infix[i:]
-            reversed_left_part = left_part[::-1]
+        return self._search_partial(infix, mode="infix")
 
-            augmented_infix = reversed_left_part + '+' + right_part
-            return self._search_infix(augmented_infix)
+    def _search_partial(self, part: str, mode: str) -> list[str]:
+        """
+        Searches for words that contain a given prefix, suffix, or infix.
 
-    def _search_infix(self, augmented_infix: str) -> list[str]:
-        """Searches for words that contain a given infix.
-
-        :param augmented_infix: The augmented infix to search for
-        :type augmented_infix: str
+        :param part: The part of the word to search for
+        :type part: str
+        :param mode: The mode of search ("prefix", "suffix", or "infix")
+        :type mode: str
         :return: list[str]
         """
+        words = set()
         current_node = self.root
-        for char in augmented_infix:
-            if char not in current_node.children:
-                return []
-            current_node = current_node.children[char]
-        return self._collect_words(current_node, augmented_infix)
+        stack = [(current_node, "")]
 
-    def _collect_words(self, node: Node, prefix: str) -> list[str]:
-        """Collects words that contain a given prefix.
+        while stack:
+            node, path = stack.pop()
+            if node.is_end_of_word:
+                original_word = path.replace("+", "")
+                if mode == "prefix" and original_word.startswith(part):
+                    words.add(original_word)
+                elif mode == "suffix" and original_word.endswith(part):
+                    words.add(original_word)
+                elif mode == "infix" and part in original_word:
+                    words.add(original_word)
+            for char, child in node.children.items():
+                stack.append((child, path + char))
 
-        :param node: The node to start collecting from
-        :type node: Node
-        :param prefix: The prefix to search for
-        :type prefix: str
-        :return: list[str]
-        """
-        words = []
-        if node.is_end_of_word:
-            words.append(prefix)
-        for child in node.children:
-            words += self._collect_words(node.children[child], prefix + child)
-        return words
+        return list(words)
