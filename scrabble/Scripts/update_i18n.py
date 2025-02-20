@@ -22,7 +22,7 @@ POT_FILE = os.path.join(PROJECT_DIR, f'{DOMAIN}.pot')
 def check_tool_installed(tool):
     try:
         subprocess.run([tool, '--version'], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    except subprocess.CalledProcessError:
+    except FileNotFoundError:
         print(f"{tool} is not installed. Please install it.")
         sys.exit(1)
 

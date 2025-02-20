@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-12 16:14+0100\n"
+"POT-Creation-Date: 2025-02-20 10:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,18 +17,186 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: C:\Users\mrrbo\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:18
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:26
 msgid "test_en"
 msgstr "test_es"
 
-#: C:\Users\mrrbo\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:39
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:48
 msgid "Welcome to the Scrabble game!"
 msgstr "Bienvenido al juego de Scrabble!"
 
-#: C:\Users\mrrbo\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:45
-msgid "Please enter a command:"
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:54
+msgid ""
+"\n"
+"Please enter a command:"
 msgstr ""
 
-#: C:\Users\mrrbo\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:77
-msgid "todo help"
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:107
+msgid "Unknown command. '>help' for help."
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:113
+msgid "Help"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:114
+msgid "Commands:"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:116
+msgid ""
+"play a word on the board, example: '>play A1h hello' for placing hello "
+"horizontally starting at A1"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:118
+msgid ""
+"trade letters, example: '>trade abc' for trading the letters a, b and c (* "
+"for blank)"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:119
+msgid "pass the turn"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:120
+msgid "surrender the game"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:121
+msgid "shuffle the rack"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:123
+msgid ""
+"\n"
+"Other commands:"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:124
+msgid "print this help"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:126
+msgid ""
+"change the language, example: '>lang fr' for French, available languages:"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:128
+msgid "quit the game"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:129
+msgid "save the game"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:130
+msgid "load the game"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:132
+msgid ""
+"change the name of a player, example: '>change_name 1 John' for changing the "
+"name of player 1 to John"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:148
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:170
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:175
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:265
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:341
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:364
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:386
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:393
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:406
+msgid "Usage"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:151
+msgid "Unknown language"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:152
+msgid "Available languages"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:180
+msgid "Row must be a letter between A and Z"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:187
+msgid "Column must be a number"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:191
+msgid "Column must be a number between 1 and 26"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:200
+msgid "Direction must be 'h' or 'v'"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:208
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:211
+msgid "The first word must go through the center of the board marked by #"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:215
+msgid "You must specify a word to play"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:241
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:295
+msgid "You don't have the letter (or not enough)"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:246
+msgid "You can't place the word here"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:273
+msgid "You must specify at least one letter to trade"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:316
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:506
+msgid "turn of"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:317
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:507
+msgid "rack"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:345
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:368
+msgid "You must specify a file to load"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:392
+msgid "player_id must be a number"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:405
+msgid "player_id must be a valid player id"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:411
+msgid "You must specify a new name"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:447
+msgid "Error:"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:463
+msgid "Players"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:471
+msgid "Board"
+msgstr ""
+
+#: C:\Users\MrBoxi\Documents\MyDrive\Cours\Projet\scrabble-2\scrabble\scrabble\View\ConsoleView.py:500
+msgid "Remaining letters in the bag"
 msgstr ""
