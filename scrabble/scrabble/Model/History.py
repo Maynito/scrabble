@@ -1,5 +1,6 @@
 from scrabble.Model.Action import Action
 from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Game import Game
 from scrabble.Model.Player import Player
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Letter import Letter
@@ -223,18 +224,28 @@ class History:
             
             self._historyStack.append((playerID, action, postActionData))
             
-    def undo() -> None:
+    def undo(self, game : Game) -> None:
         """This method undoes the last action.
-        
+
+        :param game: the game to update
+        :type game: Game
+
         :return: None
         """
+        assert isinstance(game, Game), "game must be a Game object"
+
         # todo
         
-    def redo() -> None:
-        """This method redoes the last undone action.
-        
+    def redo(self, game : Game) -> None:
+        """This method redoes the last action.
+
+        :param game: the game to update
+        :type game: Game
+
         :return: None
         """
+        assert isinstance(game, Game), "game must be a Game object"
+
         # todo
     
     def __str__(self):
