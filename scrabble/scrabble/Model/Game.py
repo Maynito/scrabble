@@ -1,4 +1,6 @@
 from scrabble.Model.Board import Board
+from scrabble.Model.GameMode.EndType import EndType
+from scrabble.Model.History import History
 from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Dictionary import Dictionary
@@ -17,20 +19,25 @@ class Game:
     :type bag: BagOfLetters
     :param dictionary: The dictionary of the game
     :type dictionary: Dictionary
+    :param history: The history of the game
+    :type history: History
     """
 
-    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary):
+    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary, history : History):
         """Constructor method"""
         assert isinstance(board, Board), "board must be a Board object"
         assert isinstance(players, list) and all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
         assert isinstance(bag, BagOfLetters), "bag must be a BagOfLetters object"
         assert isinstance(dictionary, Dictionary), "dictionary must be a Dictionary object"
+        assert isinstance(history, History), "history must be a History object"
 
         self._board = board
         self._players = players
         self._bag = bag
         self._current_player : Player = players[0]
         self._dictionary = dictionary
+        self._history = history
+        self._end = EndType.NOT_ENDED
 
 
 
@@ -89,6 +96,32 @@ class Game:
                 return player
 
         assert False, "No player with the given id"
+
+    def get_history(self) -> History:
+        """This method returns the history of the game.
+
+        :return: The history of the game
+        :rtype: History
+        """
+        return self._history
+
+    def get_end(self) -> EndType:
+        """This method returns the end of the game.
+
+        :return: The end of the game
+        :rtype: EndType
+        """
+        return self._end
+
+    def set_end(self, end: EndType) -> None:
+        """This method sets the end of the game.
+
+        :param end: The end of the game
+        :type end: EndType
+        :return: None
+        """
+        assert isinstance(end, EndType), "end must be an EndType object"
+        self._end = end
 
     def set_current_player(self, player: Player) -> None:
         """This method sets the current player.

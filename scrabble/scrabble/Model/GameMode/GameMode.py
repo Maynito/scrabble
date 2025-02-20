@@ -88,7 +88,7 @@ class GameMode(ABC):
         # Generate the game
         dictionary = Dictionary(lang=lang)
 
-        game = Game(board, players, bag, dictionary)
+        game = Game(board, players, bag, dictionary, history)
 
         return game
 
@@ -285,6 +285,8 @@ class GameMode(ABC):
         assert isinstance(end_type, EndType), "end_type must be an EndType object"
 
         players = game.get_players()
+
+        game.set_end(end_type)
 
         if end_type != EndType.NOT_ENDED:
             for player in players:
