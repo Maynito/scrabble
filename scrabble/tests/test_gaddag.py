@@ -8,36 +8,25 @@ def _performance_test():
     dico_words = dictionary.get_dict()
     gaddag = GADDAG()
 
-    short_dict = list(dico_words)[:10000]
-
-    for word in short_dict:
+    for word in dico_words:
         gaddag.add_word(word)
 
-    assert "autarchy" in short_dict
-    assert gaddag.check_word("autarchy")
+    assert "zyzzyvas" in dico_words
+    assert gaddag.check_word("zyzzyvas")
 
     start = time()
-    for i in range(10000):
-        assert gaddag.check_word("autarchy")
+    for i in range(100000):
+        assert gaddag.check_word("zyzzyvas")
     end = time()
     gaddag_time = end - start
 
     start = time()
-    for i in range(10000):
-        for word in short_dict:
-            if word == "autarchy":
-                break
-    end = time()
-    dummy_time = end - start
-
-    start = time()
-    for i in range(10000):
-        assert "autarchy" in short_dict
+    for i in range(100000):
+        assert dictionary.is_word_in("zyzzyvas")
     end = time()
     dict_time = end - start
 
-    assert gaddag_time < dict_time
-    assert gaddag_time < dummy_time
+    assert dict_time < gaddag_time
 
 def test_gaddag():
     gaddag = GADDAG()
@@ -82,5 +71,5 @@ def test_gaddag():
 
 
 
-    # Test performance
+    # Test performance ~ 24sec
     #_performance_test()
