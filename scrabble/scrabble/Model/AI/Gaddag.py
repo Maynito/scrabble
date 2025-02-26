@@ -23,7 +23,7 @@ class GADDAG:
         :type word: str
         :return: None
         """
-        word = word.upper()
+        word = word.lower()
         for i in range(len(word)):
             left_part = word[:i][::-1]
             right_part = word[i:]
@@ -51,7 +51,7 @@ class GADDAG:
         :type word: str
         :return: bool
         """
-        word = word.upper()
+        word = word.lower()
         for i in range(len(word)):
             left_part = word[:i][::-1]
             right_part = word[i:]
@@ -83,7 +83,7 @@ class GADDAG:
         :type prefix: str
         :return: list[str]
         """
-        prefix = prefix.upper()
+        prefix = prefix.lower()
         return self._search_partial(prefix, mode="prefix")
 
     def contains_suffix(self, suffix: str) -> list[str]:
@@ -94,7 +94,7 @@ class GADDAG:
         :type suffix: str
         :return: list[str]
         """
-        suffix = suffix.upper()
+        suffix = suffix.lower()
         return self._search_partial(suffix, mode="suffix")
 
     def contains_infix(self, infix: str) -> list[str]:
@@ -105,7 +105,7 @@ class GADDAG:
         :type infix: str
         :return: list[str]
         """
-        infix = infix.upper()
+        infix = infix.lower()
         return self._search_partial(infix, mode="infix")
 
     def _search_partial(self, part: str, mode: str) -> list[str]:
