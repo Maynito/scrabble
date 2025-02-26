@@ -26,6 +26,7 @@ dependencies = [
   "pytest-cov", # Code coverage plugin
   "sphinx", # Documentation generator
   "sphinx_rtd_theme", # ReadTheDocs theme for Sphinx
+  "gaddag", # GADDAG data structure
 ]
 
 [tool.setuptools.dynamic]
