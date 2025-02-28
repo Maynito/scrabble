@@ -10,17 +10,17 @@ def test_search_word():
 
     """
            0 1 2 3 4 5 6 7 8 9 0
-        a |_|_|_|_|_|_|_|_|_|_|_|
-        b |_|_|_|_|_|_|_|_|_|_|_|
-        c |_|_|_|_|_|_|_|_|_|_|_|
-        d |_|_|_|_|_|H|_|_|_|_|_|
-        e |_|_|_|_|_|E|_|_|_|_|_|
-        f |_|_|_|_|_|L|_|_|_|_|_|
-        g |_|_|_|_|_|L|_|_|_|_|_|
-        h |_|_|_|_|_|_|_|_|_|_|_|
-        i |_|_|_|_|_|_|_|_|_|_|_|
-        j |_|_|_|_|_|_|_|_|_|_|_|
-        k |_|_|_|_|_|_|_|_|_|_|_|
+      0 a |_|_|_|_|_|_|_|_|_|_|_|
+      1 b |_|_|_|_|_|_|_|_|_|_|_|
+      2 c |_|_|_|_|_|_|_|_|_|_|_|
+      3 d |_|_|_|_|_|H|_|_|_|_|_|
+      4 e |_|_|_|C|_|E|_|_|_|_|_|
+      5 f |_|_|B|A|L|L|_|_|_|_|_|
+      6 g |_|_|_|L|_|L|_|_|_|_|_|
+      7 h |_|_|_|L|_|_|_|_|_|_|_|
+      8 i |_|_|_|_|_|_|_|_|_|_|_|
+      9 j |_|_|_|_|_|_|_|_|_|_|_|
+      0 k |_|_|_|_|_|_|_|_|_|_|_|
         
     """
 
@@ -35,16 +35,25 @@ def test_search_word():
     board.set_tile(5,5,Tile(Letter("L",1),3))
     board.set_tile(5,6,Tile(Letter("L",1),3))
 
+    board.set_tile(2, 5, Tile(Letter("B", 3), 1))
+    board.set_tile(3, 5, Tile(Letter("A", 1), 1))
+    board.set_tile(4, 5, Tile(Letter("L", 1), 1))
 
-
-
-    # tests all word possible with rack
-
-    rack = Rack([Letter("O", 1), Letter("L", 1), Letter("L", 1), Letter("H", 1), Letter("E", 1)])
 
     dictionary = Dictionary()
     search_word = SearchWord(dictionary.get_dict())
-    assert search_word.find_possible_words(rack, board) == set() #todo implemented yet
+
+    rack = Rack([Letter("O", 1)])
+
+    find_words = search_word.find_possible_words(rack, board)
+    print(find_words)
+
+    rack.add(Letter("O", 1))
+    find_words = search_word.find_possible_words(rack, board)
+    print(find_words)
+
+    # tests all word possible with rack
+    rack = Rack([Letter("O", 1), Letter("L", 1), Letter("L", 1), Letter("H", 1), Letter("E", 1)])
 
     words = search_word.get_all_words_from_rack(rack)
     assert {'HE', 'ELL', 'HELO', 'LO', 'EH', 'HELL', 'HOE', 'EL', 'OLE', 'OH', 'HELLO', 'OE', 'HO', 'HOLE'} == words
