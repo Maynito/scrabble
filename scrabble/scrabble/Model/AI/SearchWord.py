@@ -22,36 +22,15 @@ class SearchWord:
             :type rack: Rack
             :param board: The game board
             :type board: Board
-            :return: A list of tuples. Each tuple contains a word and a list of coordinates where the word can be placed
-            :rtype: list[tuple[str, list[tuple[int, int]]]]
+            :return: A set of tuples. Each tuple contains a word and a list of coordinates where the word can be placed
+            :rtype: set[tuple[str, list[tuple[int, int]]]]
         """
         assert isinstance(rack, Rack), "rack must be a Rack object"
         assert isinstance(board, Board), "board must be a Board object"
 
-        return self._get_all_words(rack)
+        return set()
 
-    def _is_anagram(self, word: str, rack: Rack) -> bool:
-        """
-        This method checks if the word can be formed with the letters in the rack.
-
-        :param word: The word
-        :type word: str
-        :param rack: The rack of the player
-        :type rack: Rack
-        :return: True if the word can be formed with the letters in the rack, False otherwise
-        :rtype: bool
-        """
-
-        assert isinstance(word, str), "word must be a str"
-        assert isinstance(rack, Rack), "rack must be a Rack object"
-
-        rack_letters = Counter(letter.get_letter() for letter in rack.get_letters())
-        word_letters = Counter(word)
-
-        return all(rack_letters[letter] >= count for letter, count in word_letters.items())
-
-
-    def _get_all_words(self, rack: Rack) -> list[str]:
+    def get_all_words_from_rack(self, rack: Rack) -> list[str]:
         """
         This method finds all the possible words that can be formed from the letters in the rack.
 
@@ -70,7 +49,7 @@ class SearchWord:
         for length in range(1, len(rack_letters) + 1):
             for subset in itertools.permutations(rack_letters, length):
                 word = ''.join(subset)
-                if word in self.gaddag and self._is_anagram(word, rack):
+                if word in self.gaddag:
                     possible_words.add(word)
 
         return possible_words

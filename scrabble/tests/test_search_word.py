@@ -44,16 +44,17 @@ def test_search_word():
 
     dictionary = Dictionary()
     search_word = SearchWord(dictionary.get_dict())
+    assert search_word.find_possible_words(rack, board) == set() #todo implemented yet
 
-    words = search_word.find_possible_words(rack, board)
+    words = search_word.get_all_words_from_rack(rack)
     assert {'HE', 'ELL', 'HELO', 'LO', 'EH', 'HELL', 'HOE', 'EL', 'OLE', 'OH', 'HELLO', 'OE', 'HO', 'HOLE'} == words
 
     rack = Rack([Letter("E", 1), Letter("B", 1), Letter("E", 1)])
 
-    words = search_word.find_possible_words(rack, board)
+    words = search_word.get_all_words_from_rack(rack)
     assert {'BE', 'BEE'} == words
 
     rack = Rack([Letter("W", 1), Letter("X", 1), Letter("C", 1), Letter("V", 1), Letter("B", 1), Letter("N", 1)])
 
-    words = search_word.find_possible_words(rack, board)
+    words = search_word.get_all_words_from_rack(rack)
     assert set() == words
