@@ -4,6 +4,14 @@ scrabble.Model.AI package
 Submodules
 ----------
 
+scrabble.Model.AI.SearchWord module
+-----------------------------------
+
+.. automodule:: scrabble.Model.AI.SearchWord
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 scrabble.Model.AI.Node module
 -----------------------------
 
