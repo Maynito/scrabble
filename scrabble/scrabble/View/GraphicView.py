@@ -1,0 +1,110 @@
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+import time
+
+from scrabble.View.View import View
+from scrabble.View.GraphicWindow import GraphicWindow
+
+from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.EndType import EndType
+from scrabble.Communication.Request.StartGame import StartGame
+
+from scrabble.View.i18n import _, LANGUAGES, change_language
+
+from scrabble.services.Logger import Logger
+from scrabble.Communication.Communication import Communication
+from scrabble.Communication.Response.Response import Response
+from scrabble.Communication.Response.ResponseType import ResponseType
+from scrabble.Communication.Request.RequestType import RequestType
+from scrabble.Communication.Request.Request import Request
+
+class GraphicView(View):
+    """This class represents the graphic view of the game.
+
+    :param communication: The communication of the view.
+    :type communication: Communication
+    :param logger: The logger to use
+    :type logger: Logger
+    """
+    
+    def __init__(self, communication: Communication, logger: Logger):
+        """Constructor method"""
+        assert isinstance(communication, Communication), "communication must be a Communication object"
+        assert isinstance(logger, Logger), "logger must be a Logger object"
+        super().__init__(communication, logger)
+        self._request_time: int = 0
+        self._game: Game | None = None  
+        self._window = GraphicWindow()
+
+    def run(self):
+        """This method runs the view."""
+
+        self._window.title_screen(self._on_button_clicked)
+
+        Gtk.main()
+        
+        
+    def _on_button_clicked(self, widget, action):
+        match action:
+            case "menu":
+                self._window.menu_screen(self._on_button_clicked)
+            case "play":
+                start_game = StartGame(player_names=["Player1", "Player2"])
+                self._communication.send_request(Request(RequestType.START_GAME, start_game))
+                self._wait_for_response()
+                self._window.play_screen(self._on_button_clicked, self._game)
+            case "options":
+                print("Options")
+            case "quit":
+                Gtk.main_quit()
+            case _:
+                print("Unknown action")
+        
+        
+        
+####################################################################
+############################ RESPONSES  ############################
+####################################################################
+
+    def _wait_for_response(self):
+        """This method waits for a response and handles it."""
+        response = self._communication.receive_response()
+
+        elapsed_time = (time.time_ns() - self._request_time)
+        if elapsed_time > 1_000_000:
+            self._logger.debug("Response time: " + str(elapsed_time / 1_000_000) + " ms")
+        else:
+            self._logger.debug("Response time: " + str(elapsed_time) + " ns")
+
+        self._handle_response(response)
+
+    def _handle_response(self, response: Response):
+        """This method handles a response.
+
+        :param response: The response to handle
+        :type response: Response
+        """
+        assert isinstance(response, Response), "response must be a Response object"
+
+        self._logger.debug("Response handling: " + str(response))
+
+        if response.get_type() == ResponseType.GAME:
+            self._game = response.get_response()
+            if self._game.get_end() == EndType.NOT_ENDED:
+                pass
+                # self._play_screen()
+            else:
+                pass # score board
+                exit(0)
+        elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
+            print(_("Error:"), response.get_response().get_message())
+        elif response.get_type() == ResponseType.PING:
+            print("pong")
+
+        return None
+
+
+        
+
+
