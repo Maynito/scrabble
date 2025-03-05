@@ -4,6 +4,7 @@ from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Controller.Controller import Controller
 from scrabble.View.ConsoleView import ConsoleView
+from scrabble.View.GraphicView import GraphicView
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.services.GlobalSettings import GlobalSettings
 from scrabble.services.Logger import Logger
@@ -26,8 +27,7 @@ def main():
         view = ConsoleView(communication, logger)
         communication.send_request(Request(RequestType.START_GAME, start_game))
     else:
-        print("GUI not implemented yet.")
-        exit(1)
+        view = GraphicView(communication, logger)
 
 
     view.run()

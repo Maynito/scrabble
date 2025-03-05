@@ -33,6 +33,7 @@ class Game:
 
         self._board = board
         self._players = players
+        self._nb_players = len(players)
         self._bag = bag
         self._current_player : Player = players[0]
         self._dictionary = dictionary
@@ -40,6 +41,13 @@ class Game:
         self._end = EndType.NOT_ENDED
 
 
+    def get_nb_players(self) -> int:
+        """This method returns the number of players.
+
+        :return: The number of players
+        :rtype: int
+        """
+        return self._nb_players
 
     def get_board(self) -> Board:
         """This method returns the game board.

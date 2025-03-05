@@ -62,12 +62,17 @@ def test_game():
     letter = Letter("A", 1)
     player = Player(0, "player", Rack([]), 0)
     player2 = Player(1, "player2", Rack([]), 0)
+    player3 = Player(2, "player3", Rack([]), 0)
     bag = BagOfLetters([letter])
     dictionary = Dictionary()
 
     game = Game(board, [player, player2], bag, dictionary)
     game2 = game.get_copy()
     assert game == game2
+    
+    assert game.get_nb_players() == 2
+    game2 = Game(board, [player, player2, player3], bag, dictionary)
+    assert game2.get_nb_players() == 3
 
     game3 = game.get_copy()
     game3.get_board().set_tile(1, 1, Tile(letter, 1, 2))
