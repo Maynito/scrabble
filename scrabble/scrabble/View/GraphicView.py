@@ -1,6 +1,7 @@
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
+from gi.repository import Gdk
 import time
 
 from scrabble.View.View import View
@@ -41,17 +42,41 @@ class GraphicView(View):
         """This method runs the view."""
 
         self._window.title_screen(self._on_button_clicked)
-
+                
+        self._window.fullscreen()
+        self._window.set_default_size(1920, 1080)
+        self._window.set_position(Gtk.WindowPosition.CENTER)
+        
+        self._window.connect("key-press-event", self._on_key_press)
+        self._window.connect("destroy", Gtk.main_quit)
         Gtk.main()
         
+    def _on_key_press(self, widget, event):
+        """ This method handles the key press event."""
+        match event.keyval:
+            case 65480: # f11 key
+                if self._window.get_window().get_state() & Gdk.WindowState.FULLSCREEN:
+                    self._window.unfullscreen()
+                else:
+                    self._window.fullscreen()
+            case _:
+                print("Unknown key")
         
     def _on_button_clicked(self, widget, action):
+        """ This method handles the button clicked event.
+        
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param action: The action to perform
+        :type action: str        
+        """
+        
         match action:
             case "menu":
                 self._window.menu_screen(self._on_button_clicked)
             case "play":
                 start_game = StartGame(player_names=["Player1", "Player2"])
-                self._communication.send_request(Request(RequestType.START_GAME, start_game))
+                self._communication.send_request(Request(RequestType.START_GAME, start_game)) # will be replaced by the true request when the game will be implemented
                 self._wait_for_response()
                 self._window.play_screen(self._on_button_clicked, self._game)
             case "options":

@@ -1,8 +1,6 @@
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
-from gi.repository import Gdk
-import time
 
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
@@ -20,33 +18,21 @@ from scrabble.Communication.Request.Request import Request
 
 class GraphicWindow(Gtk.Window):
     def __init__(self):
-        
+        """Constructor method"""
         super().__init__(title="Scrabble-2")
-        self._request_time: int = 0
-        
-        self.fullscreen()
-        self.set_default_size(1920, 1080)
-        self.set_position(Gtk.WindowPosition.CENTER)
-        
-        self.connect("key-press-event", self._on_key_press)
-        self.connect("destroy", Gtk.main_quit)
-        
-        
-    def _on_key_press(self, widget, event):
-        match event.keyval:
-            case 65480: # f11 key
-                if self.get_window().get_state() & Gdk.WindowState.FULLSCREEN:
-                    self.unfullscreen()
-                else:
-                    self.fullscreen()
-            case _:
-                print("Unknown key")
-        
+
+
     def _clear_window(self):
+        """ This method clears the window."""
         for child in self.get_children():
             self.remove(child)
     
     def title_screen(self, on_button_clicked : callable):
+        """ This method displays the title screen.
+        
+        :param on_button_clicked: The function to call when a button is clicked
+        :type on_button_clicked: callable
+        """
         
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         
@@ -58,6 +44,11 @@ class GraphicWindow(Gtk.Window):
         self.show_all()
         
     def menu_screen(self, on_button_clicked : callable):
+        """ This method displays the menu screen.
+        
+        :param on_button_clicked: The function to call when a button is clicked
+        :type on_button_clicked: callable
+        """
         self._clear_window()
         
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -79,6 +70,13 @@ class GraphicWindow(Gtk.Window):
         
         
     def play_screen(self, on_button_clicked : callable, game : Game):
+        """ This method displays the play screen.
+        
+        :param on_button_clicked: The function to call when a button is clicked
+        :type on_button_clicked: callable
+        :param game: The game
+        :type game: Game
+        """
         self._clear_window()
 
         screen = Gtk.Grid()
@@ -130,6 +128,13 @@ class GraphicWindow(Gtk.Window):
         
         
     def _print_board(self, screen : Gtk.Grid, game : Game):
+        """This method prints the board on the screen.
+        
+        :param screen: The screen where to print the board
+        :type screen: Gtk.Grid
+        :param game: The game
+        :type game: Game
+        """
         board = game.get_board() 
 
         grid = Gtk.Grid()
