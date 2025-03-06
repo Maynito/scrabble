@@ -1,6 +1,7 @@
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
+from gi.repository import Gdk
 
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
@@ -20,6 +21,17 @@ class GraphicWindow(Gtk.Window):
     def __init__(self):
         """Constructor method"""
         super().__init__(title="Scrabble-2")
+        
+        self._command_play = []
+        
+        
+    def get_command_play(self):
+        """This method returns the command play
+        
+        :return: The command play
+        :rtype: list
+        """
+        return self._command_play
 
 
     def _clear_window(self):
@@ -54,7 +66,7 @@ class GraphicWindow(Gtk.Window):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         
         button = Gtk.Button(label=_("Play"))
-        button.connect("clicked", on_button_clicked, "play")
+        button.connect("clicked", on_button_clicked, "classic")
         box.pack_start(button, True, True, 0)
         
         button = Gtk.Button(label=_("Options"))
@@ -95,16 +107,10 @@ class GraphicWindow(Gtk.Window):
         screen.attach(bar, 0, 0, 2, 1)
         
         # board
-        
         self._print_board(screen, game)
         
-        # rack ligne du bas 
-        rack = Gtk.Grid()
-        for i in range(len(game.get_current_player().get_rack().get_letters())):
-            letter = game.get_current_player().get_rack().get_letters()[i]
-            button = Gtk.Button(label=letter.get_letter())
-            rack.attach(button, i, 0, 1, 1)
-        screen.attach(rack, 0, 2, 1, 1)
+        # rack
+        self._print_rack(screen, game)
         
         # actions 
         actions = Gtk.Grid()
@@ -121,10 +127,57 @@ class GraphicWindow(Gtk.Window):
         button.connect("clicked", on_button_clicked, "exchange")
         actions.attach(button, 2, 0, 1, 1)
         
+        button = Gtk.Button(label=_("Shuffle"))
+        button.connect("clicked", on_button_clicked, "shuffle")
+        actions.attach(button, 3, 0, 1, 1)
+        
+        button = Gtk.Button(label=_("Surrender"))
+        button.connect("clicked", on_button_clicked, "surrender")
+        actions.attach(button, 4, 0, 1, 1)
+        
         screen.attach(actions, 1, 2, 1, 1)
         
         self.add(screen)
         self.show_all()
+        
+    
+    def _on_drag_data_get(self, widget, context, data, info, time):
+        """Envoie les données lors du drag"""
+        data.set_text(widget.get_children()[0].get_text(), -1)
+        widget.get_children()[0].set_text("")
+        self._command_play.append(widget.get_children()[0].get_text())
+
+    def _on_drag_data_received(self, widget, context, x, y, data, info, time):
+        """Réception des données lors du drop"""
+        widget.set_label(data.get_text())
+        
+        
+    def _print_rack(self, screen : Gtk.Grid, game : Game):
+        """This method prints the rack on the screen.
+        
+        :param screen: The screen where to print the rack
+        :type screen: Gtk.Grid
+        :param game: The game
+        :type game: Game
+        """
+        
+        view_rack = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        
+        player_rack = game.get_current_player().get_rack().get_letters()
+        
+        for i in range(len(player_rack)):
+            letter_box = Gtk.EventBox() 
+            letter = player_rack[i].get_letter()
+            label = Gtk.Label(label="?" if player_rack[i].is_blank() else letter)
+            letter_box.add(label)
+            letter_box.set_name(letter)
+            letter_box.drag_source_set(Gdk.ModifierType.BUTTON1_MASK,
+                                        [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)],
+                                        Gdk.DragAction.COPY)
+            letter_box.connect("drag-data-get", self._on_drag_data_get)
+            view_rack.pack_start(letter_box, True, True, 0)
+    
+        screen.attach(view_rack, 0, 2, 1, 1)
         
         
     def _print_board(self, screen : Gtk.Grid, game : Game):
@@ -139,7 +192,6 @@ class GraphicWindow(Gtk.Window):
 
         grid = Gtk.Grid()
 
-        
         for i in range(board.get_width()):
             for j in range(board.get_height()):
                 tile = board.get_tile(i, j)
@@ -153,15 +205,20 @@ class GraphicWindow(Gtk.Window):
                 elif tile.get_word_multiplier() == 3:
                     name = "3W" 
                 elif i == game.get_board().get_width() // 2 and j == game.get_board().get_height() // 2:
-                    name = "C"
+                    name = "center"
                 else :
                     name = ""
                 
                 frame.set_size_request(25, 25)
                 letter = tile.get_letter()
-                label = Gtk.Label(label=letter if letter else name)
-                label.set_name(name)
-                frame.add(label)
+                board_slot = Gtk.Label(label=letter if letter else name if name != "center" else "")
+                board_slot.set_name(name)
+                
+                board_slot.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.COPY)
+                board_slot.connect("drag-data-received", self._on_drag_data_received)
+                
+                
+                frame.add(board_slot)
                 grid.attach(frame, i, j, 1, 1)
                 
         screen.attach(grid, 0, 1, 2, 1)
@@ -173,7 +230,7 @@ class GraphicWindow(Gtk.Window):
             #3L { background-color: #FFA500; }
             #2W { background-color: #FF0000; }
             #3W { background-color: #800000; }
-            #C { background-color: #000000; color: #FFFFFF; }
+            #center { background-color: #000000; color: #FFFFFF; }
         """)
         Gtk.StyleContext.add_provider_for_screen(self.get_screen(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
         
