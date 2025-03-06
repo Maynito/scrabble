@@ -20,6 +20,9 @@ from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.Request import Request
 
+from scrabble.Model.Action.Action import Action
+from scrabble.Model.Action.ActionType import ActionType
+
 class GraphicView(View):
     """This class represents the graphic view of the game.
 
@@ -74,8 +77,9 @@ class GraphicView(View):
         match action:
             case "menu":
                 self._window.menu_screen(self._on_button_clicked)
-            case "play":
-                start_game = StartGame(player_names=["Player1", "Player2"])
+                
+            case "classic":
+                start_game = StartGame(player_names=["Player1", "Player2", "Player3"], nb_players=3)
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) # will be replaced by the true request when the game will be implemented
                 self._wait_for_response()
                 self._window.play_screen(self._on_button_clicked, self._game)
@@ -83,6 +87,21 @@ class GraphicView(View):
                 print("Options")
             case "quit":
                 Gtk.main_quit()
+                
+            case "play":
+                print("Play")
+            case "shuffle":
+                print("Shuffle")
+            case "pass":
+                self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.PASS)))
+                self._wait_for_response()
+                self._window.play_screen(self._on_button_clicked, self._game)
+            case "exchange":
+                print("Exchange")
+            case "surrender":
+                self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.SURRENDER)))
+                self._wait_for_response()
+                self._window.play_screen(self._on_button_clicked, self._game)
             case _:
                 print("Unknown action")
         
