@@ -9,10 +9,12 @@ from scrabble.View.GraphicWindow import GraphicWindow
 
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
+from scrabble.Model.Letter import Letter
+from scrabble.Model.Action.WordPlacement import WordPlacement
+
+from scrabble.View.i18n import _
+
 from scrabble.Communication.Request.StartGame import StartGame
-
-from scrabble.View.i18n import _, LANGUAGES, change_language
-
 from scrabble.services.Logger import Logger
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Response.Response import Response
@@ -22,6 +24,7 @@ from scrabble.Communication.Request.Request import Request
 
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.Direction import Direction
 
 class GraphicView(View):
     """This class represents the graphic view of the game.
@@ -46,7 +49,6 @@ class GraphicView(View):
 
         self._window.title_screen(self._on_button_clicked)
                 
-        self._window.fullscreen()
         self._window.set_default_size(1920, 1080)
         self._window.set_position(Gtk.WindowPosition.CENTER)
         
@@ -82,31 +84,176 @@ class GraphicView(View):
                 start_game = StartGame(player_names=["Player1", "Player2", "Player3"], nb_players=3)
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) # will be replaced by the true request when the game will be implemented
                 self._wait_for_response()
-                self._window.play_screen(self._on_button_clicked, self._game)
             case "options":
                 print("Options")
             case "quit":
                 Gtk.main_quit()
                 
             case "play":
-                print("Play")
+                command = self._window.get_play_command()
+                if command:
+                    self._communication.send_request(self._handle_command(command))
+                    self._wait_for_response()
             case "shuffle":
                 print("Shuffle")
             case "pass":
-                self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.PASS)))
+                self._communication.send_request(self._handle_command("pass"))
                 self._wait_for_response()
-                self._window.play_screen(self._on_button_clicked, self._game)
             case "exchange":
                 print("Exchange")
             case "surrender":
-                self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.SURRENDER)))
+                self._communication.send_request(self._handle_command("surrender"))
                 self._wait_for_response()
-                self._window.play_screen(self._on_button_clicked, self._game)
             case _:
                 print("Unknown action")
+            
         
-        
-        
+                
+                
+                
+                
+                
+                
+                
+####################################################################
+############################## HANDLES #############################
+####################################################################                
+                
+                
+    def _handle_command(self, command: str) -> Request | None:
+        """This method handles a command.
+
+        :param command: The command to handle
+        :type command: str
+        """
+        assert isinstance(command, str), "command must be a string"
+
+        self._logger.debug("Command handling: " + command)
+
+        command_name = command.split(" ")[0]
+
+        if command_name == "pass":
+            return Request(RequestType.ACTION, Action(ActionType.PASS))
+        elif command_name == "surrender":
+            return Request(RequestType.ACTION, Action(ActionType.SURRENDER))
+        elif command_name == "play":
+            return self._handle_command_play(command)
+        else:
+            print(_("Unknown command. '>help' for help."))
+
+        return None          
+                
+                
+                
+                
+    def _handle_command_play(self, command: str) -> Request | None:
+        """This method handles the play command.
+
+        :param command: The command to handle
+        :type command: str
+        """
+        assert isinstance(command, str), "command must be a string"
+
+        commands = command.split(" ")
+        assert commands[0] == "play", "command must start with 'play'"
+
+        if len(commands) != 3:
+            print(_("Usage") + ": play <row><column><direction> <word>")
+            return None
+
+        coordinates = commands[1]
+        if len(coordinates) < 3:
+            print(_("Usage") + ": play <row><column><direction> <word>")
+            return None
+
+        y = ord(coordinates[0].upper()) - ord('A')
+        if y < 0 or y >= 26:
+            print(_("Row must be a letter between A and Z"))
+            return None
+
+        try:
+            x = int(coordinates[
+                    1:-1]) - 1  # -1 because the board is 0 indexed, [1:-1] to remove the letter and the direction
+        except ValueError:
+            print(_("Column must be a number"))
+            return None
+
+        if x < 0 or x >= 26:
+            print(_("Column must be a number between 1 and 26"))
+            return None
+
+        direction = coordinates[-1].lower()
+        if direction == "h":
+            direction = Direction.HORIZONTAL
+        elif direction == "v":
+            direction = Direction.VERTICAL
+        else:
+            print(_("Direction must be 'h' or 'v'"))
+            return None
+
+        word = commands[2].upper()
+
+        # special check for the first word
+        if self._game.get_board().is_blank():
+            if x < int(self._game.get_board().get_width() / 2) < x + len(word) and direction == Direction.VERTICAL:
+                print(_("The first word must go through the center of the board marked by #"))
+                return None
+            if y < int(self._game.get_board().get_height() / 2) < y + len(word) and direction == Direction.HORIZONTAL:
+                print(_("The first word must go through the center of the board marked by #"))
+                return None
+
+        if len(word) == 0:
+            print(_("You must specify a word to play"))
+            return None
+
+        # check if the current player has the letters, and get them (currently by left to right, not the best combination)
+        word_letters = []
+        current_player = self._game.get_current_player()
+
+        rack_letters = current_player.get_rack().get_letters().copy()
+
+        def has_letter(letter: str, rack_letters: list[Letter]) -> Letter | None:
+            for rack_letter in rack_letters:
+                if rack_letter.get_letter() == letter:
+                    return rack_letter
+            return None
+
+        def get_blank(rack_letters: list[Letter]) -> Letter | None:
+            for rack_letter in rack_letters:
+                if rack_letter.is_blank():
+                    return rack_letter
+            return None
+
+        inc = {Direction.HORIZONTAL: (1, 0), Direction.VERTICAL: (0, 1)}
+
+        for i, w in enumerate(word):
+            x_i = x + i * inc[direction][0]
+            y_i = y + i * inc[direction][1]
+            if self._game.get_board().get_tile(x_i, y_i).is_empty():
+                letter_in_rack = has_letter(w, rack_letters)
+                if letter_in_rack:
+                    word_letters.append(letter_in_rack)
+                    rack_letters.remove(letter_in_rack)
+                else:
+                    blank = get_blank(rack_letters)
+                    if blank:
+                        word_letters.append(blank)
+                        rack_letters.remove(blank)
+                    else:
+                        print(_("You don't have the letter (or not enough)"), w)
+                    return None
+            else:
+                letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
+                if letter_in_board.get_letter() != w:
+                    print(_("You can't place the word here"), w)
+                    return None
+                word_letters.append(letter_in_board)
+
+        word_placement = WordPlacement(word_letters, x, y, direction)
+        return Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, word_placement))
+
+
+
 ####################################################################
 ############################ RESPONSES  ############################
 ####################################################################
@@ -136,8 +283,7 @@ class GraphicView(View):
         if response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
-                pass
-                # self._play_screen()
+                self._window.play_screen(self._on_button_clicked, self._game)
             else:
                 pass # score board
                 exit(0)
