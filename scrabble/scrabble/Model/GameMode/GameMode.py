@@ -384,7 +384,7 @@ class GameMode(ABC):
         assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        # todo : implement the trade letters
+
 
         player = game.get_current_player()
 
