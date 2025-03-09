@@ -27,7 +27,7 @@ class History:
         """
         return len(self._historyStack) == 0
     
-    def _get_last_action(self) -> tuple[int, ActionType, any]:
+    def _get_last_action(self) -> tuple[int, Action, any]:
         """This method returns the last action from the history.
         
         :return: the last action
