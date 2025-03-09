@@ -126,10 +126,9 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     )
     parser.add_argument(
         '-bt', '--blitz-time',
-        nargs='?',
+        nargs='+',
         type=int,
-        # const=1800,
-        help="Specify the time limit in seconds for each player in blitz mode (default: 1800 (30 minutes)."
+        help="Specify the time limits in seconds for each player in blitz mode (e.g., 1800 2500 6400)."
     )
     parser.add_argument(
         '-p', '--players',
