@@ -39,7 +39,7 @@ def test_get_default():
     assert config_test1["nb_player"] == 3
     assert config_test1["player_names"] == ["Alice", "Bob", "Charlie"]
     assert config_test1["blitz"] == False
-    assert config_test1["blitz_time"] == 42
+    assert config_test1["blitz_time"] == [42, 69]
     assert config_test1["player_ai"] == [1, 3]
     assert config_test1["ai_modes"] == ["random", "random"]
     assert config_test1["ai_options"] == []
