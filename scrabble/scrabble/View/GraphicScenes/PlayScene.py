@@ -7,69 +7,38 @@ from scrabble.Model.Game import Game
 
 from scrabble.View.i18n import _
 
-class GraphicWindow(Gtk.Window):
-    def __init__(self):
-        """Constructor method"""
-        super().__init__(title="Scrabble-2")
+class PlayScene:
+    """This class represents the play screen."""
+    
+    def __init__(self, on_button_clicked : callable, screen : Gtk.Window):
+        """Constructor method
         
-        self._actual_rack = {}
-        self._board = {}
-
+        :param on_button_clicked: The function to call when a button is clicked
+        :type on_button_clicked: callable
+        :param screen: The screen
+        :type screen: Gtk.Window
+        """
+        self._on_button_clicked = on_button_clicked
+        self._screen = screen
+        
     def _clear_window(self):
         """ This method clears the window."""
-        for child in self.get_children():
-            self.remove(child)
+        for child in self._screen.get_children():
+            self._screen.remove(child)
+        
+####################################################################
+############################### Scene ##############################
+####################################################################  
+        
+    def play_scene(self, game : Game):
+        """This method displays the play screen.
     
-    def title_screen(self, on_button_clicked : callable):
-        """ This method displays the title screen.
-        
-        :param on_button_clicked: The function to call when a button is clicked
-        :type on_button_clicked: callable
-        """
-        
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        
-        button = Gtk.Button(label=_("Welcome to the Scrabble game!"))
-        button.connect("clicked", on_button_clicked, "menu")
-        box.pack_start(button, True, True, 0)
-        
-        self.add(box)
-        self.show_all()
-        
-    def menu_screen(self, on_button_clicked : callable):
-        """ This method displays the menu screen.
-        
-        :param on_button_clicked: The function to call when a button is clicked
-        :type on_button_clicked: callable
-        """
-        self._clear_window()
-        
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        
-        button = Gtk.Button(label=_("Play"))
-        button.connect("clicked", on_button_clicked, "classic")
-        box.pack_start(button, True, True, 0)
-        
-        button = Gtk.Button(label=_("Options"))
-        button.connect("clicked", on_button_clicked, "options")
-        box.pack_start(button, True, True, 0)
-        
-        button = Gtk.Button(label=_("Quit"))
-        button.connect("clicked", Gtk.main_quit, "quit")
-        box.pack_start(button, True, True, 0)
-        
-        self.add(box)
-        self.show_all()
-        
-        
-    def play_screen(self, on_button_clicked : callable, game : Game):
-        """ This method displays the play screen.
-        
-        :param on_button_clicked: The function to call when a button is clicked
-        :type on_button_clicked: callable
         :param game: The game
         :type game: Game
         """
+        
+        assert isinstance(game, Game), "game must be a Game"
+        
         self._clear_window()
 
         screen = Gtk.Grid()
@@ -78,7 +47,7 @@ class GraphicWindow(Gtk.Window):
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         
         button = Gtk.Button(label=_("Menu"))
-        button.connect("clicked", on_button_clicked, "menu")
+        button.connect("clicked", self._on_button_clicked, "menu")
         bar.pack_start(button, True, True, 0)
         
         for i in range(game.get_nb_players()):
@@ -88,142 +57,49 @@ class GraphicWindow(Gtk.Window):
         screen.attach(bar, 0, 0, 2, 1)
         
         # board
-        self._print_board(screen, game)
+        screen.attach(self._print_board(game), 0, 1, 2, 1)
         
         # rack
-        self._print_rack(screen, game)
+        screen.attach(self._print_rack(game), 0, 2, 1, 1)
         
         # actions 
         actions = Gtk.Grid()
         
         button = Gtk.Button(label=_("Play"))
-        button.connect("clicked", on_button_clicked, "play")
+        button.connect("clicked", self._on_button_clicked, "play")
         actions.attach(button, 0, 0, 1, 1)
         
         button = Gtk.Button(label=_("Pass"))
-        button.connect("clicked", on_button_clicked, "pass")
+        button.connect("clicked", self._on_button_clicked, "pass")
         actions.attach(button, 1, 0, 1, 1)
         
         button = Gtk.Button(label=_("Exchange"))
-        button.connect("clicked", on_button_clicked, "exchange")
+        button.connect("clicked", self._on_button_clicked, "exchange")
         actions.attach(button, 2, 0, 1, 1)
         
         button = Gtk.Button(label=_("Shuffle"))
-        button.connect("clicked", on_button_clicked, "shuffle")
+        button.connect("clicked", self._on_button_clicked, "shuffle")
         actions.attach(button, 3, 0, 1, 1)
         
         button = Gtk.Button(label=_("Surrender"))
-        button.connect("clicked", on_button_clicked, "surrender")
+        button.connect("clicked", self._on_button_clicked, "surrender")
         actions.attach(button, 4, 0, 1, 1)
         
         screen.attach(actions, 1, 2, 1, 1)
         
-        self.add(screen)
-        self.show_all()
-        
+        self._screen.add(screen)
+        self._screen.show_all()
     
-    def _on_drag_data_get(self, widget, context, data, info, time, letter, id_letter):
-        """This method is called when a drag is started
-
-        :param widget: The widget that was clicked
-        :type widget: Gtk.Widget
-        :param context: The context of the drag
-        :type context: Gtk.DragContext
-        :param data: The data to send
-        :type data: Gtk.SelectionData
-        :param info: The info
-        :type info: int
-        :param time: The time
-        :type time: int
-        """
-        
-        data.set_text(f"{letter},{id_letter}", -1) # set the text to the data
-        widget.set_visible(False) # hide the widget
-
-    def _on_drag_data_received(self, widget, context, x, y, data, info, time, i, j):
-        """This method is called when a drag is received
-        
-        :param widget: The widget that received the drag
-        :type widget: Gtk.Widget
-        :param context: The context of the drag
-        :type context: Gtk.DragContext
-        :param x: The x position
-        :type x: int
-        :param y: The y position
-        :type y: int
-        :param data: The data received
-        :type data: Gtk.SelectionData
-        :param info: The info
-        :type info: int
-        :param time: The time
-        :type time: int
-        :param i: The row of the letter
-        :type i: int
-        :param j: The column of the letter
-        :type j: int
-        """
-        
-        received_data = data.get_text()
-        new_letter, new_id_letter = received_data.split(",")
-        
-        event_box, label, old_id_letter, case_type = self._board[(i, j)]
-        old_letter = label.get_text()
-        
-        if old_id_letter and old_id_letter in self._actual_rack: # if there is a letter and it is in the rack
-            self._return_letter_to_rack(old_letter, old_id_letter) # return the letter to the rack
-
-        if old_id_letter in self._actual_rack or old_id_letter is None: # if the letter is in the rack or the cell is empty
-            label.set_label(new_letter) # set the new letter to the label
-            self._board[(i, j)] = (event_box, label, new_id_letter, case_type) # update the board
-        
-    def _return_letter_to_rack(self, letter : str, id_letter : str):
-        """This method returns a letter to the rack
-        
-        :param letter: The letter to return
-        :type letter: str
-        :param id_letter: The id of the letter
-        :type id_letter: str
-        """
-        
-        if id_letter in self._actual_rack: # if the letter is in the rack
-            event_box, label = self._actual_rack[id_letter] # get the event box and the label
-            event_box.set_visible(True) # make the event box visible
-            label.set_text(letter) # set the letter to the label
-            
-    def _on_board_letter_clicked(self, widget, event, i, j):
-        """This method is called when a letter on the board is clicked
-        
-        :param widget: The widget that was clicked
-        :type widget: Gtk.Widget
-        :param event: The event
-        :type event: Gdk.Event
-        :param i: The row of the letter
-        :type i: int
-        :param j: The column of the letter
-        :type j: int
-        """
-        event_box, label, id_letter, mult = self._board[(i, j)]
-        letter = label.get_text()
-
-        if letter and id_letter in self._actual_rack: # if there is a letter and it is in the rack
-
-            self._return_letter_to_rack(letter, id_letter) # return the letter to the rack
-            
-            if mult == "letter": # if it is a letter
-                label.set_text("")
-            else :  # if it is a bonus
-                label.set_text(mult.split(" ")[1]) # set the bonus to the label
-            self._board[(i, j)] = (event_box, label, None, mult) # update the board
-        
-        
-    def _print_rack(self, screen : Gtk.Grid, game : Game):
+    def _print_rack(self, game : Game):
         """This method prints the rack on the screen.
         
-        :param screen: The screen where to print the rack
-        :type screen: Gtk.Grid
         :param game: The game
         :type game: Game
+        :return: The rack
+        :rtype: Gtk.Box
         """
+
+        assert isinstance(game, Game), "game must be a Game" 
         
         self._actual_rack = {}
         
@@ -245,17 +121,19 @@ class GraphicWindow(Gtk.Window):
             view_rack.pack_start(letter_box, True, True, 0)
             self._actual_rack[id_letter] = (letter_box, label)
     
-        screen.attach(view_rack, 0, 2, 1, 1)
-        
-        
-    def _print_board(self, screen : Gtk.Grid, game : Game):
+        return view_rack
+    
+
+    def _print_board(self, game : Game):
         """This method prints the board on the screen.
-        
-        :param screen: The screen where to print the board
-        :type screen: Gtk.Grid
+
         :param game: The game
         :type game: Game
+        :return: The board
+        :rtype: Gtk.Grid
         """
+        
+        assert isinstance(game, Game), "game must be a Game"
         
         self._board = {}
         
@@ -303,9 +181,6 @@ class GraphicWindow(Gtk.Window):
                 grid.attach(frame, i, j, 1, 1)
                 
                 self._board[(i, j)] = (board_slot, label, None, case_type)
-                
-        screen.attach(grid, 0, 1, 2, 1)
-        
         
         provider = Gtk.CssProvider()
         provider.load_from_data(b"""
@@ -315,15 +190,133 @@ class GraphicWindow(Gtk.Window):
             #3W { background-color: #800000; }
             #center { background-color: #000000; color: #FFFFFF; }
         """)
-        Gtk.StyleContext.add_provider_for_screen(self.get_screen(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        Gtk.StyleContext.add_provider_for_screen(self._screen.get_screen(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
         
-                
+        return grid
         
-                
-        
-        
-        
+####################################################################
+####################### Buttons Functions ##########################
+####################################################################  
 
+
+    def _on_drag_data_get(self, widget, context, data, info, time, letter, id_letter):
+        """This method is called when a drag is started
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param context: The context of the drag
+        :type context: Gtk.DragContext
+        :param data: The data to send
+        :type data: Gtk.SelectionData
+        :param info: The info
+        :type info: int
+        :param time: The time
+        :type time: int
+        :param letter: The letter to drag
+        :type letter: str
+        :param id_letter: The id of the letter
+        :type id_letter: str
+        """
+        
+        assert isinstance(info, int), "info must be a int"
+        assert isinstance(time, int), "time must be a int"
+        assert isinstance(letter, str), "letter must be a str"
+        assert isinstance(id_letter, str), "id_letter must be a str"
+        
+        data.set_text(f"{letter},{id_letter}", -1) # set the text to the data
+        widget.set_visible(False) # hide the widget
+
+    def _on_drag_data_received(self, widget, context, x, y, data, info, time, i, j):
+        """This method is called when a drag is received
+        
+        :param widget: The widget that received the drag
+        :type widget: Gtk.Widget
+        :param context: The context of the drag
+        :type context: Gtk.DragContext
+        :param x: The x position
+        :type x: int
+        :param y: The y position
+        :type y: int
+        :param data: The data received
+        :type data: Gtk.SelectionData
+        :param info: The info
+        :type info: int
+        :param time: The time
+        :type time: int
+        :param i: The row of the letter
+        :type i: int
+        :param j: The column of the letter
+        :type j: int
+        """
+        assert isinstance(x, int), "x must be a int"
+        assert isinstance(y, int), "y must be a int"
+        assert isinstance(info, int), "info must be a int"
+        assert isinstance(time, int), "time must be a int"
+        assert isinstance(i, int), "i must be a int"
+        assert isinstance(j, int), "j must be a int"
+        
+        received_data = data.get_text()
+        new_letter, new_id_letter = received_data.split(",")
+        
+        event_box, label, old_id_letter, case_type = self._board[(i, j)]
+        old_letter = label.get_text()
+        
+        if old_id_letter and old_id_letter in self._actual_rack: # if there is a letter and it is in the rack
+            self._return_letter_to_rack(old_letter, old_id_letter) # return the letter to the rack
+
+        if old_id_letter in self._actual_rack or old_id_letter is None: # if the letter is in the rack or the cell is empty
+            label.set_label(new_letter) # set the new letter to the label
+            self._board[(i, j)] = (event_box, label, new_id_letter, case_type) # update the board
+        
+    def _return_letter_to_rack(self, letter : str, id_letter : str):
+        """This method returns a letter to the rack
+        
+        :param letter: The letter to return
+        :type letter: str
+        :param id_letter: The id of the letter
+        :type id_letter: str
+        """
+        
+        assert isinstance(letter, str), "letter must be a str"
+        assert isinstance(id_letter, str), "id_letter must be a str"
+        
+        if id_letter in self._actual_rack: # if the letter is in the rack
+            event_box, label = self._actual_rack[id_letter] # get the event box and the label
+            event_box.set_visible(True) # make the event box visible
+            label.set_text(letter) # set the letter to the label
+            
+    def _on_board_letter_clicked(self, widget, event, i, j):
+        """This method is called when a letter on the board is clicked
+        
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param event: The event
+        :type event: Gdk.Event
+        :param i: The row of the letter
+        :type i: int
+        :param j: The column of the letter
+        :type j: int
+        """
+        assert isinstance(i, int), "i must be a int"
+        assert isinstance(j, int), "j must be a int"
+        
+        event_box, label, id_letter, mult = self._board[(i, j)]
+        letter = label.get_text()
+
+        if letter and id_letter in self._actual_rack: # if there is a letter and it is in the rack
+
+            self._return_letter_to_rack(letter, id_letter) # return the letter to the rack
+            
+            if mult == "letter": # if it is a letter
+                label.set_text("")
+            else :  # if it is a bonus
+                label.set_text(mult.split(" ")[1]) # set the bonus to the label
+            self._board[(i, j)] = (event_box, label, None, mult) # update the board
+        
+        
+####################################################################
+########################## Commands Play ###########################
+####################################################################          
 
     def _is_aligned(self, implied_letters : list) -> bool:
         """This method checks if all the letters are aligned (on the same row or column)
@@ -333,6 +326,8 @@ class GraphicWindow(Gtk.Window):
         :return: True if the letters are aligned, False otherwise
         :rtype: bool
         """
+        
+        assert isinstance(implied_letters, list), "implied_letters must be a list"
         
         if not implied_letters:
             return False
@@ -355,6 +350,10 @@ class GraphicWindow(Gtk.Window):
         :return: The implies of the letters played
         :rtype: list
         """
+        
+        assert isinstance(implied_letters, list), "implied_letters must be a list"
+        assert isinstance(orientation, str), "orientation must be a str"
+        
         row, col = implied_letters[0][:2]
         
         while (row, col) in self._board:

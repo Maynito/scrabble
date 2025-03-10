@@ -1,0 +1,214 @@
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+from scrabble.View.i18n import _
+
+class GameOptions:
+    """This class represents the game options screen."""
+    
+    def __init__(self, on_button_clicked : callable, screen : Gtk.Window):
+        self._on_button_clicked = on_button_clicked
+        self._screen = screen
+        
+        # players = [name, ia, blitz_time]
+        self._players = [["Player 1", False, 10], ["Player 2", False, 10]]
+        self._blitz_bool = False
+        
+    def _clear_window(self):
+        """ This method clears the window."""
+        for child in self._screen.get_children():
+            self._screen.remove(child)
+        
+####################################################################
+############################### Getter #############################
+####################################################################  
+
+    def get_player_list(self):
+        """ This method returns the list of players.
+        
+        :return: The list of players
+        :rtype: list[str]
+        """
+        return [player[0] for player in self._players if not player[1]]
+
+####################################################################
+############################### Scene ##############################
+####################################################################          
+      
+    def game_options_scene(self):
+        """ This method displays the classic game screen."""
+                
+        self._clear_window()
+        box = Gtk.Grid()
+        
+        button = Gtk.Button(label=_("Back"))
+        button.connect("clicked", self._on_button_clicked, "menu")
+        box.attach(button, 0, 0, 1, 1)
+        
+        button = Gtk.Button(label=_("Add player"))
+        button.connect("clicked", self._add_player)
+        box.attach(button, 1, 0, 1, 1)
+        
+        box.attach(self._players_box(), 2, 0, 1, 10)
+        
+        # options de la game
+        
+        lang_selector = Gtk.ComboBoxText()
+        lang_selector.append_text(_("English"))
+        lang_selector.append_text(_("French"))
+        lang_selector.set_active(0)
+        box.attach(lang_selector, 0, 1, 2, 1)
+        
+        gamemode_selector = Gtk.ComboBoxText()
+        gamemode_selector.append_text(_("Classic"))
+        gamemode_selector.append_text(_("Super Scrabble"))
+        gamemode_selector.set_active(0)
+        box.attach(gamemode_selector, 0, 2, 2, 1)
+        
+        blitz_check = Gtk.CheckButton(label=_("Blitz"))
+        blitz_check.set_active(self._blitz_bool)
+        blitz_check.connect("toggled", self._check_blitz)
+        box.attach(blitz_check, 0, 3, 1, 1)
+        
+        button = Gtk.Button(label=_("Start Game"))
+        button.connect("clicked", self._on_button_clicked, "classic")
+        box.attach(button, 0, 4, 2, 1)
+        
+        self._screen.add(box)
+        self._screen.show_all()
+ 
+    def _players_box(self):
+        """ This method creates the players box.
+
+        :return: The players box
+        :rtype: Gtk.Box
+        """
+        players = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+
+        for i in range(len(self._players)):
+            player_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+            if self._players[i][1]:
+                player = Gtk.Label(label="not implemented")
+            else:
+                player = Gtk.Entry()
+                if self._players[i] == f"Player {i + 1}":
+                    player.set_placeholder_text(self._players[i][0])
+                else:
+                    player.set_text(self._players[i][0])
+                player.connect("changed", lambda widget, idx=i: self._modify_player(widget, idx))
+                
+            player_box.pack_start(player, True, True, 0)
+            
+            # ia 
+            ia = Gtk.CheckButton(label=_("IA"))
+            ia.set_active(self._players[i][1])
+            ia.connect("toggled", lambda widget, idx=i: self._check_ia(widget, idx))
+            player_box.pack_start(ia, True, True, 0)
+            
+            if self._players[i][1]:
+                #player when IA
+                """
+                button = Gtk.Button(label=_("Options"))
+                button.connect("clicked", self._on_button_clicked, "ia")
+                player_box.pack_start(button, True, True, 0)
+                """
+            elif self._blitz_bool:
+                blitz_time = Gtk.SpinButton()
+                blitz_time.set_range(0, 100)
+                blitz_time.set_value(10)
+                player_box.pack_start(blitz_time, True, True, 0)
+                
+                time_unity = Gtk.ComboBoxText()
+                time_unity.append_text(_("seconds"))
+                time_unity.append_text(_("minutes"))
+                time_unity.append_text(_("hours"))
+                time_unity.set_active(1)
+                player_box.pack_start(time_unity, True, True, 0)
+            
+            button = Gtk.Button(label=_("Remove"))
+            button.connect("clicked", self._remove_player, i)
+            player_box.pack_start(button, True, True, 0)
+            
+            players.pack_start(player_box, True, True, 0)
+            
+        return players
+    
+####################################################################
+############################# Functions ############################
+####################################################################   
+
+    def _check_blitz(self, widget):
+        """ This method checks if the player is an IA.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        """
+        assert isinstance(widget, Gtk.CheckButton), "widget must be a Gtk.CheckButton"
+        
+        self._blitz_bool = not self._blitz_bool
+        self.game_options_scene()
+        
+        
+    def _check_ia(self, widget, player : int):
+        """ This method checks if the player is an IA.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to check
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.CheckButton), "widget must be a Gtk.CheckButton"
+        assert isinstance(player, int), "player must be a int"
+        
+        self._players[player][1] = not self._players[player][1]
+        widget.set_active(self._players[player][1])
+        self.game_options_scene()
+        
+        
+    def _add_player(self, widget):
+        """ This method adds a player.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param on_button_clicked: The function to call when a button is clicked
+        :type on_button_clicked: callable
+        """
+        
+        assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
+        if len(self._players) >= 4:
+            return
+        
+        self._players.append(["Player " + str(len(self._players) + 1), False])
+        self.game_options_scene()   
+        
+        
+    def _modify_player(self, widget, player : int):
+        """ This method modifies a player.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to modify
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.Entry), "widget must be a Gtk.Entry"
+        assert isinstance(player, int), "player must be a int"
+        
+        self._players[player][0] = widget.get_text()
+        
+    def _remove_player(self, widget, player : int,):
+        """ This method removes a player.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to remove
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
+        assert isinstance(player, int), "player must be a int"
+        
+        self._players.pop(player)
+        self.game_options_scene()
