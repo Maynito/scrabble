@@ -460,11 +460,54 @@ class ConsoleView(View):
                 self._print_scoreboard()
                 exit(0)
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
-            print(_("Error:"), response.get_response().get_message())
+
+            #todo maybe think about a better way to communicate exception
+
+            if response.get_response().get_message() == "Time out":
+                print(_("Too long to play, you have no more time"))
+                self._communication.send_request(Request(RequestType.GAME, None))
+                self._wait_for_response()
+                return
+
+            else:
+                print(_("Error:"), response.get_response().get_message())
         elif response.get_type() == ResponseType.PING:
             print("pong")
 
-        return None
+        return
+
+    def _get_human_readable_time(self, time: int) -> str:
+        """This method returns the time in a human readable format.
+
+        :param time: The time in milliseconds
+        :type time: int
+
+        :return: The time in a human readable format
+        :rtype: str
+        """
+        assert isinstance(time, int), "time must be an integer"
+
+        # check hour, minute, second, millisecond
+        hour = time // 3600_000
+        time = time % 3600_000
+        minute = time // 60_000
+        time = time % 60_000
+        second = time // 1_000
+        time = time % 1_000
+        millisecond = time
+
+        ret = ""
+
+        if hour > 0:
+            ret += str(hour) + "h"
+        if minute > 0:
+            ret += str(minute) + "m"
+        if second > 0:
+            ret += str(second) + "s"
+        if millisecond > 0 and hour == 0 and minute == 0 and second < 10:
+            ret += str(millisecond) + "ms"
+
+        return ret
 
     def _print_game(self):
         """This method prints the board.
@@ -520,6 +563,11 @@ class ConsoleView(View):
         ## show current player
         current_player = self._game.get_current_player()
         print("###", _("turn of"), "(" + str(current_player.get_id()) + ")", current_player.get_name(), "###")
+
+        if self._game.is_blitz():
+            player_timer = self._game.get_clock().get_timer(current_player)
+            print(_("Time remaining") + ":", self._get_human_readable_time(player_timer.get_remaining_time()))
+
         print(_("rack") + ":", end=" ")
         for letter in current_player.get_rack():
             if not letter.is_blank():
@@ -544,7 +592,7 @@ class ConsoleView(View):
         players.sort(key=lambda x: x.get_rank())
 
         for player in players:
-            print(_("Rank:"), player.get_rank(), _("Player") + ":", player.get_name(), _("Score") + ":", player.get_score())
+            print(_("Rank:"), player.get_rank(), _("Player") + ":", player.get_name(), _("Score") + ":", player.get_score(), "(surrendered)" if player.is_surrendered() else "")
 
         print("")
 
@@ -553,6 +601,7 @@ class ConsoleView(View):
             EndType.FORFEIT : _("by Forfeit"),
             EndType.BLOCKING : _("by Blocking"),
             EndType.REFUSAL_TO_PLAY : _("by Refusal to play"),
+            EndType.NO_MORE_TIME : _("by No more time"),
         }
 
         print(_("Game is over"), end_dict[self._game.get_end()])

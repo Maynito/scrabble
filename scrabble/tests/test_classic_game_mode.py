@@ -523,17 +523,17 @@ def _test_apply_surrender():
     game = game_mode.init_game(start_game)
 
     for player in game.get_players():
-        assert player.get_surrendered() == False
+        assert player.is_surrendered() == False
 
     action = Action(ActionType.SURRENDER)
     game_mode.apply_action(action, game)
 
     for player in game.get_players():
         if player == game.get_current_player():
-            assert player.get_surrendered() == True
+            assert player.is_surrendered() == True
             assert player.get_rank() == len(game.get_players())
         else:
-            assert player.get_surrendered() == False
+            assert player.is_surrendered() == False
 
 
 def _test_apply_pass():
