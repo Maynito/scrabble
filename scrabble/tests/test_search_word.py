@@ -51,6 +51,7 @@ def test_search_word():
     rack.add(Letter("O", 1))
     find_words = search_word.find_possible_words(rack, board)
     print(find_words)
+    assert  find_words == set()
 
     # tests all word possible with rack
     rack = Rack([Letter("O", 1), Letter("L", 1), Letter("L", 1), Letter("H", 1), Letter("E", 1)])
