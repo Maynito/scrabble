@@ -44,8 +44,8 @@ class SearchWord:
                 for word in self.gaddag.ends_with(suffix):
                     if self._possible_with_rack(word, rack, suffix, prefix_suffix[1]):
                         if self._validate_placement(word, x - len(word), y, dx, dy, board):
-                            path = self._get_word_path(word, x - len(word), y, dx, dy, len(suffix), prefix_suffix[1])
-                            possible_words.add((word, tuple(path)))
+                            move = self._get_word_move(word, x - len(word), y, dx, dy, len(str(suffix)))
+                            possible_words.add((move, str(word).upper()))
 
             if y + 1 < board.get_height() and not board.get_tile(x, y + 1).is_empty():
                 dx, dy = directions[1]
@@ -54,8 +54,8 @@ class SearchWord:
                 for word in self.gaddag.ends_with(suffix):
                     if self._possible_with_rack(word, rack, suffix, prefix_suffix[1]):
                         if self._validate_placement(word, x, y - len(word), dx, dy, board):
-                            path = self._get_word_path(word, x, y - len(word), dx, dy, len(suffix), prefix_suffix[1])
-                            possible_words.add((word, tuple(path)))
+                            move = self._get_word_move(word, x, y - len(word), dx, dy, len(str(suffix)))
+                            possible_words.add((move, str(word).upper()))
 
             if x - 1 >= 0 and not board.get_tile(x - 1, y).is_empty():
                 dx, dy = directions[0]
@@ -64,8 +64,8 @@ class SearchWord:
                 for word in self.gaddag.starts_with(prefix):
                     if self._possible_with_rack(word, rack, prefix, prefix_suffix[0]):
                         if self._validate_placement(word, x, y, dx, dy, board):
-                            path = self._get_word_path(word, x, y, dx, dy, len(prefix), prefix_suffix[0])
-                            possible_words.add((word, tuple(path)))
+                            move = self._get_word_move(word, x, y, dx, dy, 0)
+                            possible_words.add((move, str(word).upper()))
 
             if y - 1 >= 0 and not board.get_tile(x, y - 1).is_empty():
                 dx, dy = directions[1]
@@ -74,8 +74,8 @@ class SearchWord:
                 for word in self.gaddag.starts_with(prefix):
                     if self._possible_with_rack(word, rack, prefix, prefix_suffix[0]):
                         if self._validate_placement(word, x, y, dx, dy, board):
-                            path = self._get_word_path(word, x, y, dx, dy, len(prefix), prefix_suffix[0])
-                            possible_words.add((word, tuple(path)))
+                            move = self._get_word_move(word, x, y, dx, dy, 0)
+                            possible_words.add((move, str(word).upper()))
 
         return possible_words
 
@@ -158,15 +158,23 @@ class SearchWord:
             y += dy
         return True
 
-    def _get_word_path(self, word: str, x: int, y: int, dx: int, dy: int, split: int, part: str) -> set[tuple[str, tuple[int, int]]]:
-        """ Generate the path where the word will be placed. """
+    def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int, len_prefix: int) -> str:
+        """ Generate the move where the word will be placed. """
 
-        if part == "left":
-            rack_part = word[split:]
-            return set((rack_part[i], ((x + i * dx), (y + i * dy))) for i in range(len(rack_part)))
-        else:
-            rack_part = word[:split]
-            return set((rack_part[i], (((x + i * dx) + split + 1) , ((y + i * dy) + split))) for i in range(len(rack_part)))
+        builder = []
+
+        if dx == 1:
+            builder.append(chr(y + 97))
+            builder.append(str(x + len(word) - len_prefix - 1))
+            builder.append("h")
+        elif dy == 1:
+            builder.append(chr(y + 97 - len(word) + len_prefix + 1))
+            builder.append(str(x))
+            builder.append("v")
+
+        return ''.join(builder)
+
+
 
     def get_all_words_from_rack(self, rack: Rack) -> set[str]:
         """
