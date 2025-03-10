@@ -139,11 +139,11 @@ class StartGame:
         """
         return self._game_mode_options
 
-    def get_dictionary_path(self) -> str:
+    def get_dictionary_path(self) -> str | None:
         """This method returns the dictionary path to load.
 
         :return: The dictionary path to load
-        :rtype: str
+        :rtype: str | None
         """
         return self._dictionary_path
 
