@@ -46,12 +46,19 @@ def test_search_word():
     rack = Rack([Letter("O", 1)])
 
     find_words = search_word.find_possible_words(rack, board)
+    print("avec qu'un O")
     print(find_words)
 
     rack.add(Letter("O", 1))
     find_words = search_word.find_possible_words(rack, board)
+    print("avec deux O")
     print(find_words)
-    assert  find_words == set()
+    assert  find_words == {('f4v', 'LO'), ('d5h', 'HO'), ('f2v', 'BO'), ('g5h', 'LOO'), ('d5v', 'HELLO'), ('d3h', 'OOH'), ('f2v', 'BOO'), ('g5h', 'LO'), ('f4v', 'LOO'), ('e4h', 'OE'), ('d4h', 'OH')}
+
+    rack.add(Letter("S", 1))
+    find_words = search_word.find_possible_words(rack, board)
+    print(find_words)
+    #assert False
 
     # tests all word possible with rack
     rack = Rack([Letter("O", 1), Letter("L", 1), Letter("L", 1), Letter("H", 1), Letter("E", 1)])
