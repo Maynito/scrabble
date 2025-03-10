@@ -100,6 +100,12 @@ class Controller:
 
         self._model.set_game(self._model.get_game_mode().init_game(start_game))
 
+        # Start the timer
+        if self._model.get_game().is_blitz():
+            current_player = self._model.get_game().get_current_player()
+            player_timer = self._model.get_game().get_clock().get_timer(current_player)
+            player_timer.start()
+
         return Response(ResponseType.GAME, self._model.get_game().get_copy())
 
     def _handle_action(self, action: Action) -> Response:
@@ -117,16 +123,54 @@ class Controller:
         game_mode = self._model.get_game_mode()
         game = self._model.get_game()
 
+        # Check clock of the player
+        if game.is_blitz():
+            player_timer = game.get_clock().get_timer(game.get_current_player())
+            if player_timer.is_finished():
+
+                end = game_mode.is_game_over(game)
+
+                if end == EndType.NOT_ENDED:
+                    next = game_mode.get_next_player(game)
+                    self._logger.debug("Next player is " + str(next))
+                    game.set_current_player(next)
+
+                    player_timer = game.get_clock().get_timer(game.get_current_player())
+                    player_timer.start()
+                    self._logger.debug("Timer started" + str(player_timer))
+
+                    return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Time out"))# view need to ask the game after
+                else:
+                    self._logger.debug("Game is over " + str(end))
+                    game_mode.end_game(game, end)
+                    return Response(ResponseType.GAME, game.get_copy())
+
+
 
         if game_mode.is_action_valid(action, game):
             self._logger.debug("Action is valid")
-            game_mode.apply_action(action, game)
+
+            elapsed_time = 0
+            if game.is_blitz():
+                player_timer = game.get_clock().get_timer(game.get_current_player())
+                elapsed_time= player_timer.stop()
+                self._logger.debug(str(game.get_current_player()) + " played in " + str(elapsed_time) + "ms")
+                self._logger.debug("Timer stopped " + str(player_timer))
+
+
+            game_mode.apply_action(action, game, elapsed_time=elapsed_time)
             end = game_mode.is_game_over(game)
 
             if end == EndType.NOT_ENDED:
                 next = game_mode.get_next_player(game)
                 self._logger.debug("Next player is " + str(next))
                 game.set_current_player(next)
+
+                if game.is_blitz():
+                    player_timer = game.get_clock().get_timer(game.get_current_player())
+                    player_timer.start()
+                    self._logger.debug("Timer started" + str(player_timer))
+
             else:
                 self._logger.debug("Game is over " + str(end))
                 game_mode.end_game(game, end)

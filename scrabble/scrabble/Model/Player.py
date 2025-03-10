@@ -64,7 +64,7 @@ class Player:
         """
         return self._score
 
-    def get_surrendered(self) -> bool:
+    def is_surrendered(self) -> bool:
         """This method returns the surrendered status of the player.
 
         :return: The surrendered status of the player
@@ -163,7 +163,7 @@ class Player:
 
     def __eq__(self, other):
         if isinstance(other, Player):
-            return self._id == other.get_id() and self._name == other.get_name() and self._rack == other.get_rack() and self._score == other.get_score() and self._surrendered == other.get_surrendered() and self._nb_skips == other.get_nb_skips()
+            return self._id == other.get_id() and self._name == other.get_name() and self._rack == other.get_rack() and self._score == other.get_score() and self._surrendered == other.is_surrendered() and self._nb_skips == other.get_nb_skips()
         return False
 
     def __ne__(self, other):

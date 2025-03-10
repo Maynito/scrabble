@@ -271,7 +271,7 @@ class SaveLoadManager:
             "rack" : rack_dict,
             "score" : player.get_score(),
             "nb_skips" : player.get_nb_skips(),
-            "surrendered" : player.get_surrendered(),
+            "surrendered" : player.is_surrendered(),
             "rank" : player.get_rank()
         }
         
