@@ -7,6 +7,7 @@ class EndType(Enum):
     REFUSAL_TO_PLAY = 2
     BLOCKING = 3
     FORFEIT = 4
+    NO_MORE_TIME = 5
 
 
 

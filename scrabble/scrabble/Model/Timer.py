@@ -1,0 +1,83 @@
+import time
+
+
+class Timer:
+    """This class represents a timer for a player.
+
+    :param time: The time in seconds, must be greater than 0 (default: 1800 (30 minutes))
+    :type time: int
+    """
+
+
+    def __init__(self, time: int = 1800):
+        """Constructor method"""
+        assert isinstance(time, int), "time must be an int"
+        assert time > 0, "time must be greater than 0"
+        self._initial_time = time
+        self._start_time = None
+        self._remaining_time = time * 1000 # to milliseconds
+        self._running = False
+
+
+    def start(self):
+        """This method starts the timer.
+        It is not possible to start the timer if it is already started or finished."""
+        assert self._start_time is None, "Timer already started"
+        assert not self.is_finished(), "Timer already finished"
+        self._start_time = time.time_ns()
+        self._running = True
+
+    def stop(self) -> int:
+        """This method stops the timer and returns the time elapsed in milliseconds.
+        Timer must be started.
+
+        :return: The time elapsed in milliseconds
+        :rtype: int
+        """
+        assert self._start_time is not None, "Timer not started"
+        elapsed = self._get_elapsed_time()
+        self._remaining_time -= elapsed
+        self._start_time = None
+        self._running = False
+
+        return elapsed
+
+    def add(self, time: int):
+        """This method adds time to the timer."""
+        self._remaining_time += time * 1000
+
+    def reduce(self, time: int):
+        """This method reduces time to the timer."""
+        self._remaining_time -= time * 1000
+
+    def get_remaining_time(self) -> int:
+        """This method returns the remaining time in milliseconds.
+        May stop the timer if it is finished."""
+
+        ret = self._remaining_time
+        if self._running:
+            ret -= self._get_elapsed_time()
+
+        if ret <= 0:
+            if self._running:
+                self.stop()
+            return 0
+
+        return ret
+
+
+
+    def is_finished(self) -> bool:
+        """This method returns whether the timer is finished.
+        May stop the timer if it is finished."""
+
+        return self.get_remaining_time() <= 0
+
+    def _get_elapsed_time(self) -> int:
+        """This method returns the elapsed time in milliseconds.
+        Timer must be started."""
+        assert self._start_time is not None, "Timer not started"
+        return (time.time_ns() - self._start_time) // 1_000_000
+
+    def __str__(self):
+        return "Timer(" + str(self._initial_time) + ", " + str(self.get_remaining_time()) + ", " + str(self.is_finished()) + ")"

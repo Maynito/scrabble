@@ -19,8 +19,8 @@ class StartGame:
     :type player_names: list[str]
     :param blitz: Whether to play in blitz mode. (default False)
     :type blitz: bool
-    :param blitz_time: The time in seconds for the blitz mode. (default 1800 (30 minutes))
-    :type blitz_time: int
+    :param blitz_time: The times in seconds for each player for the blitz mode. (default 1800 (30 minutes))
+    :type blitz_time: list[int]
     :param game_mode: The game mode. (default "classic")
     :type game_mode: GameModeType
     :param game_mode_options: The options of the game mode. (default {})
@@ -37,11 +37,12 @@ class StartGame:
 
     def __init__(self, game_path: str = None, game_language: str = 'en', nb_players: int = 2,
                  player_names: list[str] = None, blitz: bool = False,
-                 blitz_time: int = 1800, game_mode: GameModeType = GameModeType.CLASSIC,
+                 blitz_time: list[int] = None, game_mode: GameModeType = GameModeType.CLASSIC,
                  game_mode_options: dict[str, any] = None, dictionary_path: str = None, player_ai: list[int] = None,
                  ai_modes: list[AiType] = None, ai_options: list[dict[str, any]] = None):
 
         player_names = player_names or []
+        blitz_time = blitz_time or []
         game_mode_options = game_mode_options or {}
         player_ai = player_ai or []
         ai_modes = ai_modes or []
@@ -52,7 +53,7 @@ class StartGame:
         assert isinstance(nb_players, int), "nb_players must be a int"
         assert isinstance(player_names, list) and all(isinstance(x, str) for x in player_names), "player_names must be a list[str]"
         assert isinstance(blitz, int), "blitz must be a int"
-        assert isinstance(blitz_time, int), "blitz_time must be a int"
+        assert isinstance(blitz_time, list) and all(isinstance(x, int) for x in blitz_time), "blitz_time must be a list[int]"
         assert isinstance(game_mode, GameModeType), "game_mode must be a GameModeType"
         assert isinstance(game_mode_options, dict), "game_mode_options must be a dict[str, any]"
         assert dictionary_path is None or isinstance(dictionary_path, str), "dictionary_path must be a str"
@@ -114,11 +115,11 @@ class StartGame:
         """
         return self._blitz
 
-    def get_blitz_time(self) -> int:
+    def get_blitz_time(self) -> list[int]:
         """This method returns the time in seconds for the blitz mode.
 
-        :return: The time in seconds for the blitz mode
-        :rtype: int
+        :return: The time in seconds for each player for the blitz mode
+        :rtype: list[int]
         """
         return self._blitz_time
 
@@ -138,11 +139,11 @@ class StartGame:
         """
         return self._game_mode_options
 
-    def get_dictionary_path(self) -> str:
+    def get_dictionary_path(self) -> str | None:
         """This method returns the dictionary path to load.
 
         :return: The dictionary path to load
-        :rtype: str
+        :rtype: str | None
         """
         return self._dictionary_path
 

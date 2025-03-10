@@ -4,6 +4,7 @@ from scrabble.Model.History import History
 from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Dictionary import Dictionary
+from scrabble.Model.Clock import Clock
 
 from copy import deepcopy
 
@@ -23,13 +24,14 @@ class Game:
     :type history: History
     """
 
-    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary, history : History = None):
+    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary, history : History = None, clock: Clock = None):
         """Constructor method"""
         assert isinstance(board, Board), "board must be a Board object"
         assert isinstance(players, list) and all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
         assert isinstance(bag, BagOfLetters), "bag must be a BagOfLetters object"
         assert isinstance(dictionary, Dictionary), "dictionary must be a Dictionary object"
         assert history is None or isinstance(history, History), "history must be a History object"
+        assert clock is None or isinstance(clock, Clock), "clock must be a Clock object"
 
         self._board = board
         self._players = players
@@ -38,6 +40,7 @@ class Game:
         self._current_player : Player = players[0]
         self._dictionary = dictionary
         self._history = history or History()
+        self._clock = clock
         self._end = EndType.NOT_ENDED
 
 
@@ -112,6 +115,22 @@ class Game:
         :rtype: History
         """
         return self._history
+
+    def get_clock(self) -> Clock:
+        """This method returns the clock of the game.
+
+        :return: The clock of the game
+        :rtype: Clock
+        """
+        return self._clock
+
+    def is_blitz(self) -> bool:
+        """This method returns True if the game is a blitz game.
+
+        :return: True if the game is a blitz game
+        :rtype: bool
+        """
+        return self._clock is not None
 
     def get_end(self) -> EndType:
         """This method returns the end of the game.

@@ -6,7 +6,7 @@
 "nb_player": 2,
 "player_names": [],
 "blitz_error": false,
-"blitz_time": 1800,
+"blitz_time": [42, 69],
 "player_ai": [],
 "ai_modes": [],
 "ai_options": []

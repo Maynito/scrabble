@@ -5,7 +5,7 @@ from gi.repository import Gdk
 import time
 
 from scrabble.View.View import View
-from scrabble.View.GraphicWindow import GraphicWindow
+from scrabble.View.GraphicWindowManager import GraphicWindowManager
 
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
@@ -42,12 +42,12 @@ class GraphicView(View):
         super().__init__(communication, logger)
         self._request_time: int = 0
         self._game: Game | None = None  
-        self._window = GraphicWindow()
+        self._window = GraphicWindowManager(self._on_button_clicked)
 
     def run(self):
         """This method runs the view."""
 
-        self._window.title_screen(self._on_button_clicked)
+        self._window.title_screen()
                 
         self._window.set_default_size(1920, 1080)
         self._window.set_position(Gtk.WindowPosition.CENTER)
@@ -64,8 +64,6 @@ class GraphicView(View):
                     self._window.unfullscreen()
                 else:
                     self._window.fullscreen()
-            case _:
-                print("Unknown key")
         
     def _on_button_clicked(self, widget, action):
         """ This method handles the button clicked event.
@@ -76,19 +74,37 @@ class GraphicView(View):
         :type action: str        
         """
         
+        assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
+        assert isinstance(action, str), "action must be a str"
+        
         match action:
+            
+            # first screen
             case "menu":
-                self._window.menu_screen(self._on_button_clicked)
-                
-            case "classic":
-                start_game = StartGame(player_names=["Player1", "Player2", "Player3"], nb_players=3)
-                self._communication.send_request(Request(RequestType.START_GAME, start_game)) # will be replaced by the true request when the game will be implemented
-                self._wait_for_response()
+                self._window.menu_screen()
+            
+            # menu screen
+            case "newgame":
+                self._window.game_options_scene()
+            case "load":
+                print("Load")
+            case "about":
+                print("About")
             case "options":
                 print("Options")
             case "quit":
                 Gtk.main_quit()
                 
+            # classic game screen
+            case "classic":
+                player_list = self._window.get_player_list()
+                start_game = StartGame(player_names=player_list, nb_players=len(player_list))
+                self._communication.send_request(Request(RequestType.START_GAME, start_game)) # will be replaced by the true request when the game will be implemented
+                self._wait_for_response()
+            case "ia":
+                print("IA")
+            
+            # play screen
             case "play":
                 command = self._window.get_play_command()
                 if command:
@@ -283,7 +299,7 @@ class GraphicView(View):
         if response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
-                self._window.play_screen(self._on_button_clicked, self._game)
+                self._window.play_screen(self._game)
             else:
                 pass # score board
                 exit(0)
