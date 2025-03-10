@@ -36,7 +36,7 @@ def test_init_game():
     assert len(game.get_bag().get_letters()) == len(game_mode._get_letters_to_draw("en")) - len(game.get_players()) * 7
 
     for i in range(len(game.get_players())):
-        assert game.get_players()[i].get_name() == str(i) if start_game.get_player_names() == [] else \
+        assert game.get_players()[i].get_name() == "Player_" + str(i) if start_game.get_player_names() == [] else \
             start_game.get_player_names()[i]
         assert game.get_players()[i].get_score() == 0
         assert game.get_players()[i].get_id() == i
