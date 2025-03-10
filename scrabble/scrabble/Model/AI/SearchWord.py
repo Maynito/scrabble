@@ -14,7 +14,7 @@ class SearchWord:
         assert isinstance(words, dict), "words must be a dict"
         self.gaddag = GADDAG(words)
 
-    def find_possible_words(self, rack: Rack, board: Board) -> set[tuple[str, set[tuple[str, tuple[int, int]]]]]:
+    def find_possible_words(self, rack: Rack, board: Board) -> set[tuple[str, str]]:
         """
             This method finds all possible words that can be formed with the letters in the rack and the letters on the board.
             It returns a list of tuples. Each tuple contains a word and a list of coordinates where the word can be placed.
@@ -44,7 +44,7 @@ class SearchWord:
                 for word in self.gaddag.ends_with(suffix):
                     if self._possible_with_rack(word, rack, suffix, prefix_suffix[1]):
                         if self._validate_placement(word, x - len(word), y, dx, dy, board):
-                            move = self._get_word_move(word, x - len(word), y, dx, dy, len(str(suffix)))
+                            move = self._get_word_move(word, x - len(word), y, dx, dy, suffix, prefix_suffix[1])
                             possible_words.add((move, str(word).upper()))
 
             if y + 1 < board.get_height() and not board.get_tile(x, y + 1).is_empty():
@@ -54,7 +54,7 @@ class SearchWord:
                 for word in self.gaddag.ends_with(suffix):
                     if self._possible_with_rack(word, rack, suffix, prefix_suffix[1]):
                         if self._validate_placement(word, x, y - len(word), dx, dy, board):
-                            move = self._get_word_move(word, x, y - len(word), dx, dy, len(str(suffix)))
+                            move = self._get_word_move(word, x, y, dx, dy, suffix, prefix_suffix[1])
                             possible_words.add((move, str(word).upper()))
 
             if x - 1 >= 0 and not board.get_tile(x - 1, y).is_empty():
@@ -64,7 +64,7 @@ class SearchWord:
                 for word in self.gaddag.starts_with(prefix):
                     if self._possible_with_rack(word, rack, prefix, prefix_suffix[0]):
                         if self._validate_placement(word, x, y, dx, dy, board):
-                            move = self._get_word_move(word, x, y, dx, dy, 0)
+                            move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
                             possible_words.add((move, str(word).upper()))
 
             if y - 1 >= 0 and not board.get_tile(x, y - 1).is_empty():
@@ -74,7 +74,7 @@ class SearchWord:
                 for word in self.gaddag.starts_with(prefix):
                     if self._possible_with_rack(word, rack, prefix, prefix_suffix[0]):
                         if self._validate_placement(word, x, y, dx, dy, board):
-                            move = self._get_word_move(word, x, y, dx, dy, 0)
+                            move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
                             possible_words.add((move, str(word).upper()))
 
         return possible_words
@@ -158,19 +158,29 @@ class SearchWord:
             y += dy
         return True
 
-    def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int, len_prefix: int) -> str:
+    def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int, prefix_suffix: str, left_right: str) -> str:
         """ Generate the move where the word will be placed. """
 
         builder = []
 
         if dx == 1:
-            builder.append(chr(y + 97))
-            builder.append(str(x + len(word) - len_prefix - 1))
-            builder.append("h")
+            if left_right == "left":
+                builder.append(str(chr(y + 97)))
+                builder.append(str(x - len(str(prefix_suffix))))
+                builder.append("h")
+            elif left_right == "right":
+                builder.append(str(chr(y + 97)))
+                builder.append(str(x + 2))
+                builder.append("h")
         elif dy == 1:
-            builder.append(chr(y + 97 - len(word) + len_prefix + 1))
-            builder.append(str(x))
-            builder.append("v")
+            if left_right == "left":
+                builder.append(str(chr(y + 97 - len(str(prefix_suffix)))))
+                builder.append(str(x))
+                builder.append("v")
+            elif left_right == "right":
+                builder.append(str(chr(y + 97 - len(str(word)) + len(str(prefix_suffix)) + 1)))
+                builder.append(str(x))
+                builder.append("v")
 
         return ''.join(builder)
 
