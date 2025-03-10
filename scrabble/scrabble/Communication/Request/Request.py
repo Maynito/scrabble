@@ -13,10 +13,10 @@ class Request:
     :param request_type: The type of the response.
     :type request_type: ResponseType
     :param request: The data of the response.
-    :type request: Action | StartGame | Save | Load | ChangeName | Game | None
+    :type request: Action | StartGame | Save | Load | ChangeName | None
     """
 
-    def __init__(self, request_type: RequestType, request: Action | StartGame | Save | Load | ChangeName | Game | None):
+    def __init__(self, request_type: RequestType, request: Action | StartGame | Save | Load | ChangeName | None):
         assert isinstance(request_type, RequestType), "request_type must be a RequestType"
 
         if request_type == RequestType.ACTION:
@@ -29,8 +29,6 @@ class Request:
             assert isinstance(request, Load), "request must be a Load"
         elif request_type == RequestType.CHANGE_NAME:
             assert isinstance(request, ChangeName), "request must be a ChangeName"
-        elif request_type == RequestType.GAME:
-            assert isinstance(request, Game), "request must be a Game"
         else:
             assert request is None, "request must be None"
 
@@ -46,11 +44,11 @@ class Request:
         """
         return self._request_type
 
-    def get_request(self) -> Action | StartGame | Save | Load | ChangeName | Game | None:
+    def get_request(self) -> Action | StartGame | Save | Load | ChangeName | None:
         """This method returns the data of the request.
 
         :return: The data of the request
-        :rtype: Action | StartGame | Save | Load | ChangeName | Game | None
+        :rtype: Action | StartGame | Save | Load | ChangeName | None
         """
         return self._request
 
