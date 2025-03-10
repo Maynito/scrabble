@@ -7,6 +7,8 @@ from scrabble.Model.Letter import Letter
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.Action import Action
+from scrabble.Model.Game import Game
+from scrabble.Model.Tile import Tile
 
 class History:
     """This class represents the game history.
@@ -18,6 +20,8 @@ class History:
         self._historyStack = []
         if history_dict is not None:
             self._history_from_dict(history_dict)
+            
+        self._redoStack = []
     
     def _isEmpty(self) -> bool:
         """This method checks if the history is empty.
@@ -27,11 +31,11 @@ class History:
         """
         return len(self._historyStack) == 0
     
-    def _get_last_action(self) -> tuple[int, ActionType, any]:
+    def _get_last_action(self) -> tuple[int, Action, any]:
         """This method returns the last action from the history.
         
-        :return: the last action
-        :rtype: Action
+        :return: the last action from the history
+        :rtype: tuple[int, Action, any]
         """
         if self._isEmpty():
             return None
@@ -224,18 +228,110 @@ class History:
             
             self._historyStack.append((playerID, action, postActionData))
             
-    # def undo(self, game : Game) -> None:
-    #     """This method undoes the last action.
-    #
-    #     :param game: the game to update
-    #     :type game: Game
-    #
-    #     :return: None
-    #     """
-    #     assert isinstance(game, Game), "game must be a Game object"
-    #
-    #     # todo
-    #
+    def undo(self, game : Game) -> None:
+        """This method undoes the last action.
+    
+        :param game: the game to update
+        :type game: Game
+    
+        :return: None
+        """
+        assert isinstance(game, Game), "game mustann be a Game object"
+    
+        if self._isEmpty():
+            return
+        
+        self._redoStack.append(self._get_last_action())
+        
+        playerID, action, postActionData = self._historyStack.pop()
+        
+        player = game.get_player_by_id(playerID)
+        
+        if (action.get_action_type() == ActionType.WORD_PLACEMENT):
+            word_placement = action.get_action_data()
+            drawn_letters = postActionData[0]
+            self._undo_word_placement(game, player, word_placement, drawn_letters)
+            return
+        
+        elif (action.get_action_type() == ActionType.TRADE_LETTERS):
+            trade_letters = action.get_action_data()
+            new_letters = postActionData[0]
+            self._undo_trade_letters(game, player, trade_letters, new_letters)
+            return
+        
+        elif (action.get_action_type() == ActionType.PASS):
+            self._undo_pass(game, player)
+            return
+        
+        elif (action.get_action_type() == ActionType.SURRENDER):
+            self._undo_surrender(game, player)
+            return
+    
+    def _undo_word_placement(self, game : Game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
+        """This method undoes a word placement.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :param word_placement: the word placement to undo
+        :type word_placement: WordPlacement
+        :param drawn_letters: the letters drawn by the player after the word placement
+        :type drawn_letters: list[Letter]
+        :return: None
+        """
+        
+        rack = player.get_rack()
+        bag = game.get_bag()
+        board = game.get_board()
+        x, y, direction, word = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word()
+        
+        for letter in drawn_letters:
+            rack.remove(letter)
+            bag.add(letter)
+            
+        for letter in word:
+            rack.add(letter)
+            
+        empty_tile = Tile()
+        
+        if direction == Direction.HORIZONTAL:
+            for i in range(len(word)):
+                board.set_tile(x + i, y, empty_tile)
+        else:
+            for i in range(len(word)):
+                board.set_tile(x, y + i, empty_tile)
+
+        player.set_score(player.get_score() - word_score)
+        
+        
+    def _undo_trade_letters(self, game : Game, player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
+        """This method undoes a trade letters.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :param trade_letters: the trade letters to undo
+        :type trade_letters: TradeLetters
+        :param new_letters: the new letters
+        :type new_letters: list[Letter]
+        :return: None
+        """
+        
+        rack = player.get_rack()
+        bag = game.get_bag()
+        traded_letters = trade_letters.get_letters()
+        
+        for letter in new_letters:
+            rack.remove(letter)
+            bag.add(letter)
+        
+        for letter in traded_letters:
+            rack.add(letter)
+            bag.remove(letter)
+        
+    
     # def redo(self, game : Game) -> None:
     #     """This method redoes the last action.
     #
