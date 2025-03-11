@@ -43,7 +43,7 @@ class SearchWord:
 
                 for word in self.gaddag.ends_with(suffix):
                     if self._possible_with_rack(word, rack, suffix, prefix_suffix[1]):
-                        if self._validate_placement(word, x - len(word), y, dx, dy, board):
+                        if self._validate_placement(word, x - len(word) + len(suffix) + 1, y, dx, dy, board):
                             move = self._get_word_move(word, x - len(word), y, dx, dy, suffix, prefix_suffix[1])
                             possible_words.add((move, str(word).upper()))
 
@@ -53,7 +53,7 @@ class SearchWord:
 
                 for word in self.gaddag.ends_with(suffix):
                     if self._possible_with_rack(word, rack, suffix, prefix_suffix[1]):
-                        if self._validate_placement(word, x, y - len(word), dx, dy, board):
+                        if self._validate_placement(word, x, y - len(word) + len(suffix) + 1, dx, dy, board):
                             move = self._get_word_move(word, x, y, dx, dy, suffix, prefix_suffix[1])
                             possible_words.add((move, str(word).upper()))
 
@@ -63,7 +63,7 @@ class SearchWord:
 
                 for word in self.gaddag.starts_with(prefix):
                     if self._possible_with_rack(word, rack, prefix, prefix_suffix[0]):
-                        if self._validate_placement(word, x, y, dx, dy, board):
+                        if self._validate_placement(word, x - len(prefix), y, dx, dy, board):
                             move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
                             possible_words.add((move, str(word).upper()))
 
@@ -73,7 +73,7 @@ class SearchWord:
 
                 for word in self.gaddag.starts_with(prefix):
                     if self._possible_with_rack(word, rack, prefix, prefix_suffix[0]):
-                        if self._validate_placement(word, x, y, dx, dy, board):
+                        if self._validate_placement(word, x, y - len(prefix), dx, dy, board):
                             move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
                             possible_words.add((move, str(word).upper()))
 
@@ -147,13 +147,12 @@ class SearchWord:
 
     def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board) -> bool:
         """ Validate if word can be placed on the board. """
-        board_copy = deepcopy(board)
         for letter in word:
-            if 0 <= x < board_copy.get_width() and 0 <= y < board_copy.get_height():
-                if not board_copy.get_tile(x, y).is_empty() and board_copy.get_tile(x, y).get_letter().get_letter() != letter:
+            if 0 <= x < board.get_width() and 0 <= y < board.get_height():
+                if not board.get_tile(x, y).is_empty() and board.get_tile(x, y).get_letter().get_letter() != letter.upper():
                     return False
-                if board_copy.get_tile(x, y).is_empty():
-                    board_copy.set_tile(x, y, Tile(Letter(letter)))
+            else:
+                return False
             x += dx
             y += dy
         return True
