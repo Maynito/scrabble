@@ -117,6 +117,13 @@ class Player:
         :return: None
         """
         self._nb_skips += 1
+        
+    def reduce_nb_skips(self) -> None:
+        """This method decrements the number of consecutive skips of the player by one.
+
+        :return: None
+        """
+        self._nb_skips -= 1
 
     def set_surrendered(self, surrendered: bool) -> None:
         """This method sets the surrendered status of the player.
