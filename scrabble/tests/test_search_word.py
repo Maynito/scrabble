@@ -39,6 +39,10 @@ def test_search_word():
     board.set_tile(3, 5, Tile(Letter("A", 1), 1))
     board.set_tile(4, 5, Tile(Letter("L", 1), 1))
 
+    board.set_tile(3, 4 , Tile(Letter("C", 3), 1))
+    board.set_tile(3, 6 , Tile(Letter("L", 1), 1))
+    board.set_tile(3, 7 , Tile(Letter("L", 1), 1))
+
 
     dictionary = Dictionary()
     search_word = SearchWord(dictionary.get_dict())
@@ -53,9 +57,18 @@ def test_search_word():
     find_words = search_word.find_possible_words(rack, board)
     print("avec deux O")
     print(find_words)
-    assert  find_words == {('f4v', 'LO'), ('d5h', 'HO'), ('f2v', 'BO'), ('g5h', 'LOO'), ('d5v', 'HELLO'), ('d3h', 'OOH'), ('f2v', 'BOO'), ('g5h', 'LO'), ('f4v', 'LOO'), ('e4h', 'OE'), ('d4h', 'OH')}
+    assert  find_words == {('f2v', 'BOO'), ('g5h', 'LOO'), ('e4h', 'OE'), ('d5h', 'HO'), ('h3h', 'LO'), ('d4h', 'OH'), ('d3h', 'OOH'), ('f4v', 'LO'), ('h3h', 'LOO'), ('g3h', 'LO'), ('d5v', 'HELLO'), ('f4v', 'LOO'), ('g5h', 'LO'), ('f2v', 'BO')}
 
     rack.add(Letter("S", 1))
+    find_words = search_word.find_possible_words(rack, board)
+    print(find_words)
+
+    rack.add(Letter("T", 1))
+    rack.add(Letter("R", 1))
+    rack.add(Letter("L", 1))
+    rack.add(Letter("L", 1))
+    rack.add(Letter("Y", 1))
+    rack.add(Letter("A", 1))
     find_words = search_word.find_possible_words(rack, board)
     print(find_words)
     #assert False
