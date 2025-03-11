@@ -9,6 +9,7 @@ from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Game import Game
 from scrabble.Model.Tile import Tile
+from scrabble.Model.Clock import Clock
 
 class History:
     """This class represents the game history.
@@ -49,7 +50,7 @@ class History:
         if not self._isEmpty():
             self._historyStack.pop()
     
-    def add_word_placement(self, player : Player, word_placement : WordPlacement, drawn_letters: list[Letter]) -> None:
+    def add_word_placement(self, player : Player, word_placement : WordPlacement, drawn_letters: list[Letter], elapsed_time : int, word_score : int) -> None:
         """This method adds a word placement to the history.
         
         :param playerID: the ID of the player who placed the word
@@ -64,6 +65,10 @@ class History:
         :type direction: Direction
         :param drawn_letters: the letters drawn by the player after the word placement
         :type drawn_letters: list[Letter]
+        :param elapsed_time: the time taken by the player to place the word
+        :type elapsed_time: int
+        :param word_score: the score of the word placed
+        :type word_score: int
         :return: None
         """
         
@@ -71,13 +76,13 @@ class History:
         
         action = Action(ActionType.WORD_PLACEMENT, word_placement)
         
-        postActionData = [drawn_letters]
+        postActionData = [elapsed_time, drawn_letters, word_score]
         
         tuple = (playerID, action, postActionData)
         
         self._historyStack.append(tuple)
         
-    def add_trade_letters(self, player : Player, trade_letter : TradeLetters, newLetters: list[Letter]) -> None:
+    def add_trade_letters(self, player : Player, trade_letter : TradeLetters, newLetters: list[Letter], elapsed_time : int) -> None:
         """This method adds a trade letters to the history.
         
         :param playerID: the ID of the player who traded the letters
@@ -93,13 +98,13 @@ class History:
         
         action = Action(ActionType.TRADE_LETTERS, trade_letter)
         
-        postActionData = [newLetters]
+        postActionData = [elapsed_time, newLetters ]
          
         tuple = (playerID, action, postActionData)
         
         self._historyStack.append(tuple)
         
-    def add_pass(self, player : Player) -> None:
+    def add_pass(self, player : Player, elapsed_time : int) -> None:
         """This method adds a pass to the history.
         
         :param playerID: the ID of the player who passed
@@ -111,13 +116,13 @@ class History:
         
         action = Action(ActionType.PASS)
         
-        postActionData = []
+        postActionData = [elapsed_time]
         
         tuple = (playerID, action, postActionData)
         
         self._historyStack.append(tuple)
         
-    def add_surrender(self, player : Player) -> None:
+    def add_surrender(self, player : Player, elapsed_time : int) -> None:
         """This method adds a surrender to the history.
         
         :param playerID: the ID of player who surrendered
@@ -129,7 +134,7 @@ class History:
         
         action = Action(ActionType.SURRENDER)
         
-        postActionData = []
+        postActionData = [elapsed_time]
         
         tuple = (playerID, action, postActionData)
         
@@ -149,7 +154,7 @@ class History:
             dict[i]["action"] = {}
             dict[i]["action"]["action_type"]= self._historyStack[i][1].get_action_type().name
             dict[i]["action"]["action_data"] = {}
-            dict[i]["post_action_data"] = {}
+            dict[i]["post_action_data"]["elapsed_time"] = self._historyStack[i][2][0]
             
             actionData = self._historyStack[i][1].get_action_data()
             
@@ -209,22 +214,25 @@ class History:
                 y = actionData["y"]
                 direction = Direction[actionData["direction"]]
                 drawn_letters = self._list_letter_from_dict(postActionData["drawn_letters"])
+                elapsed_time = postActionData["elapsed_time"]
                 wordPlacement = WordPlacement(word, x, y, direction)
                 
                 action = Action(ActionType.WORD_PLACEMENT, wordPlacement)
-                postActionData = [drawn_letters]
+                postActionData = [elapsed_time, drawn_letters]
                 
             elif actionType == ActionType.TRADE_LETTERS.name:
                 initial_letters = self._list_letter_from_dict(actionData["initial_letters"])
                 new_letters = self._list_letter_from_dict(postActionData["new_letters"])
+                elapsed_time = postActionData["elapsed_time"]
                 tradeLetters = TradeLetters(initial_letters)
                 
                 action = Action(ActionType.TRADE_LETTERS, tradeLetters)
-                postActionData = [new_letters]
+                postActionData = [elapsed_time, new_letters]
                 
             else:
                 action = Action(ActionType[actionType])
-                postActionData = []
+                elapsed_time = postActionData["elapsed_time"]
+                postActionData = [elapsed_time]
             
             self._historyStack.append((playerID, action, postActionData))
             
@@ -247,10 +255,17 @@ class History:
         
         player = game.get_player_by_id(playerID)
         
+        elapsed_time = postActionData[0]
+        if game.is_blitz():
+            clock = game.get_clock()
+            player_clock = clock.get_timer(player)
+            player_clock.add(elapsed_time)
+        
         if (action.get_action_type() == ActionType.WORD_PLACEMENT):
             word_placement = action.get_action_data()
-            drawn_letters = postActionData[0]
-            self._undo_word_placement(game, player, word_placement, drawn_letters)
+            drawn_letters = postActionData[1]
+            word_score = postActionData[2]
+            self._undo_word_placement(game, player, word_placement, drawn_letters, word_score)
             return
         
         elif (action.get_action_type() == ActionType.TRADE_LETTERS):
@@ -278,6 +293,8 @@ class History:
         :type word_placement: WordPlacement
         :param drawn_letters: the letters drawn by the player after the word placement
         :type drawn_letters: list[Letter]
+        :param word_score: the score of the word placed
+        :type word_score: int
         :return: None
         """
         
@@ -330,19 +347,153 @@ class History:
         for letter in traded_letters:
             rack.add(letter)
             bag.remove(letter)
+            
+    def _undo_pass(self, game : Game, player : Player) -> None:
+        """This method undoes a pass.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :return: None
+        """
+        player.reduce_nb_skips()
+        
+    def _undo_surrender(self, game : Game, player : Player) -> None:
+        """This method undoes a surrender.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :return: None
+        """
+        player.set_surrendered(False)
         
     
-    # def redo(self, game : Game) -> None:
-    #     """This method redoes the last action.
-    #
-    #     :param game: the game to update
-    #     :type game: Game
-    #
-    #     :return: None
-    #     """
-    #     assert isinstance(game, Game), "game must be a Game object"
-    #
-    #     # todo
+    def redo(self, game : Game) -> None:
+        """This method redoes the last action.
+    
+        :param game: the game to update
+        :type game: Game
+    
+        :return: None
+        """
+        assert isinstance(game, Game), "game must be a Game object"
+    
+        playerID, action, postActionData = self._redoStack.pop()
+        
+        player = game.get_player_by_id(playerID)
+        
+        elapsed_time = postActionData[0]
+        if game.is_blitz():
+            clock = game.get_clock()
+            player_clock = clock.get_timer(player)
+            player_clock.reduce(elapsed_time)
+            
+        if (action.get_action_type() == ActionType.WORD_PLACEMENT):
+            word_placement = action.get_action_data()
+            drawn_letters = postActionData[1]
+            word_score = postActionData[2]
+            self._redo_word_placement(game, player, word_placement, drawn_letters, word_score)
+            return
+
+        elif (action.get_action_type() == ActionType.TRADE_LETTERS):
+            trade_letters = action.get_action_data()
+            new_letters = postActionData[0]
+            self._redo_trade_letters(game, player, trade_letters, new_letters)
+            return
+        
+        elif (action.get_action_type() == ActionType.PASS):
+            self._redo_pass(game, player)
+            return
+        
+        elif (action.get_action_type() == ActionType.SURRENDER):
+            self._redo_surrender(game, player)
+            return
+        
+    def _redo_word_placement(self, game : Game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
+        """This method redoes a word placement.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :param word_placement: the word placement to redo
+        :type word_placement: WordPlacement
+        :param drawn_letters: the letters drawn by the player after the word placement
+        :type drawn_letters: list[Letter]
+        :return: None
+        """
+        
+        rack = player.get_rack()
+        bag = game.get_bag()
+        board = game.get_board()
+        x, y, direction, word = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word()
+        
+        for letter in word:
+            rack.remove(letter)
+            
+        for letter in drawn_letters:
+            rack.add(letter)
+            bag.remove(letter)
+            
+        if direction == Direction.HORIZONTAL:
+            for i in range(len(word)):
+                board.set_tile(x + i, y, Tile(word[i]))
+        else:
+            for i in range(len(word)):
+                board.set_tile(x, y + i, Tile(word[i]))
+            
+        player.set_score(player.get_score() + word_score)
+        
+    def _redo_trade_letters(self, game : Game, player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
+        """This method redoes a trade letters.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :param trade_letters: the trade letters to redo
+        :type trade_letters: TradeLetters
+        :param new_letters: the new letters
+        :type new_letters: list[Letter]
+        :return: None
+        """
+        
+        rack = player.get_rack()
+        bag = game.get_bag()
+        traded_letters = trade_letters.get_letters()
+        
+        for letter in traded_letters:
+            rack.remove(letter)
+            bag.add(letter)
+            
+        for letter in new_letters:
+            rack.add(letter)
+            bag.remove(letter)
+            
+    def _redo_pass(self, game : Game, player : Player) -> None:
+        """This method redoes a pass.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :return: None
+        """
+        player.add_nb_skips()
+        
+    def _redo_surrender(self, game : Game, player : Player) -> None:
+        """This method redoes a surrender.
+        
+        :param game: the game to update
+        :type game: Game
+        :param player: the player to update
+        :type player: Player
+        :return: None
+        """
+        player.set_surrendered(True)
     
     def __str__(self):
         return "History(" + str(self._historyStack) + ")"
