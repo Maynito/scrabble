@@ -7,7 +7,7 @@ from scrabble.Model.Letter import Letter
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.Action import Action
-from scrabble.Model.Game import Game
+
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Clock import Clock
 
@@ -236,7 +236,7 @@ class History:
             
             self._historyStack.append((playerID, action, postActionData))
             
-    def undo(self, game : Game) -> None:
+    def undo(self, game) -> None:
         """This method undoes the last action.
     
         :param game: the game to update
@@ -244,7 +244,7 @@ class History:
     
         :return: None
         """
-        assert isinstance(game, Game), "game mustann be a Game object"
+        #assert isinstance(game, Game), "game must be a Game object"
     
         if self._isEmpty():
             return
@@ -282,7 +282,7 @@ class History:
             self._undo_surrender(game, player)
             return
     
-    def _undo_word_placement(self, game : Game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
+    def _undo_word_placement(self, game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
         """This method undoes a word placement.
         
         :param game: the game to update
@@ -322,7 +322,7 @@ class History:
         player.set_score(player.get_score() - word_score)
         
         
-    def _undo_trade_letters(self, game : Game, player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
+    def _undo_trade_letters(self, game, player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
         """This method undoes a trade letters.
         
         :param game: the game to update
@@ -348,7 +348,7 @@ class History:
             rack.add(letter)
             bag.remove(letter)
             
-    def _undo_pass(self, game : Game, player : Player) -> None:
+    def _undo_pass(self, game, player : Player) -> None:
         """This method undoes a pass.
         
         :param game: the game to update
@@ -359,7 +359,7 @@ class History:
         """
         player.reduce_nb_skips()
         
-    def _undo_surrender(self, game : Game, player : Player) -> None:
+    def _undo_surrender(self, game, player : Player) -> None:
         """This method undoes a surrender.
         
         :param game: the game to update
@@ -371,7 +371,7 @@ class History:
         player.set_surrendered(False)
         
     
-    def redo(self, game : Game) -> None:
+    def redo(self, game) -> None:
         """This method redoes the last action.
     
         :param game: the game to update
@@ -379,7 +379,7 @@ class History:
     
         :return: None
         """
-        assert isinstance(game, Game), "game must be a Game object"
+        #assert isinstance(game, Game), "game must be a Game object"
     
         playerID, action, postActionData = self._redoStack.pop()
         
@@ -412,7 +412,7 @@ class History:
             self._redo_surrender(game, player)
             return
         
-    def _redo_word_placement(self, game : Game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
+    def _redo_word_placement(self, game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
         """This method redoes a word placement.
         
         :param game: the game to update
@@ -447,7 +447,7 @@ class History:
             
         player.set_score(player.get_score() + word_score)
         
-    def _redo_trade_letters(self, game : Game, player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
+    def _redo_trade_letters(self, game, player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
         """This method redoes a trade letters.
         
         :param game: the game to update
@@ -473,7 +473,7 @@ class History:
             rack.add(letter)
             bag.remove(letter)
             
-    def _redo_pass(self, game : Game, player : Player) -> None:
+    def _redo_pass(self, game, player : Player) -> None:
         """This method redoes a pass.
         
         :param game: the game to update
@@ -484,7 +484,7 @@ class History:
         """
         player.add_nb_skips()
         
-    def _redo_surrender(self, game : Game, player : Player) -> None:
+    def _redo_surrender(self, game, player : Player) -> None:
         """This method redoes a surrender.
         
         :param game: the game to update
