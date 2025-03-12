@@ -2,10 +2,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
+import os
 
 from scrabble.Model.Game import Game
 
-from scrabble.View.i18n import _
+from scrabble.View.i18n import _, LANGUAGES
 
 class PlayScene:
     """This class represents the play screen."""
@@ -20,6 +21,7 @@ class PlayScene:
         """
         self._on_button_clicked = on_button_clicked
         self._screen = screen
+        self._letter_dict = {}
         
     def _clear_window(self):
         """ This method clears the window."""
@@ -40,6 +42,10 @@ class PlayScene:
         assert isinstance(game, Game), "game must be a Game"
         
         self._clear_window()
+        
+        if self._letter_dict == {}:
+            self._creat_dict_letter(game.get_dictionary().get_lang())
+            
 
         screen = Gtk.Grid()
 
@@ -119,7 +125,7 @@ class PlayScene:
                                         Gdk.DragAction.COPY)
             letter_box.connect("drag-data-get", self._on_drag_data_get, letter, id_letter)
             view_rack.pack_start(letter_box, True, True, 0)
-            self._actual_rack[id_letter] = (letter_box, label)
+            self._actual_rack[id_letter] = (letter_box, label, letter == "?")
     
         return view_rack
     
@@ -167,9 +173,9 @@ class PlayScene:
                     label.set_name(name)
                     case_type = f"bonus {name if name != 'center' else ''}"
                 else:
-                    label = Gtk.Label(label=letter)
-                    
+                    label = Gtk.Label(label=letter)       
                     case_type = "letter"
+                    
                 board_slot.add(label)
                 board_slot.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.COPY)
                 board_slot.connect("drag-data-received", self._on_drag_data_received, i, j)
@@ -193,6 +199,34 @@ class PlayScene:
         Gtk.StyleContext.add_provider_for_screen(self._screen.get_screen(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
         
         return grid
+    
+####################################################################
+####################### Buttons Functions ##########################
+####################################################################    
+
+    def _creat_dict_letter(self, lang: str):
+        """This method creates the dictionary of the letters
+
+        :param lang: The language
+        :type lang: str
+        """
+
+        assert lang in LANGUAGES, "lang must be a valid language"
+        
+        SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
+        SCRABBLE_PATH = os.path.dirname(os.path.dirname(SCRIPT_PATH))
+        RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
+        BAGS_PATH = os.path.join(RESOURCES_PATH, "bags")
+
+        file_path = os.path.join(BAGS_PATH, lang + ".txt")
+
+        with open(file_path, 'r') as file:
+            for line in file:
+                value, letter, _ = line.split()
+                if letter != "Joker":
+                    self._letter_dict[letter] = value
+                
+        self._letter_dict = dict(sorted(self._letter_dict.items()))
         
 ####################################################################
 ####################### Buttons Functions ##########################
@@ -223,7 +257,9 @@ class PlayScene:
         assert isinstance(letter, str), "letter must be a str"
         assert isinstance(id_letter, str), "id_letter must be a str"
         
-        data.set_text(f"{letter},{id_letter}", -1) # set the text to the data
+        is_blank = letter == ''
+        
+        data.set_text(f"{'?' if is_blank else letter},{id_letter}", -1)
         widget.set_visible(False) # hide the widget
 
     def _on_drag_data_received(self, widget, context, x, y, data, info, time, i, j):
@@ -267,6 +303,39 @@ class PlayScene:
         if old_id_letter in self._actual_rack or old_id_letter is None: # if the letter is in the rack or the cell is empty
             label.set_label(new_letter) # set the new letter to the label
             self._board[(i, j)] = (event_box, label, new_id_letter, case_type) # update the board
+            
+            if new_letter == '?':
+                popover = Gtk.Popover()
+                popover.set_relative_to(widget)
+                
+                box = Gtk.Grid()
+                popover.add(box)
+                
+                for letter in self._letter_dict:
+                    button = Gtk.Button(label=letter)
+                    button.connect("clicked", self._on_blank_letter_clicked, widget, letter, popover)
+                    box.attach(button, len(box.get_children()) % 5, len(box.get_children()) // 5, 1, 1)
+                popover.show_all()
+                
+                
+    def _on_blank_letter_clicked(self, widget, event_box, letter, popover):
+        """This method is called when a blank letter is clicked
+        
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param event_box: The event box
+        :type event_box: Gtk.EventBox
+        :param letter: The letter
+        :type letter: str
+        :param popover: The popover
+        :type popover: Gtk.Popover
+        """
+        
+        assert isinstance(letter, str), "letter must be a str"
+        
+        label = event_box.get_children()[0]
+        label.set_text(letter)
+        popover.popdown()
         
     def _return_letter_to_rack(self, letter : str, id_letter : str):
         """This method returns a letter to the rack
@@ -281,9 +350,8 @@ class PlayScene:
         assert isinstance(id_letter, str), "id_letter must be a str"
         
         if id_letter in self._actual_rack: # if the letter is in the rack
-            event_box, label = self._actual_rack[id_letter] # get the event box and the label
+            event_box, _, _ = self._actual_rack[id_letter] # get the event box and the label
             event_box.set_visible(True) # make the event box visible
-            label.set_text(letter) # set the letter to the label
             
     def _on_board_letter_clicked(self, widget, event, i, j):
         """This method is called when a letter on the board is clicked

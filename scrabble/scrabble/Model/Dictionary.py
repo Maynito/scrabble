@@ -23,6 +23,7 @@ class Dictionary:
             
         self._path = path
         self._dict = {}
+        self._lang = lang
         
 
         reader = open(self._path, "r")
@@ -30,7 +31,13 @@ class Dictionary:
             self._dict[line.strip()] = True
         reader.close()
 
-
+    def get_lang(self) -> str:
+        """This method returns the language of the dictionary.
+        
+        :return: The language of the dictionary
+        :rtype: str
+        """
+        return self._lang
         
     def is_word_in(self, word : str) -> bool:
         """This method checks if a word is in the dictionary.
