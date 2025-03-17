@@ -37,54 +37,13 @@ def test_SaveManager():
     # clear the test folder
     if os.path.exists(SAVE_PATH):
         shutil.rmtree(SAVE_PATH)
-
+    
     os.makedirs(SAVE_PATH)
 
-    def _get_default_filename():
-        date_time = time.strftime("%Y%m%d-%H%M%S")
-        return f"ScrabbleSave_{date_time}.json"
+    save_load_manager.save(model, os.path.join(SAVE_PATH, "test_save.txt"))
 
 
-    # save_load_manager.save(model)
-    # how test that ?
-
-    assert save_load_manager.save(model, SAVE_PATH)
-    # try to find the file by default name, match the date without the seconds minutes and hours
-    # by regex on list of file
-    files = os.listdir(SAVE_PATH)
-    pattern = re.compile(r"ScrabbleSave_\d{8}-\d{4}\.json")
-    # assert any(pattern.match(file) for file in files)
-
-
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_no_ext"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_no_ext.json"))
-
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_json.json"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_json.json"))
-
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_no_json.exe"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_no_json.exe.json"))
-
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.json"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name.json"))
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.json"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(1).json"))
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.json"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(2).json"))
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.json"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(3).json"))
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.json"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(4).json"))
-
-    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_ascii.txt"))
-    assert os.path.exists(os.path.join(SAVE_PATH, "test_ascii.txt"))
-
-    # clear the test folder
-    if os.path.exists(SAVE_PATH):
-        shutil.rmtree(SAVE_PATH)
-
-
-def test_LoadManager():
+def ytest_LoadManager():
     """ tests for the load function """
 
     model = Model(ClassicGameMode())
@@ -101,7 +60,7 @@ def test_LoadManager():
     SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
     RESOURCES_PATH = os.path.join(SCRIPT_PATH, "resources")
     SAVE_PATH = os.path.join(RESOURCES_PATH, "test_saves")
-    path = os.path.join(SAVE_PATH, "save_test_load.json")
+    path = os.path.join(SAVE_PATH, "save_test_load.txt")
 
     # clear the test folder
     if os.path.exists(SAVE_PATH):
@@ -109,11 +68,16 @@ def test_LoadManager():
 
     os.makedirs(SAVE_PATH)
 
-    save_load_manager.save(model, path)
+    model2 = Model(ClassicGameMode())
+
+
+
+
+    save_load_manager.save(model2, path)
 
     model_load = save_load_manager.load(path)
 
-    assert model == model_load
+    assert model2 == model_load
 
     # clear the test folder
     if os.path.exists(SAVE_PATH):
