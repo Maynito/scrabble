@@ -11,17 +11,33 @@ from scrabble.View.GraphicScenes.TitleScene import title_scene
 from scrabble.View.GraphicScenes.MenuScene import menu_scene
 from scrabble.View.GraphicScenes.GameOptionsScene import GameOptions
 from scrabble.View.GraphicScenes.PlayScene import PlayScene
+from scrabble.View.GraphicScenes.MenuOptionsScene import MenuOptionsScene
+from scrabble.View.GraphicScenes.AboutUsScene import about_us_scene
+
+from scrabble.services.Logger import Logger
 
 class GraphicWindowManager(Gtk.Window):
-    def __init__(self, on_button_clicked : callable):
+    """This class represents the graphic window manager.
+    
+    :param on_button_clicked: The function to call when a button is clicked
+    :type on_button_clicked: callable
+    :param logger: The logger
+    :type logger: Logger
+    """
+    
+    def __init__(self, on_button_clicked : callable, logger: Logger):
         """Constructor method"""
         super().__init__(title="Scrabble-2")
+        
+        self._logger = logger
+        self._logger.debug("GraphicWindowManager created")
         
         self._actual_rack = {}
         self._board = {}
         self._on_button_clicked = on_button_clicked
-        self._game_options = GameOptions(self._on_button_clicked, self)
-        self._play_game = PlayScene(self._on_button_clicked, self)
+        self._game_options = GameOptions(self._on_button_clicked, self, self._logger)
+        self._play_game = PlayScene(self._on_button_clicked, self, self._logger)
+        self._menu_options = MenuOptionsScene(self._on_button_clicked, self, self._logger)
             
 
     def _clear_window(self):
@@ -40,6 +56,22 @@ class GraphicWindowManager(Gtk.Window):
         :rtype: list[str]
         """
         return self._game_options.get_player_list()   
+    
+    def get_lang(self):
+        """ This method returns the language.
+        
+        :return: The language
+        :rtype: str
+        """
+        return self._game_options.get_lang()
+    
+    def get_game_mode(self):
+        """ This method returns the game mode.
+        
+        :return: The game mode
+        :rtype: GameModeType
+        """
+        return self._game_options.get_game_mode()
     
     def get_play_command(self):
         """ This method returns the played word.
@@ -66,7 +98,7 @@ class GraphicWindowManager(Gtk.Window):
 
     def game_options_scene(self):
         """ This method displays the game options screen."""
-        self._game_options.game_options_scene()
+        self._game_options.display()
 
     def play_screen(self, game : Game):
         """ This method displays the play screen.
@@ -76,7 +108,17 @@ class GraphicWindowManager(Gtk.Window):
         """
         assert isinstance(game, Game), "game must be a Game"
         
-        self._play_game.play_scene(game)
+        self._play_game.display(game)
+        
+    def menu_options_screen(self):
+        """ This method displays the menu options screen."""
+        self._menu_options.display()
+        
+    def about_us_screen(self):
+        """ This method displays the about us screen."""
+        self._clear_window()
+        self.add(about_us_scene(self._on_button_clicked))
+        self.show_all()
         
 
         

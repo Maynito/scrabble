@@ -251,7 +251,7 @@ class ConsoleView(View):
                         rack_letters.remove(blank)
                     else:
                         print(_("You don't have the letter (or not enough)"), w)
-                    return None
+                        return None
             else:
                 letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
                 if letter_in_board.get_letter() != w:

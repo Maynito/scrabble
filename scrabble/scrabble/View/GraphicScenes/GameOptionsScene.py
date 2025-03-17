@@ -4,16 +4,33 @@ from gi.repository import Gtk
 
 from scrabble.View.i18n import _
 
+from scrabble.Model.GameMode.GameModeType import GameModeType
+
+from scrabble.services.Logger import Logger
+
 class GameOptions:
-    """This class represents the game options screen."""
+    """This class represents the game options screen.
     
-    def __init__(self, on_button_clicked : callable, screen : Gtk.Window):
+    :param on_button_clicked: The function to call when a button is clicked
+    :type on_button_clicked: callable
+    :param screen: The screen to display
+    :type screen: Gtk.Window
+    :param logger: The logger
+    :type logger: Logger
+    """
+    
+    def __init__(self, on_button_clicked : callable, screen : Gtk.Window, logger : Logger):
+        """Constructor method"""
         self._on_button_clicked = on_button_clicked
         self._screen = screen
+        self._logger = logger
+        self._logger.debug("GameOptions created")
         
         # players = [name, ia, blitz_time]
         self._players = [["Player 1", False, 10], ["Player 2", False, 10]]
         self._blitz_bool = False
+        self._lang = "en"
+        self._gamemode = GameModeType.CLASSIC
         
     def _clear_window(self):
         """ This method clears the window."""
@@ -31,12 +48,28 @@ class GameOptions:
         :rtype: list[str]
         """
         return [player[0] for player in self._players if not player[1]]
+    
+    def get_lang(self):
+        """ This method returns the language.
+        
+        :return: The language
+        :rtype: str
+        """
+        return self._lang
+    
+    def get_game_mode(self):
+        """ This method returns the game mode.
+        
+        :return: The game mode
+        :rtype: GameModeType
+        """
+        return self._gamemode
 
 ####################################################################
 ############################### Scene ##############################
 ####################################################################          
       
-    def game_options_scene(self):
+    def display(self):
         """ This method displays the classic game screen."""
                 
         self._clear_window()
@@ -58,12 +91,14 @@ class GameOptions:
         lang_selector.append_text(_("English"))
         lang_selector.append_text(_("French"))
         lang_selector.set_active(0)
+        lang_selector.connect("changed", self._modify_lang)
         box.attach(lang_selector, 0, 1, 2, 1)
         
         gamemode_selector = Gtk.ComboBoxText()
         gamemode_selector.append_text(_("Classic"))
         gamemode_selector.append_text(_("Super Scrabble"))
         gamemode_selector.set_active(0)
+        gamemode_selector.connect("changed", self._modify_gamemode)
         box.attach(gamemode_selector, 0, 2, 2, 1)
         
         blitz_check = Gtk.CheckButton(label=_("Blitz"))
@@ -72,7 +107,7 @@ class GameOptions:
         box.attach(blitz_check, 0, 3, 1, 1)
         
         button = Gtk.Button(label=_("Start Game"))
-        button.connect("clicked", self._on_button_clicked, "classic")
+        button.connect("clicked", self._on_button_clicked, "start_game")
         box.attach(button, 0, 4, 2, 1)
         
         self._screen.add(box)
@@ -138,6 +173,40 @@ class GameOptions:
 ############################# Functions ############################
 ####################################################################   
 
+    def _modify_lang(self, widget):
+        """ This method modifies the language.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        """
+        
+        assert isinstance(widget, Gtk.ComboBoxText), "widget must be a Gtk.ComboBoxText"
+        
+        lang = widget.get_active_text()
+        if lang == _("English"):
+            self._lang = "en"
+        else:
+            self._lang = "fr"
+            
+        self._logger.debug("Game language changed to " + self._lang)
+            
+    def _modify_gamemode(self, widget):
+        """ This method modifies the gamemode.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        """
+        
+        assert isinstance(widget, Gtk.ComboBoxText), "widget must be a Gtk.ComboBoxText"
+        
+        gamemode = widget.get_active_text()
+        if gamemode == _("Classic"):
+            self._gamemode = GameModeType.CLASSIC
+        else:
+            self._gamemode = GameModeType.SUPER
+            
+        self._logger.debug("Game mode changed to " + str(self._gamemode))
+
     def _check_blitz(self, widget):
         """ This method checks if the player is an IA.
         
@@ -147,7 +216,9 @@ class GameOptions:
         assert isinstance(widget, Gtk.CheckButton), "widget must be a Gtk.CheckButton"
         
         self._blitz_bool = not self._blitz_bool
-        self.game_options_scene()
+        self.display()
+        
+        self._logger.debug("Blitz changed to " + str(self._blitz_bool))
         
         
     def _check_ia(self, widget, player : int):
@@ -164,7 +235,9 @@ class GameOptions:
         
         self._players[player][1] = not self._players[player][1]
         widget.set_active(self._players[player][1])
-        self.game_options_scene()
+        self.display()
+        
+        self._logger.debug("Player " + str(player) + " is an IA : " + str(self._players[player][1]))
         
         
     def _add_player(self, widget):
@@ -181,7 +254,9 @@ class GameOptions:
             return
         
         self._players.append(["Player " + str(len(self._players) + 1), False])
-        self.game_options_scene()   
+        self.display()   
+        
+        self._logger.debug("Player added")
         
         
     def _modify_player(self, widget, player : int):
@@ -198,6 +273,8 @@ class GameOptions:
         
         self._players[player][0] = widget.get_text()
         
+        self._logger.debug("Player " + str(player) + " modified to " + self._players[player][0])
+        
     def _remove_player(self, widget, player : int,):
         """ This method removes a player.
         
@@ -210,5 +287,10 @@ class GameOptions:
         assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
         assert isinstance(player, int), "player must be a int"
         
+        if len(self._players) < 2:
+            return
+        
         self._players.pop(player)
-        self.game_options_scene()
+        self.display()
+        
+        self._logger.debug("Player " + str(player) + " removed")

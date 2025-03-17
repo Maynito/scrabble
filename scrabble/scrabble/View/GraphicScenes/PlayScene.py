@@ -2,37 +2,47 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
+from random import shuffle
 import os
 
 from scrabble.Model.Game import Game
 
 from scrabble.View.i18n import _, LANGUAGES
 
+from scrabble.services.Logger import Logger
+
 class PlayScene:
-    """This class represents the play screen."""
+    """This class represents the play screen.
     
-    def __init__(self, on_button_clicked : callable, screen : Gtk.Window):
-        """Constructor method
-        
-        :param on_button_clicked: The function to call when a button is clicked
-        :type on_button_clicked: callable
-        :param screen: The screen
-        :type screen: Gtk.Window
-        """
+    :param on_button_clicked: The function to call when a button is clicked
+    :type on_button_clicked: callable
+    :param screen: The screen to display
+    :type screen: Gtk.Window
+    :param logger: The logger
+    :type logger: Logger
+    """
+    
+    def __init__(self, on_button_clicked : callable, screen : Gtk.Window, logger : Logger):
+        """Constructor method"""
         self._on_button_clicked = on_button_clicked
         self._screen = screen
+        self._logger = logger
+        self._logger.debug("PlayScene created")
+        
         self._letter_dict = {}
         
     def _clear_window(self):
         """ This method clears the window."""
         for child in self._screen.get_children():
             self._screen.remove(child)
+            
+        self._logger.debug("Window cleared")
         
 ####################################################################
 ############################### Scene ##############################
 ####################################################################  
         
-    def play_scene(self, game : Game):
+    def display(self, game : Game, rack : list = None):
         """This method displays the play screen.
     
         :param game: The game
@@ -65,8 +75,15 @@ class PlayScene:
         # board
         screen.attach(self._print_board(game), 0, 1, 2, 1)
         
+        # current player
+        player = Gtk.Label(label=_("Current player : ") + game.get_current_player().get_name())
+        screen.attach(player, 0, 2, 2, 1)
+        
         # rack
-        screen.attach(self._print_rack(game), 0, 2, 1, 1)
+        if rack:
+            screen.attach(self._print_rack(game, rack), 0, 3, 1, 1)
+        else:
+            screen.attach(self._print_rack(game), 0, 3, 1, 1)
         
         # actions 
         actions = Gtk.Grid()
@@ -79,24 +96,24 @@ class PlayScene:
         button.connect("clicked", self._on_button_clicked, "pass")
         actions.attach(button, 1, 0, 1, 1)
         
-        button = Gtk.Button(label=_("Exchange"))
-        button.connect("clicked", self._on_button_clicked, "exchange")
+        button = Gtk.Button(label=_("Trade"))
+        button.connect("clicked", self._on_button_clicked, "trade")
         actions.attach(button, 2, 0, 1, 1)
         
         button = Gtk.Button(label=_("Shuffle"))
-        button.connect("clicked", self._on_button_clicked, "shuffle")
+        button.connect("clicked", self._shuffle_rack, game)
         actions.attach(button, 3, 0, 1, 1)
         
         button = Gtk.Button(label=_("Surrender"))
         button.connect("clicked", self._on_button_clicked, "surrender")
         actions.attach(button, 4, 0, 1, 1)
         
-        screen.attach(actions, 1, 2, 1, 1)
+        screen.attach(actions, 1, 3, 1, 1)
         
         self._screen.add(screen)
         self._screen.show_all()
     
-    def _print_rack(self, game : Game):
+    def _print_rack(self, game : Game, rack : list = None):
         """This method prints the rack on the screen.
         
         :param game: The game
@@ -111,11 +128,17 @@ class PlayScene:
         
         view_rack = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         
-        player_rack = game.get_current_player().get_rack().get_letters()
+        if rack:
+            player_rack = rack
+        else:
+            player_rack = game.get_current_player().get_rack().get_letters()
         
         for i in range(len(player_rack)):
             id_letter = f"letter_{i}"
+            
             letter_box = Gtk.EventBox() 
+            letter_box.set_size_request(25, 25)
+            
             letter = player_rack[i].get_letter()
             label = Gtk.Label(label="?" if player_rack[i].is_blank() else letter)
             letter_box.add(label)
@@ -124,6 +147,7 @@ class PlayScene:
                                         [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)],
                                         Gdk.DragAction.COPY)
             letter_box.connect("drag-data-get", self._on_drag_data_get, letter, id_letter)
+            
             view_rack.pack_start(letter_box, True, True, 0)
             self._actual_rack[id_letter] = (letter_box, label, letter == "?")
     
@@ -228,6 +252,19 @@ class PlayScene:
                 
         self._letter_dict = dict(sorted(self._letter_dict.items()))
         
+    def _shuffle_rack(self, widget, game):
+        """This method shuffles the rack
+        
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        """
+        
+        rack = game.get_current_player().get_rack().get_letters()
+        shuffle(rack)
+        self.display(game, rack)
+        
+        self._logger.debug("Rack shuffled")
+        
 ####################################################################
 ####################### Buttons Functions ##########################
 ####################################################################  
@@ -261,6 +298,8 @@ class PlayScene:
         
         data.set_text(f"{'?' if is_blank else letter},{id_letter}", -1)
         widget.set_visible(False) # hide the widget
+        
+        self._logger.debug("Letter dragged")
 
     def _on_drag_data_received(self, widget, context, x, y, data, info, time, i, j):
         """This method is called when a drag is received
@@ -317,6 +356,8 @@ class PlayScene:
                     box.attach(button, len(box.get_children()) % 5, len(box.get_children()) // 5, 1, 1)
                 popover.show_all()
                 
+        self._logger.debug("Letter dropped")
+                
                 
     def _on_blank_letter_clicked(self, widget, event_box, letter, popover):
         """This method is called when a blank letter is clicked
@@ -337,6 +378,8 @@ class PlayScene:
         label.set_text(letter)
         popover.popdown()
         
+        self._logger.debug("Blank letter clicked")
+        
     def _return_letter_to_rack(self, letter : str, id_letter : str):
         """This method returns a letter to the rack
         
@@ -352,6 +395,8 @@ class PlayScene:
         if id_letter in self._actual_rack: # if the letter is in the rack
             event_box, _, _ = self._actual_rack[id_letter] # get the event box and the label
             event_box.set_visible(True) # make the event box visible
+            
+        self._logger.debug("Letter returned to rack")
             
     def _on_board_letter_clicked(self, widget, event, i, j):
         """This method is called when a letter on the board is clicked
@@ -380,6 +425,8 @@ class PlayScene:
             else :  # if it is a bonus
                 label.set_text(mult.split(" ")[1]) # set the bonus to the label
             self._board[(i, j)] = (event_box, label, None, mult) # update the board
+            
+        self._logger.debug("Letter clicked")
         
         
 ####################################################################
@@ -485,11 +532,11 @@ class PlayScene:
                     implied_letters.append((row, col, letter))
 
         if not implied_letters:
-            print("No letter played")
-            return None  # No letter played
+            self._logger.debug("No letter played")
+            return None 
 
         if not self._is_aligned(implied_letters):
-            print("The letters are not aligned")
+            self._logger.debug("The letters are not aligned")
             return None
 
         # Sort the letters played
@@ -537,7 +584,7 @@ class PlayScene:
                 if cpt_contiguous == len(implied_letters):
                     break
                 else:
-                    print("the letters are not contiguous!")
+                    self._logger.debug("The letters are not contiguous")
                     return None
 
         # Convert the coordinates to the Scrabble format
@@ -546,6 +593,7 @@ class PlayScene:
         scrabble_line = str(first_row + 1) 
 
         command = f"play {scrabble_column}{scrabble_line}{orientation} {word.upper()}"
-        print("command generated :", command)
+        
+        self._logger.debug("generated command : " + command)
 
         return command 

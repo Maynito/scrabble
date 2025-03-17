@@ -2,29 +2,29 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
-import time
+from gi.repository import GLib
+import threading
 
 from scrabble.View.View import View
 from scrabble.View.GraphicWindowManager import GraphicWindowManager
+from scrabble.View.i18n import _
 
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Action.WordPlacement import WordPlacement
-
-from scrabble.View.i18n import _
+from scrabble.Model.Action.Action import Action
+from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.Direction import Direction
 
 from scrabble.Communication.Request.StartGame import StartGame
-from scrabble.services.Logger import Logger
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.Request import Request
 
-from scrabble.Model.Action.Action import Action
-from scrabble.Model.Action.ActionType import ActionType
-from scrabble.Model.Action.Direction import Direction
+from scrabble.services.Logger import Logger
 
 class GraphicView(View):
     """This class represents the graphic view of the game.
@@ -37,12 +37,21 @@ class GraphicView(View):
     
     def __init__(self, communication: Communication, logger: Logger):
         """Constructor method"""
+        
         assert isinstance(communication, Communication), "communication must be a Communication object"
         assert isinstance(logger, Logger), "logger must be a Logger object"
         super().__init__(communication, logger)
+        
         self._request_time: int = 0
         self._game: Game | None = None  
-        self._window = GraphicWindowManager(self._on_button_clicked)
+        self._window = GraphicWindowManager(self._on_button_clicked, self._logger)
+        
+        self._response_thread = threading.Thread(target=self._process_response)
+        self._response_thread.setDaemon(True)
+        self._response_thread.start()
+        
+        _("Bastien")
+        
 
     def run(self):
         """This method runs the view."""
@@ -57,13 +66,25 @@ class GraphicView(View):
         Gtk.main()
         
     def _on_key_press(self, widget, event):
-        """ This method handles the key press event."""
+        """ This method handles the key press event.
+        
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param event: The event that was triggered
+        :type event: Gdk.Event
+        """
+        
+        #assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
+        #assert isinstance(event, Gdk.Event), "event must be a Gdk.Event"
+        
         match event.keyval:
             case 65480: # f11 key
                 if self._window.get_window().get_state() & Gdk.WindowState.FULLSCREEN:
                     self._window.unfullscreen()
+                    self._logger.debug("Unfullscreen")
                 else:
                     self._window.fullscreen()
+                    self._logger.debug("Fullscreen")
         
     def _on_button_clicked(self, widget, action):
         """ This method handles the button clicked event.
@@ -73,7 +94,6 @@ class GraphicView(View):
         :param action: The action to perform
         :type action: str        
         """
-        
         assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
         assert isinstance(action, str), "action must be a str"
         
@@ -81,26 +101,40 @@ class GraphicView(View):
             
             # first screen
             case "menu":
+                self._logger.debug("Switch to menu screen")
                 self._window.menu_screen()
             
             # menu screen
             case "newgame":
+                self._logger.debug("Switch to game options screen")
                 self._window.game_options_scene()
             case "load":
-                print("Load")
+                self._logger.debug("Load game")
             case "about":
-                print("About")
+                self._logger.debug("About")
+                self._window.about_us_screen()
             case "options":
-                print("Options")
+                self._logger.debug("Options")
+                self._window.menu_options_screen()
             case "quit":
+                self._logger.debug("Quit the game")
                 Gtk.main_quit()
                 
             # classic game screen
-            case "classic":
+            case "start_game":
+                self._logger.debug("Switch to classic game screen")
+                
                 player_list = self._window.get_player_list()
-                start_game = StartGame(player_names=player_list, nb_players=len(player_list))
-                self._communication.send_request(Request(RequestType.START_GAME, start_game)) # will be replaced by the true request when the game will be implemented
-                self._wait_for_response()
+                self._logger.debug("Player list: " + str(player_list))
+                
+                lang = self._window.get_lang()
+                self._logger.debug("Language: " + lang)
+                
+                game_mode = self._window.get_game_mode()
+                self._logger.debug("Game mode: " + str(game_mode))
+                
+                start_game = StartGame(player_names=player_list, nb_players=len(player_list), game_language=lang, game_mode=game_mode)
+                self._communication.send_request(Request(RequestType.START_GAME, start_game)) 
             case "ia":
                 print("IA")
             
@@ -108,27 +142,22 @@ class GraphicView(View):
             case "play":
                 command = self._window.get_play_command()
                 if command:
+                    self._logger.debug("Play command: " + command)
                     self._communication.send_request(self._handle_command(command))
-                    self._wait_for_response()
-            case "shuffle":
-                print("Shuffle")
             case "pass":
+                self._logger.debug("Pass")
                 self._communication.send_request(self._handle_command("pass"))
-                self._wait_for_response()
-            case "exchange":
-                print("Exchange")
+            case "trade":
+                self._logger.debug("Trade")
             case "surrender":
+                self._logger.debug("Surrender")
                 self._communication.send_request(self._handle_command("surrender"))
-                self._wait_for_response()
             case _:
-                print("Unknown action")
+                self._logger.debug("Unknown action")
             
         
                 
-                
-                
-                
-                
+
                 
                 
 ####################################################################
@@ -155,13 +184,10 @@ class GraphicView(View):
         elif command_name == "play":
             return self._handle_command_play(command)
         else:
-            print(_("Unknown command. '>help' for help."))
+            self._logger.debug("Unknown command")
 
-        return None          
-                
-                
-                
-                
+        return None 
+                       
     def _handle_command_play(self, command: str) -> Request | None:
         """This method handles the play command.
 
@@ -169,6 +195,8 @@ class GraphicView(View):
         :type command: str
         """
         assert isinstance(command, str), "command must be a string"
+        
+        self._logger.debug("Play command handling: " + command)
 
         commands = command.split(" ")
         assert commands[0] == "play", "command must start with 'play'"
@@ -257,7 +285,7 @@ class GraphicView(View):
                         rack_letters.remove(blank)
                     else:
                         print(_("You don't have the letter (or not enough)"), w)
-                    return None
+                        return None
             else:
                 letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
                 if letter_in_board.get_letter() != w:
@@ -273,18 +301,12 @@ class GraphicView(View):
 ####################################################################
 ############################ RESPONSES  ############################
 ####################################################################
-
-    def _wait_for_response(self):
-        """This method waits for a response and handles it."""
-        response = self._communication.receive_response()
-
-        elapsed_time = (time.time_ns() - self._request_time)
-        if elapsed_time > 1_000_000:
-            self._logger.debug("Response time: " + str(elapsed_time / 1_000_000) + " ms")
-        else:
-            self._logger.debug("Response time: " + str(elapsed_time) + " ns")
-
-        self._handle_response(response)
+         
+    def _process_response(self):
+        """This method processes the response."""
+        while True:
+            response = self._communication.receive_response()
+            GLib.idle_add(self._handle_response, response)
 
     def _handle_response(self, response: Response):
         """This method handles a response.
