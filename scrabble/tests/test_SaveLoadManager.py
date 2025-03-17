@@ -41,6 +41,11 @@ def test_SaveManager():
     os.makedirs(SAVE_PATH)
 
     save_load_manager.save(model, os.path.join(SAVE_PATH, "test_save.txt"))
+    
+    # clear the test folder
+    if os.path.exists(SAVE_PATH):
+        shutil.rmtree(SAVE_PATH)
+
 
 
 def ytest_LoadManager():

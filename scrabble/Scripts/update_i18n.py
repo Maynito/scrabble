@@ -31,7 +31,7 @@ def run_command(command):
     return result.stdout.decode('utf-8')
 
 def extract_strings():
-    command = ['xgettext', '-o', POT_FILE] + [os.path.join(VIEW_DIR, f) for f in os.listdir(VIEW_DIR) if f.endswith('.py')]
+    command = ['xgettext', '-o', POT_FILE] + [os.path.join(VIEW_DIR, root, file) for root, dirs, files in os.walk(VIEW_DIR) for file in files if file.endswith('.py')]
     run_command(command)
 
 def update_po_files():
