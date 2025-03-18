@@ -26,6 +26,8 @@ from scrabble.Model.Clock import Clock
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
+    #todo add a attribute game_mode_type : GameModeType (maybe)
+
     def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
         # assert self.__class__ != GameMode, "You cannot create an instance of GameMode"
@@ -393,12 +395,14 @@ class GameMode(ABC):
 
         ### Update the rack of the player
         number_to_draw = min(len(game.get_bag()), len(coord_filled))
+        drawn_letters = []
         if number_to_draw > 0:
-            for letter in game.get_bag().draw(number_to_draw):
+            drawn_letters = game.get_bag().draw(number_to_draw)
+            for letter in drawn_letters:
                 player.get_rack().add(letter)
 
         # Update the history
-        # todo : not implemented yet
+        game.get_history().add_word_placement(game.get_current_player(), action, drawn_letters, elapsed_time, score)
 
         return None
 
@@ -421,16 +425,17 @@ class GameMode(ABC):
 
         letters_to_trade = action.get_letters()
 
-        letters_to_draw = game.get_bag().draw(len(letters_to_trade))
+        letters_draw = game.get_bag().draw(len(letters_to_trade))
 
         for letter in letters_to_trade:
             player.get_rack().remove(letter)
             game.get_bag().add(letter)
 
-        for letter in letters_to_draw:
+        for letter in letters_draw:
             player.get_rack().add(letter)
 
-        # todo : update the history (not implemented yet)
+        # Update the history
+        game.get_history().add_trade_letters(game.get_current_player(), action, letters_draw, elapsed_time)
 
         return None
 
@@ -448,8 +453,11 @@ class GameMode(ABC):
 
         player.add_nb_skips()
 
+        # Update the history
+        game.get_history().add_pass(game.get_current_player(), elapsed_time)
+
         return None
-        # todo : update the history (not implemented yet)
+
 
     def _apply_surrender(self, game: Game, elapsed_time: int = 0) -> None:
         """This method applies a surrender to the player and set the rank of the player to the total number of player minus the number of players that surrendered.
@@ -473,7 +481,8 @@ class GameMode(ABC):
 
         player.set_surrendered(True)
 
-        # todo : update the history (not implemented yet)
+        # Update the history
+        game.get_history().add_surrender(game.get_current_player(), elapsed_time)
 
         return None
         
