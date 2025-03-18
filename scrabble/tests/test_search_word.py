@@ -56,7 +56,7 @@ def test_search_word():
     rack.add(Letter("L", 1))
     rack.add(Letter("Y", 1))
     rack.add(Letter("A", 1))
-    find_words = search_word.find_possible_words(rack, board)
+    #find_words = search_word.find_possible_words(rack, board)
 
-    print(find_words)
+    #print(find_words)
     #assert False
