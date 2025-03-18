@@ -76,16 +76,17 @@ def test_end_game():
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
                Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
                Player(3, "player4", Rack([]), 100)]
-    
+
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[3])
     game_mode._apply_surrender(game)
     game.set_current_player(players[0])
-    
+
     game_mode.end_game(game, EndType.FINAL_PLAY)
 
     assert players[1].get_score() == 150 - players[1].get_rack().get_letters()[0].get_value()
-    assert players[0].get_score() == 100 - players[0].get_rack().get_letters()[0].get_value() + players[1].get_rack().get_letters()[0].get_value() + players[2].get_rack().get_letters()[0].get_value()
+    assert players[0].get_score() == 100 - players[0].get_rack().get_letters()[0].get_value() + \
+           players[1].get_rack().get_letters()[0].get_value() + players[2].get_rack().get_letters()[0].get_value()
     assert players[2].get_score() == 150 - players[2].get_rack().get_letters()[0].get_value()
 
     assert players[0].get_rank() == 2
@@ -99,7 +100,7 @@ def test_end_game():
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
                Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
                Player(3, "player4", Rack([]), 100)]
-    
+
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[3])
     game_mode._apply_surrender(game)
@@ -121,7 +122,7 @@ def test_end_game():
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
                Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
                Player(3, "player4", Rack([]), 100)]
-    
+
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[3])
     game_mode._apply_surrender(game)
@@ -143,7 +144,7 @@ def test_end_game():
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
                Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
                Player(3, "player4", Rack([]), 100)]
-    
+
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
     game.set_current_player(players[3])
     game_mode._apply_surrender(game)
@@ -157,6 +158,29 @@ def test_end_game():
     assert players[0].get_rank() == -1
     assert players[1].get_rank() == -1
     assert players[2].get_rank() == -1
+    assert players[3].get_rank() == 4
+
+    # NO_MORE_TIME
+
+    players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
+               Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
+               Player(3, "player4", Rack([]), 100)]
+
+    game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
+    game.set_current_player(players[3])
+    game_mode._apply_surrender(game)
+    game.set_current_player(players[0])
+    game_mode.end_game(game, EndType.NO_MORE_TIME)
+
+    assert players[0].get_score() == 99
+    assert players[1].get_score() == 140
+    assert players[2].get_score() == 140
+    assert players[3].get_score() == 100
+
+    assert players[0].get_rank() == 2
+    assert players[1].get_rank() == 1
+    assert players[2].get_rank() == 1
     assert players[3].get_rank() == 4
 
 
@@ -594,11 +618,10 @@ def _test_apply_pass():
 
 
 def _test_apply_trade_letters():
-
     action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("A", 1), Letter("B", 1)]))
     game = Game(Board(15, 15), [Player(0, "player1", Rack([Letter("A", 1), Letter("B", 1)]), 0)],
-                         BagOfLetters([Letter("C", 1), Letter("D", 1)]), Dictionary(lang= "en"))
-    
+                BagOfLetters([Letter("C", 1), Letter("D", 1)]), Dictionary(lang="en"))
+
     assert Letter("A", 1) in game.get_current_player().get_rack().get_letters()
     assert Letter("B", 1) in game.get_current_player().get_rack().get_letters()
 
@@ -653,15 +676,15 @@ def _test_apply_word_placement():
 
     for i in range(15):
         for j in range(15):
-            if i == 9 and j == 12: # T of AGGREGATES, must be taken into account
+            if i == 9 and j == 12:  # T of AGGREGATES, must be taken into account
                 board.set_tile(j, i, Tile(word_multiplier=7, letter_multiplier=3))
-            elif i == 4 and j == 12: # G 2nd of AGGREGATES, must be taken into account
+            elif i == 4 and j == 12:  # G 2nd of AGGREGATES, must be taken into account
                 board.set_tile(j, i, Tile(letter_multiplier=-5))
             elif i == 11 and j == 12:  # S of AGGREGATES, must be taken into account
                 board.set_tile(j, i, Tile(word_multiplier=-2))
-            elif i == 3 and j == 12: # G 1st of AGGREGATES, should not be taken into account
+            elif i == 3 and j == 12:  # G 1st of AGGREGATES, should not be taken into account
                 board.set_tile(j, i, Tile(letter_multiplier=3))
-            elif i == 5 and j == 12: # R 1st of AGGREGATES, should not be taken into account
+            elif i == 5 and j == 12:  # R 1st of AGGREGATES, should not be taken into account
                 board.set_tile(j, i, Tile(word_multiplier=-4))
             elif i == 3 and j == 14:  # N of ARGON, should not be taken into account
                 board.set_tile(j, i, Tile(letter_multiplier=2))
@@ -673,16 +696,16 @@ def _test_apply_word_placement():
                 board.set_tile(j, i, Tile())
 
     rack1 = Rack([Letter('A', 1),
-            Letter('G', 2),
-            Letter('E', 1),
-            Letter("A", 1),
-            Letter("T", 1),
-            Letter("E", 1),
-            Letter("S", -11)])
+                  Letter('G', 2),
+                  Letter('E', 1),
+                  Letter("A", 1),
+                  Letter("T", 1),
+                  Letter("E", 1),
+                  Letter("S", -11)])
 
     player = Player(0, "player", rack1, 0)
     player2 = Player(1, "player2", Rack([]), 0)
-    bag = BagOfLetters([Letter('Z', 1) if i%2 else Letter('W',2)  for i in range(10)])
+    bag = BagOfLetters([Letter('Z', 1) if i % 2 else Letter('W', 2) for i in range(10)])
     dictionary = Dictionary()
 
     game_mode = ClassicGameMode()
@@ -748,8 +771,8 @@ def _test_apply_word_placement():
 
     # score = 50 + 7 * (-2) * (1*1 + 1*1 + 2*(-5) + 1*1 + 1*1 + 1*1 + 1*1 + 1*3 + 1*1 + (-11)*1 + 6*1 + (-3)*1 + 1*1) # 148
     score = 50
-    mult_aggregates = 7*(-2)
-    letters_aggregates = 1*1 + 1 + 2*(-5) + 1 + 1*1 + 1 + 1*1 + 1*3 + 1*1 + (-11)*1
+    mult_aggregates = 7 * (-2)
+    letters_aggregates = 1 * 1 + 1 + 2 * (-5) + 1 + 1 * 1 + 1 + 1 * 1 + 1 * 3 + 1 * 1 + (-11) * 1
     score += (letters_aggregates * mult_aggregates)
 
     mult_cats = -2
@@ -757,7 +780,7 @@ def _test_apply_word_placement():
     score += (letters_cats * mult_cats)
 
     mult_smart = 7
-    letter_smart = 1 + 1 + 1 + 1 + 1*3
+    letter_smart = 1 + 1 + 1 + 1 + 1 * 3
     score += (letter_smart * mult_smart)
 
     assert player.get_score() == score

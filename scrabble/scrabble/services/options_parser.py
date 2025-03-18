@@ -164,9 +164,7 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     )
     parser.add_argument(
         '-g', '--gui',
-        nargs='?',
-        type=bool,
-        const=False,
+        action='store_true',
         help="Launch the graphical interface."
     )
     parser.add_argument(

@@ -71,7 +71,7 @@ class Player:
         :rtype: bool
         """
         return self._surrendered
-    
+
     def get_nb_skips(self) -> int:
         """This method returns the number of consecutive skips of the player.
 
@@ -98,9 +98,8 @@ class Player:
         """
         assert isinstance(rank, int), "rank must be an int"
         assert rank > 0, "rank must be greater than 0"
-        assert self._rank == -1, "The player is already ranked"
         self._rank = rank
-    
+
     def set_nb_skips(self, nb_skips: int) -> None:
         """This method sets the number of consecutive skips of the player.
 
@@ -117,7 +116,7 @@ class Player:
         :return: None
         """
         self._nb_skips += 1
-        
+
     def reduce_nb_skips(self) -> None:
         """This method decrements the number of consecutive skips of the player by one.
 
@@ -166,7 +165,8 @@ class Player:
         self._score += score
 
     def __str__(self):
-        return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(self._score) + ", " + str(self._surrendered) + ", " + str(self._rank) + ")"
+        return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(
+            self._score) + ", " + str(self._surrendered) + ", " + str(self._rank) + ")"
 
     def __eq__(self, other):
         if isinstance(other, Player):
