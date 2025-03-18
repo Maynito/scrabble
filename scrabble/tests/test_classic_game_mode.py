@@ -159,6 +159,31 @@ def test_end_game():
     assert players[2].get_rank() == -1
     assert players[3].get_rank() == 4
 
+    # NO_MORE_TIME
+
+    players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
+                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
+                Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
+                Player(3, "player4", Rack([]), 100)]
+    
+    game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
+    game.set_current_player(players[3])
+    game_mode._apply_surrender(game)
+    game.set_current_player(players[0])
+    game_mode.end_game(game, EndType.NO_MORE_TIME)
+
+    assert players[0].get_score() == 99
+    assert players[1].get_score() == 140
+    assert players[2].get_score() == 140
+    assert players[3].get_score() == 100
+
+    assert players[0].get_rank() == 2
+    assert players[1].get_rank() == 1
+    assert players[2].get_rank() == 1
+    assert players[3].get_rank() == 4
+
+    
+
 
 def test_is_action_valid():
     # Test word placement
