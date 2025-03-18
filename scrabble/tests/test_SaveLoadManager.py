@@ -40,15 +40,50 @@ def test_SaveManager():
     
     os.makedirs(SAVE_PATH)
 
-    save_load_manager.save(model, os.path.join(SAVE_PATH, "test_save.txt"))
     
+    def _get_default_filename():
+        date_time = time.strftime("%Y%m%d-%H%M%S")
+        return f"ScrabbleSave_{date_time}.txt"
+
+
+    # save_load_manager.save(model)
+    # how test that ?
+
+    assert save_load_manager.save(model, SAVE_PATH)
+    # try to find the file by default name, match the date without the seconds minutes and hours
+    # by regex on list of file
+    files = os.listdir(SAVE_PATH)
+    pattern = re.compile(r"ScrabbleSave_\d{8}-\d{4}\.txt")
+    # assert any(pattern.match(file) for file in files)
+
+
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_no_ext"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_no_ext.txt"))
+
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_txt.txt"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_txt.txt"))
+
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_no_txt.exe"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_no_txt.exe.txt"))
+
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.txt"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name.txt"))
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.txt"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(1).txt"))
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.txt"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(2).txt"))
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.txt"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(3).txt"))
+    assert save_load_manager.save(model, os.path.join(SAVE_PATH, "test_same_name.txt"))
+    assert os.path.exists(os.path.join(SAVE_PATH, "test_same_name(4).txt"))
+
     # clear the test folder
     if os.path.exists(SAVE_PATH):
         shutil.rmtree(SAVE_PATH)
 
 
 
-def ytest_LoadManager():
+def test_LoadManager():
     """ tests for the load function """
 
     model = Model(ClassicGameMode())
@@ -73,16 +108,13 @@ def ytest_LoadManager():
 
     os.makedirs(SAVE_PATH)
 
-    model2 = Model(ClassicGameMode())
-
-
-
-
-    save_load_manager.save(model2, path)
+    save_load_manager.save(model, path)
 
     model_load = save_load_manager.load(path)
 
-    assert model2 == model_load
+    save_load_manager.save(model_load, os.path.join(SAVE_PATH, "load_test_save.txt"))
+
+    assert model == model_load
 
     # clear the test folder
     if os.path.exists(SAVE_PATH):

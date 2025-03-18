@@ -59,43 +59,26 @@ class SaveLoadManager:
         except:
             return False
 
-        file.write("# ScrabbleGameMode\n")
+        file.write("# ScrabbleGameMode \n")
 
         game_mode = model.get_game_mode()
 
-        file.write(str(game_mode) + "\n")
+        file.write(str(game_mode) + " \n")
 
-        file.write("# Game\n")
+        file.write("# Game \n")
 
         game = model.get_game()
 
         if game is not None:
             self._save_game(file, game)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         file.close()
 
-        return False
+        return True
         
+
+
+
     def load(self, path: str) -> Model | None:
         """This method loads a model from a file.
         
@@ -118,21 +101,23 @@ class SaveLoadManager:
             if objects[0] == "#":
                 match objects[1]:
                     case "ScrabbleGameMode":
-                        line = file.readline()
-                        if line == "ClassicGameMode\n":
+                        line = file.readline().split(" ")[0]
+                        if line == "ClassicGameMode":
                             game_mode = ClassicGameMode()
                         model = Model(game_mode)
                     case "Game":
-                        pass
+                        game = self._load_game(file)
+                        model.set_game(game)
+        file.close()
 
+        
 
+        return model
 
+####################################################################
+######################## Annexe Functions ##########################
+####################################################################  
 
-
-
-        return Model
-
-   
 
     def _get_unique_filename(self, path : str):
         """This method build a unique name for a file
@@ -156,6 +141,244 @@ class SaveLoadManager:
 
         return new_path + ext
 
+####################################################################
+########################## Load Functions ##########################
+#################################################################### 
+
+
+    def _load_game(self, file) -> Game:
+        """This method loads a game from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded game
+        :rtype: Game
+        """
+
+        # assert isinstance(file, file)
+
+        players = []
+        current_player = None
+        board = None
+        bag = None
+        dictionary = None
+        history = None
+        clock = None
+
+        for line in file:
+            objects = line.split(" ")
+            if objects[0] == "#":
+                match objects[1]:
+                    case "Players":
+                        nb_players = int(file.readline())
+                        for i in range(nb_players):
+                            players.append(self._load_player(file))
+                    case "CurrentPlayer":
+                        current_player = self._load_player(file)
+                    case "Board":
+                        board = self._load_board(file)
+                    case "BagOfLetters":
+                        bag = self._load_bag_of_letters(file)
+                    case "Dictionary":
+                        dictionary = self._load_dictionary(file)
+                    case "History":
+                        history = self._load_history(file)
+                
+
+        game = Game(board, players, bag, dictionary, history, clock)
+
+        game.set_current_player(current_player)
+
+        return game
+
+
+
+
+
+    def _load_player(self, file) -> Player:
+        """This method loads a player from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded player
+        :rtype: Player
+        """
+
+        # assert isinstance(file, file)
+
+        objects = file.readline().split(" ")
+
+        player_id = int(objects[0])
+        name = objects[1]
+        score = int(objects[2])
+        nb_skips = int(objects[3])
+        surrendered = True if objects[4] == "True" else False
+        rank = int(objects[5])
+
+        rack = self._load_rack(file)
+        player = Player(player_id, name, rack, score, nb_skips)
+        player.set_surrendered(surrendered)
+        if rank != -1:
+            player.set_rank(rank)
+
+
+        return player
+
+
+    def _load_rack(self, file) -> Rack:
+        """This method loads a rack from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded rack
+        :rtype: Rack
+        """
+
+        # assert isinstance(file, file)
+
+        objects = file.readline().split(" ")
+
+        letters = []
+
+
+        for letter in objects:
+            if letter == "\n":
+                continue
+            letter = letter.split(",")
+            if letter[2] == "True":
+                is_blank = True
+            else:
+                is_blank = False
+            letters.append(Letter(letter[0], int(letter[1]), is_blank))
+
+
+        return Rack(letters)
+
+
+
+
+    def _load_board(self, file) -> Board:
+        """This method loads a board from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded board
+        :rtype: Board
+        """
+
+        # assert isinstance(file, file)
+        objects = file.readline().split(" ")
+
+        height = int(objects[0])
+        width = int(objects[1])
+
+        board = Board(width, height)
+
+        for i in range(width):
+            objects = file.readline().split(" ")
+            for j in range(height):
+                tile = self._load_tile(objects[j])
+                board.set_tile(i, j, tile)
+
+        return board
+
+
+
+
+    def _load_tile(self, file) -> Tile:
+        """This method loads a tile from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded tile
+        :rtype: Tile
+        """
+
+        # assert isinstance(file, file)
+
+        objects = file.split(";")
+
+        letter = objects[0].split(",")
+        word_multiplier = int(objects[1])
+        letter_multiplier = int(objects[2])
+
+        if letter[0] == "None":
+            return Tile(None, word_multiplier, letter_multiplier)
+        if letter[2] == "True":
+            is_blank = True
+        else:
+            is_blank = False
+        return Tile(Letter(letter[0], int(letter[1]), is_blank), word_multiplier, letter_multiplier)
+
+
+
+
+    def _load_bag_of_letters(self, file) -> BagOfLetters:
+        """This method loads a bag of letters from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded bag of letters
+        :rtype: BagOfLetters
+        """
+
+        # assert isinstance(file, file)
+
+        objects = file.readline().split(" ")
+
+        letters = []
+
+        for letter in objects:
+            if letter == "\n":
+                continue
+            letter = letter.split(",")
+            if letter[0] == "?":
+                letters.append(Letter("", int(letter[1]), True))
+            else:
+                letters.append(Letter(letter[0], int(letter[1]), False))
+
+        return BagOfLetters(letters)
+
+
+
+
+    def _load_dictionary(self, file) -> Dictionary:
+        """This method loads a dictionary from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded dictionary
+        :rtype: Dictionary
+        """
+
+        # assert isinstance(file, file)
+
+        objects = file.readline().split(" ")
+
+        path = objects[0]
+        lang = objects[1]
+
+        return Dictionary(path, lang)
+
+
+
+
+    def _load_history(self, file):
+        """This method loads a history from a file
+
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded history
+        :rtype: History
+        """
+
+        return None
+
+
+####################################################################
+########################## Save Functions ##########################
+#################################################################### 
+
 
     def _save_game(self, file, game: Game):
         """This method saves a game to a file
@@ -169,32 +392,33 @@ class SaveLoadManager:
 
         assert isinstance(game, Game)
 
-        file.write("# Players\n")
+        file.write("# Players \n")
+
+        file.write(f"{len(game.get_players())} \n")
 
         for player in game.get_players():
             self._save_player(file, player)
 
-        file.write("# CurrentPlayer\n")
+        file.write("# CurrentPlayer \n")
 
         self._save_player(file, game.get_current_player())
 
-        file.write("# Board\n")
+        file.write("# Board \n")
 
         self._save_board(file, game.get_board())
 
-        file.write("# BagOfLetters\n")
+        file.write("# BagOfLetters \n")
 
         self._save_bag_of_letters(file, game.get_bag())
 
-        file.write("# Dictionary\n")
+        file.write("# Dictionary \n")
 
         self._save_dictionary(file, game.get_dictionary())
 
-        file.write("# History\n")
+        file.write("# History \n")
 
         self._save_history(file, game.get_history())
 
-        file.write("# Clock\n")
 
 
 
@@ -217,7 +441,7 @@ class SaveLoadManager:
         surrendered = player.is_surrendered()
         rank = player.get_rank()
 
-        file.write(f"{id} {name} {score} {nb_skips} {surrendered} {rank}\n")
+        file.write(f"{id} {name} {score} {nb_skips} {surrendered} {rank} \n")
 
         rack = player.get_rack()
         rack_letters = rack.get_letters()
@@ -249,7 +473,7 @@ class SaveLoadManager:
         height = board.get_height()
         width = board.get_width()
 
-        file.write(f"{height} {width}\n")
+        file.write(f"{height} {width} \n")
 
         for i in range(width):
             for j in range(height):
@@ -264,6 +488,9 @@ class SaveLoadManager:
                 file.write(f"{letter};{tile.get_word_multiplier()};{tile.get_letter_multiplier()} ")
 
             file.write("\n")
+
+
+
 
     def _save_bag_of_letters(self, file, bag_of_letters: BagOfLetters):
         """This method saves a bag of letters to a file
@@ -288,6 +515,9 @@ class SaveLoadManager:
 
         file.write(f"{str_letters}\n")
 
+
+
+
     def _save_dictionary(self, file, dictionary: Dictionary):
         """This method saves a dictionary to a file
 
@@ -303,8 +533,10 @@ class SaveLoadManager:
         get_path = dictionary.get_path()
         get_lang = dictionary.get_lang()
 
-        file.write(f"{get_path} {get_lang}\n")
+        file.write(f"{get_path} {get_lang} \n")
         
+
+
 
     def _save_history(self, file, history):
         """This method saves the history to a file
@@ -317,58 +549,4 @@ class SaveLoadManager:
         """
 
         pass
-
-
-
-
-
-
-
-
-
-
-
-
-    
-    
-    def _save_to_ascii(self, model: Model, path: str = None) -> bool:
-        """This method saves the model to a file in ascii.
-
-        :param model: The model to save
-        :type model: Model
-        :param path: The filename to save the model to
-        :type path: str
-        :return: None
-        """
-        assert isinstance(model, Model)
-        assert isinstance(path, str | None)
-
-        game = model.get_game()
-
-        try :
-            file = open(path, "w")
-        except :
-            return False
-
-        file.write(f"{game.get_current_player().get_id()} # Current Player\n")
-        file.write("# Players scores\n")
-
-        for player in game.get_players() :
-            file.write(f"{player.get_id()} {player.get_score()}\n")
-
-        file.write("# The board :\n")
-        board = game.get_board()
-        for i in range(board.get_height()):
-            for j in range(board.get_width()):
-                tile = board.get_tile(j, i)
-                if tile.is_empty():
-                    file.write("_ ")
-                else:
-                    file.write(f"{tile.get_letter().get_letter()} ")
-            file.write("\n")
-
-        # add history
-
-        return True
-
         
