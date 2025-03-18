@@ -107,6 +107,7 @@ def test_undo_redo():
     history.add_surrender(player, 0)
     history.undo(game)
     assert player.is_surrendered() == False
+    assert player.get_rank() == -1
     
     history.redo(game)
     assert player.is_surrendered() == True

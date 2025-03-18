@@ -97,7 +97,6 @@ class Player:
         :return: None
         """
         assert isinstance(rank, int), "rank must be an int"
-        assert rank > 0, "rank must be greater than 0"
         self._rank = rank
 
     def set_nb_skips(self, nb_skips: int) -> None:
