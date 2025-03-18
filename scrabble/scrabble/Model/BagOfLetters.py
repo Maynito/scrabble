@@ -52,6 +52,19 @@ class BagOfLetters:
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.append(letter)
+        
+    def remove (self, letter: Letter) -> None:
+        """This method removes a letter from the bag.
+
+        :param letter: The letter to remove
+        :type letter: Letter
+        :return: None
+        """
+        assert isinstance(letter, Letter), "letter must be a Letter object"
+        if letter in self._letters:
+            self._letters.remove(letter)
+        else:
+            raise ValueError("The letter is not in the bag")
 
     def get_letters(self) -> list[Letter]:
         """This method returns the list of letters in the bag.
