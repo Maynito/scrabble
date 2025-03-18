@@ -21,8 +21,6 @@ from scrabble.Model.Action.Direction import Direction
 
 from scrabble.Communication.Request.StartGame import StartGame
 
-from scrabble.Model.Clock import Clock
-
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
@@ -58,7 +56,7 @@ class GameMode(ABC):
         players = []
         for i in range(start_game.get_nb_players()):
             _id = i
-            name = "Player_" + str(i) if len(start_game.get_player_names()) <= i else start_game.get_player_names()[i]
+            name = str(i) if start_game.get_player_names() == [] else start_game.get_player_names()[i]
             rack = Rack(bag.draw(7))
             score = 0
             players.append(Player(_id, name, rack, score))
@@ -88,24 +86,9 @@ class GameMode(ABC):
                     board.set_tile(i, j, Tile())
 
         # Generate the game
-        dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
+        dictionary = Dictionary(lang=lang)
 
-        # blitz mode
-        clock = None
-        if start_game.is_blitz():
-
-            times = start_game.get_blitz_time()
-
-            need_to_fill = len(players) - len(times) # fill default time 1800
-            if need_to_fill > 0:
-                times += [1800] * need_to_fill
-            if need_to_fill < 0:
-                times = times[:len(players)]
-
-            clock = Clock(times, players)
-
-
-        game = Game(board=board, players=players, bag=bag, dictionary=dictionary, history=history, clock=clock)
+        game = Game(board, players, bag, dictionary, history)
 
         return game
 
@@ -154,7 +137,7 @@ class GameMode(ABC):
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        if game.get_current_player().is_surrendered():
+        if game.get_current_player().get_surrendered():
             return False
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
@@ -168,32 +151,30 @@ class GameMode(ABC):
 
         assert False, "Other action ???"
 
-    def apply_action(self, action: Action, game: Game, elapsed_time: int = 0) -> None:
+    def apply_action(self, action: Action, game: Game) -> None:
         """This method applies an action to the game.
 
         :param action: The action to apply
         :type action: Action
         :param game: The game
         :type game: Game
-        :param elapsed_time: The elapsed time in milliseconds (default: 0)
-        :type elapsed_time: int
-        :return: None
+        :return: None ( score for the moment if action is word placement)
         """
 
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
-            self._apply_word_placement(action.get_action_data(), game, elapsed_time=elapsed_time)
+            self._apply_word_placement(action.get_action_data(), game)
             return
         if action.get_action_type() == ActionType.TRADE_LETTERS:
-            self._apply_trade_letters(action.get_action_data(), game, elapsed_time=elapsed_time)
+            self._apply_trade_letters(action.get_action_data(), game)
             return
         if action.get_action_type() == ActionType.PASS:
-            self._apply_pass(game, elapsed_time=elapsed_time)
+            self._apply_pass(game)
             return
         if action.get_action_type() == ActionType.SURRENDER:
-            self._apply_surrender(game, elapsed_time=elapsed_time)
+            self._apply_surrender(game)
             return
 
         assert False, "Other action ???"
@@ -210,7 +191,7 @@ class GameMode(ABC):
 
         all_players_surrendered = True
         for player in game.get_players():
-            if not player.is_surrendered():
+            if not player.get_surrendered():
                 all_players_surrendered = False
                 break
 
@@ -223,11 +204,8 @@ class GameMode(ABC):
         index = (index + 1) % len(players)
 
         # check if next player surrendered
-        inf_index = index
         while not self._can_play(game, players[index]):
             index = (index + 1) % len(players)
-            if index == inf_index:
-                assert False, "Infinite loop"
 
         return players[index]
 
@@ -244,14 +222,10 @@ class GameMode(ABC):
         assert isinstance(game, Game), "game must be a Game object"
         assert isinstance(player, Player), "player must be a Player object"
 
-        if player.is_surrendered():
+        if player.get_surrendered():
             return False
-
-        if game.is_blitz():
-            if game.get_clock().get_timer(player).is_finished():
-                return False
-
-        return True
+        else:
+            return True
 
     def is_game_over(self, game: Game) -> EndType:
         """This method checks if the game is over.
@@ -267,15 +241,10 @@ class GameMode(ABC):
         if len(game.get_players()) > 1:
             nb_surrendered = 0
             for player in game.get_players():
-                if player.is_surrendered():
+                if player.get_surrendered():
                     nb_surrendered += 1
             if nb_surrendered == len(game.get_players()) - 1:
                 return EndType.FORFEIT
-
-        # CHECK END BY NO_MORE_TIME
-        if game.is_blitz():
-            if all(game.get_clock().get_timer(player).is_finished() for player in game.get_players()):
-                return EndType.NO_MORE_TIME
 
         # CHECK END BY FINAL PLAY
         if any(player.get_rack().is_empty() for player in game.get_players()) and len(game.get_bag()) == 0:
@@ -285,7 +254,7 @@ class GameMode(ABC):
         if len(game.get_bag()) < 7:
             ret = True
             for player in game.get_players():
-                if self._can_play(game, player) and player.get_nb_skips() < 1:
+                if player.get_nb_skips() < 1:
                     ret = False
                     break
             if ret:
@@ -295,7 +264,7 @@ class GameMode(ABC):
         if len(game.get_bag()) >= 7:
             ret = True
             for player in game.get_players():
-                if self._can_play(game, player) and player.get_nb_skips() < 3:
+                if player.get_nb_skips() < 3:
                     ret = False
                     break
             if ret:
@@ -335,7 +304,7 @@ class GameMode(ABC):
             rank = 1
 
             for _rank, player in enumerate(sorted_players):
-                if not player.is_surrendered():
+                if not player.get_surrendered():
                     if _rank > 0 and player.get_score() == sorted_players[_rank-1].get_score():
                         player.set_rank(sorted_players[_rank-1].get_rank())
                     else:
@@ -345,7 +314,7 @@ class GameMode(ABC):
 
         return None
 
-    def _apply_word_placement(self, action: WordPlacement, game: Game, elapsed_time: int = 0) -> None:
+    def _apply_word_placement(self, action: WordPlacement, game: Game) -> None:
         """This method applies a word placement to the game and add the score to the player.
 
         :param action: The word placement
@@ -402,7 +371,7 @@ class GameMode(ABC):
 
         return None
 
-    def _apply_trade_letters(self, action: TradeLetters, game: Game, elapsed_time: int = 0) -> None:
+    def _apply_trade_letters(self, action: TradeLetters, game: Game) -> None:
         """This method applies a trade letters to the game.
 
         :param action: The trade letters
@@ -415,7 +384,7 @@ class GameMode(ABC):
         assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
         assert isinstance(game, Game), "game must be a Game object"
 
-
+        # todo : implement the trade letters
 
         player = game.get_current_player()
 
@@ -434,7 +403,7 @@ class GameMode(ABC):
 
         return None
 
-    def _apply_pass(self, game: Game, elapsed_time: int = 0) -> None:
+    def _apply_pass(self, game: Game) -> None:
         """This method applies a pass to the game.
 
         :param game: The game
@@ -451,7 +420,7 @@ class GameMode(ABC):
         return None
         # todo : update the history (not implemented yet)
 
-    def _apply_surrender(self, game: Game, elapsed_time: int = 0) -> None:
+    def _apply_surrender(self, game: Game) -> None:
         """This method applies a surrender to the player and set the rank of the player to the total number of player minus the number of players that surrendered.
 
         :param game: The game
@@ -466,7 +435,7 @@ class GameMode(ABC):
         nb_surrendered = 0
         
         for p in game.get_players():
-            if p.is_surrendered():
+            if p.get_surrendered():
                 nb_surrendered += 1
 
         player.set_rank(len(game.get_players()) - nb_surrendered)

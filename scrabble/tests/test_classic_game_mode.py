@@ -36,7 +36,7 @@ def test_init_game():
     assert len(game.get_bag().get_letters()) == len(game_mode._get_letters_to_draw("en")) - len(game.get_players()) * 7
 
     for i in range(len(game.get_players())):
-        assert game.get_players()[i].get_name() == "Player_" + str(i) if start_game.get_player_names() == [] else \
+        assert game.get_players()[i].get_name() == str(i) if start_game.get_player_names() == [] else \
             start_game.get_player_names()[i]
         assert game.get_players()[i].get_score() == 0
         assert game.get_players()[i].get_id() == i
@@ -74,14 +74,10 @@ def test_end_game():
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
-               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
-               Player(3, "player4", Rack([]), 100)]
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
     
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
-    game.set_current_player(players[3])
-    game_mode._apply_surrender(game)
     game.set_current_player(players[0])
-    
     game_mode.end_game(game, EndType.FINAL_PLAY)
 
     assert players[1].get_score() == 150 - players[1].get_rack().get_letters()[0].get_value()
@@ -91,18 +87,14 @@ def test_end_game():
     assert players[0].get_rank() == 2
     assert players[1].get_rank() == 1
     assert players[2].get_rank() == 1
-    assert players[3].get_rank() == 4
 
     # BLOCKING
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
-               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
-               Player(3, "player4", Rack([]), 100)]
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
     
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
-    game.set_current_player(players[3])
-    game_mode._apply_surrender(game)
     game.set_current_player(players[0])
     game_mode.end_game(game, EndType.BLOCKING)
 
@@ -113,18 +105,14 @@ def test_end_game():
     assert players[0].get_rank() == 2
     assert players[1].get_rank() == 1
     assert players[2].get_rank() == 1
-    assert players[3].get_rank() == 4
 
     # REFUSAL_TO_PLAY
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
-               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
-               Player(3, "player4", Rack([]), 100)]
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
     
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
-    game.set_current_player(players[3])
-    game_mode._apply_surrender(game)
     game.set_current_player(players[0])
     game_mode.end_game(game, EndType.REFUSAL_TO_PLAY)
 
@@ -135,18 +123,13 @@ def test_end_game():
     assert players[0].get_rank() == 2
     assert players[1].get_rank() == 1
     assert players[2].get_rank() == 1
-    assert players[3].get_rank() == 4
 
     # NOT_ENDED
 
     players = [Player(0, "player1", Rack([Letter(letter="a", value=1)]), 100),
                Player(1, "player2", Rack([Letter(letter="a", value=10)]), 150),
-               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150),
-               Player(3, "player4", Rack([]), 100)]
-    
+               Player(2, "player3", Rack([Letter(letter="a", value=10)]), 150)]
     game = Game(Board(15, 15), players, BagOfLetters([]), Dictionary(lang="en"))
-    game.set_current_player(players[3])
-    game_mode._apply_surrender(game)
     game.set_current_player(players[0])
     game_mode.end_game(game, EndType.NOT_ENDED)
 
@@ -157,8 +140,6 @@ def test_end_game():
     assert players[0].get_rank() == -1
     assert players[1].get_rank() == -1
     assert players[2].get_rank() == -1
-    assert players[3].get_rank() == 4
-
 
 def test_is_action_valid():
     # Test word placement
@@ -542,17 +523,17 @@ def _test_apply_surrender():
     game = game_mode.init_game(start_game)
 
     for player in game.get_players():
-        assert player.is_surrendered() == False
+        assert player.get_surrendered() == False
 
     action = Action(ActionType.SURRENDER)
     game_mode.apply_action(action, game)
 
     for player in game.get_players():
         if player == game.get_current_player():
-            assert player.is_surrendered() == True
+            assert player.get_surrendered() == True
             assert player.get_rank() == len(game.get_players())
         else:
-            assert player.is_surrendered() == False
+            assert player.get_surrendered() == False
 
 
 def _test_apply_pass():
