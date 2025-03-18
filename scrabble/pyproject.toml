@@ -27,6 +27,8 @@ dependencies = [
   "sphinx", # Documentation generator
   "sphinx_rtd_theme", # ReadTheDocs theme for Sphinx
   "gaddag", # GADDAG data structure
+  "pycairo", # Cairo bindings
+  "PyGObject==3.40.1", # GObject bindings
 ]
 
 [tool.setuptools.dynamic]
