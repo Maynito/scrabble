@@ -24,7 +24,7 @@ def test_search_word():
         
     """
 
-    board = Board(11,11)
+    board = Board(11, 11)
 
     for i in range(11):
         for j in range(11):
@@ -43,48 +43,20 @@ def test_search_word():
     board.set_tile(3, 6 , Tile(Letter("L", 1), 1))
     board.set_tile(3, 7 , Tile(Letter("L", 1), 1))
 
-
     dictionary = Dictionary()
     search_word = SearchWord(dictionary.get_dict())
 
     rack = Rack([Letter("O", 1)])
-
-    find_words = search_word.find_possible_words(rack, board)
-    print("avec qu'un O")
-    print(find_words)
-
     rack.add(Letter("O", 1))
     find_words = search_word.find_possible_words(rack, board)
-    print("avec deux O")
-    print(find_words)
     assert  find_words == {('f2v', 'BOO'), ('g5h', 'LOO'), ('e4h', 'OE'), ('d5h', 'HO'), ('h3h', 'LO'), ('d4h', 'OH'), ('d3h', 'OOH'), ('f4v', 'LO'), ('h3h', 'LOO'), ('g3h', 'LO'), ('d5v', 'HELLO'), ('f4v', 'LOO'), ('g5h', 'LO'), ('f2v', 'BO')}
 
     rack.add(Letter("S", 1))
-    find_words = search_word.find_possible_words(rack, board)
-    print(find_words)
-
-    rack.add(Letter("T", 1))
     rack.add(Letter("R", 1))
-    rack.add(Letter("L", 1))
     rack.add(Letter("L", 1))
     rack.add(Letter("Y", 1))
     rack.add(Letter("A", 1))
     find_words = search_word.find_possible_words(rack, board)
+
     print(find_words)
     #assert False
-
-    # tests all word possible with rack
-    rack = Rack([Letter("O", 1), Letter("L", 1), Letter("L", 1), Letter("H", 1), Letter("E", 1)])
-
-    words = search_word.get_all_words_from_rack(rack)
-    assert {'HE', 'ELL', 'HELO', 'LO', 'EH', 'HELL', 'HOE', 'EL', 'OLE', 'OH', 'HELLO', 'OE', 'HO', 'HOLE'} == words
-
-    rack = Rack([Letter("E", 1), Letter("B", 1), Letter("E", 1)])
-
-    words = search_word.get_all_words_from_rack(rack)
-    assert {'BE', 'BEE'} == words
-
-    rack = Rack([Letter("W", 1), Letter("X", 1), Letter("C", 1), Letter("V", 1), Letter("B", 1), Letter("N", 1)])
-
-    words = search_word.get_all_words_from_rack(rack)
-    assert set() == words
