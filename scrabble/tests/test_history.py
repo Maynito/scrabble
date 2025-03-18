@@ -35,13 +35,13 @@ def test_history():
     history.add_pass(player, 0)
     
     history.add_surrender(player, 0)
-    """
-    history_dict = history.to_dict() # key error on to_dict : 'post_action_data'
+    
+    history_dict = history.to_dict()
     
     history_bis = History(history_dict)
     
     assert history == history_bis
-    """
+    
     
     
 

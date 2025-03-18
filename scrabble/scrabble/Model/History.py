@@ -154,6 +154,7 @@ class History:
             dict[i]["action"] = {}
             dict[i]["action"]["action_type"]= self._historyStack[i][1].get_action_type().name
             dict[i]["action"]["action_data"] = {}
+            dict[i]["post_action_data"] = {}
             dict[i]["post_action_data"]["elapsed_time"] = self._historyStack[i][2][0]
             
             actionData = self._historyStack[i][1].get_action_data()
@@ -165,11 +166,12 @@ class History:
                 dict[i]["action"]["action_data"]["x"] = actionData.get_x()
                 dict[i]["action"]["action_data"]["y"] = actionData.get_y()
                 dict[i]["action"]["action_data"]["direction"] = actionData.get_direction().name
-                dict[i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[0])
+                dict[i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[1])
+                dict[i]["post_action_data"]["word_score"] = postActionData[2]
                 
             elif self._historyStack[i][1].get_action_type() == ActionType.TRADE_LETTERS:
                 dict[i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_letters())
-                dict[i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[0])
+                dict[i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[1])
                 
         return dict
 
@@ -215,10 +217,11 @@ class History:
                 direction = Direction[actionData["direction"]]
                 drawn_letters = self._list_letter_from_dict(postActionData["drawn_letters"])
                 elapsed_time = postActionData["elapsed_time"]
+                word_score = postActionData["word_score"]
                 wordPlacement = WordPlacement(word, x, y, direction)
                 
                 action = Action(ActionType.WORD_PLACEMENT, wordPlacement)
-                postActionData = [elapsed_time, drawn_letters]
+                postActionData = [elapsed_time, drawn_letters, word_score]
                 
             elif actionType == ActionType.TRADE_LETTERS.name:
                 initial_letters = self._list_letter_from_dict(actionData["initial_letters"])
@@ -275,11 +278,11 @@ class History:
             return
         
         elif (action.get_action_type() == ActionType.PASS):
-            self._undo_pass(game, player)
+            self._undo_pass(player)
             return
         
         elif (action.get_action_type() == ActionType.SURRENDER):
-            self._undo_surrender(game, player)
+            self._undo_surrender(player)
             return
     
     def _undo_word_placement(self, game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
@@ -348,7 +351,7 @@ class History:
             rack.add(letter)
             bag.remove(letter)
             
-    def _undo_pass(self, game, player : Player) -> None:
+    def _undo_pass(self, player : Player) -> None:
         """This method undoes a pass.
         
         :param game: the game to update
@@ -359,7 +362,7 @@ class History:
         """
         player.reduce_nb_skips()
         
-    def _undo_surrender(self, game, player : Player) -> None:
+    def _undo_surrender(self, player : Player) -> None:
         """This method undoes a surrender.
         
         :param game: the game to update
@@ -400,16 +403,16 @@ class History:
 
         elif (action.get_action_type() == ActionType.TRADE_LETTERS):
             trade_letters = action.get_action_data()
-            new_letters = postActionData[0]
+            new_letters = postActionData[1]
             self._redo_trade_letters(game, player, trade_letters, new_letters)
             return
         
         elif (action.get_action_type() == ActionType.PASS):
-            self._redo_pass(game, player)
+            self._redo_pass(player)
             return
         
         elif (action.get_action_type() == ActionType.SURRENDER):
-            self._redo_surrender(game, player)
+            self._redo_surrender(player)
             return
         
     def _redo_word_placement(self, game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
@@ -473,7 +476,7 @@ class History:
             rack.add(letter)
             bag.remove(letter)
             
-    def _redo_pass(self, game, player : Player) -> None:
+    def _redo_pass(self, player : Player) -> None:
         """This method redoes a pass.
         
         :param game: the game to update
@@ -484,7 +487,7 @@ class History:
         """
         player.add_nb_skips()
         
-    def _redo_surrender(self, game, player : Player) -> None:
+    def _redo_surrender(self, player : Player) -> None:
         """This method redoes a surrender.
         
         :param game: the game to update
