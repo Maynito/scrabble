@@ -273,7 +273,7 @@ class History:
         
         elif (action.get_action_type() == ActionType.TRADE_LETTERS):
             trade_letters = action.get_action_data()
-            new_letters = postActionData[0]
+            new_letters = postActionData[1]
             self._undo_trade_letters(game, player, trade_letters, new_letters)
             return
         
