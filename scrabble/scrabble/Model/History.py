@@ -374,7 +374,8 @@ class History:
             
         for letter in word:
             rack.add(letter)
-            
+
+            #todo tout est faux
         empty_tile = Tile()
         
         if direction == Direction.HORIZONTAL:
@@ -515,7 +516,8 @@ class History:
         for letter in drawn_letters:
             rack.add(letter)
             bag.remove(letter)
-            
+
+        #todo tout est faux
         if direction == Direction.HORIZONTAL:
             for i in range(len(word)):
                 board.set_tile(x + i, y, Tile(word[i]))

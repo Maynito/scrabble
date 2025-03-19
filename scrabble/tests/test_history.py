@@ -50,6 +50,9 @@ def test_history():
     
 def test_undo_redo():
     """Test the undo and redo methods of the History class."""
+
+    #todo faire un test separe undo redo
+    #todo idee faire avec des deepcopy pour direct game1 == game2
     
     board = Board(2,2)
     board.set_tile(0, 0, Tile(None, 0, 0))
