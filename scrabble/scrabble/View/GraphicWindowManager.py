@@ -45,6 +45,16 @@ class GraphicWindowManager(Gtk.Window):
         for child in self.get_children():
             self.remove(child)
             
+    def apply_css(self):
+        """ This method applies the css."""
+        
+        provider = Gtk.CssProvider()
+        
+        # TODO concatenate all the css files in one when we have more than one
+        
+        provider.load_from_path("scrabble/View/GraphicViewConst.css")
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+            
 ####################################################################
 ############################## Getters #############################
 ####################################################################   
@@ -80,6 +90,20 @@ class GraphicWindowManager(Gtk.Window):
         :rtype: str
         """
         return self._play_game.get_play_command()
+    
+    def get_trade_letters(self):
+        """ This method returns the traded letters.
+        
+        :return: The traded letters
+        :rtype: list[str]
+        """
+        is_activate, letters = self._play_game.get_trade_letters()
+        if is_activate:
+            self._play_game.switch_trade_letter()
+            return [letter[1] for letter in letters]
+        else :
+            self._play_game.switch_trade_letter()
+            return []
       
 ####################################################################
 ############################## Scenes ##############################

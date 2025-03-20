@@ -16,6 +16,7 @@ from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Action.TradeLetters import TradeLetters
 
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Communication import Communication
@@ -46,12 +47,8 @@ class GraphicView(View):
         self._game: Game | None = None  
         self._window = GraphicWindowManager(self._on_button_clicked, self._logger)
         
-        self._response_thread = threading.Thread(target=self._process_response)
-        self._response_thread.setDaemon(True)
+        self._response_thread = threading.Thread(target=self._process_response, daemon=True)
         self._response_thread.start()
-        
-        _("Bastien")
-        
 
     def run(self):
         """This method runs the view."""
@@ -78,13 +75,16 @@ class GraphicView(View):
         #assert isinstance(event, Gdk.Event), "event must be a Gdk.Event"
         
         match event.keyval:
-            case 65480: # f11 key
+            case Gdk.KEY_F11:
                 if self._window.get_window().get_state() & Gdk.WindowState.FULLSCREEN:
                     self._window.unfullscreen()
                     self._logger.debug("Unfullscreen")
                 else:
                     self._window.fullscreen()
                     self._logger.debug("Fullscreen")
+            case Gdk.KEY_F5:
+                self._window.apply_css()
+                self._logger.debug("Refresh")
         
     def _on_button_clicked(self, widget, action):
         """ This method handles the button clicked event.
@@ -148,12 +148,19 @@ class GraphicView(View):
                 self._logger.debug("Pass")
                 self._communication.send_request(self._handle_command("pass"))
             case "trade":
+                # recup la list de lettre
+                letters = self._window.get_trade_letters()
+                self._logger.debug("Trade letters: " + str(letters))
+                if letters:
+                    self._communication.send_request(self._handle_command("trade " + "".join(letters)))
                 self._logger.debug("Trade")
             case "surrender":
                 self._logger.debug("Surrender")
                 self._communication.send_request(self._handle_command("surrender"))
             case _:
                 self._logger.debug("Unknown action")
+        
+        self._window.apply_css()
             
         
                 
@@ -183,6 +190,8 @@ class GraphicView(View):
             return Request(RequestType.ACTION, Action(ActionType.SURRENDER))
         elif command_name == "play":
             return self._handle_command_play(command)
+        elif command_name == "trade":
+            return self._handle_command_trade(command)
         else:
             self._logger.debug("Unknown command")
 
@@ -298,6 +307,65 @@ class GraphicView(View):
 
 
 
+    def _handle_command_trade(self, command: str) -> Request | None:
+        """This method handles the trade command.
+
+        :param command: The command to handle
+        :type command: str
+        """
+        assert isinstance(command, str), "command must be a string"
+
+        commands = command.split(" ")
+        assert commands[0] == "trade", "command must start with 'trade'"
+
+        if len(commands) != 2:
+            print(_("Usage") + ": trade <letters>")
+            return None
+
+        letters = commands[1]
+        letters = letters.upper()
+        letters = list(letters)
+
+        if len(letters) == 0:
+            print(_("You must specify at least one letter to trade"))
+            return None
+
+        # check if the current player has the letters
+        current_player = self._game.get_current_player()
+
+        letters_to_trade = []
+
+        rack_letters = current_player.get_rack().get_letters().copy()
+
+        def has_letter(letter: str, rack_letters: list[Letter]) -> Letter | None:
+            for rack_letter in rack_letters:
+                if rack_letter.get_letter() == letter:
+                    return rack_letter
+            return None
+        
+        def get_blank(rack_letters: list[Letter]) -> Letter | None:
+            for rack_letter in rack_letters:
+                if rack_letter.is_blank():
+                    return rack_letter
+            return None
+
+        for letter in letters:
+            letter_in_rack = has_letter(letter, rack_letters)
+            if letter_in_rack:
+                letters_to_trade.append(letter_in_rack)
+                rack_letters.remove(letter_in_rack)
+            else:
+                blank = get_blank(rack_letters)
+                if blank:
+                    letters_to_trade.append(blank)
+                    rack_letters.remove(blank)
+                else:
+                    print(_("You don't have the letter (or not enough)"), letter)
+                    return None
+
+        trade_letters = TradeLetters(letters_to_trade)
+        return Request(RequestType.ACTION, Action(ActionType.TRADE_LETTERS, trade_letters))
+
 ####################################################################
 ############################ RESPONSES  ############################
 ####################################################################
@@ -322,6 +390,7 @@ class GraphicView(View):
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
                 self._window.play_screen(self._game)
+                self._window.apply_css()
             else:
                 pass # score board
                 exit(0)

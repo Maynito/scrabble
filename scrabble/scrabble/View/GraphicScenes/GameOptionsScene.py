@@ -27,7 +27,8 @@ class GameOptions:
         self._logger.debug("GameOptions created")
         
         # players = [name, ia, blitz_time]
-        self._players = [["Player 1", False, 10], ["Player 2", False, 10]]
+        self._player_name = _("player")
+        self._players = [[self._player_name + " 1", False, 10], [self._player_name + " 2", False, 10]]
         self._blitz_bool = False
         self._lang = "en"
         self._gamemode = GameModeType.CLASSIC
@@ -253,7 +254,7 @@ class GameOptions:
         if len(self._players) >= 4:
             return
         
-        self._players.append(["Player " + str(len(self._players) + 1), False])
+        self._players.append([self._player_name + " " + str(len(self._players) + 1), False])
         self.display()   
         
         self._logger.debug("Player added")

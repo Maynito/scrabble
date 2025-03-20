@@ -28,133 +28,157 @@ class PlayScene:
         self._screen = screen
         self._logger = logger
         self._logger.debug("PlayScene created")
-        
+
+        self._game = None
+
         self._letter_dict = {}
-        
+        self._want_trade_letter = (False,[])
+
     def _clear_window(self):
         """ This method clears the window."""
         for child in self._screen.get_children():
             self._screen.remove(child)
-            
+
         self._logger.debug("Window cleared")
         
+    def get_trade_letters(self):
+        """This method returns the trade letter
+
+        :return: The trade to letter
+        :rtype: list
+        """
+        
+        return self._want_trade_letter
+    
+    def switch_trade_letter(self):
+        """This method switches the trade letter"""
+        
+        self._want_trade_letter = (not self._want_trade_letter[0], [])
+        self.display(self._game)
+        self._logger.debug("Trade letter switched")
+
 ####################################################################
 ############################### Scene ##############################
 ####################################################################  
-        
+
     def display(self, game : Game, rack : list = None):
         """This method displays the play screen.
-    
+
         :param game: The game
         :type game: Game
         """
-        
+
         assert isinstance(game, Game), "game must be a Game"
-        
+
         self._clear_window()
-        
+        if self._game != game:
+            self._game = game
+            self._want_trade_letter = (False, [])
+
         if self._letter_dict == {}:
             self._creat_dict_letter(game.get_dictionary().get_lang())
-            
 
         screen = Gtk.Grid()
 
         # score bar 
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        
+
         button = Gtk.Button(label=_("Menu"))
         button.connect("clicked", self._on_button_clicked, "menu")
         bar.pack_start(button, True, True, 0)
-        
+
         for i in range(game.get_nb_players()):
             score = Gtk.Label(label=game.get_players()[i].get_name() + " : " + str(game.get_players()[i].get_score()))
             bar.pack_start(score, True, True, 0)
-        
+
         screen.attach(bar, 0, 0, 2, 1)
-        
+
         # board
-        screen.attach(self._print_board(game), 0, 1, 2, 1)
-        
+        screen.attach(self._print_board(), 0, 1, 2, 1)
+
         # current player
         player = Gtk.Label(label=_("Current player : ") + game.get_current_player().get_name())
         screen.attach(player, 0, 2, 2, 1)
-        
+
         # rack
         if rack:
-            screen.attach(self._print_rack(game, rack), 0, 3, 1, 1)
+            screen.attach(self._print_rack(rack), 0, 3, 1, 1)
         else:
-            screen.attach(self._print_rack(game), 0, 3, 1, 1)
-        
+            screen.attach(self._print_rack(), 0, 3, 1, 1)
+
         # actions 
         actions = Gtk.Grid()
-        
+
         button = Gtk.Button(label=_("Play"))
         button.connect("clicked", self._on_button_clicked, "play")
         actions.attach(button, 0, 0, 1, 1)
-        
+
         button = Gtk.Button(label=_("Pass"))
         button.connect("clicked", self._on_button_clicked, "pass")
         actions.attach(button, 1, 0, 1, 1)
-        
+
         button = Gtk.Button(label=_("Trade"))
         button.connect("clicked", self._on_button_clicked, "trade")
         actions.attach(button, 2, 0, 1, 1)
-        
+
         button = Gtk.Button(label=_("Shuffle"))
         button.connect("clicked", self._shuffle_rack, game)
         actions.attach(button, 3, 0, 1, 1)
-        
+
         button = Gtk.Button(label=_("Surrender"))
         button.connect("clicked", self._on_button_clicked, "surrender")
         actions.attach(button, 4, 0, 1, 1)
-        
+
         screen.attach(actions, 1, 3, 1, 1)
-        
+
+        #self._apply_css()
         self._screen.add(screen)
         self._screen.show_all()
-    
-    def _print_rack(self, game : Game, rack : list = None):
+
+    def _print_rack(self, rack : list = None):
         """This method prints the rack on the screen.
-        
+
         :param game: The game
         :type game: Game
         :return: The rack
         :rtype: Gtk.Box
         """
 
-        assert isinstance(game, Game), "game must be a Game" 
-        
         self._actual_rack = {}
-        
+
         view_rack = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        
+
         if rack:
             player_rack = rack
         else:
-            player_rack = game.get_current_player().get_rack().get_letters()
-        
+            player_rack = self._game.get_current_player().get_rack().get_letters()
+
         for i in range(len(player_rack)):
             id_letter = f"letter_{i}"
-            
+
             letter_box = Gtk.EventBox() 
             letter_box.set_size_request(25, 25)
-            
             letter = player_rack[i].get_letter()
             label = Gtk.Label(label="?" if player_rack[i].is_blank() else letter)
             letter_box.add(label)
             letter_box.set_name(letter)
-            letter_box.drag_source_set(Gdk.ModifierType.BUTTON1_MASK,
-                                        [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)],
-                                        Gdk.DragAction.COPY)
-            letter_box.connect("drag-data-get", self._on_drag_data_get, letter, id_letter)
+            if self._want_trade_letter[0]:
+                letter_box.connect("button-press-event", self._trade_letter_selector, id_letter, player_rack[i].get_letter())
+                if (id_letter,letter) in self._want_trade_letter[1]:
+                    letter_box.get_style_context().add_class("want-trade")
+            else :
+                letter_box.drag_source_set(Gdk.ModifierType.BUTTON1_MASK,
+                                            [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)],
+                                            Gdk.DragAction.COPY)
+                letter_box.connect("drag-data-get", self._on_drag_data_get, letter, id_letter)
             
+
             view_rack.pack_start(letter_box, True, True, 0)
             self._actual_rack[id_letter] = (letter_box, label, letter == "?")
-    
-        return view_rack
-    
 
-    def _print_board(self, game : Game):
+        return view_rack
+
+    def _print_board(self):
         """This method prints the board on the screen.
 
         :param game: The game
@@ -162,12 +186,10 @@ class PlayScene:
         :return: The board
         :rtype: Gtk.Grid
         """
-        
-        assert isinstance(game, Game), "game must be a Game"
-        
+
         self._board = {}
-        
-        board = game.get_board() 
+
+        board = self._game.get_board() 
 
         grid = Gtk.Grid()
 
@@ -183,15 +205,16 @@ class PlayScene:
                     name = "2W"
                 elif tile.get_word_multiplier() == 3:
                     name = "3W" 
-                elif i == game.get_board().get_width() // 2 and j == game.get_board().get_height() // 2:
+                elif i == self._game.get_board().get_width() // 2 and j == self._game.get_board().get_height() // 2:
                     name = "center"
                 else :
                     name = ""
-                    
+
                 frame.set_size_request(25, 25)
                 letter = tile.get_letter().get_letter() if tile.get_letter() else ""
                 board_slot = Gtk.EventBox()
-                    
+                board_slot.get_style_context().add_class("t" + name)
+
                 if name:
                     label = Gtk.Label(label=letter if letter else name if name != "center" else "")
                     label.set_name(name)
@@ -199,31 +222,22 @@ class PlayScene:
                 else:
                     label = Gtk.Label(label=letter)       
                     case_type = "letter"
-                    
+
                 board_slot.add(label)
                 board_slot.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.COPY)
                 board_slot.connect("drag-data-received", self._on_drag_data_received, i, j)
-                
+
                 board_slot.connect("button-press-event", self._on_board_letter_clicked, i, j)
-                
-                
+
                 frame.add(board_slot)
                 grid.attach(frame, i, j, 1, 1)
-                
+
                 self._board[(i, j)] = (board_slot, label, None, case_type)
-        
-        provider = Gtk.CssProvider()
-        provider.load_from_data(b"""
-            #2L { background-color: #FFD700; }
-            #3L { background-color: #FFA500; }
-            #2W { background-color: #FF0000; }
-            #3W { background-color: #800000; }
-            #center { background-color: #000000; color: #FFFFFF; }
-        """)
-        Gtk.StyleContext.add_provider_for_screen(self._screen.get_screen(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-        
+
         return grid
-    
+
+
+
 ####################################################################
 ####################### Buttons Functions ##########################
 ####################################################################    
@@ -236,7 +250,7 @@ class PlayScene:
         """
 
         assert lang in LANGUAGES, "lang must be a valid language"
-        
+
         SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
         SCRABBLE_PATH = os.path.dirname(os.path.dirname(SCRIPT_PATH))
         RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
@@ -249,25 +263,67 @@ class PlayScene:
                 value, letter, _ = line.split()
                 if letter != "Joker":
                     self._letter_dict[letter] = value
-                
+
         self._letter_dict = dict(sorted(self._letter_dict.items()))
-        
-    def _shuffle_rack(self, widget, game):
+
+    def _shuffle_rack(self, widget):
         """This method shuffles the rack
-        
+
         :param widget: The widget that was clicked
         :type widget: Gtk.Widget
         """
-        
-        rack = game.get_current_player().get_rack().get_letters()
+
+        rack = self._game.get_current_player().get_rack().get_letters()
         shuffle(rack)
-        self.display(game, rack)
-        
+        self.display(self._game, rack)
+
         self._logger.debug("Rack shuffled")
+
+    def _trade_letter(self, widget, event):
+        """This method is called when the trade button is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param rack: The rack
+        :type rack: list
+        """
+
+        if self._want_trade_letter[0]:
+            self._want_trade_letter = (False, [])
+        else:
+            self._want_trade_letter = (True, [])
+        
+        self.display(self._game)
+        self._logger.debug("Trade button clicked")
         
 ####################################################################
-####################### Buttons Functions ##########################
+######################### Event Functions ##########################
 ####################################################################  
+
+    def _trade_letter_selector(self, widget, event, id_letter : str, letter : str):
+        """This method is called when a letter is clicked to be traded
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param event: The event
+        :type event: Gdk.Event
+        :param id_letter: The id of the letter
+        :type id_letter: str
+        """
+        
+        assert isinstance(id_letter, str), "id_letter must be a str"
+        
+        if letter == "":
+            letter = "?"
+        if (id_letter,letter) in self._want_trade_letter[1]:
+            self._want_trade_letter[1].remove((id_letter, letter))
+            self._logger.debug("Letter clicked to be untraded")
+        else:
+            self._want_trade_letter[1].append((id_letter, letter))
+            self._logger.debug("Letter clicked to be traded")
+            
+        self.display(self._game)    
+        
 
 
     def _on_drag_data_get(self, widget, context, data, info, time, letter, id_letter):
@@ -427,7 +483,6 @@ class PlayScene:
             self._board[(i, j)] = (event_box, label, None, mult) # update the board
             
         self._logger.debug("Letter clicked")
-        
         
 ####################################################################
 ########################## Commands Play ###########################

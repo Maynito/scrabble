@@ -297,6 +297,12 @@ class ConsoleView(View):
                 if rack_letter.get_letter() == letter:
                     return rack_letter
             return None
+        
+        def get_blank(rack_letters: list[Letter]) -> Letter | None:
+            for rack_letter in rack_letters:
+                if rack_letter.is_blank():
+                    return rack_letter
+            return None
 
         for letter in letters:
             letter_in_rack = has_letter(letter, rack_letters)
@@ -304,8 +310,13 @@ class ConsoleView(View):
                 letters_to_trade.append(letter_in_rack)
                 rack_letters.remove(letter_in_rack)
             else:
-                print(_("You don't have the letter (or not enough)"), letter)
-                return None
+                blank = get_blank(rack_letters)
+                if blank:
+                    letters_to_trade.append(blank)
+                    rack_letters.remove(blank)
+                else:
+                    print(_("You don't have the letter (or not enough)"), letter)
+                    return None
 
         trade_letters = TradeLetters(letters_to_trade)
         return Request(RequestType.ACTION, Action(ActionType.TRADE_LETTERS, trade_letters))
