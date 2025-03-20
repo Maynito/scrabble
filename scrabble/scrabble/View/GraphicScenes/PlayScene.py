@@ -2,7 +2,9 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
+from gi.repository import GLib
 from random import shuffle
+from time import sleep
 import os
 
 from scrabble.Model.Game import Game
@@ -91,6 +93,17 @@ class PlayScene:
         for i in range(game.get_nb_players()):
             score = Gtk.Label(label=game.get_players()[i].get_name() + " : " + str(game.get_players()[i].get_score()))
             bar.pack_start(score, True, True, 0)
+            
+            # afficher les timers des joueurs 
+            if game.get_clock():
+                clock = game.get_clock().get_timer(game.get_players()[i])
+                if clock.get_remaining_time() > 0:
+                    timer = Gtk.Label(label="Timer : " + str(self._format_time(clock.get_remaining_time())))
+                    GLib.timeout_add(100, self._update_timer, timer, clock)
+                else:
+                    timer = Gtk.Label(label="Time out")
+                    
+                bar.pack_start(timer, True, True, 0)
 
         screen.attach(bar, 0, 0, 2, 1)
 
@@ -235,7 +248,7 @@ class PlayScene:
 
 
 ####################################################################
-####################### Buttons Functions ##########################
+######################## Annexe Functions ##########################
 ####################################################################    
 
     def _creat_dict_letter(self, lang: str):
@@ -291,6 +304,58 @@ class PlayScene:
         
         self.display(self._game)
         self._logger.debug("Trade button clicked")
+        
+    def _format_time(self, ms: int) -> str:
+        """This method formats the time
+
+        :param time: The time in milliseconds
+        :type time: int
+        :return: The time formatted
+        :rtype: str
+        """
+
+        assert isinstance(ms, int), "time must be an int"
+        
+        total_seconds = ms // 1000
+        milliseconds = ms % 1000
+        hours = total_seconds // 3600
+        minutes = (total_seconds % 3600) // 60
+        seconds = total_seconds % 60
+        
+        # self._logger.debug(f"Time formatted : {hours:02}:{minutes:02}:{seconds:02}.{milliseconds:03}")
+
+        if hours > 1:
+            return f"{hours:02}:{minutes:02} {_('hours')}"
+        elif minutes > 1:
+            return f"{minutes:02}:{seconds:02} {_('minutes')}"
+        else:
+            return f"{seconds}.{milliseconds:03} {_('seconds')}"
+        
+    def _update_timer(self, timer, clock):
+        """This method updates the timer
+
+        :param timer: The timer
+        :type timer: Gtk.Label
+        :param clock: The clock
+        :type clock: Clock
+        """
+
+        assert isinstance(timer, Gtk.Label), "timer must be a Gtk.Label"
+        
+        time = clock.get_remaining_time()
+        timer.set_text(_("Timer : ") + self._format_time(time))
+        
+        if time <= 0:
+            sleep(1)
+            self._on_button_clicked(None, "surrender")
+            self._on_button_clicked(None, "get game")
+            timer.set_text(_("Time out"))
+            return False
+            
+        # self._logger.debug("Timer updated")
+        
+        return True
+
         
 ####################################################################
 ######################### Event Functions ##########################

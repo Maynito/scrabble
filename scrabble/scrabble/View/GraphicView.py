@@ -3,6 +3,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
 from gi.repository import GLib
+import time
 import threading
 
 from scrabble.View.View import View
@@ -86,6 +87,8 @@ class GraphicView(View):
             case Gdk.KEY_F5:
                 self._window.apply_css()
                 self._logger.debug("Refresh")
+            case Gdk.KEY_F3:
+                self._logger.debug("Flag " + time.strftime("%H:%M:%S")) 
         
     def _on_button_clicked(self, widget, action):
         """ This method handles the button clicked event.
@@ -95,7 +98,8 @@ class GraphicView(View):
         :param action: The action to perform
         :type action: str        
         """
-        assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
+        if widget != None:
+            assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
         assert isinstance(action, str), "action must be a str"
         
         match action:
@@ -134,7 +138,13 @@ class GraphicView(View):
                 game_mode = self._window.get_game_mode()
                 self._logger.debug("Game mode: " + str(game_mode))
                 
-                start_game = StartGame(player_names=player_list, nb_players=len(player_list), game_language=lang, game_mode=game_mode)
+                is_blitz = self._window.get_is_blitz()
+                self._logger.debug("Blitz: " + str(is_blitz))
+                
+                blitz_times = self._window.get_blitz_times()
+                self._logger.debug("Blitz time: " + str(blitz_times))
+                
+                start_game = StartGame(player_names=player_list, nb_players=len(player_list), game_language=lang, game_mode=game_mode, blitz=is_blitz, blitz_time=blitz_times)
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) 
             case "ia":
                 print("IA")
@@ -158,6 +168,11 @@ class GraphicView(View):
             case "surrender":
                 self._logger.debug("Surrender")
                 self._communication.send_request(self._handle_command("surrender"))
+                
+            case "get game":
+                self._logger.debug("Get game")
+                self._communication.send_request(Request(RequestType.GAME, None))
+            
             case _:
                 self._logger.debug("Unknown action")
         
@@ -393,7 +408,8 @@ class GraphicView(View):
                 self._window.play_screen(self._game)
                 self._window.apply_css()
             else:
-                pass # score board
+                # score board
+                self._logger.debug("Game ended")
                 exit(0)
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
             print(_("Error:"), response.get_response().get_message())

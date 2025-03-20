@@ -26,10 +26,16 @@ class GameOptions:
         self._screen = screen
         self._logger = logger
         self._logger.debug("GameOptions created")
+                        
+        self._multipliers = {
+            _("seconds"): 1,
+            _("minutes"): 60,
+            _("hours"): 60 * 60
+        }
         
-        # players = [name, ia, blitz_time]
+        # players = [name, ia, blitz_time, blitz_time_unity]
         self._player_name = _("player")
-        self._players = [[self._player_name + " 1", False, 10], [self._player_name + " 2", False, 10]]
+        self._players = [[self._player_name + " 1", False, BASE_BLITZ_TIME, _("minutes")], [self._player_name + " 2", False, BASE_BLITZ_TIME, _("minutes")]]
         self._blitz_bool = False
         self._lang = "en"
         self._gamemode = GameModeType.CLASSIC
@@ -66,6 +72,22 @@ class GameOptions:
         :rtype: GameModeType
         """
         return self._gamemode
+    
+    def get_blitz_times(self):
+        """ This method returns the blitz time.
+        
+        :return: The blitz time
+        :rtype: list[int]
+        """
+        return [player[2] * self._multipliers[player[3]] for player in self._players if not player[1]]
+    
+    def get_blitz_bool(self):
+        """ This method returns the blitz bool.
+        
+        :return: The blitz bool
+        :rtype: bool
+        """
+        return self._blitz_bool
 
 ####################################################################
 ############################### Scene ##############################
@@ -152,15 +174,24 @@ class GameOptions:
                 """
             elif self._blitz_bool:
                 blitz_time = Gtk.SpinButton()
-                blitz_time.set_range(0, 100)
-                blitz_time.set_value(10)
+                blitz_time.set_range(MIN_BLITZ_TIME, MAX_BLITZ_TIME)
+                blitz_time.set_value(self._players[i][2])
+                adjustement = Gtk.Adjustment(value=self._players[i][2], lower=MIN_BLITZ_TIME, upper=MAX_BLITZ_TIME, step_increment=1, page_increment=10)
+                blitz_time.set_adjustment(adjustement)
+                blitz_time.connect("value-changed", lambda widget, idx=i: self._modify_blitz_time(widget, idx))
+
                 player_box.pack_start(blitz_time, True, True, 0)
                 
                 time_unity = Gtk.ComboBoxText()
                 time_unity.append_text(_("seconds"))
                 time_unity.append_text(_("minutes"))
                 time_unity.append_text(_("hours"))
-                time_unity.set_active(1)
+                
+                # TODO : set active with the value of the player time unity
+                for idx, key in enumerate(self._multipliers.keys()):
+                    if key == self._players[i][3]:
+                        time_unity.set_active(idx)
+                time_unity.connect("changed", self._modify_time_unity, i)
                 player_box.pack_start(time_unity, True, True, 0)
             
             button = Gtk.Button(label=_("Remove"))
@@ -255,7 +286,7 @@ class GameOptions:
         if len(self._players) >= MAX_PLAYER:
             return
         
-        self._players.append([self._player_name + " " + str(len(self._players) + 1), False])
+        self._players.append([self._player_name + " " + str(len(self._players) + 1), False, BASE_BLITZ_TIME, _("minutes")])
         self.display()   
         
         self._logger.debug("Player added")
@@ -296,3 +327,40 @@ class GameOptions:
         self.display()
         
         self._logger.debug("Player " + str(player) + " removed")
+        
+        
+    def _modify_blitz_time(self, widget, player : int):
+        """ This method modifies the blitz time.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to modify
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.SpinButton), "widget must be a Gtk.SpinButton"
+        assert isinstance(player, int), "player must be a int"
+        
+        self._players[player][2] = widget.get_value_as_int()
+        
+        self._logger.debug("Player " + str(player) + " blitz time modified to " + str(self._players[player][2]))
+        self._logger.debug("Player " + str(player) + " blitz time modified to " + str(self._players[player][2] * self._multipliers[self._players[player][3]]) + " ms")
+        
+        
+    def _modify_time_unity(self, widget, player : int):
+        """ This method modifies the time unity.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to modify
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.ComboBoxText), "widget must be a Gtk.ComboBoxText"
+        assert isinstance(player, int), "player must be a int"
+        
+        time_unity = widget.get_active_text()
+        self._players[player][3] = time_unity
+        
+        self._logger.debug("Player " + str(player) + " time unity modified to " + time_unity)
+        self._logger.debug("Player " + str(player) + " blitz time modified to " + str(self._players[player][2] * self._multipliers[time_unity]) + " ms")

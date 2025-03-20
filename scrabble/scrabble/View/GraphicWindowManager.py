@@ -104,6 +104,22 @@ class GraphicWindowManager(Gtk.Window):
         else :
             self._play_game.switch_trade_letter()
             return []
+        
+    def get_blitz_times(self):
+        """ This method returns the blitz time.
+        
+        :return: The blitz time
+        :rtype: int
+        """
+        return self._game_options.get_blitz_times()
+    
+    def get_is_blitz(self):
+        """ This method returns whether the game is in blitz mode.
+        
+        :return: Whether the game is in blitz mode
+        :rtype: bool
+        """
+        return self._game_options.get_blitz_bool()
       
 ####################################################################
 ############################## Scenes ##############################
