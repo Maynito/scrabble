@@ -3,6 +3,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from scrabble.View.i18n import _
+from scrabble.View.GraphicViewConst import *
 
 from scrabble.Model.GameMode.GameModeType import GameModeType
 
@@ -251,7 +252,7 @@ class GameOptions:
         """
         
         assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
-        if len(self._players) >= 4:
+        if len(self._players) >= MAX_PLAYER:
             return
         
         self._players.append([self._player_name + " " + str(len(self._players) + 1), False])
@@ -288,7 +289,7 @@ class GameOptions:
         assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
         assert isinstance(player, int), "player must be a int"
         
-        if len(self._players) < 2:
+        if len(self._players) < MIN_PLAYER:
             return
         
         self._players.pop(player)

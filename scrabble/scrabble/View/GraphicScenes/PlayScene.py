@@ -8,6 +8,7 @@ import os
 from scrabble.Model.Game import Game
 
 from scrabble.View.i18n import _, LANGUAGES
+from scrabble.View.GraphicViewConst import *
 
 from scrabble.services.Logger import Logger
 
@@ -131,15 +132,12 @@ class PlayScene:
 
         screen.attach(actions, 1, 3, 1, 1)
 
-        #self._apply_css()
         self._screen.add(screen)
         self._screen.show_all()
 
     def _print_rack(self, rack : list = None):
         """This method prints the rack on the screen.
 
-        :param game: The game
-        :type game: Game
         :return: The rack
         :rtype: Gtk.Box
         """
@@ -157,7 +155,7 @@ class PlayScene:
             id_letter = f"letter_{i}"
 
             letter_box = Gtk.EventBox() 
-            letter_box.set_size_request(25, 25)
+            letter_box.set_size_request(BOX_WIDTH, BOX_HEIGHT)
             letter = player_rack[i].get_letter()
             label = Gtk.Label(label="?" if player_rack[i].is_blank() else letter)
             letter_box.add(label)
@@ -181,8 +179,6 @@ class PlayScene:
     def _print_board(self):
         """This method prints the board on the screen.
 
-        :param game: The game
-        :type game: Game
         :return: The board
         :rtype: Gtk.Grid
         """
@@ -210,7 +206,7 @@ class PlayScene:
                 else :
                     name = ""
 
-                frame.set_size_request(25, 25)
+                frame.set_size_request(BOX_WIDTH, BOX_HEIGHT)
                 letter = tile.get_letter().get_letter() if tile.get_letter() else ""
                 board_slot = Gtk.EventBox()
                 board_slot.get_style_context().add_class("t" + name)
@@ -309,6 +305,8 @@ class PlayScene:
         :type event: Gdk.Event
         :param id_letter: The id of the letter
         :type id_letter: str
+        :param letter: The letter
+        :type letter: str
         """
         
         assert isinstance(id_letter, str), "id_letter must be a str"

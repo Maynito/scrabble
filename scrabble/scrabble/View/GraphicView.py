@@ -8,6 +8,7 @@ import threading
 from scrabble.View.View import View
 from scrabble.View.GraphicWindowManager import GraphicWindowManager
 from scrabble.View.i18n import _
+from scrabble.View.GraphicViewConst import *
 
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
@@ -55,7 +56,7 @@ class GraphicView(View):
 
         self._window.title_screen()
                 
-        self._window.set_default_size(1920, 1080)
+        self._window.set_default_size(WINDOW_WIDTH, WINDOW_HEIGHT)
         self._window.set_position(Gtk.WindowPosition.CENTER)
         
         self._window.connect("key-press-event", self._on_key_press)
