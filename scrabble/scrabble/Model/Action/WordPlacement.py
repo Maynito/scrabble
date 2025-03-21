@@ -8,6 +8,8 @@ class WordPlacement:
 
     :param word: The word to place
     :type word: list[Letter]
+    :param player_letters: The letters of the player, must be in order of the word
+    :type player_letters: list[Letter]
     :param x: The x position of the start of the word
     :type x: int
     :param y: The y position of the start of the word
@@ -16,15 +18,17 @@ class WordPlacement:
     :type direction: Direction
     """
 
-    def __init__(self, word: list[Letter], x: int, y: int, direction: Direction):
+    def __init__(self, word: list[Letter], player_letters : list[Letter], x: int, y: int, direction: Direction):
         """Constructor method"""
 
         assert isinstance(word, list) and all(isinstance(x, Letter) for x in word), "word must be a list of Letter"
+        assert isinstance(player_letters, list) and all(isinstance(x, Letter) for x in player_letters), "player_letters must be a list of Letter"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
         assert isinstance(direction, Direction), "direction must be a Direction"
 
         self._word = word
+        self._player_letters = player_letters
         self._x = x
         self._y = y
         self._direction = direction
@@ -50,6 +54,14 @@ class WordPlacement:
             word += letter.get_letter()
 
         return word
+
+    def get_player_letters(self) -> list[Letter]:
+        """This method returns the letters of the player, in order of the word.
+
+        :return: The letters of the player
+        :rtype: list[Letter]
+        """
+        return self._player_letters
 
     def get_size(self) -> int:
         """This method returns the size of the word to place.

@@ -14,12 +14,12 @@ class Letter:
         assert isinstance(letter, str), "letter must be a str"
         assert letter == "" or len(letter) == 1, "letter must be a single character"
         assert isinstance(value, int), "value must be an int"
-        self._letter = letter
+        self._letter = letter.upper()
         self._value = value
         self._blank = blank
 
     def get_letter(self) -> str:
-        """This method returns the letter.
+        """This method returns the letter. (automatically uppercased)
 
         :return: The letter
         :rtype: str

@@ -196,6 +196,7 @@ class History:
             
             if actionType == ActionType.WORD_PLACEMENT:
                 dict[i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
+                # todo player_letters
                 dict[i]["action"]["action_data"]["x"] = actionData.get_x()
                 dict[i]["action"]["action_data"]["y"] = actionData.get_y()
                 dict[i]["action"]["action_data"]["direction"] = actionData.get_direction().name
@@ -264,13 +265,14 @@ class History:
             
             if actionType == ActionType.WORD_PLACEMENT.name:
                 word = self._list_letter_from_dict(actionData["word"])
+                player_letters = [] # todo
                 x = actionData["x"]
                 y = actionData["y"]
                 direction = Direction[actionData["direction"]]
                 drawn_letters = self._list_letter_from_dict(postActionData["drawn_letters"])
                 elapsed_time = postActionData["elapsed_time"]
                 word_score = postActionData["word_score"]
-                wordPlacement = WordPlacement(word, x, y, direction)
+                wordPlacement = WordPlacement(word, player_letters, x, y, direction)
                 
                 action = Action(ActionType.WORD_PLACEMENT, wordPlacement)
                 postActionData = [elapsed_time, drawn_letters, word_score]

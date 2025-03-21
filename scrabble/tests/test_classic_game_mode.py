@@ -305,29 +305,29 @@ def _test_is_word_placement_valid():
                           Letter('e', 1)]
 
     # word start at 7 7
-    action_placement = WordPlacement(word_sausage_valid, 7, 7, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_valid, word_sausage_valid, 7, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
     # words passes through 7 7
-    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.VERTICAL)
+    action_placement = WordPlacement(word_sausage_valid, word_sausage_valid, 7, 5, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
-    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_valid, word_sausage_valid, 5, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
     # words not passes through 7 7
-    action_placement = WordPlacement(word_sausage_valid, 7, 5, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_valid, word_sausage_valid, 7, 5, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    action_placement = WordPlacement(word_sausage_valid, 5, 7, Direction.VERTICAL)
+    action_placement = WordPlacement(word_sausage_valid, word_sausage_valid, 5, 7, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    action_placement = WordPlacement(word_sausage_valid, 5, 5, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_valid, word_sausage_valid, 5, 5, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
@@ -335,14 +335,14 @@ def _test_is_word_placement_valid():
     word_sausage_maj = [Letter('S', 1), Letter('A', 1), Letter('U', 1), Letter('S', 1), Letter('A', 1), Letter('G', 1),
                         Letter('E', 1)]
 
-    action_placement = WordPlacement(word_sausage_maj, 7, 7, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_maj, word_sausage_maj, 7, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
     word_sausage_minmaj = [Letter('S', 1), Letter('a', 1), Letter('U', 1), Letter('s', 1), Letter('A', 1),
                            Letter('g', 1), Letter('E', 1)]
 
-    action_placement = WordPlacement(word_sausage_minmaj, 7, 7, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_sausage_minmaj, word_sausage_minmaj, 7, 7, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
@@ -365,7 +365,7 @@ def _test_is_word_placement_valid():
     word_onions = [Letter('o', 1), Letter('n', 1), Letter('i', 1), Letter('o', 1), Letter('n', 1),
                    Letter('s', 1)]
 
-    action_placement = WordPlacement(word_onions, 14, 2, Direction.VERTICAL)
+    action_placement = WordPlacement(word_onions, [], 14, 2, Direction.VERTICAL) #todo player letters
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == True
 
@@ -379,36 +379,36 @@ def _test_is_word_placement_valid():
     # Not link
     word_aa = [Letter('A', 1), Letter('A', 1)]
 
-    action_placement = WordPlacement(word_aa, 0, 0, Direction.HORIZONTAL)
+    action_placement = WordPlacement(word_aa, [], 0, 0, Direction.HORIZONTAL) #todo player letters
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
     # Bad positions
-    action_placement = WordPlacement(word_onions, 35, 15, Direction.VERTICAL)
+    action_placement = WordPlacement(word_onions, [], 35, 15, Direction.VERTICAL) #todo player letters
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    action_placement = WordPlacement(word_onions, 14, 35, Direction.VERTICAL)
+    action_placement = WordPlacement(word_onions, [], 14, 35, Direction.VERTICAL) #todo player letters
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
     # Not have Letter
     word_zoos = [Letter('z', 1), Letter('o', 1), Letter('o', 1)]
 
-    action_placement = WordPlacement(word_zoos, 7, 4, Direction.VERTICAL)
+    action_placement = WordPlacement(word_zoos, [], 7, 4, Direction.VERTICAL) #todo player letters
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
     # Not in dico
     word_min_not_dico = [Letter('d', 1), Letter('s', 1), Letter('f', 1), Letter('s', 1), Letter('q', 1), Letter('f', 1)]
 
-    action_placement = WordPlacement(word_min_not_dico, 2, 13, Direction.VERTICAL)
+    action_placement = WordPlacement(word_min_not_dico, [], 2, 13, Direction.VERTICAL) #todo player letters
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
     word_maj_not_dico = [Letter('A', 1), Letter('D', 1), Letter('F', 1), Letter('G', 1), Letter('H', 1), Letter('C', 1)]
 
-    action_placement = WordPlacement(word_maj_not_dico, 2, 13, Direction.VERTICAL)
+    action_placement = WordPlacement(word_maj_not_dico, [],2, 13, Direction.VERTICAL) #todo player letters
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
@@ -758,7 +758,9 @@ def _test_apply_word_placement():
             Letter("E", 1),
             Letter("S", -11)]
 
-    actionPlacement = WordPlacement(word, 12, 2, Direction.VERTICAL)
+    player_letters = rack1.get_letters()
+
+    actionPlacement = WordPlacement(word, player_letters, 12, 2, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, actionPlacement)
     assert game_mode.is_action_valid(action, game) == True
     game_mode.apply_action(action, game)

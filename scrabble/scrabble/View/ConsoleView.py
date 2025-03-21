@@ -218,6 +218,8 @@ class ConsoleView(View):
 
         # check if the current player has the letters, and get them (currently by left to right, not the best combination)
         word_letters = []
+        player_letters = []
+
         current_player = self._game.get_current_player()
 
         rack_letters = current_player.get_rack().get_letters().copy()
@@ -243,11 +245,13 @@ class ConsoleView(View):
                 letter_in_rack = has_letter(w, rack_letters)
                 if letter_in_rack:
                     word_letters.append(letter_in_rack)
+                    player_letters.append(letter_in_rack)
                     rack_letters.remove(letter_in_rack)
                 else:
                     blank = get_blank(rack_letters)
                     if blank:
                         word_letters.append(blank)
+                        player_letters.append(blank)
                         rack_letters.remove(blank)
                     else:
                         print(_("You don't have the letter (or not enough)"), w)
@@ -259,7 +263,7 @@ class ConsoleView(View):
                     return None
                 word_letters.append(letter_in_board)
 
-        word_placement = WordPlacement(word_letters, x, y, direction)
+        word_placement = WordPlacement(word_letters, player_letters, x, y, direction)
         return Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, word_placement))
 
     def _handle_command_trade(self, command: str) -> Request | None:

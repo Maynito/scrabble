@@ -27,6 +27,7 @@ def test_history():
     player = Player(0, "player", Rack([]), 0,0)
     
     actionWP = WordPlacement([Letter("S", 1), Letter("A",1), Letter("U", 1), Letter("S", 1), Letter("A", 1), Letter("G", 1), Letter("E", 1)],
+                           [], #todo player letters
                            7,
                            7,
                            Direction.HORIZONTAL)
@@ -85,7 +86,7 @@ def test_undo_redo():
     letter_c = Letter("C", 1)
     letter_d = Letter("D", 1)
     
-    actionWP = WordPlacement([letter_c, letter_d], 0, 0, Direction.HORIZONTAL)
+    actionWP = WordPlacement([letter_c, letter_d], [], 0, 0, Direction.HORIZONTAL) #todo player letters
     history.add_word_placement(player, actionWP, [letter_y, letter_z], 20, 2)
     
     history.undo(game)
