@@ -36,9 +36,14 @@ class PlayScene:
 
         self._letter_dict = {}
         self._want_trade_letter = (False,[])
+        self._current_timer = None
 
     def _clear_window(self):
         """ This method clears the window."""
+        if self._current_timer:
+            GLib.source_remove(self._current_timer)
+            self._current_timer = None
+        
         for child in self._screen.get_children():
             self._screen.remove(child)
 
@@ -99,7 +104,8 @@ class PlayScene:
                 clock = game.get_clock().get_timer(game.get_players()[i])
                 if clock.get_remaining_time() > 0:
                     timer = Gtk.Label(label="Timer : " + str(self._format_time(clock.get_remaining_time())))
-                    GLib.timeout_add(100, self._update_timer, timer, clock)
+                    if game.get_current_player() == game.get_players()[i]:
+                        self._current_timer = GLib.timeout_add(100, self._update_timer, timer, clock)
                 else:
                     timer = Gtk.Label(label="Time out")
                     
@@ -346,8 +352,9 @@ class PlayScene:
         timer.set_text(_("Timer : ") + self._format_time(time))
         
         if time <= 0:
+            self._current_timer = None
             sleep(1)
-            self._on_button_clicked(None, "surrender")
+            self._on_button_clicked(None, "pass")
             self._on_button_clicked(None, "get game")
             timer.set_text(_("Time out"))
             return False

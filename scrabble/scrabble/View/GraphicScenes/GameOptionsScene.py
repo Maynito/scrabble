@@ -187,7 +187,6 @@ class GameOptions:
                 time_unity.append_text(_("minutes"))
                 time_unity.append_text(_("hours"))
                 
-                # TODO : set active with the value of the player time unity
                 for idx, key in enumerate(self._multipliers.keys()):
                     if key == self._players[i][3]:
                         time_unity.set_active(idx)
