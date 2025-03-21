@@ -36,7 +36,8 @@ class History:
         if history_dict is not None:
             self._history_from_dict(history_dict)
             
-        self._redoStack = []
+        self._redoStack = [] #TODO: clear redoStack when a new action is added
+                             #TODO: add to the historyStack when an action is redone
     
     def _isEmpty(self) -> bool:
         """This method checks if the history is empty.
@@ -296,7 +297,7 @@ class History:
             
             self._historyStack.append((playerID, action, postActionData))
             
-    def undo(self, game) -> None:
+    def undo(self, game : 'Game') -> None:
         """This method undoes the last action.
     
         :param game: the game to update
@@ -443,7 +444,7 @@ class History:
         player.set_surrendered(False)
         
     
-    def redo(self, game) -> None:
+    def redo(self, game : 'Game') -> None:
         """This method redoes the last action.
     
         :param game: the game to update

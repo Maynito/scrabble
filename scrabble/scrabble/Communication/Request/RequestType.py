@@ -10,3 +10,5 @@ class RequestType(Enum):
     SAVE = 5
     LOAD = 6
     CHANGE_NAME = 7
+    UNDO = 8
+    REDO = 9

@@ -170,6 +170,20 @@ class Game:
         assert isinstance(id, int), "id must be an int"
         self._current_player = self.get_player_by_id(id)
 
+    def undo(self) -> None:
+        """This method undoes the last action of the current player.
+
+        :return: None
+        """
+        self._history.undo(self)
+
+    def redo(self) -> None:
+        """This method redoes the last undone action of the current player.
+
+        :return: None
+        """
+        self._history.redo(self)
+
     def get_copy(self) -> 'Game':
         """This method returns a copy of the game.
 

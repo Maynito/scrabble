@@ -76,6 +76,14 @@ class Controller:
             return self._handle_save(request.get_request())
         elif request.get_type() == RequestType.LOAD:
             return self._handle_load(request.get_request())
+        elif request.get_type() == RequestType.UNDO:
+            game = self._model.get_game()
+            game.undo()
+            return Response(ResponseType.GAME, game.get_copy())
+        elif request.get_type() == RequestType.LOAD:
+            game = self._model.get_game()
+            game.redo()
+            return Response(ResponseType.GAME, game.get_copy())
         else:
             assert False, "Other request types ???"
 
@@ -139,7 +147,7 @@ class Controller:
                     player_timer.start()
                     self._logger.debug("Timer started" + str(player_timer))
 
-                    return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Time out"))# view need to ask the game after
+                    return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Time out")) #todo: view need to ask the game after, think about exception
                 else:
                     self._logger.debug("Game is over " + str(end))
                     game_mode.end_game(game, end)
