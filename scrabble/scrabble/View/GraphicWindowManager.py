@@ -87,7 +87,7 @@ class GraphicWindowManager(Gtk.Window):
         """ This method returns the played word.
         
         :return: The played word
-        :rtype: str
+        :rtype: WordPlacement
         """
         return self._play_game.get_play_command()
     

@@ -153,8 +153,8 @@ class GraphicView(View):
             case "play":
                 command = self._window.get_play_command()
                 if command:
-                    self._logger.debug("Play command: " + command)
-                    self._communication.send_request(self._handle_command(command))
+                    self._logger.debug(f"Play command: {command}")
+                    self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, command)))
             case "pass":
                 self._logger.debug("Pass")
                 self._communication.send_request(self._handle_command("pass"))
@@ -212,119 +212,6 @@ class GraphicView(View):
             self._logger.debug("Unknown command")
 
         return None 
-                       
-    def _handle_command_play(self, command: str) -> Request | None:
-        """This method handles the play command.
-
-        :param command: The command to handle
-        :type command: str
-        """
-        assert isinstance(command, str), "command must be a string"
-        
-        self._logger.debug("Play command handling: " + command)
-
-        commands = command.split(" ")
-        assert commands[0] == "play", "command must start with 'play'"
-
-        if len(commands) != 3:
-            print(_("Usage") + ": play <row><column><direction> <word>")
-            return None
-
-        coordinates = commands[1]
-        if len(coordinates) < 3:
-            print(_("Usage") + ": play <row><column><direction> <word>")
-            return None
-
-        y = ord(coordinates[0].upper()) - ord('A')
-        if y < 0 or y >= 26:
-            print(_("Row must be a letter between A and Z"))
-            return None
-
-        try:
-            x = int(coordinates[
-                    1:-1]) - 1  # -1 because the board is 0 indexed, [1:-1] to remove the letter and the direction
-        except ValueError:
-            print(_("Column must be a number"))
-            return None
-
-        if x < 0 or x >= 26:
-            print(_("Column must be a number between 1 and 26"))
-            return None
-
-        direction = coordinates[-1].lower()
-        if direction == "h":
-            direction = Direction.HORIZONTAL
-        elif direction == "v":
-            direction = Direction.VERTICAL
-        else:
-            print(_("Direction must be 'h' or 'v'"))
-            return None
-
-        word = commands[2].upper()
-
-        # special check for the first word
-        if self._game.get_board().is_blank():
-            if x < int(self._game.get_board().get_width() / 2) < x + len(word) and direction == Direction.VERTICAL:
-                print(_("The first word must go through the center of the board marked by #"))
-                return None
-            if y < int(self._game.get_board().get_height() / 2) < y + len(word) and direction == Direction.HORIZONTAL:
-                print(_("The first word must go through the center of the board marked by #"))
-                return None
-
-        if len(word) == 0:
-            print(_("You must specify a word to play"))
-            return None
-
-        # check if the current player has the letters, and get them (currently by left to right, not the best combination)
-        word_letters = []
-        player_letters = []
-
-        current_player = self._game.get_current_player()
-
-        rack_letters = current_player.get_rack().get_letters().copy()
-
-        def has_letter(letter: str, rack_letters: list[Letter]) -> Letter | None:
-            for rack_letter in rack_letters:
-                if rack_letter.get_letter() == letter:
-                    return rack_letter
-            return None
-
-        def get_blank(rack_letters: list[Letter]) -> Letter | None:
-            for rack_letter in rack_letters:
-                if rack_letter.is_blank():
-                    return rack_letter
-            return None
-
-        inc = {Direction.HORIZONTAL: (1, 0), Direction.VERTICAL: (0, 1)}
-
-        for i, w in enumerate(word):
-            x_i = x + i * inc[direction][0]
-            y_i = y + i * inc[direction][1]
-            if self._game.get_board().get_tile(x_i, y_i).is_empty():
-                letter_in_rack = has_letter(w, rack_letters)
-                if letter_in_rack:
-                    word_letters.append(letter_in_rack)
-                    player_letters.append(letter_in_rack)
-                    rack_letters.remove(letter_in_rack)
-                else:
-                    blank = get_blank(rack_letters)
-                    if blank:
-                        word_letters.append(blank)
-                        player_letters.append(blank)
-                        rack_letters.remove(blank)
-                    else:
-                        print(_("You don't have the letter (or not enough)"), w)
-                        return None
-            else:
-                letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
-                if letter_in_board.get_letter() != w:
-                    print(_("You can't place the word here"), w)
-                    return None
-                word_letters.append(letter_in_board)
-
-        word_placement = WordPlacement(word_letters, player_letters, x, y, direction)
-        return Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, word_placement))
-
 
 
     def _handle_command_trade(self, command: str) -> Request | None:

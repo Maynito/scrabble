@@ -520,6 +520,8 @@ class GameMode(ABC):
         assert isinstance(game, Game), "game must be a Game object"
         assert game.get_board().is_init(), "The board need to be initialized"
 
+        # TODO : revoir le premier mot posé sur le plateau
+
         # Check position of the word in the board
         if game.get_board().is_blank():
             # start <= 7 <= end for HORIZONTAL or VERTICAL

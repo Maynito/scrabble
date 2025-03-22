@@ -1,4 +1,5 @@
 import gi
+
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
@@ -8,6 +9,8 @@ from time import sleep
 import os
 
 from scrabble.Model.Game import Game
+from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Action.WordPlacement import WordPlacement
 
 from scrabble.View.i18n import _, LANGUAGES
 from scrabble.View.GraphicViewConst import *
@@ -191,7 +194,7 @@ class PlayScene:
             
 
             view_rack.pack_start(letter_box, True, True, 0)
-            self._actual_rack[id_letter] = (letter_box, label, letter == "?")
+            self._actual_rack[id_letter] = (letter_box, label, letter == "?", player_rack[i])
 
         return view_rack
 
@@ -247,7 +250,7 @@ class PlayScene:
                 frame.add(board_slot)
                 grid.attach(frame, i, j, 1, 1)
 
-                self._board[(i, j)] = (board_slot, label, None, case_type)
+                self._board[(i, j)] = (board_slot, label, None, case_type, tile)
 
         return grid
 
@@ -459,7 +462,7 @@ class PlayScene:
         received_data = data.get_text()
         new_letter, new_id_letter = received_data.split(",")
         
-        event_box, label, old_id_letter, case_type = self._board[(i, j)]
+        event_box, label, old_id_letter, case_type, tile = self._board[(i, j)]
         old_letter = label.get_text()
         
         if old_id_letter and old_id_letter in self._actual_rack: # if there is a letter and it is in the rack
@@ -467,7 +470,7 @@ class PlayScene:
 
         if old_id_letter in self._actual_rack or old_id_letter is None: # if the letter is in the rack or the cell is empty
             label.set_label(new_letter) # set the new letter to the label
-            self._board[(i, j)] = (event_box, label, new_id_letter, case_type) # update the board
+            self._board[(i, j)] = (event_box, label, new_id_letter, case_type, tile) # update the board
             
             if new_letter == '?':
                 popover = Gtk.Popover()
@@ -519,7 +522,7 @@ class PlayScene:
         assert isinstance(id_letter, str), "id_letter must be a str"
         
         if id_letter in self._actual_rack: # if the letter is in the rack
-            event_box, _, _ = self._actual_rack[id_letter] # get the event box and the label
+            event_box, _, _, _ = self._actual_rack[id_letter] # get the event box and the label
             event_box.set_visible(True) # make the event box visible
             
         self._logger.debug("Letter returned to rack")
@@ -539,7 +542,7 @@ class PlayScene:
         assert isinstance(i, int), "i must be a int"
         assert isinstance(j, int), "j must be a int"
         
-        event_box, label, id_letter, mult = self._board[(i, j)]
+        event_box, label, id_letter, mult, tile = self._board[(i, j)]
         letter = label.get_text()
 
         if letter and id_letter in self._actual_rack: # if there is a letter and it is in the rack
@@ -550,7 +553,7 @@ class PlayScene:
                 label.set_text("")
             else :  # if it is a bonus
                 label.set_text(mult.split(" ")[1]) # set the bonus to the label
-            self._board[(i, j)] = (event_box, label, None, mult) # update the board
+            self._board[(i, j)] = (event_box, label, None, mult, tile) # update the board
             
         self._logger.debug("Letter clicked")
         
@@ -592,9 +595,11 @@ class PlayScene:
         """
         
         assert isinstance(implied_letters, list), "implied_letters must be a list"
-        assert isinstance(orientation, str), "orientation must be a str"
+        assert isinstance(orientation, Direction), "orientation must be a str"
         
         row, col = implied_letters[0][:2]
+        
+        all_word_letters = []
         
         while (row, col) in self._board:
             tile = self._board[(row, col)]
@@ -609,16 +614,24 @@ class PlayScene:
                 if not is_in:
                     break
 
-            if orientation == "v":
+            if orientation == Direction.VERTICAL:
                 col -= 1    
             else:
                 row -= 1
                 
+        implied_letters.sort()
         row, col = implied_letters[0][:2]
               
         while (row, col) in self._board:
             
-            if orientation == "v":
+            tile = self._board[(row, col)]
+            l = tile[4].get_letter()
+            if l:
+                all_word_letters.append(l)
+            else :
+                all_word_letters.append(self._actual_rack[tile[2]][3])
+            
+            if orientation == Direction.VERTICAL:
                 col += 1    
             else:
                 row += 1
@@ -637,24 +650,27 @@ class PlayScene:
 
         # Sort the letters played
         implied_letters.sort()
-        return implied_letters
+        return all_word_letters, implied_letters
 
     def get_play_command(self) -> str:
         """This method generates the command to play
         
         :return: The command to play
-        :rtype: str
+        :rtype: WordPlacement
         """
 
         # Find all the letters played
+        player_letters = []
         implied_letters = []
-        for (row, col), (event_box, label, id_letter, case_type) in self._board.items():
+        for (row, col), (event_box, label, id_letter, case_type, tile) in self._board.items():
             letter = label.get_text()
             if id_letter and id_letter in self._actual_rack:
                 if case_type == "letter" and letter :
                     implied_letters.append((row, col, letter))
+                    player_letters.append(self._actual_rack[id_letter][3])
                 if case_type.split(" ")[0] == "bonus" and letter != case_type.split(" ")[1]: # if it is a bonus and the letter is not the bonus
                     implied_letters.append((row, col, letter))
+                    player_letters.append(self._actual_rack[id_letter][3])
 
         if not implied_letters:
             self._logger.debug("No letter played")
@@ -666,28 +682,25 @@ class PlayScene:
 
         # Sort the letters played
         implied_letters.sort()
-
         # Determine the orientation of the word
         first_row, first_col, _ = implied_letters[0]
         
         # We need at least two letters to determine the orientation
+        orientation = Direction.HORIZONTAL
         if len(implied_letters) > 1:
             second_row, _, _ = implied_letters[1]
             if first_row == second_row:
-                orientation = "v" 
+                orientation = Direction.VERTICAL
             else:
-                orientation = "h" 
-        else:
-            orientation = "h" # Default orientation
+                orientation = Direction.HORIZONTAL
             
-            
-        implied_letters = self._create_implies(implied_letters, orientation)
+        all_word_letters, implied_letters = self._create_implies(implied_letters, orientation)
 
         # Determine the orientation of the word
         row, col, _ = implied_letters[0]
 
         # Find the beginning of the word
-        word = ""
+        word = []
         
         cpt_contiguous = 0
 
@@ -698,9 +711,9 @@ class PlayScene:
             
             if letter and (info[0] != "bonus" or letter != info[1]):
                 cpt_contiguous += 1
-                word += letter
+                word.append(tile[4].get_letter())
 
-            if orientation == "v":
+            if orientation == Direction.VERTICAL:
                 col += 1    
             else:
                 row += 1
@@ -713,12 +726,10 @@ class PlayScene:
                     return None
 
         # Convert the coordinates to the Scrabble format
-        first_row, first_col, _ = implied_letters[0]
-        scrabble_column = chr(ord('a') + first_col)  
-        scrabble_line = str(first_row + 1) 
+        scrabble_line, scrabble_column, _ = implied_letters[0]
 
-        command = f"play {scrabble_column}{scrabble_line}{orientation} {word.upper()}"
+        command = WordPlacement(all_word_letters, player_letters, scrabble_line, scrabble_column, orientation)
         
-        self._logger.debug("generated command : " + command)
-
+        self._logger.debug(f"generated command : {str(command)}")
+        
         return command 
