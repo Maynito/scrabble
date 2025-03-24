@@ -1,7 +1,6 @@
 import itertools
 
 from gaddag import GADDAG
-from copy import deepcopy
 
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Board import Board
@@ -45,21 +44,25 @@ class SearchWord:
                                                                                                              adj_y).is_empty():
                     suffix = self._get_suffix(board, x, y, dx, dy)
                     for word in self.gaddag.ends_with(suffix):
-                        start_x, start_y = (x - len(word) + len(suffix) + 1, y) if dx else (
-                        x, y - len(word) + len(suffix) + 1)
-                        if self._validate_placement(word, start_x, start_y, dx, dy, board, rack, suffix, prefix_suffix[1]):
-                            move = self._get_word_move(word, start_x, start_y, dx, dy, suffix, prefix_suffix[1])
-                            possible_words.add((move, str(word).upper()))
+                        if len(word) > len(suffix):
+                            delta = len(word) - len(suffix) - 1
+                            start_x, start_y = (x - delta, y) if dx else (
+                            x, y - delta)
+                            if self._validate_placement(word, start_x, start_y, dx, dy, board, rack):
+                                move = self._get_word_move(word, start_x, start_y, dx, dy, suffix, prefix_suffix[1])
+                                possible_words.add((move, str(word).upper()))
 
                 # Check prefix condition (left or up)
                 if 0 <= rev_x < board.get_width() and 0 <= rev_y < board.get_height() and not board.get_tile(rev_x,
                                                                                                              rev_y).is_empty():
                     prefix = self._get_prefix(board, x, y, dx, dy)
                     for word in self.gaddag.starts_with(prefix):
-                        start_x, start_y = (x - len(prefix), y) if dx else (x, y - len(prefix))
-                        if self._validate_placement(word, start_x, start_y, dx, dy, board, rack, prefix, prefix_suffix[0]):
-                            move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
-                            possible_words.add((move, str(word).upper()))
+                        if len(word) > len(prefix):
+                            delta = len(prefix)
+                            start_x, start_y = (x - delta, y) if dx else (x, y - delta)
+                            if self._validate_placement(word, start_x, start_y, dx, dy, board, rack):
+                                move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
+                                possible_words.add((move, str(word).upper()))
 
         return possible_words
 
@@ -137,7 +140,7 @@ class SearchWord:
             suffix += board.get_tile(x, y).get_letter().get_letter()
         return suffix
 
-    def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, rack: Rack, prefix_suffix: str, part: str) -> bool:
+    def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, rack: Rack) -> bool:
         """ Validate if word can be placed on the board.
 
             :param word: The word to be placed
@@ -161,30 +164,28 @@ class SearchWord:
             :return: True if the word can be placed, False otherwise
             :rtype: bool
         """
-
-        if part == "left":
-            word_part = word[len(prefix_suffix):]
-        else:
-            word_part = word[:-len(prefix_suffix)]
-
-        if len(word_part) == 0:
-            return False
-
         available_tiles = [letter.get_letter().upper() for letter in rack.get_letters()]
 
+        if x < 0 or y < 0:
+            return False
+        if x >= board.get_width() or y >= board.get_height():
+            return False
+
+        word = str(word).upper()
         for letter in word:
-            if 0 <= x < board.get_width() and 0 <= y < board.get_height():
-                if not board.get_tile(x, y).is_empty() and board.get_tile(x, y).get_letter().get_letter() != letter.upper():
-                    return False
-                if board.get_tile(x, y).is_empty():
-                    if letter.upper() not in available_tiles:
-                        return False
-                    else:
-                        available_tiles.remove(letter.upper())
-            else:
+            if not board.get_tile(x, y).is_empty() and board.get_tile(x, y).get_letter().get_letter() != letter:
                 return False
+            if board.get_tile(x, y).is_empty():
+                if letter not in available_tiles:
+                    if available_tiles.count('') > 0:
+                        available_tiles.remove('')
+                    else:
+                        return False
+                else:
+                    available_tiles.remove(letter)
             x += dx
             y += dy
+
         return True
 
     def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int, prefix_suffix: str, left_right: str) -> str:
