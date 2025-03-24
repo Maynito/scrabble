@@ -799,7 +799,7 @@ def _test_apply_word_placement():
 def test_get_next_player():
     game_mode = ClassicGameMode()
 
-    start_game = StartGame(nb_players=3)
+    start_game = StartGame(nb_players=3, blitz=True, blitz_time=[1000,1000,1000])
 
     game = game_mode.init_game(start_game)
 
@@ -816,15 +816,22 @@ def test_get_next_player():
 
     game.get_current_player().set_surrendered(True)
     assert game_mode.get_next_player(game) == game.get_players()[1]
+
     game.set_current_player(game.get_players()[1])
     assert game_mode.get_next_player(game) == game.get_players()[2]
     game.set_current_player(game.get_players()[2])
     assert game_mode.get_next_player(game) == game.get_players()[1]
 
-    game.get_current_player().set_surrendered(True)
+    game.get_clock().get_timer(game.get_current_player()).reduce(999) # player 2
     assert game_mode.get_next_player(game) == game.get_players()[1]
     game.set_current_player(game.get_players()[1])
+    assert game_mode.get_next_player(game) == game.get_players()[2]
+
+    game.set_current_player(game.get_players()[2])
+    game.get_clock().get_timer(game.get_current_player()).reduce(1) # player 2 (lost by time)
     assert game_mode.get_next_player(game) == game.get_players()[1]
+    game.set_current_player(game.get_players()[1])
+    assert game_mode.get_next_player(game) == game.get_players()[1] # player 2 lost by time
 
     # Test all players have surrendered
     game.get_current_player().set_surrendered(True)
