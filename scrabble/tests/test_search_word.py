@@ -57,15 +57,15 @@ def test_search_word():
     dictionary = Dictionary()
     search_word = SearchWord(dictionary.get_dict())
 
-    rack = Rack([Letter("U", 1)])
+    rack = Rack([Letter("T", 1)])
+    rack.add(Letter("U", 1))
     rack.add(Letter("V", 1))
     rack.add(Letter("W", 1))
     rack.add(Letter("X", 1))
     rack.add(Letter("Y", 1))
     rack.add(Letter("Z", 1))
     find_words = search_word.find_possible_words(rack, board)
-    assert find_words == {('g7v', 'XU'), ('h7h', 'XU'), ('h7v', 'XU'), ('h6h', 'XU')}
-
+    assert find_words == {('h6h', 'YUTZ'), ('f7v', 'YUTZ'), ('h6h', 'TUX'), ('g7v', 'UT'), ('f7v', 'TUX'), ('h4h', 'YUTZ'), ('h7v', 'UT'), ('h5h', 'YUTZ'), ('g7v', 'XU'), ('h7h', 'UT'), ('g7v', 'YUTZ'), ('h7v', 'XU'), ('h5h', 'TUX'), ('e7v', 'YUTZ'), ('h7h', 'XU'), ('h7v', 'YUTZ'), ('h6h', 'UT'), ('g7v', 'TUX'), ('h7h', 'YUTZ'), ('h7v', 'TUX'), ('h6h', 'XU'), ('h7h', 'TUX')}
 
     """
            0 1 2 3 4 5 6 7 8 9 0 1 2 3 4
