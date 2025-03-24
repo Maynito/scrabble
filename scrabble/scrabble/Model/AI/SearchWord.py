@@ -1,6 +1,7 @@
 import itertools
 
 from gaddag import GADDAG
+from copy import deepcopy
 
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Board import Board
@@ -32,37 +33,54 @@ class SearchWord:
         anchor_squares = self._get_anchor_squares(board)
         directions = [(1, 0), (0, 1)]  # Horizontal (dx=1, dy=0) and Vertical (dx=0, dy=1)
         prefix_suffix = ["left", "right"]
+        available_letters = [letter.get_letter().upper() for letter in rack.get_letters()]
         possible_words = set()
 
-        for x, y in anchor_squares:
-            for i, (dx, dy) in enumerate(directions):
-                adj_x, adj_y = x + dx, y + dy
-                rev_x, rev_y = x - dx, y - dy
-
-                # Check suffix condition (right or down)
-                if 0 <= adj_x < board.get_width() and 0 <= adj_y < board.get_height() and not board.get_tile(adj_x,
-                                                                                                             adj_y).is_empty():
-                    suffix = self._get_suffix(board, x, y, dx, dy)
-                    for word in self.gaddag.ends_with(suffix):
-                        if len(word) > len(suffix):
-                            delta = len(word) - len(suffix) - 1
-                            start_x, start_y = (x - delta, y) if dx else (
-                            x, y - delta)
-                            if self._validate_placement(word, start_x, start_y, dx, dy, board, rack):
-                                move = self._get_word_move(word, start_x, start_y, dx, dy, suffix, prefix_suffix[1])
+        if len(anchor_squares) == 1:
+            x, y = anchor_squares[0]
+            letter = available_letters[0]
+            for l in available_letters:
+                if l != '':
+                    letter = l
+                    break
+            for word in self.gaddag.contains(letter):
+                for i, letter in enumerate(word):
+                    if letter.upper() in available_letters:
+                        for dx, dy in directions:
+                            start_x, start_y = x - i * dx, y - i * dy
+                            if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
+                                move = self._get_word_move(word, start_x, start_y, dx, dy, letter, "right")
                                 possible_words.add((move, str(word).upper()))
+        else:
+            for x, y in anchor_squares:
+                for i, (dx, dy) in enumerate(directions):
+                    adj_x, adj_y = x + dx, y + dy
+                    rev_x, rev_y = x - dx, y - dy
 
-                # Check prefix condition (left or up)
-                if 0 <= rev_x < board.get_width() and 0 <= rev_y < board.get_height() and not board.get_tile(rev_x,
-                                                                                                             rev_y).is_empty():
-                    prefix = self._get_prefix(board, x, y, dx, dy)
-                    for word in self.gaddag.starts_with(prefix):
-                        if len(word) > len(prefix):
-                            delta = len(prefix)
-                            start_x, start_y = (x - delta, y) if dx else (x, y - delta)
-                            if self._validate_placement(word, start_x, start_y, dx, dy, board, rack):
-                                move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
-                                possible_words.add((move, str(word).upper()))
+                    # Check suffix condition (right or down)
+                    if 0 <= adj_x < board.get_width() and 0 <= adj_y < board.get_height() and not board.get_tile(adj_x,
+                                                                                                                 adj_y).is_empty():
+                        suffix = self._get_suffix(board, x, y, dx, dy)
+                        for word in self.gaddag.ends_with(suffix):
+                            if len(word) > len(suffix):
+                                delta = len(word) - len(suffix) - 1
+                                start_x, start_y = (x - delta, y) if dx else (
+                                x, y - delta)
+                                if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
+                                    move = self._get_word_move(word, start_x, start_y, dx, dy, suffix, prefix_suffix[1])
+                                    possible_words.add((move, str(word).upper()))
+
+                    # Check prefix condition (left or up)
+                    if 0 <= rev_x < board.get_width() and 0 <= rev_y < board.get_height() and not board.get_tile(rev_x,
+                                                                                                                 rev_y).is_empty():
+                        prefix = self._get_prefix(board, x, y, dx, dy)
+                        for word in self.gaddag.starts_with(prefix):
+                            if len(word) > len(prefix):
+                                delta = len(prefix)
+                                start_x, start_y = (x - delta, y) if dx else (x, y - delta)
+                                if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
+                                    move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
+                                    possible_words.add((move, str(word).upper()))
 
         return possible_words
 
@@ -87,6 +105,9 @@ class SearchWord:
                     for dx, dy in dirs:
                         if 0 <= x + dx < board.get_width() and 0 <= y + dy < board.get_height() and not board.get_tile(x + dx, y + dy).is_empty():
                             anchor_squares.append((x, y))
+
+        if len(anchor_squares) == 0:
+            anchor_squares.append((board.get_width() // 2, board.get_height() // 2))
 
         return anchor_squares
 
@@ -140,7 +161,7 @@ class SearchWord:
             suffix += board.get_tile(x, y).get_letter().get_letter()
         return suffix
 
-    def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, rack: Rack) -> bool:
+    def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, available_letters: list[str]) -> bool:
         """ Validate if word can be placed on the board.
 
             :param word: The word to be placed
@@ -155,8 +176,8 @@ class SearchWord:
             :type dy: int
             :param board: The game board
             :type board: Board
-            :param rack: The rack of the player
-            :type rack: Rack
+            :param available_letters: The available letters in the rack
+            :type available_letters: list[str]
             :param prefix_suffix: The prefix or suffix of the word
             :type prefix_suffix: str
             :param part: The part of the word (left or right)
@@ -164,7 +185,8 @@ class SearchWord:
             :return: True if the word can be placed, False otherwise
             :rtype: bool
         """
-        available_tiles = [letter.get_letter().upper() for letter in rack.get_letters()]
+
+        new_available_letters = deepcopy(available_letters)
 
         if x < 0 or y < 0:
             return False
@@ -176,13 +198,13 @@ class SearchWord:
             if not board.get_tile(x, y).is_empty() and board.get_tile(x, y).get_letter().get_letter() != letter:
                 return False
             if board.get_tile(x, y).is_empty():
-                if letter not in available_tiles:
-                    if available_tiles.count('') > 0:
-                        available_tiles.remove('')
+                if letter not in new_available_letters:
+                    if new_available_letters.count('') > 0:
+                        new_available_letters.remove('')
                     else:
                         return False
                 else:
-                    available_tiles.remove(letter)
+                    new_available_letters.remove(letter)
             x += dx
             y += dy
 
