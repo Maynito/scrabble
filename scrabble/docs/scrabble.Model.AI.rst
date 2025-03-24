@@ -4,10 +4,18 @@ scrabble.Model.AI package
 Submodules
 ----------
 
-scrabble.Model.AI.SearchWord module
------------------------------------
+scrabble.Model.AI.AiType module
+-------------------------------
 
-.. automodule:: scrabble.Model.AI.SearchWord
+.. automodule:: scrabble.Model.AI.AiType
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+scrabble.Model.AI.Gaddag module
+-------------------------------
+
+.. automodule:: scrabble.Model.AI.Gaddag
    :members:
    :undoc-members:
    :show-inheritance:
@@ -20,19 +28,10 @@ scrabble.Model.AI.Node module
    :undoc-members:
    :show-inheritance:
 
+scrabble.Model.AI.SearchWord module
+-----------------------------------
 
-scrabble.Model.AI.Gaddag module
--------------------------------
-
-.. automodule:: scrabble.Model.AI.Gaddag
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-scrabble.Model.AI.AiType module
--------------------------------
-
-.. automodule:: scrabble.Model.AI.AiType
+.. automodule:: scrabble.Model.AI.SearchWord
    :members:
    :undoc-members:
    :show-inheritance:

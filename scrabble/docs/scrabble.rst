@@ -5,12 +5,13 @@ Subpackages
 -----------
 
 .. toctree::
-   :maxdepth: 4
+   :maxdepth: 2
 
    scrabble.Communication
    scrabble.Controller
    scrabble.Model
    scrabble.View
+   scrabble.services
 
 Submodules
 ----------
@@ -23,34 +24,10 @@ scrabble.dummy module
    :undoc-members:
    :show-inheritance:
 
-scrabble.i18n module
---------------------
-
-.. automodule:: scrabble.i18n
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
 scrabble.main module
 --------------------
 
 .. automodule:: scrabble.main
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-scrabble.options\_parser module
--------------------------------
-
-.. automodule:: scrabble.options_parser
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-scrabble.utils module
----------------------
-
-.. automodule:: scrabble.utils
    :members:
    :undoc-members:
    :show-inheritance:
