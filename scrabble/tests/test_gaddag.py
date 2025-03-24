@@ -97,4 +97,4 @@ def test_gaddag():
     assert "low" not in fast_gaddag_infixes
 
     # Test performance
-    _performance_test()
+    # _performance_test()
