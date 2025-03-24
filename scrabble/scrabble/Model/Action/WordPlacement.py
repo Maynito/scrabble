@@ -97,16 +97,14 @@ class WordPlacement:
         return self._direction
 
     def __str__(self):
-        to_str = "WordPlacement(" + self.get_word_str() + ", " 
-        
-        for letter in self._player_letters :
-            to_str += str(letter)
-        
-        to_str += ", " 
-        
-        for letter in self._word :
-            to_str += str(letter)
-    
+        to_str = "WordPlacement(" + self.get_word_str() + ", "
+
+        to_str += '[' + ", ".join([str(letter) for letter in self._word]) + ']'
+
+        to_str += ", "
+
+        to_str += '[' + ", ".join([str(letter) for letter in self._player_letters]) + ']'
+
         to_str += ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
         return to_str
     
