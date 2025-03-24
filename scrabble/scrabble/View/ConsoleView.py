@@ -116,7 +116,7 @@ class ConsoleView(View):
         print(">play <row><column><direction> <word>\t",
               _("play a word on the board, example: '>play A1h hello' for placing hello horizontally starting at A1"))
         print(">trade <letters>\t\t\t",
-              _("trade letters, example: '>trade abc' for trading the letters a, b and c (* for blank)"))
+              _("trade letters, example: '>trade abc' for trading the letters a, b and c (? for blank)"))
         print(">pass\t\t\t\t\t", _("pass the turn"))
         print(">surrender\t\t\t\t", _("surrender the game"))
         print(">shuffle\t\t\t\t", _("shuffle the rack"))
@@ -250,11 +250,13 @@ class ConsoleView(View):
                 else:
                     blank = get_blank(rack_letters)
                     if blank:
-                        word_letters.append(blank)
-                        player_letters.append(blank)
                         rack_letters.remove(blank)
+                        copy_blank = copy.deepcopy(blank)
+                        copy_blank.set_blank_letter(w)
+                        word_letters.append(copy_blank)
+                        player_letters.append(copy_blank)
                     else:
-                        print(_("You don't have the letter (or not enough)"), w)
+                        print(_("You don't have the letter (or not enough)"), "<"+w+">")
                         return None
             else:
                 letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
@@ -309,17 +311,23 @@ class ConsoleView(View):
             return None
 
         for letter in letters:
-            letter_in_rack = has_letter(letter, rack_letters)
-            if letter_in_rack:
-                letters_to_trade.append(letter_in_rack)
-                rack_letters.remove(letter_in_rack)
-            else:
+
+            if letter == "?":
                 blank = get_blank(rack_letters)
                 if blank:
                     letters_to_trade.append(blank)
                     rack_letters.remove(blank)
                 else:
-                    print(_("You don't have the letter (or not enough)"), letter)
+                    print(_("You don't have a blank letter"))
+                    return None
+
+            else:
+                letter_in_rack = has_letter(letter, rack_letters)
+                if letter_in_rack:
+                    letters_to_trade.append(letter_in_rack)
+                    rack_letters.remove(letter_in_rack)
+                else:
+                    print(_("You don't have the letter (or not enough)"), "<"+letter+">")
                     return None
 
         trade_letters = TradeLetters(letters_to_trade)
@@ -349,7 +357,7 @@ class ConsoleView(View):
             if not letter.is_blank():
                 print(letter.get_letter(), end=" ")
             else:
-                print('*', end=" ")
+                print('?', end=" ")
 
         print("")
 
@@ -450,10 +458,11 @@ class ConsoleView(View):
         response = self._communication.receive_response()
 
         elapsed_time = (time.time_ns() - self._request_time)
-        if elapsed_time > 1_000_000:
-            self._logger.debug("Response time: " + str(elapsed_time / 1_000_000) + " ms")
+        if elapsed_time > 100_000:
+            elapsed_time_ms = elapsed_time / 1_000_000.0
+            self._logger.debug(f"Response time: {elapsed_time_ms:.2f} ms")
         else:
-            self._logger.debug("Response time: " + str(elapsed_time) + " ns")
+            self._logger.debug(f"Response time: {elapsed_time} ns")
 
         self._handle_response(response)
 
@@ -539,7 +548,17 @@ class ConsoleView(View):
         players = self._game.get_players()
         print("| ", end="")
         for player in players:
-            print("(" + str(player.get_id()) + ")", player.get_name(), player.get_score(), end=" | ")
+            msg = "(" + str(player.get_id()) + ") " + player.get_name() + " [ " + str(player.get_score()) + " ]"
+
+            if self._game.is_blitz():
+                player_timer = self._game.get_clock().get_timer(player)
+                msg += "  time: " + self._get_human_readable_time(player_timer.get_remaining_time())
+
+            if player.is_surrendered():
+                msg += " (surrendered)"
+
+            print(msg, end=" | ")
+
 
         print("")
         print("\n###", _("Board"), "###\n")
@@ -588,7 +607,7 @@ class ConsoleView(View):
             if not letter.is_blank():
                 print(letter.get_letter(), end=" ")
             else:
-                print('*', end=" ")
+                print('?', end=" ")
 
         print("")
         print("")
