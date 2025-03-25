@@ -59,9 +59,13 @@ class GraphicView(View):
                 
         self._window.set_default_size(WINDOW_WIDTH, WINDOW_HEIGHT)
         self._window.set_position(Gtk.WindowPosition.CENTER)
+        self._window.set_resizable(False)
+        
+        self._window.set_name("Scrabble")
         
         self._window.connect("key-press-event", self._on_key_press)
         self._window.connect("destroy", Gtk.main_quit)
+        self._window.apply_css()
         Gtk.main()
         
     def _on_key_press(self, widget, event):
@@ -86,7 +90,7 @@ class GraphicView(View):
                     self._logger.debug("Fullscreen")
             case Gdk.KEY_F5:
                 self._window.apply_css()
-                self._logger.debug("Refresh")
+                self._logger.debug("Refresh " + time.strftime("%H:%M:%S"))
             case Gdk.KEY_F3:
                 self._logger.debug("Flag " + time.strftime("%H:%M:%S")) 
         

@@ -12,26 +12,47 @@ def menu_scene(on_button_clicked : callable) -> Gtk.Box:
     :return: The menu screen
     :rtype: Gtk.Box
     """
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        
+    box = Gtk.Grid()
+    box.set_name("menu")
+    box.set_halign(Gtk.Align.CENTER)
+    box.set_valign(Gtk.Align.CENTER)
+    
+    box.set_row_spacing(10)
+    box.set_column_spacing(10)
+    
+    
+    main_menu = Gtk.Label(label=_("Main Menu"))
+    main_menu.set_name("main-menu")
+    box.attach(main_menu, 1, 1, 1, 1)
+
+                
     button = Gtk.Button(label=_("New Game"))
     button.connect("clicked", on_button_clicked, "newgame")
-    box.pack_start(button, True, True, 0)
+    button.get_style_context().add_class("buttons")
+    button.set_halign(Gtk.Align.END)
+    box.attach(button, 1, 0, 1, 1)
     
     button = Gtk.Button(label=_("Load Game"))
     button.connect("clicked", on_button_clicked, "load")
-    box.pack_start(button, True, True, 0)
+    button.get_style_context().add_class("buttons")
+    button.set_valign(Gtk.Align.START)
+    box.attach(button, 2, 1, 1, 1)
     
     button = Gtk.Button(label=_("About Us"))
     button.connect("clicked", on_button_clicked, "about")
-    box.pack_start(button, True, True, 0)
+    button.get_style_context().add_class("buttons")
+    button.set_valign(Gtk.Align.START)
+    box.attach(button, 0, 1, 1, 1)
     
     button = Gtk.Button(label=_("Options"))
     button.connect("clicked", on_button_clicked, "options")
-    box.pack_start(button, True, True, 0)
+    button.get_style_context().add_class("buttons")
+    button.set_valign(Gtk.Align.END)
+    box.attach(button, 2, 1, 1, 1)
     
     button = Gtk.Button(label=_("Quit"))
     button.connect("clicked", Gtk.main_quit, "quit")
-    box.pack_start(button, True, True, 0)
+    button.get_style_context().add_class("buttons")
+    box.attach(button, 0, 2, 1, 1)
     
     return box

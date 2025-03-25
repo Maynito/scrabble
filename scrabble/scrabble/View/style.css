@@ -1,0 +1,32 @@
+.t2L {
+  background-color: #ffd700;
+}
+.t3L {
+  background-color: #ffa500;
+}
+.t2W {
+  background-color: #ff0000;
+}
+.t3W {
+  background-color: #800000;
+}
+.tcenter {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.want-trade {
+  color: #880000;
+  border: 2px solid red;
+}
+
+#Scrabble {
+  background: linear-gradient(@--start-black, @--end-black);
+}
+
+.buttons {
+  background: radial-gradient(@--end-blue, @--start-blue);
+  border-radius: 50%;
+  border: none;
+  font-weight: bold;
+}

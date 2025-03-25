@@ -1,21 +1,4 @@
-.t2L {
-  background-color: #ffd700;
-}
-.t3L {
-  background-color: #ffa500;
-}
-.t2W {
-  background-color: #ff0000;
-}
-.t3W {
-  background-color: #800000;
-}
-.tcenter {
-  background-color: #000000;
-  color: #ffffff;
-}
-
-.want-trade {
-  color: #880000;
-  border: 2px solid red;
-}
+@define-color --start-blue #004e92;
+@define-color --end-blue #00aaff;
+@define-color --start-black #001a33;
+@define-color --end-black #2e2e38;

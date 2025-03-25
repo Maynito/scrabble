@@ -13,8 +13,11 @@ def title_scene(on_button_clicked : callable) -> Gtk.Box:
         
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         
-    button = Gtk.Button(label=_("Welcome to the Scrabble game!"))
+    button = Gtk.Button(label=_("Scrabble"))
     button.connect("clicked", on_button_clicked, "menu")
+    button.get_style_context().add_class("buttons")
+     
     box.pack_start(button, True, True, 0)
+    box.set_name("title")
         
     return box

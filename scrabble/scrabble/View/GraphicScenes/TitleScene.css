@@ -1,0 +1,9 @@
+#title {
+  padding: 5em 11em;
+}
+
+#title .buttons {
+  font-size: 8em;
+  border-radius: 50%;
+  transition: all 0.1s ease-in-out;
+}

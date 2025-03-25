@@ -98,16 +98,30 @@ class GameOptions:
                 
         self._clear_window()
         box = Gtk.Grid()
+        box.set_halign(Gtk.Align.FILL)
+        box.set_valign(Gtk.Align.FILL)
+        
+        box.set_column_spacing(10)
+        
+        box.set_name("game-options")
         
         button = Gtk.Button(label=_("Back"))
         button.connect("clicked", self._on_button_clicked, "menu")
+        button.get_style_context().add_class("buttons")
+        button.set_name("back")
+        button.set_halign(Gtk.Align.START)
+        button.set_valign(Gtk.Align.START)
         box.attach(button, 0, 0, 1, 1)
         
         button = Gtk.Button(label=_("Add player"))
         button.connect("clicked", self._add_player)
+        button.get_style_context().add_class("buttons")
+        button.set_name("add-player")
+        button.set_halign(Gtk.Align.END)
+        button.set_valign(Gtk.Align.START)
         box.attach(button, 1, 0, 1, 1)
         
-        box.attach(self._players_box(), 2, 0, 1, 10)
+        box.attach(self._players_box(), 2, 0, 1, 5)
         
         # options de la game
         
@@ -116,6 +130,8 @@ class GameOptions:
         lang_selector.append_text(_("French"))
         lang_selector.set_active(0)
         lang_selector.connect("changed", self._modify_lang)
+        lang_selector.set_name("lang")
+        lang_selector.set_halign(Gtk.Align.START)
         box.attach(lang_selector, 0, 1, 2, 1)
         
         gamemode_selector = Gtk.ComboBoxText()
@@ -123,15 +139,22 @@ class GameOptions:
         gamemode_selector.append_text(_("Super Scrabble"))
         gamemode_selector.set_active(0)
         gamemode_selector.connect("changed", self._modify_gamemode)
+        gamemode_selector.set_name("gamemode")
+        gamemode_selector.set_halign(Gtk.Align.START)
         box.attach(gamemode_selector, 0, 2, 2, 1)
         
         blitz_check = Gtk.CheckButton(label=_("Blitz"))
         blitz_check.set_active(self._blitz_bool)
         blitz_check.connect("toggled", self._check_blitz)
+        blitz_check.set_name("blitz")
         box.attach(blitz_check, 0, 3, 1, 1)
         
         button = Gtk.Button(label=_("Start Game"))
         button.connect("clicked", self._on_button_clicked, "start_game")
+        button.get_style_context().add_class("buttons")
+        button.set_name("start-game")
+        button.set_halign(Gtk.Align.END)
+        button.set_valign(Gtk.Align.END)
         box.attach(button, 0, 4, 2, 1)
         
         self._screen.add(box)
@@ -144,9 +167,15 @@ class GameOptions:
         :rtype: Gtk.Box
         """
         players = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        players.set_name("players")
+        players.set_halign(Gtk.Align.FILL)
+        players.set_valign(Gtk.Align.START)
+        players.set_vexpand(True)
+        players.set_hexpand(True)
 
         for i in range(len(self._players)):
             player_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+            player_box.set_valign(Gtk.Align.START)
             if self._players[i][1]:
                 player = Gtk.Label(label="not implemented")
             else:
@@ -195,6 +224,8 @@ class GameOptions:
             
             button = Gtk.Button(label=_("Remove"))
             button.connect("clicked", self._remove_player, i)
+            button.get_style_context().add_class("buttons")
+            button.set_halign(Gtk.Align.END)
             player_box.pack_start(button, True, True, 0)
             
             players.pack_start(player_box, True, True, 0)

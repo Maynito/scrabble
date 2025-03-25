@@ -2,6 +2,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
+import os
 
 from scrabble.Model.Game import Game
 
@@ -50,9 +51,16 @@ class GraphicWindowManager(Gtk.Window):
         
         provider = Gtk.CssProvider()
         
-        # TODO concatenate all the css files in one when we have more than one
+        css = b"""""" 
         
-        provider.load_from_path("scrabble/View/GraphicViewConst.css")
+        for root, dirs, files in os.walk("scrabble/View/"):
+            for file in files:
+                if file.endswith(".css"):
+                    with open(os.path.join(root, file), "rb") as f:
+                        css += f.read()
+                        
+        
+        provider.load_from_data(css)
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
             
 ####################################################################

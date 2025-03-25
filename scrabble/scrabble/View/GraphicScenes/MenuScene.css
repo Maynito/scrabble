@@ -1,0 +1,19 @@
+#main-menu {
+  background: radial-gradient(@--end-blue, @--start-blue);
+
+  border: none;
+  border-radius: 50%;
+
+  font-size: 2.5em;
+  font-weight: bold;
+
+  min-width: 10em;
+  min-height: 10em;
+}
+
+#menu .buttons {
+  min-width: 9em;
+  min-height: 9em;
+  border-radius: 50%;
+  font-size: 1em;
+}
