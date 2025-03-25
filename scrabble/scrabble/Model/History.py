@@ -85,7 +85,7 @@ class History:
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
         assert isinstance(word_score, int), "word_score must be an int"
         
-        self._redoStack.clear()
+        # self._redoStack.clear()
         
         playerID = player.get_id()
         
@@ -319,9 +319,9 @@ class History:
         if self._isEmpty():
             return
         
-        self._redoStack.append(self._get_last_action())
-        
         playerID, action, postActionData = self._historyStack.pop()
+        
+        self._redoStack.append((playerID, action, postActionData))
         
         player = game.get_player_by_id(playerID)
         
@@ -382,8 +382,16 @@ class History:
             rack.remove(letter)
             bag.add(letter)
             
-        for i in letter_index:
-            rack.add(word[i])
+        if direction == Direction.HORIZONTAL :
+            for i in letter_index:
+                letter = word[i]
+                rack.add(letter)
+                board.fill_tile(x + i, y, None)
+        elif direction == Direction.VERTICAL :
+            for i in letter_index:
+                letter = word[i]
+                rack.add(letter)
+                board.fill_tile(x, y + i, None)
 
         player.set_score(player.get_score() - word_score)
         
@@ -509,22 +517,22 @@ class History:
         rack = player.get_rack()
         bag = game.get_bag()
         board = game.get_board()
-        x, y, direction, word = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word()
-        
-        for letter in word:
-            rack.remove(letter)
+        x, y, direction, word, letter_index = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word(), word_placement.get_letter_index()
             
         for letter in drawn_letters:
             rack.add(letter)
             bag.remove(letter)
-
-        #todo tout est faux
-        if direction == Direction.HORIZONTAL:
-            for i in range(len(word)):
-                board.set_tile(x + i, y, Tile(word[i]))
-        else:
-            for i in range(len(word)):
-                board.set_tile(x, y + i, Tile(word[i]))
+            
+        if direction == Direction.HORIZONTAL :
+            for i in letter_index:
+                letter = word[i]
+                rack.remove(letter)
+                board.fill_tile(x + i, y, letter)
+        elif direction == Direction.VERTICAL :
+            for i in letter_index:
+                letter = word[i]
+                rack.remove(letter)
+                board.fill_tile(x, y + i, letter)
             
         player.set_score(player.get_score() + word_score)
         
@@ -549,13 +557,13 @@ class History:
         bag = game.get_bag()
         traded_letters = trade_letters.get_letters()
         
-        for letter in traded_letters:
-            rack.remove(letter)
-            bag.add(letter)
-            
         for letter in new_letters:
             rack.add(letter)
             bag.remove(letter)
+        
+        for letter in traded_letters:
+            rack.remove(letter)
+            bag.add(letter)
             
     def _redo_pass(self, player : Player) -> None:
         """This method redoes a pass.

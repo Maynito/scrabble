@@ -75,7 +75,7 @@ class Board:
         :return: None
         """
         assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
-        assert isinstance(letter, Letter), "letter must be a Letter object"
+        assert isinstance(letter, Letter) or (letter is None), "letter must be a Letter object or None"
         self._tiles[y][x].set_letter(letter)
 
     def get_width(self) -> int:

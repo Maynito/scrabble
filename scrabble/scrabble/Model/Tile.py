@@ -37,7 +37,7 @@ class Tile:
         :type letter: Letter
         :return: None
         """
-        assert isinstance(letter, Letter), "letter must be a Letter object"
+        assert isinstance(letter, Letter) or (letter is None), "letter must be a Letter object or None"
         self._letter = letter
 
     def get_letter(self) -> Letter:
