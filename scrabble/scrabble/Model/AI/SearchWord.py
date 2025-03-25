@@ -40,13 +40,14 @@ class SearchWord:
             x, y = anchor_squares[0]
             for l in available_letters:
                 for word in self.gaddag.ends_with(l):
-                    for i, letter in enumerate(word):
-                        if letter.upper() in available_letters:
-                            for dx, dy in directions:
-                                start_x, start_y = x - i * dx, y - i * dy
-                                if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
-                                    move = self._get_word_move(word, start_x, start_y, dx, dy, letter, "right")
-                                    possible_words.add((move, str(word).upper()))
+                    if len(word) <= len(available_letters):
+                        for i, letter in enumerate(word):
+                            if letter.upper() in available_letters:
+                                for dx, dy in directions:
+                                    start_x, start_y = x - i * dx, y - i * dy
+                                    if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
+                                        move = self._get_word_move(word, start_x, start_y, dx, dy, letter, "right")
+                                        possible_words.add((move, str(word).upper()))
         else:
             for x, y in anchor_squares:
                 for i, (dx, dy) in enumerate(directions):
