@@ -36,8 +36,7 @@ class History:
         if history_dict is not None:
             self._history_from_dict(history_dict)
             
-        self._redoStack = [] #TODO: clear redoStack when a new action is added
-                             #TODO: add to the historyStack when an action is redone
+        self._redoStack = [] 
     
     def _isEmpty(self) -> bool:
         """This method checks if the history is empty.
@@ -64,7 +63,7 @@ class History:
         """
         if not self._isEmpty():
             self._historyStack.pop()
-    
+            
     def add_word_placement(self, player : Player, word_placement : WordPlacement, drawn_letters: list[Letter], elapsed_time : int, word_score : int) -> None:
         """This method adds a word placement to the history.
         
@@ -85,6 +84,8 @@ class History:
         assert isinstance(drawn_letters, list) and all(isinstance(letter, Letter) for letter in drawn_letters), "drawn_letters must be a list of letters"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
         assert isinstance(word_score, int), "word_score must be an int"
+        
+        self._redoStack.clear()
         
         playerID = player.get_id()
         
@@ -114,6 +115,8 @@ class History:
         assert isinstance(newLetters, list), "newLetters must be a list"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
         
+        self._redoStack.clear()
+        
         playerID = player.get_id()
         
         action = Action(ActionType.TRADE_LETTERS, trade_letter)
@@ -136,6 +139,8 @@ class History:
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
         
+        self._redoStack.clear()
+        
         playerID = player.get_id()
         
         action = Action(ActionType.PASS)
@@ -157,6 +162,8 @@ class History:
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
+        
+        self._redoStack.clear()
         
         playerID = player.get_id()
         
@@ -196,7 +203,7 @@ class History:
             
             if actionType == ActionType.WORD_PLACEMENT:
                 dict[i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
-                # todo player_letters
+                dict[i]["action"]["action_data"]["letter_index"] = actionData.get_letter_index()
                 dict[i]["action"]["action_data"]["x"] = actionData.get_x()
                 dict[i]["action"]["action_data"]["y"] = actionData.get_y()
                 dict[i]["action"]["action_data"]["direction"] = actionData.get_direction().name
@@ -265,14 +272,14 @@ class History:
             
             if actionType == ActionType.WORD_PLACEMENT.name:
                 word = self._list_letter_from_dict(actionData["word"])
-                player_letters = [] # todo
+                letter_index = actionData["letter_index"]
                 x = actionData["x"]
                 y = actionData["y"]
                 direction = Direction[actionData["direction"]]
                 drawn_letters = self._list_letter_from_dict(postActionData["drawn_letters"])
                 elapsed_time = postActionData["elapsed_time"]
                 word_score = postActionData["word_score"]
-                wordPlacement = WordPlacement(word, player_letters, x, y, direction)
+                wordPlacement = WordPlacement(word, letter_index, x, y, direction)
                 
                 action = Action(ActionType.WORD_PLACEMENT, wordPlacement)
                 postActionData = [elapsed_time, drawn_letters, word_score]
@@ -369,24 +376,14 @@ class History:
         rack = player.get_rack()
         bag = game.get_bag()
         board = game.get_board()
-        x, y, direction, word = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word()
+        x, y, direction, word, letter_index = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word(), word_placement.get_letter_index()
         
         for letter in drawn_letters:
             rack.remove(letter)
             bag.add(letter)
             
-        for letter in word:
-            rack.add(letter)
-
-            #todo tout est faux
-        empty_tile = Tile()
-        
-        if direction == Direction.HORIZONTAL:
-            for i in range(len(word)):
-                board.set_tile(x + i, y, empty_tile)
-        else:
-            for i in range(len(word)):
-                board.set_tile(x, y + i, empty_tile)
+        for i in letter_index:
+            rack.add(word[i])
 
         player.set_score(player.get_score() - word_score)
         
@@ -454,9 +451,10 @@ class History:
     
         :return: None
         """
-        #assert isinstance(game, Game), "game must be a Game object"
-    
+        
         playerID, action, postActionData = self._redoStack.pop()
+        
+        self._historyStack.append((playerID, action, postActionData))
         
         player = game.get_player_by_id(playerID)
         

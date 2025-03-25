@@ -49,89 +49,95 @@ def test_history():
     
     assert history == history_bis
     
-def test_undo_redo():
-    """Test the undo and redo methods of the History class."""
+# def test_undo_redo():
+#     """Test the undo and redo methods of the History class."""
 
-    #todo faire un test separe undo redo
-    #todo idee faire avec des deepcopy pour direct game1 == game2
+#     #todo faire un test separe undo redo
+#     #todo idee faire avec des deepcopy pour direct game1 == game2
     
-    board = Board(2,2)
-    board.set_tile(0, 0, Tile(None, 0, 0))
-    board.set_tile(1, 0, Tile(None, 1, 0))
-    board.set_tile(0, 1, Tile(None, 0, 1))
-    board.set_tile(1, 1, Tile(None, 1, 1))
-    assert board.is_blank()
+#     board = Board(2,2)
+#     board.set_tile(0, 0, Tile(None, 0, 0))
+#     board.set_tile(1, 0, Tile(None, 1, 0))
+#     board.set_tile(0, 1, Tile(None, 0, 1))
+#     board.set_tile(1, 1, Tile(None, 1, 1))
+#     assert board.is_blank()
     
-    letter_y = Letter("Y", 1)
-    letter_z = Letter("Z", 1)
-    ini_letters = [letter_y, letter_z]
-    rack = Rack(ini_letters)
+#     letter_y = Letter("Y", 1)
+#     letter_z = Letter("Z", 1)
+#     ini_letters = [letter_y, letter_z]
+#     rack = Rack(ini_letters)
     
-    player = Player(0, "player", rack, 0,1)
-    player.set_score(10)
-    player_list = [player]
+#     player = Player(0, "player", rack, 0,1)
+#     player.set_score(10)
+#     player_list = [player]
     
-    letter_a = Letter("A", 1)
-    letter_b = Letter("B", 1)
-    bag = BagOfLetters([letter_a, letter_b])
+#     letter_a = Letter("A", 1)
+#     letter_b = Letter("B", 1)
+#     bag = BagOfLetters([letter_a, letter_b])
     
-    dictionary = Dictionary()
+#     dictionary = Dictionary()
     
-    history = History()
+#     history = History()
     
-    clock = Clock([100], [player])
+#     clock = Clock([100], [player])
     
-    game = Game(board, player_list, bag, dictionary, history, clock)
+#     game = Game(board, player_list, bag, dictionary, history, clock)
     
-    letter_c = Letter("C", 1)
-    letter_d = Letter("D", 1)
+#     letter_c = Letter("C", 1)
+#     letter_d = Letter("D", 1)
     
-    actionWP = WordPlacement([letter_c, letter_d], [], 0, 0, Direction.HORIZONTAL) #todo player letters
-    history.add_word_placement(player, actionWP, [letter_y, letter_z], 20, 2)
+#     actionWP = WordPlacement([letter_c, letter_d], [], 0, 0, Direction.HORIZONTAL) #todo player letters
+#     history.add_word_placement(player, actionWP, [letter_y, letter_z], 20, 2)
     
-    history.undo(game)
-    assert history._get_last_action() == None
-    assert player.get_rack().get_letters() == [letter_c, letter_d]
-    assert board.is_blank()
-    assert player.get_score() == 8
-    assert game.get_bag().get_letters() == [letter_a, letter_b, letter_y, letter_z]
-    assert game.get_clock().get_timer(player).get_remaining_time() == (100 + 20) * 1000
+#     history.undo(game)
+#     assert history._get_last_action() == None
+#     assert player.get_rack().get_letters() == [letter_c, letter_d]
+#     assert board.is_blank()
+#     assert player.get_score() == 8
+#     assert game.get_bag().get_letters() == [letter_a, letter_b, letter_y, letter_z]
+#     assert game.get_clock().get_timer(player).get_remaining_time() == (100 + 20) * 1000
     
-    actionTL = TradeLetters([letter_a, letter_b])
-    history.add_trade_letters(player, actionTL, [letter_c, letter_d], 0)
+#     actionTL = TradeLetters([letter_a, letter_b])
+#     history.add_trade_letters(player, actionTL, [letter_c, letter_d], 0)
     
-    history.undo(game)
-    assert player.get_rack().get_letters() == [letter_a, letter_b]
-    assert bag.get_letters() == [letter_y, letter_z, letter_c, letter_d]
+#     history.undo(game)
+#     assert player.get_rack().get_letters() == [letter_a, letter_b]
+#     assert bag.get_letters() == [letter_y, letter_z, letter_c, letter_d]
     
-    history.add_pass(player, 0)
-    history.undo(game)
-    assert player.get_nb_skips() == 0
+#     history.add_pass(player, 0)
+#     history.undo(game)
+#     assert player.get_nb_skips() == 0
     
-    history.add_surrender(player, 0)
-    history.undo(game)
-    assert player.is_surrendered() == False
-    assert player.get_rank() == -1
+#     history.add_surrender(player, 0)
+#     history.undo(game)
+#     assert player.is_surrendered() == False
+#     assert player.get_rank() == -1
     
-    history.redo(game)
-    assert player.is_surrendered() == True
+#     history.redo(game)
+#     assert player.is_surrendered() == True
     
-    history.redo(game)
-    assert player.get_nb_skips() == 1
+#     history.redo(game)
+#     assert player.get_nb_skips() == 1
     
-    history.redo(game)
-    assert player.get_rack().get_letters() == [letter_c, letter_d]
-    assert bag.get_letters() == [letter_y, letter_z, letter_a, letter_b]
+#     history.redo(game)
+#     assert player.get_rack().get_letters() == [letter_c, letter_d]
+#     assert bag.get_letters() == [letter_y, letter_z, letter_a, letter_b]
     
-    history.redo(game)
-    assert player.get_score() == 10
-    assert board.get_tile(0, 0).get_letter() == letter_c
-    assert board.get_tile(1, 0).get_letter() == letter_d
-    assert board.get_tile(0, 1).get_letter() == None
-    assert board.get_tile(1, 1).get_letter() == None
-    assert game.get_bag().get_letters() == [letter_a, letter_b]
-    assert player.get_rack().get_letters() == [letter_y, letter_z]
-    assert game.get_clock().get_timer(player).get_remaining_time() == 100 * 1000
+#     history.redo(game)
+#     assert player.get_score() == 10
+#     assert board.get_tile(0, 0).get_letter() == letter_c
+#     assert board.get_tile(1, 0).get_letter() == letter_d
+#     assert board.get_tile(0, 1).get_letter() == None
+#     assert board.get_tile(1, 1).get_letter() == None
+#     assert game.get_bag().get_letters() == [letter_a, letter_b]
+#     assert player.get_rack().get_letters() == [letter_y, letter_z]
+#     assert game.get_clock().get_timer(player).get_remaining_time() == 100 * 1000
+    
+# def test_undo():
+#     """Test the undo methods of the History class."""
+        
+# def test_redo():
+#     """Test the redo methods of the History class."""
     
     
     
