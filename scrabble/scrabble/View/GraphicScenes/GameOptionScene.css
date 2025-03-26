@@ -7,16 +7,6 @@
   min-height: 7em;
 }
 
-#game-options #players {
-  border: 0.5em solid @--start-blue;
-  border-radius: 1em;
-}
-
-#players .buttons {
-  min-width: 4em;
-  min-height: 4em;
-}
-
 #game-options #lang {
   min-width: 20em;
   min-height: 3em;
@@ -27,4 +17,11 @@
   min-width: 20em;
   min-height: 3em;
   border: none;
+}
+
+#style-player-box {
+  border: 0.5em solid @--start-blue;
+  border-radius: 1em;
+  background: linear-gradient(@--start-black, @--end-black);
+  min-height: 400px;
 }

@@ -172,6 +172,10 @@ class GraphicView(View):
             case "surrender":
                 self._logger.debug("Surrender")
                 self._communication.send_request(self._handle_command("surrender"))
+            case "undo":
+                self._logger.debug("Undo")
+            case "redo":
+                self._logger.debug("Redo")
                 
             case "get game":
                 self._logger.debug("Get game")

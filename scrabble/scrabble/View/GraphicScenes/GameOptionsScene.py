@@ -121,7 +121,7 @@ class GameOptions:
         button.set_valign(Gtk.Align.START)
         box.attach(button, 1, 0, 1, 1)
         
-        box.attach(self._players_box(), 2, 0, 1, 5)
+        box.attach(self._players_box(), 2, 0, 1, 9)
         
         # options de la game
         
@@ -132,7 +132,7 @@ class GameOptions:
         lang_selector.connect("changed", self._modify_lang)
         lang_selector.set_name("lang")
         lang_selector.set_halign(Gtk.Align.START)
-        box.attach(lang_selector, 0, 1, 2, 1)
+        box.attach(lang_selector, 0, 2, 2, 1)
         
         gamemode_selector = Gtk.ComboBoxText()
         gamemode_selector.append_text(_("Classic"))
@@ -141,13 +141,13 @@ class GameOptions:
         gamemode_selector.connect("changed", self._modify_gamemode)
         gamemode_selector.set_name("gamemode")
         gamemode_selector.set_halign(Gtk.Align.START)
-        box.attach(gamemode_selector, 0, 2, 2, 1)
+        box.attach(gamemode_selector, 0, 3, 2, 1)
         
         blitz_check = Gtk.CheckButton(label=_("Blitz"))
         blitz_check.set_active(self._blitz_bool)
         blitz_check.connect("toggled", self._check_blitz)
         blitz_check.set_name("blitz")
-        box.attach(blitz_check, 0, 3, 1, 1)
+        box.attach(blitz_check, 0, 4, 1, 1)
         
         button = Gtk.Button(label=_("Start Game"))
         button.connect("clicked", self._on_button_clicked, "start_game")
@@ -155,7 +155,7 @@ class GameOptions:
         button.set_name("start-game")
         button.set_halign(Gtk.Align.END)
         button.set_valign(Gtk.Align.END)
-        box.attach(button, 0, 4, 2, 1)
+        box.attach(button, 0, 8, 2, 1)
         
         self._screen.add(box)
         self._screen.show_all()
@@ -166,6 +166,14 @@ class GameOptions:
         :return: The players box
         :rtype: Gtk.Box
         """
+        style_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        style_box.set_name("style-player-box")
+        style_box.set_halign(Gtk.Align.FILL)
+        style_box.set_valign(Gtk.Align.START)
+        style_box.set_vexpand(True)
+        style_box.set_hexpand(True)
+        
+        
         players = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         players.set_name("players")
         players.set_halign(Gtk.Align.FILL)
@@ -180,6 +188,7 @@ class GameOptions:
                 player = Gtk.Label(label="not implemented")
             else:
                 player = Gtk.Entry()
+                player.set_max_length(30)
                 if self._players[i] == f"Player {i + 1}":
                     player.set_placeholder_text(self._players[i][0])
                 else:
@@ -230,7 +239,9 @@ class GameOptions:
             
             players.pack_start(player_box, True, True, 0)
             
-        return players
+            style_box.pack_start(players, True, True, 0)
+            
+        return style_box
     
 ####################################################################
 ############################# Functions ############################

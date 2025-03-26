@@ -22,7 +22,7 @@ class WordPlacement:
         """Constructor method"""
 
         assert isinstance(word, list) and all(isinstance(x, Letter) for x in word), "word must be a list of Letter"
-        assert isinstance(letter_index, list) and all(isinstance(x, int) for x in letter_index), "player_letters must be a list of Letter"
+        assert isinstance(letter_index, list) and all(isinstance(x, int) for x in letter_index), "player_letters must be a list of int"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
         assert isinstance(direction, Direction), "direction must be a Direction"
@@ -103,7 +103,7 @@ class WordPlacement:
 
         to_str += ", "
 
-        to_str += '[' + ", ".join([str(letter) for letter in self._player_letters]) + ']'
+        to_str += '[' + ", ".join([str(letter) for letter in self._letter_index]) + ']'
 
         to_str += ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
         return to_str

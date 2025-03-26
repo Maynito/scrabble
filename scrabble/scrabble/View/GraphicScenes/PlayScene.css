@@ -1,0 +1,75 @@
+.rack_letter {
+  border: 2px solid @--start-blue;
+  border-radius: 5px;
+  background: linear-gradient(@--start-black, @--end-black);
+}
+
+.event-box-rack {
+  padding: 5px;
+  margin: 5px;
+}
+
+.letter_rack {
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.value_rack {
+  font-size: 10px;
+}
+
+#actions .buttons {
+  font-size: 2.8em;
+  border: 1px solid @--start-black;
+}
+
+.t2L {
+  background-color: #ffd700;
+}
+.t3L {
+  background-color: #ffa500;
+}
+.t2W {
+  background-color: #ff0000;
+}
+.t3W {
+  background-color: #800000;
+}
+.tcenter {
+  background: linear-gradient(#000000, @--start-black);
+  color: #ffffff;
+}
+
+.want-trade {
+  color: #880000;
+  border: 2px solid #800000;
+  border-radius: 5px;
+  padding: 5px;
+  margin: 5px;
+  background: linear-gradient(@--start-black, @--end-black);
+}
+
+.btn-on {
+  background: radial-gradient(#bb2200, #800000);
+  border: none;
+  font-weight: bold;
+  font-size: 2.9em;
+}
+
+.letter_dropped {
+  background: radial-gradient(@--end-blue, @--start-blue);
+}
+
+.board-tile {
+  background: linear-gradient(@--start-black, @--end-black);
+}
+
+.played-letter {
+  background: radial-gradient(@--end-blue, @--start-blue);
+}
+
+#history {
+  background: linear-gradient(@--start-black, @--end-black);
+  color: #ffffff;
+  border: 1px solid @--start-blue;
+}

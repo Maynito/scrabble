@@ -12,6 +12,7 @@
 }
 
 #menu .buttons {
+  border-radius: 50%;
   min-width: 9em;
   min-height: 9em;
   border-radius: 50%;
