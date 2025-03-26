@@ -103,6 +103,10 @@ class ConsoleView(View):
             return self._handle_command_load(command)
         elif command_name == "change_name":
             return self._handle_command_change_name(command)
+        elif command_name == "undo":
+            return Request(RequestType.UNDO, None)
+        elif command_name == "redo":
+            return Request(RequestType.REDO, None)
 
         else:
             print(_("Unknown command. '>help' for help."))
@@ -131,6 +135,8 @@ class ConsoleView(View):
         print(">load <path_to_load>\t\t\t", _("load a game"))
         print(">change_name <player_id> <new_name>\t",
               _("change the name of a player, example: '>change_name 1 John' for changing the name of player 1 to John"))
+        print(">undo\t\t\t\t\t", _("undo the last action"))
+        print(">redo\t\t\t\t\t", _("redo the last action"))
         # no StarGame, because not relevant, just relaunch the executable
 
         print("")
