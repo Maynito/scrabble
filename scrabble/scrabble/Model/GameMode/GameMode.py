@@ -23,11 +23,10 @@ from scrabble.Communication.Request.StartGame import StartGame
 
 from scrabble.Model.Clock import Clock
 
-
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
-    # todo add a attribute game_mode_type : GameModeType (maybe)
+    #todo add a attribute game_mode_type : GameModeType (maybe)
 
     def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
@@ -75,7 +74,7 @@ class GameMode(ABC):
                 if (i % 14 == 0 and j % 14 == 0) or (i % 7 == 0 and j % 7 == 0 and i != j):
                     board.set_tile(i, j, Tile(letter=None, word_multiplier=3))
                 # pink tiles : double the value of the word
-                elif (i == j and ((i < 5) or (i > 9))) or (i == 14 - j and ((i < 5) or (i > 9))):
+                elif (i == j and ((i < 5) or (i > 9))) or (i == 14 - j and ((i < 5) or (i > 9))) or ((j == 7) and (i == 7)):
                     board.set_tile(i, j, Tile(letter=None, word_multiplier=2))
                 # light blue tiles : double the value of the letter
                 elif (i, j) in [(0, 3), (0, 11), (2, 6), (2, 8), (3, 0), (3, 7), (3, 14), (6, 2), (6, 6), (6, 8),
@@ -99,13 +98,14 @@ class GameMode(ABC):
 
             times = start_game.get_blitz_time()
 
-            need_to_fill = len(players) - len(times)  # fill default time 1800
+            need_to_fill = len(players) - len(times) # fill default time 1800
             if need_to_fill > 0:
                 times += [1800] * need_to_fill
             if need_to_fill < 0:
                 times = times[:len(players)]
 
             clock = Clock(times, players)
+
 
         game = Game(board=board, players=players, bag=bag, dictionary=dictionary, history=history, clock=clock)
 
@@ -338,11 +338,12 @@ class GameMode(ABC):
 
             for _rank, player in enumerate(sorted_players):
                 if not player.is_surrendered():
-                    if _rank > 0 and player.get_score() == sorted_players[_rank - 1].get_score():
-                        player.set_rank(sorted_players[_rank - 1].get_rank())
+                    if _rank > 0 and player.get_score() == sorted_players[_rank-1].get_score():
+                        player.set_rank(sorted_players[_rank-1].get_rank())
                     else:
                         player.set_rank(rank)
                         rank += 1
+
 
         return None
 
@@ -418,6 +419,8 @@ class GameMode(ABC):
         assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
         assert isinstance(game, Game), "game must be a Game object"
 
+
+
         player = game.get_current_player()
 
         letters_to_trade = action.get_letters()
@@ -455,6 +458,7 @@ class GameMode(ABC):
 
         return None
 
+
     def _apply_surrender(self, game: Game, elapsed_time: int = 0) -> None:
         """This method applies a surrender to the player and set the rank of the player to the total number of player minus the number of players that surrendered.
 
@@ -468,7 +472,7 @@ class GameMode(ABC):
         player = game.get_current_player()
 
         nb_surrendered = 0
-
+        
         for p in game.get_players():
             if p.is_surrendered():
                 nb_surrendered += 1
@@ -481,6 +485,7 @@ class GameMode(ABC):
         game.get_history().add_surrender(game.get_current_player(), elapsed_time)
 
         return None
+        
 
     def _is_trade_letters_valid(self, action: TradeLetters, game: Game) -> bool:
         """This method checks a trade letters is valid.
@@ -520,18 +525,14 @@ class GameMode(ABC):
         assert isinstance(game, Game), "game must be a Game object"
         assert game.get_board().is_init(), "The board need to be initialized"
 
-        # TODO : revoir le premier mot posé sur le plateau
-
         # Check position of the word in the board
-        if game.get_board().is_blank():
+        if game.get_board().is_blank() :
             # start <= 7 <= end for HORIZONTAL or VERTICAL
-            if action.get_x() < 7 < action.get_x() + len(
-                    action.get_word()) and action.get_direction() == Direction.VERTICAL:
+            if action.get_x() < 7 < action.get_x() + len(action.get_word()) and action.get_direction() == Direction.VERTICAL:
                 return False
-            if action.get_y() < 7 < action.get_y() + len(
-                    action.get_word()) and action.get_direction() == Direction.HORIZONTAL:
+            if action.get_y() < 7 < action.get_y() + len(action.get_word()) and action.get_direction() == Direction.HORIZONTAL:
                 return False
-
+            
         if action.get_x() < 0 or action.get_y() < 0:
             return False
         if action.get_x() >= game.get_board().get_width() or action.get_y() >= game.get_board().get_height():
@@ -565,10 +566,10 @@ class GameMode(ABC):
 
         if len(other_words) > 1:
             other_words = other_words[-1:]
-        else:
+        else :
             other_words = []
 
-        if not other_words and not game.get_board().is_blank():
+        if not other_words and not game.get_board().is_blank() :
             link = False
             for i in range(len(action.get_word())):
                 if action.get_direction() == Direction.HORIZONTAL:
@@ -603,9 +604,9 @@ class GameMode(ABC):
         assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
         assert isinstance(coord_filled, list) and \
-               all(isinstance(coord, tuple) for coord in coord_filled) and \
-               all(len(coord) == 2 for coord in coord_filled) and \
-               all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in coord_filled), \
+            all(isinstance(coord, tuple) for coord in coord_filled) and \
+            all(len(coord) == 2 for coord in coord_filled) and \
+            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in coord_filled), \
             "coord_filled must be a list of tuple of int"
 
         # init the score at 50 if the player put all his letter
@@ -614,10 +615,8 @@ class GameMode(ABC):
 
         # Create a tab for the first word with coords of all tiles
         word_coord_filled = []
-        for i in range(len(action.get_word())):
-            word_coord_filled.append(
-                (action.get_x() + i, action.get_y()) if action.get_direction() == Direction.HORIZONTAL else (
-                action.get_x(), action.get_y() + i))
+        for i in range (len(action.get_word())) :
+            word_coord_filled.append((action.get_x() + i, action.get_y()) if action.get_direction() == Direction.HORIZONTAL else (action.get_x(), action.get_y() + i))
 
         # Add to the global score the score of the first word
         score += self._get_one_word_score(word_coord_filled, coord_filled, game.get_board())
@@ -635,7 +634,8 @@ class GameMode(ABC):
 
         return score
 
-    def _get_board_with_word(self, action: WordPlacement, board: Board):
+
+    def _get_board_with_word(self, action : WordPlacement, board : Board):
         """This method create a copy of the game board with the new word in
 
         :param action: The Action WordPlacement
@@ -663,7 +663,7 @@ class GameMode(ABC):
 
         return new_board
 
-    def _get_coord_filled(self, action: WordPlacement, board: Board, new_board: Board) -> list[list[tuple[int, int]]]:
+    def _get_coord_filled(self, action: WordPlacement, board : Board, new_board : Board) -> list[list[tuple[int, int]]]:
         """This method create a list of list of the coords use to the placement
 
         :param action: The action
@@ -721,23 +721,23 @@ class GameMode(ABC):
 
         assert isinstance(game, Game), 'game must be a Game object'
         assert isinstance(coord_filled, list) and \
-               all(isinstance(word, list) and \
-                   all(isinstance(coord, tuple) for coord in word) for word in coord_filled), \
+            all(isinstance(word, list) and \
+            all(isinstance(coord, tuple) for coord in word) for word in coord_filled), \
             'coord_list must be a list of list of coords'
 
         # init the tab
         all_tiles = []
 
         # fill the tab of tile implicated in the word placement
-        for word in coord_filled:
+        for word in coord_filled :
             word_tiles = []
-            for letter in word:
+            for letter in word :
                 word_tiles.append(game.get_board().get_tile(letter[0], letter[1]))
             all_tiles.append(word_tiles)
 
         return all_tiles
 
-    def _get_all_word_created(self, coords: list[tuple[int, int]], direction: Direction, board: Board):
+    def _get_all_word_created(self, coords: list[tuple[int,int]], direction: Direction, board: Board):
         """This method compile all the words created by the new word.
 
         :param coords: a list of tuple of the coord of the tiles add by the word
@@ -751,9 +751,9 @@ class GameMode(ABC):
         """
 
         assert isinstance(coords, list) and \
-               all(isinstance(coord, tuple) for coord in coords) and \
-               all(len(coord) == 2 for coord in coords) and \
-               all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in coords), \
+            all(isinstance(coord, tuple) for coord in coords) and \
+            all(len(coord) == 2 for coord in coords) and \
+            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in coords), \
             "list_of_coord must be a list of tuple of int"
 
         assert isinstance(direction, Direction), "direction must be a Direction object"
@@ -838,8 +838,7 @@ class GameMode(ABC):
         word = word[1:]
         return word if len(word) > 1 else []
 
-    def _get_one_word_score(self, list_of_coord: list[tuple[int, int]], list_coord_for_mult: list[tuple[int, int]],
-                            board: Board):
+    def _get_one_word_score(self, list_of_coord: list[tuple[int, int]], list_coord_for_mult : list[tuple[int, int]], board: Board):
         """This method calculate the score of one word.
 
         :param list_of_coord: The list of coord of the word
@@ -853,18 +852,19 @@ class GameMode(ABC):
         """
 
         assert isinstance(list_of_coord, list) and \
-               all(isinstance(coord, tuple) for coord in list_of_coord) and \
-               all(len(coord) == 2 for coord in list_of_coord) and \
-               all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_of_coord), \
+            all(isinstance(coord, tuple) for coord in list_of_coord) and \
+            all(len(coord) == 2 for coord in list_of_coord) and \
+            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_of_coord), \
             "list_of_coord must be a list of tuple of int"
 
         assert isinstance(list_coord_for_mult, list) and \
-               all(isinstance(coord, tuple) for coord in list_coord_for_mult) and \
-               all(len(coord) == 2 for coord in list_coord_for_mult) and \
-               all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_coord_for_mult), \
+            all(isinstance(coord, tuple) for coord in list_coord_for_mult) and \
+            all(len(coord) == 2 for coord in list_coord_for_mult) and \
+            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_coord_for_mult), \
             "list_coord_for_mult must be a list of tuple of int"
 
         assert isinstance(board, Board), "board must be a Board object"
+
 
         # init the score
         score = 0
@@ -878,7 +878,7 @@ class GameMode(ABC):
             # add the score of the tile with the multiplier
             score_tile = tile.get_letter().get_value()
 
-            if coord in list_coord_for_mult:
+            if coord in list_coord_for_mult :
                 # if the letter is a new letter
                 # use le multiplicator
                 score_tile *= tile.get_letter_multiplier()
@@ -890,7 +890,7 @@ class GameMode(ABC):
         # apply the word multiplier
         return score * word_multiplier
 
-    def _list_of_coord_to_word(self, list_of_coord: list[tuple[int, int]], board: Board):
+    def _list_of_coord_to_word(self, list_of_coord: list[tuple[int,int]], board: Board):
         """This method convert a list of coords to a word.
 
         :param list_of_coord: The list of coord of the word
@@ -901,9 +901,9 @@ class GameMode(ABC):
         :rtype: str
         """
         assert isinstance(list_of_coord, list) and \
-               all(isinstance(coord, tuple) for coord in list_of_coord) and \
-               all(len(coord) == 2 for coord in list_of_coord) and \
-               all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_of_coord), \
+            all(isinstance(coord, tuple) for coord in list_of_coord) and \
+            all(len(coord) == 2 for coord in list_of_coord) and \
+            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_of_coord), \
             "list_of_coord must be a list of tuple of int"
 
         assert isinstance(board, Board), "board must be a Board object"

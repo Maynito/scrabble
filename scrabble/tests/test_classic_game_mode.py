@@ -53,7 +53,7 @@ def test_init_game():
             tile = board.get_tile(i, j)
             if (i % 14 == 0 and j % 14 == 0) or (i % 7 == 0 and j % 7 == 0 and i != j):
                 assert tile.get_word_multiplier() == 3
-            elif (i == j and ((i < 5) or (i > 9))) or (i == 14 - j and ((i < 5) or (i > 9))):
+            elif (i == j and ((i < 5) or (i > 9))) or (i == 14 - j and ((i < 5) or (i > 9))) or ((j == 7) and (i == 7)):
                 assert tile.get_word_multiplier() == 2
             elif (i, j) in [(0, 3), (0, 11), (2, 6), (2, 8), (3, 0), (3, 7), (3, 14), (6, 2), (6, 6), (6, 8),
                             (6, 12), (7, 3), (7, 11),
