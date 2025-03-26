@@ -8,8 +8,8 @@ class WordPlacement:
 
     :param word: The word to place
     :type word: list[Letter]
-    :param player_letters: The letters of the player, must be in order of the word
-    :type player_letters: list[Letter]
+    :param letter_index: The index of the letter the player used in the word
+    :type letter_index: list[int]
     :param x: The x position of the start of the word
     :type x: int
     :param y: The y position of the start of the word
