@@ -372,7 +372,17 @@ class SaveLoadManager:
         :rtype: History
         """
 
-        return None
+        # assert isinstance(file, file)
+
+        
+
+        
+        
+
+
+            
+        
+
 
 
 ####################################################################
@@ -539,7 +549,7 @@ class SaveLoadManager:
 
 
     def _save_history(self, file, history):
-        """This method saves the history to a file
+        """This method saves a history to a file
 
         :param file: The file to write to
         :type file: file
@@ -547,6 +557,21 @@ class SaveLoadManager:
         :type history: History
         :return: None
         """
+        
+        #assert isinstance(history, History)
 
-        pass
+        histo = history.to_dict()
+
+        for action in histo:
+            match histo[action]["action"]["action_type"]:
+                case "WORD_PLACEMENT":
+                    self._save_word_placement(file, action)
+                case "TRADE_LETTERS":
+                    self._save_trade_letters(file, action)
+                case "PASS":
+                    file.write("PASS " + str(histo[action]["action"]["player_id"]) + "\n")
+                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + "\n")
+                case "SURRENDER":
+                    self._save_surrender(file, action)
+                    
         

@@ -16,6 +16,11 @@ from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Dictionary import Dictionary
 from scrabble.Model.Game import Game
 
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Action.ActionType import ActionType 
+
 
 def test_SaveManager():
     """ tests for the save function """
@@ -95,6 +100,38 @@ def test_LoadManager():
     model.get_game().get_board().set_tile(7, 9, Tile(Letter('C', 5), 11, 3))
     model.get_game().get_board().set_tile(7, 10, Tile(Letter('D', 5), 11, 3))
 
+    ################################ WORD PLACEMENT ##################################
+
+    word = [Letter('A', 3), Letter('R', 5), Letter('T', -8)]
+    indices = [1, 2]
+    word_placements = WordPlacement(word, indices, 7, 7, Direction.VERTICAL)
+
+    drawletters = [Letter('Y', 3), Letter('V', 2), Letter('P', 6)]
+
+    model.get_game().get_history().add_word_placement(model.get_game().get_current_player(), word_placements, drawletters, 4269, -136)
+
+    ################################ PASS ##################################
+
+    model.get_game().get_history().add_pass(model.get_game().get_current_player(), 95186)
+
+    ################################ SURRENDER ##################################
+
+    model.get_game().get_history().add_surrender(model.get_game().get_current_player(), 7777)
+
+    ################################ TRADE LETTERS ##################################
+
+    letters_to_give = TradeLetters([Letter('L', -3), Letter('J', 15), Letter('Q', 7)])
+    letters_to_receive = [Letter('Z', -10), Letter('W', 4), Letter('K', 5)]
+
+    model.get_game().get_history().add_trade_letters(model.get_game().get_current_player(), letters_to_give, letters_to_receive, 424242)
+
+
+
+
+
+
+
+
     save_load_manager = SaveLoadManager()
 
     SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
@@ -116,6 +153,6 @@ def test_LoadManager():
 
     assert model == model_load
 
-    # clear the test folder
-    if os.path.exists(SAVE_PATH):
-        shutil.rmtree(SAVE_PATH)
+#    # clear the test folder
+#    if os.path.exists(SAVE_PATH):
+#        shutil.rmtree(SAVE_PATH)
