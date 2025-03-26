@@ -23,31 +23,129 @@ def test_history():
     history_bis = History()
     assert history == history_bis
     
-    assert history._get_last_action() == None
+    board = Board(2,2)
+    board.set_tile(0, 0, Tile(None, 0, 0))
+    board.set_tile(1, 0, Tile(None, 1, 0))
+    board.set_tile(0, 1, Tile(None, 0, 1))
+    board.set_tile(1, 1, Tile(None, 1, 1))
     
-    player = Player(0, "player", Rack([]), 0,0)
+    letter_a = Letter("A", 1)
+    letter_b = Letter("B", 1)
+    ini_letters = [letter_a, letter_b]
+    rack = Rack(ini_letters)
     
-    actionWP = WordPlacement([Letter("S", 1), Letter("A",1), Letter("U", 1), Letter("S", 1), Letter("A", 1), Letter("G", 1), Letter("E", 1)],
-                           [0, 1, 2, 3, 4, 5, 6],
-                           7,
-                           7,
+    letter_d = Letter("C", 1)
+    letter_c = Letter("D", 1)
+    bag = BagOfLetters([letter_d, letter_c])
+    
+    dictionary = Dictionary()
+    
+    player = Player(0, "player", rack, 0,0)
+    
+    game = Game(board, [player], bag, dictionary, history)
+    
+    actionWP = WordPlacement([Letter("A", 1), Letter("B",1)],
+                           [0, 1],
+                           0,
+                           0,
                            Direction.HORIZONTAL)
     
-    actionTL = TradeLetters([Letter("S", 1), Letter("A",1), Letter("U", 1)])
+    actionTL = TradeLetters([Letter("C", 1)])
     
-    history.add_word_placement(player, actionWP, [Letter("S", 1)], 0, 0)
+    history.add_word_placement(player, actionWP, [Letter("C", 1)], 0, 0)
     
-    history.add_trade_letters(player, actionTL, [Letter("S", 1)], 0)
+    history.add_trade_letters(player, actionTL, [Letter("D", 1)], 0)
     
     history.add_pass(player, 0)
     
     history.add_surrender(player, 0)
+    
+    history.add_pass(player, 0)
+    
+    history.undo(game)
     
     history_dict = history.to_dict()
     
     history_bis = History(history_dict)
     
     assert history == history_bis
+    
+    # history to_dict structure :
+    # {
+    #     "history_stack": {
+    #         "0": {
+    #             "playerID": 0,
+    #             "action": {
+    #                 "action_type": "WORD_PLACEMENT",
+    #                 "action_data": {
+    #                     "word": {
+    #                         "0": {"letter": "A", "value": 1},
+    #                         "1": {"letter": "B", "value": 1}
+    #                     },
+    #                     "letter_index": [0, 1],
+    #                     "x": 0,
+    #                     "y": 0,
+    #                     "direction": "HORIZONTAL"
+    #                 }
+    #             },
+    #             "post_action_data": {
+    #                 "elapsed_time": 0,
+    #                 "drawn_letters": {
+    #                     "0": {"letter": "C", "value": 1}
+    #                 },
+    #                 "word_score": 0
+    #             }
+    #         },
+    #         "1": {
+    #             "playerID": 0,
+    #             "action": {
+    #                 "action_type": "TRADE_LETTERS",
+    #                 "action_data": {
+    #                     "initial_letters": {
+    #                         "0": {"letter": "C", "value": 1}
+    #                     }
+    #                 }
+    #             },
+    #             "post_action_data": {
+    #                 "elapsed_time": 0,
+    #                 "new_letters": {
+    #                     "0": {"letter": "D", "value": 1}
+    #                 }
+    #             }
+    #         },
+    #         "2": {
+    #             "playerID": 0,
+    #             "action": {
+    #                 "action_type": "PASS"
+    #             },
+    #             "post_action_data": {
+    #                 "elapsed_time": 0
+    #             }
+    #         },
+    #         "3": {
+    #             "playerID": 0,
+    #             "action": {
+    #                 "action_type": "SURRENDER"
+    #             },
+    #             "post_action_data": {
+    #                 "elapsed_time": 0,
+    #                 "player_rank": 1  # Le rang attribué au joueur après sa reddition
+    #             }
+    #         }
+    #     },
+    #     "redo_stack": {
+    #         "0": {
+    #             "playerID": 0,
+    #             "action": {
+    #                 "action_type": "PASS"
+    #             },
+    #             "post_action_data": {
+    #                 "elapsed_time": 0
+    #             }
+    #         }
+    #     }
+    # }
+    
     
 def test_undo():
     """Test the undo methods of the History class."""

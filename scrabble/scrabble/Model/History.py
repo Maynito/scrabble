@@ -33,10 +33,10 @@ class History:
         assert(isinstance(history_dict, dict) or history_dict is None), "history_dict must be a dict or None"
         
         self._historyStack = []
+        self._redoStack = [] 
         if history_dict is not None:
             self._history_from_dict(history_dict)
             
-        self._redoStack = [] 
     
     def _isEmpty(self) -> bool:
         """This method checks if the history is empty.
@@ -185,6 +185,8 @@ class History:
         """
         
         dict = {}
+        dict["history_stack"] = {}
+        dict["redo_stack"] = {}
         
         for i in range(len(self._historyStack)):
             
@@ -193,30 +195,61 @@ class History:
             actionData = action.get_action_data()
             postActionData = self._historyStack[i][2]
             
-            dict[i] = {}
-            dict[i]["playerID"] = self._historyStack[i][0]
-            dict[i]["action"] = {}
-            dict[i]["action"]["action_type"]= actionType.name
-            dict[i]["action"]["action_data"] = {}
-            dict[i]["post_action_data"] = {}
-            dict[i]["post_action_data"]["elapsed_time"] = postActionData[0]
+            dict["history_stack"][i] = {}
+            dict["history_stack"][i]["playerID"] = self._historyStack[i][0]
+            dict["history_stack"][i]["action"] = {}
+            dict["history_stack"][i]["action"]["action_type"]= actionType.name
+            dict["history_stack"][i]["action"]["action_data"] = {}
+            dict["history_stack"][i]["post_action_data"] = {}
+            dict["history_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
             
             if actionType == ActionType.WORD_PLACEMENT:
-                dict[i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
-                dict[i]["action"]["action_data"]["letter_index"] = actionData.get_letter_index()
-                dict[i]["action"]["action_data"]["x"] = actionData.get_x()
-                dict[i]["action"]["action_data"]["y"] = actionData.get_y()
-                dict[i]["action"]["action_data"]["direction"] = actionData.get_direction().name
-                dict[i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[1])
-                dict[i]["post_action_data"]["word_score"] = postActionData[2]
+                dict["history_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
+                dict["history_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_letter_index()
+                dict["history_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
+                dict["history_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
+                dict["history_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction().name
+                dict["history_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[1])
+                dict["history_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
                 
             elif actionType == ActionType.TRADE_LETTERS:
-                dict[i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_letters())
-                dict[i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[1])
+                dict["history_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_letters())
+                dict["history_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[1])
             
             elif actionType == ActionType.SURRENDER:
-                dict[i]["post_action_data"]["player_rank"] = postActionData[1]
+                dict["history_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
+        
+        for i in range (len(self._redoStack)):
+            
+            action = self._redoStack[i][1]
+            actionType = action.get_action_type()
+            actionData = action.get_action_data()
+            postActionData = self._redoStack[i][2]
+            
+            dict["redo_stack"][i] = {}
+            dict["redo_stack"][i]["playerID"] = self._redoStack[i][0]
+            dict["redo_stack"][i]["action"] = {}
+            dict["redo_stack"][i]["action"]["action_type"]= actionType.name
+            dict["redo_stack"][i]["action"]["action_data"] = {}
+            dict["redo_stack"][i]["post_action_data"] = {}
+            dict["redo_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
+            dict["redo_stack"][i]["next_playerID"] = self._redoStack[i][3]
+            if actionType == ActionType.WORD_PLACEMENT:
+                dict["redo_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
+                dict["redo_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_letter_index()
+                dict["redo_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
+                dict["redo_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
+                dict["redo_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction().name
+                dict["redo_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[1])
+                dict["redo_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
                 
+            elif actionType == ActionType.TRADE_LETTERS:
+                dict["redo_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_letters())
+                dict["redo_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[1])
+            
+            elif actionType == ActionType.SURRENDER:
+                dict["redo_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
+                     
         return dict
 
     def _list_letter_to_dict(self, list_letter : list[Letter]) -> dict:
@@ -264,47 +297,59 @@ class History:
         """
         assert isinstance(dic, dict), "dict must be a dict"
         
-        for key in dic:
-            playerID = dic[key]["playerID"]
-            actionType = dic[key]["action"]["action_type"]
-            actionData = dic[key]["action"]["action_data"]
-            postActionData = dic[key]["post_action_data"]
+        dicts = ["history_stack", "redo_stack"]
+        
+        for d in dicts:
+            for key in dic[d]:
+                playerID = dic[d][key]["playerID"]
+                actionType = dic[d][key]["action"]["action_type"]
+                actionData = dic[d][key]["action"]["action_data"]
+                postActionData = dic[d][key]["post_action_data"]
+                if d == "redo_stack":
+                    next_playerID = dic[d][key]["next_playerID"]
+                
+                if actionType == ActionType.WORD_PLACEMENT.name:
+                    word = self._list_letter_from_dict(actionData["word"])
+                    letter_index = actionData["letter_index"]
+                    x = actionData["x"]
+                    y = actionData["y"]
+                    direction = Direction[actionData["direction"]]
+                    drawn_letters = self._list_letter_from_dict(postActionData["drawn_letters"])
+                    elapsed_time = postActionData["elapsed_time"]
+                    word_score = postActionData["word_score"]
+                    wordPlacement = WordPlacement(word, letter_index, x, y, direction)
+                    
+                    action = Action(ActionType.WORD_PLACEMENT, wordPlacement)
+                    postActionData = [elapsed_time, drawn_letters, word_score]
+                    
+                elif actionType == ActionType.TRADE_LETTERS.name:
+                    initial_letters = self._list_letter_from_dict(actionData["initial_letters"])
+                    new_letters = self._list_letter_from_dict(postActionData["new_letters"])
+                    elapsed_time = postActionData["elapsed_time"]
+                    tradeLetters = TradeLetters(initial_letters)
+                    
+                    action = Action(ActionType.TRADE_LETTERS, tradeLetters)
+                    postActionData = [elapsed_time, new_letters]
+                    
+                elif actionType == ActionType.SURRENDER.name:
+                    player_rank = postActionData["player_rank"]
+                    elapsed_time = postActionData["elapsed_time"]
+                    action = Action(ActionType.SURRENDER)
+                    postActionData = [elapsed_time, player_rank]
+                    
+                else:
+                    action = Action(ActionType[actionType])
+                    elapsed_time = postActionData["elapsed_time"]
+                    postActionData = [elapsed_time]
+                
+                if d == "redo_stack":
+                    tuple = (playerID, action, postActionData, next_playerID)
+                    self._redoStack.append(tuple)
+                else:
+                    tuple = (playerID, action, postActionData)
+                    self._historyStack.append(tuple)
+                    
             
-            if actionType == ActionType.WORD_PLACEMENT.name:
-                word = self._list_letter_from_dict(actionData["word"])
-                letter_index = actionData["letter_index"]
-                x = actionData["x"]
-                y = actionData["y"]
-                direction = Direction[actionData["direction"]]
-                drawn_letters = self._list_letter_from_dict(postActionData["drawn_letters"])
-                elapsed_time = postActionData["elapsed_time"]
-                word_score = postActionData["word_score"]
-                wordPlacement = WordPlacement(word, letter_index, x, y, direction)
-                
-                action = Action(ActionType.WORD_PLACEMENT, wordPlacement)
-                postActionData = [elapsed_time, drawn_letters, word_score]
-                
-            elif actionType == ActionType.TRADE_LETTERS.name:
-                initial_letters = self._list_letter_from_dict(actionData["initial_letters"])
-                new_letters = self._list_letter_from_dict(postActionData["new_letters"])
-                elapsed_time = postActionData["elapsed_time"]
-                tradeLetters = TradeLetters(initial_letters)
-                
-                action = Action(ActionType.TRADE_LETTERS, tradeLetters)
-                postActionData = [elapsed_time, new_letters]
-                
-            elif actionType == ActionType.SURRENDER.name:
-                player_rank = postActionData["player_rank"]
-                elapsed_time = postActionData["elapsed_time"]
-                action = Action(ActionType.SURRENDER)
-                postActionData = [elapsed_time, player_rank]
-                
-            else:
-                action = Action(ActionType[actionType])
-                elapsed_time = postActionData["elapsed_time"]
-                postActionData = [elapsed_time]
-            
-            self._historyStack.append((playerID, action, postActionData))
             
     def undo(self, game : 'Game') -> None:
         """This method undoes the last action.
@@ -321,7 +366,9 @@ class History:
         
         playerID, action, postActionData = self._historyStack.pop()
         
-        self._redoStack.append((playerID, action, postActionData, game.get_current_player()))
+        current_playerID = game.get_current_player().get_id()
+        
+        self._redoStack.append((playerID, action, postActionData, current_playerID))
         
         player = game.get_player_by_id(playerID)
         
@@ -462,13 +509,13 @@ class History:
         :return: None
         """
         
-        playerID, action, postActionData, next_player = self._redoStack.pop()
+        playerID, action, postActionData, next_playerID = self._redoStack.pop()
         
         self._historyStack.append((playerID, action, postActionData))
         
         player = game.get_player_by_id(playerID)
         
-        game.set_current_player(next_player)
+        game.set_current_player(game.get_player_by_id(next_playerID))
         
         elapsed_time = postActionData[0]
         if game.is_blitz():
@@ -605,6 +652,13 @@ class History:
             
             for i in range(len(self._historyStack)):
                 if self._historyStack[i] != other._historyStack[i]:
+                    return False
+                
+            if len(self._redoStack) != len(other._redoStack):
+                return False
+            
+            for i in range(len(self._redoStack)):
+                if self._redoStack[i] != other._redoStack[i]:
                     return False
                 
             return True

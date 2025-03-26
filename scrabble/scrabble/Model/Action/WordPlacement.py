@@ -22,7 +22,7 @@ class WordPlacement:
         """Constructor method"""
 
         assert isinstance(word, list) and all(isinstance(x, Letter) for x in word), "word must be a list of Letter"
-        assert isinstance(letter_index, list) and all(isinstance(x, int) for x in letter_index), "player_letters must be a list of int"
+        assert isinstance(letter_index, list) and all(isinstance(x, int) for x in letter_index), "letter_index must be a list of int"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
         assert isinstance(direction, Direction), "direction must be a Direction"
