@@ -321,9 +321,11 @@ class History:
         
         playerID, action, postActionData = self._historyStack.pop()
         
-        self._redoStack.append((playerID, action, postActionData))
+        self._redoStack.append((playerID, action, postActionData, game.get_current_player()))
         
         player = game.get_player_by_id(playerID)
+        
+        game.set_current_player(player)
         
         elapsed_time = postActionData[0]
         if game.is_blitz():
@@ -460,11 +462,13 @@ class History:
         :return: None
         """
         
-        playerID, action, postActionData = self._redoStack.pop()
+        playerID, action, postActionData, next_player = self._redoStack.pop()
         
         self._historyStack.append((playerID, action, postActionData))
         
         player = game.get_player_by_id(playerID)
+        
+        game.set_current_player(next_player)
         
         elapsed_time = postActionData[0]
         if game.is_blitz():
