@@ -2,6 +2,8 @@ from abc import ABC
 import os
 from copy import deepcopy
 
+from scrabble.Communication.Response.ControllerException import ControllerException
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Game import Game
@@ -143,21 +145,20 @@ class GameMode(ABC):
 
         return letters
 
-    def is_action_valid(self, action: Action, game: Game) -> bool:
-        """This method checks if an action is valid.
+    def is_action_valid(self, action: Action, game: Game) -> bool | ControllerException:
+        """This method checks if an action is valid. Otherwise, it returns a ControllerException.
 
         :param action: The action to check
         :type action: Action
         :param game: The game
         :type game: Game
-        :return: True if the action is valid, False otherwise
-        :rtype: bool
+        :return: True if the action is valid, otherwise a ControllerException
+        :rtype: bool | ControllerException
         """
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        if game.get_current_player().is_surrendered():
-            return False
+        assert game.get_current_player().is_surrendered() == False, "Current player is surrendered ???"
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
             return self._is_word_placement_valid(action.get_action_data(), game)
@@ -482,45 +483,62 @@ class GameMode(ABC):
 
         return None
 
-    def _is_trade_letters_valid(self, action: TradeLetters, game: Game) -> bool:
-        """This method checks a trade letters is valid.
+    def _is_trade_letters_valid(self, action: TradeLetters, game: Game) -> bool | ControllerException:
+        """This method checks a trade letters is valid. Otherwise, it returns a ControllerException.
 
         :param action: The trade letters
         :type action: TradeLetters
         :param game: The game
         :type game: Game
-        :return: True if the trade letters is valid, False otherwise
-        :rtype: bool
+        :return: True if the trade letters is valid, otherwise a ControllerException
+        :rtype: bool | ControllerException
         """
         assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        # Check if the player has the letters in his rack
-        for letter in action.get_letters():
-            if letter not in game.get_current_player().get_rack().get_letters():
-                return False
-
         # Check if the bag has enough letters (7)
         if len(game.get_bag()) < 7:
-            return False
+            return ControllerException(ExceptionCode.BAG_TOO_SMALL, None)
+
+        rack_letters =  game.get_current_player().get_rack().get_letters().copy()
+
+        # Check if the player has the letters in his rack
+        def has_letter(letter: Letter, rack_letters: list[Letter]) -> Letter | None:
+            for rack_letter in rack_letters:
+                if rack_letter == letter:
+                    return rack_letter
+            return None
+
+        missing_letters = []
+
+        for letter in action.get_letters():
+            letter_in_rack = has_letter(letter, rack_letters)
+            if letter_in_rack:
+                rack_letters.remove(letter_in_rack)
+            else:
+                missing_letters.append(letter)
+
+        if len(missing_letters) > 0:
+            return ControllerException(ExceptionCode.LETTER_NOT_IN_RACK, missing_letters)
 
         return True
 
-    def _is_word_placement_valid(self, action: WordPlacement, game: Game):
-        """This method checks a word placement is valid.
+    def _is_word_placement_valid(self, action: WordPlacement, game: Game) -> bool | ControllerException:
+        """This method checks a word placement is valid. Otherwise, it returns a ControllerException.
 
         :param action: The placement to check
         :type action: WordPlacement
         :param game: The game
         :type game: Game
-        :return: True if the placement is valid, False otherwise
-        :rtype: bool
+        :return: True if the placement is valid, otherwise a ControllerException
+        :rtype: bool | ControllerException
         """
         assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
         assert game.get_board().is_init(), "The board need to be initialized"
 
         # TODO : revoir le premier mot posé sur le plateau
+        # TODO : ControllerException
 
         # Check position of the word in the board
         if game.get_board().is_blank():

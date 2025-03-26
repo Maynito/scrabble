@@ -3,6 +3,7 @@ from threading import Thread
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.StartGame import StartGame
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Controller.Controller import Controller
 from scrabble.Communication.Request.ChangeName import ChangeName
 from scrabble.Communication.Response.ResponseType import ResponseType
@@ -50,7 +51,7 @@ def test_handle_change_name():
     response = communication.receive_response()
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
-    assert str(response) == "Response(CONTROLLER_EXCEPTION, ControllerException(Name already taken))"
+    assert response.get_response().get_exception_code() == ExceptionCode.NAME_ALREADY_USED
 
     # Test invalid player id
     request = ChangeName(3, "David")
@@ -58,7 +59,7 @@ def test_handle_change_name():
     response = communication.receive_response()
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
-    assert str(response) == "Response(CONTROLLER_EXCEPTION, ControllerException(Invalid player id))"
+    assert response.get_response().get_exception_code() == ExceptionCode.INVALID_ID
 
 def test_controller():
     pass

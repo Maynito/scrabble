@@ -1,0 +1,48 @@
+from scrabble.Communication.Response.SuccessCode import SuccessCode
+
+
+class ControllerSuccess:
+
+    """
+    This class represents a success response that can be sent by a controller. It contains a success code and a data field.
+
+    :param success_code: The success code of the response.
+    :type success_code: SuccessCode
+    :param data: The data of the response.
+    :type data: any
+
+    DOCUMENTATION OF DATA
+
+    success_code -> data
+
+    SuccessCode.QUIT -> None
+    SuccessCode.SAVE -> None
+    """
+
+    def __init__(self, success_code : SuccessCode, data: any):
+        self._success_code = success_code
+        self._data = data
+
+        #for now, only quit or save
+        assert data is None, "data must be None, for" + str(success_code.name)
+
+
+    def get_success_code(self) -> SuccessCode:
+        """This method returns the success code of the response.
+
+        :return: The success code of the response
+        :rtype: SuccessCode
+        """
+        return self._success_code
+
+    def get_data(self) -> any:
+        """This method returns the data of the response.
+
+        :return: The data of the response
+        :rtype: any
+        """
+        return self._data
+
+
+    def __str__(self):
+        return "ControllerSuccess(" + str(self._success_code) + ", " + str(self._data) + ")"

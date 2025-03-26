@@ -1,5 +1,7 @@
 from abc import ABC
 
+from scrabble.Communication.Response.ControllerException import ControllerException
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Game import Game
 from scrabble.Model.Letter import Letter
@@ -205,8 +207,6 @@ def _test_is_surrender_valid():
     action = Action(ActionType.SURRENDER)
     assert game_mode.is_action_valid(action, game) == True
 
-    game.get_current_player().set_surrendered(True)
-    assert game_mode.is_action_valid(action, game) == False
 
 
 def _test_is_pass_valid():
@@ -218,9 +218,6 @@ def _test_is_pass_valid():
 
     action = Action(ActionType.PASS)
     assert game_mode.is_action_valid(action, game) == True
-
-    game.get_current_player().set_surrendered(True)
-    assert game_mode.is_action_valid(action, game) == False
 
 
 def _test_is_trade_letter_valid():
@@ -246,12 +243,14 @@ def _test_is_trade_letter_valid():
 
     # Check current player has not the letters to exchange
     action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("z", 1), Letter("b", 1)]))
-    assert game_mode.is_action_valid(action, game) == False
+    ret = game_mode.is_action_valid(action, game)
+    assert isinstance(ret, ControllerException) and ret.get_exception_code() == ExceptionCode.LETTER_NOT_IN_RACK and ret.get_data() == [Letter("z", 1)]
 
     # Check len(bag) < 7
     game.get_bag().draw(len(game.get_bag()) - 4)
     action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("a", 1), Letter("b", 1)]))
-    assert game_mode.is_action_valid(action, game) == False
+    ret = game_mode.is_action_valid(action, game)
+    assert isinstance(ret, ControllerException) and ret.get_exception_code() == ExceptionCode.BAG_TOO_SMALL
 
 
 def _test_is_word_placement_valid():

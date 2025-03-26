@@ -1,3 +1,6 @@
+from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
+from scrabble.Communication.Response.SuccessCode import SuccessCode
 from scrabble.Model.GameMode.EndType import EndType
 from scrabble.services.Logger import Logger
 
@@ -151,15 +154,15 @@ class Controller:
                     player_timer.start()
                     self._logger.debug("Timer started" + str(player_timer))
 
-                    return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Time out")) #todo: view need to ask the game after, think about exception
+                    return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.TIME_OUT, game.get_copy()))
                 else:
                     self._logger.debug("Game is over " + str(end))
                     game_mode.end_game(game, end)
                     return Response(ResponseType.GAME, game.get_copy())
 
 
-
-        if game_mode.is_action_valid(action, game):
+        isValid = game_mode.is_action_valid(action, game)
+        if isinstance(isValid, bool) and isValid:
             self._logger.debug("Action is valid")
 
             elapsed_time = 0
@@ -188,7 +191,10 @@ class Controller:
                 game_mode.end_game(game, end)
 
         else:
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Invalid action"))
+            if isinstance(isValid, bool):
+                return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.INVALID_ACTION, None))
+            else:
+                return Response(ResponseType.CONTROLLER_EXCEPTION, isValid)
 
         return Response(ResponseType.GAME, game.get_copy())
 
@@ -207,16 +213,21 @@ class Controller:
 
         is_id_valid = False
 
+        # Check size of the name
+        if len(change_name.get_name()) > 32:
+            controller_exception = ControllerException(ExceptionCode.NAME_TOO_LONG, None)
+            return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
+
         # Check if name is already taken
         for player in self._model.get_game().get_players():
             if player.get_name() == change_name.get_name():
-                controller_exception = ControllerException("Name already taken")
+                controller_exception = ControllerException(ExceptionCode.NAME_ALREADY_USED, None)
                 return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
             if player.get_id() == change_name.get_player_id():
                 is_id_valid = True
 
         if not is_id_valid:
-            controller_exception = ControllerException("Invalid player id")
+            controller_exception = ControllerException(ExceptionCode.INVALID_ID, None)
             return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
 
         self._model.get_game().get_players()[change_name.get_player_id()].set_name(change_name.get_name())
@@ -234,9 +245,9 @@ class Controller:
         assert isinstance(save, Save), "save must be a Save"
 
         if self._save_load_manager.save(self._model, save.get_path()) :
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Game saved !"))
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerSuccess(SuccessCode.SAVE, None))
         else :
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Error will trying to save the game"))
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.SAVE_ERROR, None))
 
     def _handle_load(self, load: Load) -> Response:
         """This method handles a load request.
@@ -251,11 +262,10 @@ class Controller:
         model = self._save_load_manager.load(load.get_path())
 
         if model is None:
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Error will trying to load a game"))
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.LOAD_ERROR, None))
 
         self._model = model
-        # start the game ?
-        return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException("Game load successfully, but it's not finish"))
+        return Response(ResponseType.GAME, self._model.get_game().get_copy())
 
 
     def __str__(self):
