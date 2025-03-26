@@ -36,7 +36,14 @@ class SearchWord:
        anchor_squares = self._get_anchor_squares(board)
        directions = [(1, 0), (0, 1)]  # Horizontal (dx=1, dy=0) and Vertical (dx=0, dy=1)
        prefix_suffix = ["left", "right"]
-       available_letters = [letter.get_letter().upper() for letter in rack.get_letters()]
+       joker = 0
+       available_letters = []
+       for letter in rack.get_letters():
+            if letter.get_letter() == "":
+                joker += 1
+            else:
+                available_letters.append(letter.get_letter().upper())
+
        possible_words = set()
 
 
@@ -44,12 +51,12 @@ class SearchWord:
            x, y = anchor_squares[0]
            for l in available_letters:
                for word in self.gaddag.ends_with(l):
-                   if len(word) <= len(available_letters):
+                   if len(word) <= len(available_letters) + joker:
                        for i, letter in enumerate(word):
                            if letter.upper() in available_letters:
                                for dx, dy in directions:
                                    start_x, start_y = x - i * dx, y - i * dy
-                                   if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
+                                   if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker):
                                        move = self._get_word_move(word, start_x, start_y, dx, dy, letter, "right")
                                        possible_words.add((move, str(word).upper()))
        else:
@@ -88,17 +95,23 @@ class SearchWord:
 
 
                    # Check contains condition
-                   if 0 <= adj_x < board.get_width() and 0 <= adj_y < board.get_height() and not board.get_tile(
-                           adj_x, adj_y).is_empty():
-                       substring = self._get_suffix(board, x, y, dx, dy)
-                       for word in self.gaddag.contains(substring):
-                           if len(word) > len(substring):
-                               start_x, start_y = self._get_start_position(x+(1*dx), y+(1*dy), dx, dy, word, substring)
-                               if start_x < 0 or start_y < 0:
-                                   continue
-                               if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
-                                   move = self._get_word_move(word, start_x, start_y, dx, dy, substring, "right")
-                                   possible_words.add((move, str(word).upper()))
+                   if not (0 <= adj_x < board.get_width() and 0 <= adj_y < board.get_height()):
+                       continue
+
+                   tile = board.get_tile(adj_x, adj_y)
+                   if tile.is_empty():
+                        continue
+
+                   substring = self._get_suffix(board, x, y, dx, dy)
+                   for word in self.gaddag.contains(substring):
+
+                       if len(word) <= len(substring):
+                           continue
+
+                       start_x, start_y = self._get_start_position(x+(1*dx), y+(1*dy), dx, dy, word, substring)
+                       if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker):
+                           move = self._get_word_move(word, start_x, start_y, dx, dy, substring, "right")
+                           possible_words.add((move, str(word).upper()))
 
 
 
@@ -159,26 +172,15 @@ class SearchWord:
            :rtype: tuple[int, int]
        """
 
+       substring_first = substring[0]
+       word_len, sub_len = len(word), len(substring)
 
-       find = False
-       start_x, start_y = x, y
-       for i in range(len(word)):
-           if word[i].upper() == substring[0]:
-               find = True
-               for j in range(1, len(substring)):
-                   if word[i + j].upper() != substring[j]:
-                       find = False
-                       break
+       for i in range(word_len - sub_len + 1):
+           if word[i].upper() == substring_first and all(
+                   word[i + j].upper() == substring[j] for j in range(1, sub_len)):
+               return x - (i * dx), y - (i * dy)
 
-
-           if find:
-               start_x = x - (i*dx)
-               start_y = y - (i*dy)
-               break
-
-
-       return start_x, start_y
-
+       return x, y
 
    def _get_prefix(self, board: Board, x: int, y: int, dx: int, dy: int) -> str:
        """ Get prefix by moving backward from anchor.
@@ -228,15 +230,15 @@ class SearchWord:
 
 
        suffix = ""
-       while 0 <= x + dx < board.get_width() and 0 <= y + dy < board.get_height() and not board.get_tile(x + dx,
-                                                                                                         y + dy).is_empty():
+       while x + dx < board.get_width() and y + dy < board.get_height() and not board.get_tile(x + dx,
+                                                                                         y + dy).is_empty():
            x += dx
            y += dy
            suffix += board.get_tile(x, y).get_letter().get_letter()
        return suffix
 
 
-   def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, available_letters: list[str]) -> bool:
+   def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, available_letters: list[str], jokers: int) -> bool:
        """ Validate if word can be placed on the board.
 
 
@@ -254,10 +256,8 @@ class SearchWord:
            :type board: Board
            :param available_letters: The available letters in the rack
            :type available_letters: list[str]
-           :param prefix_suffix: The prefix or suffix of the word
-           :type prefix_suffix: str
-           :param part: The part of the word (left or right)
-           :type part: str
+           :param jokers: The number of jokers in the rack
+           :type jokers: int
            :return: True if the word can be placed, False otherwise
            :rtype: bool
        """
@@ -280,19 +280,20 @@ class SearchWord:
 
        word = str(word).upper()
        for letter in word:
-           if not board.get_tile(x, y).is_empty() and board.get_tile(x, y).get_letter().get_letter() != letter:
-               return False
            if board.get_tile(x, y).is_empty():
                if letter not in new_available_letters:
-                   if new_available_letters.count('') > 0:
-                       new_available_letters.remove('')
+                   if jokers > 0:
+                        jokers -= 1
                    else:
-                       return False
+                        return False
                else:
                    new_available_letters.remove(letter)
+           else:
+               if board.get_tile(x, y).get_letter().get_letter() != letter:
+                return False
+
            x += dx
            y += dy
-
 
        return True
 
