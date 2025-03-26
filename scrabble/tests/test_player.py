@@ -72,6 +72,10 @@ def test_player():
     assert str(player) == "Player(0, new_name, Rack([Letter(A, 1, False)]), 15, True, -1)"
     assert player != player2
 
+    player.reduce_nb_skips()
+    assert player.get_nb_skips() == 1
+    player.add_nb_skips()
+
     player3 = Player(1, "other_player", rack, 20, 0)
     assert player != player3
 
