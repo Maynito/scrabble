@@ -572,6 +572,7 @@ class SaveLoadManager:
                     file.write("PASS " + str(histo[action]["action"]["player_id"]) + "\n")
                     file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + "\n")
                 case "SURRENDER":
-                    self._save_surrender(file, action)
+                    file.write("SURRENDER " + str(histo[action]["action"]["player_id"]) + "\n")
+                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(histo[action]["post_action_data"]["player_rank"]) + "\n")
                     
         
