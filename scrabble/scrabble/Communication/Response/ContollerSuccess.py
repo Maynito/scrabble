@@ -24,7 +24,7 @@ class ControllerSuccess:
         self._data = data
 
         #for now, only quit or save
-        assert data is None, "data must be None, for" + str(success_code.name)
+        assert data is None, "data must be None, for " + str(success_code.name)
 
 
     def get_success_code(self) -> SuccessCode:

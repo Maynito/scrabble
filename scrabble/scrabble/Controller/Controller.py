@@ -1,3 +1,4 @@
+import os
 from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Communication.Response.SuccessCode import SuccessCode
@@ -45,13 +46,39 @@ class Controller:
     def start(self):
         """This method starts the controller."""
 
-        while True:
-            request = self._communication.receive_request()
-            if request.get_type() == RequestType.QUIT:
-                break
+        try:
+            while True:
+                request = self._communication.receive_request()
+                if request.get_type() == RequestType.QUIT:
+                    self.finish()
+                    self._communication.send_response(Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.QUIT, None)))
+                    break
 
-            response = self._handle_request(request)
-            self._communication.send_response(response)
+                response = self._handle_request(request)
+                self._communication.send_response(response)
+        except Exception as e:
+            self._logger.debug("Critical error: " + str(e))
+            self._communication.send_response(Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.CRITICAL_ERROR, None)))
+
+
+    def finish(self):
+        """This method finishes the controller.
+        Save the game if it is not finished."""
+
+        self._logger.debug("Finishing controller")
+
+        if self._model is not None:
+            game = self._model.get_game()
+            game_mode = self._model.get_game_mode()
+            end = game_mode.is_game_over(game)
+            if end == EndType.NOT_ENDED:
+                path = __file__
+                path = os.path.dirname(path)
+                path = os.path.dirname(path)
+                path = os.path.join(path, "resources", "save", "autosave.txt")
+                self._logger.debug("Autosaving game to " + path)
+                ret = self._save_load_manager.save(self._model, path)
+                assert ret, "Autosave failed"
 
     def _handle_request(self, request: Request) -> Response:
         """This method handles a request.

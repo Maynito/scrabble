@@ -17,6 +17,7 @@ class ControllerException:
 
     exception_code -> data
 
+    ExceptionCode.CRITICAL_ERROR -> none
     ExceptionCode.TIME_OUT -> Game (current player changed)
     ExceptionCode.INVALID_NAME -> none
     ExceptionCode.INVALID_ACTION -> none
@@ -44,13 +45,13 @@ class ControllerException:
         self._data = data
 
         if self._exception_code == ExceptionCode.TIME_OUT:
-            assert isinstance(data, Game), "data must be a Game, for" + str(exception_code.name)
+            assert isinstance(data, Game), "data must be a Game, for " + str(exception_code.name)
         elif self._exception_code == ExceptionCode.INVALID_WORDS:
-            assert isinstance(data, list) and all(isinstance(x, str) for x in data), "data must be a list of str, for" + str(exception_code.name)
+            assert isinstance(data, list) and all(isinstance(x, str) for x in data), "data must be a list of str, for " + str(exception_code.name)
         elif self._exception_code == ExceptionCode.LETTER_NOT_IN_RACK:
-            assert isinstance(data, list) and all(isinstance(x, Letter) for x in data), "data must be a list of Letter, for" + str(exception_code.name)
+            assert isinstance(data, list) and all(isinstance(x, Letter) for x in data), "data must be a list of Letter, for " + str(exception_code.name)
         else:
-            assert data is None, "data must be None, for" + str(exception_code.name)
+            assert data is None, "data must be None, for " + str(exception_code.name)
 
 
     def get_exception_code(self) -> ExceptionCode:

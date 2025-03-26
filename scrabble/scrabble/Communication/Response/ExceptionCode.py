@@ -2,6 +2,7 @@ from enum import Enum
 
 
 class ExceptionCode(Enum):
+    CRITICAL_ERROR = -1
     TIME_OUT = 0
     INVALID_ACTION = 1
     INVALID_NAME = 2

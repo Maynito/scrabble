@@ -3,6 +3,7 @@ import random
 import copy
 
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
+from scrabble.Communication.Response.SuccessCode import SuccessCode
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.WordPlacement import WordPlacement
@@ -483,6 +484,7 @@ class ConsoleView(View):
 
         if response.get_type() == ResponseType.PING:
             exit(1)
+
         elif response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
@@ -490,11 +492,31 @@ class ConsoleView(View):
             else:
                 self._print_scoreboard()
                 exit(0)
+
+        elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:
+
+            success_code = response.get_response().get_success_code()
+            data = response.get_response().get_data()
+
+            if success_code == SuccessCode.QUIT:
+                print(_("Quitting the game"))
+                exit(0)
+
+            elif success_code == SuccessCode.SAVE:
+                print(_("Game saved"))
+
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
 
-            if response.get_response().get_exception_code() == ExceptionCode.TIME_OUT:
+            exception_code = response.get_response().get_exception_code()
+            data = response.get_response().get_data()
+
+            if exception_code == ExceptionCode.CRITICAL_ERROR:
+                print(_("Critical error"))
+                exit(1)
+
+            elif exception_code == ExceptionCode.TIME_OUT:
                 print(_("Too long to play, you have no more time"))
-                self._game = response.get_response().get_data()
+                self._game = data
                 if self._game.get_end() == EndType.NOT_ENDED:
                     self._print_game()
                 else:
@@ -503,7 +525,8 @@ class ConsoleView(View):
                 return
 
             else:
-                print(_("Error:"), response.get_response().get_message())
+                print(_("Error:"), exception_code)
+
         elif response.get_type() == ResponseType.PING:
             print("pong")
 
