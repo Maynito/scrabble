@@ -65,8 +65,9 @@ def test_undo():
     rack = Rack(ini_letters)
     
     player = Player(0, "player", rack, 0,1)
+    player2 = Player(1, "player2", Rack([]), 0,0)
     player.set_score(10)
-    player_list = [player]
+    players_list = [player, player2]
     
     letter_a = Letter("A", 1)
     letter_b = Letter("B", 1)
@@ -76,16 +77,15 @@ def test_undo():
     
     history = History()
     
-    clock = Clock([100], [player])
+    clock = Clock([100,100], players_list)
     
-    game = Game(board, player_list, bag, dictionary, history, clock)
+    game = Game(board, players_list, bag, dictionary, history, clock)
     
     letter_c = Letter("C", 1)
     letter_d = Letter("D", 1)
     
     actionWP = WordPlacement([letter_c, letter_d], [0,1], 0, 0, Direction.HORIZONTAL)
     history.add_word_placement(player, actionWP, [letter_y, letter_z], 20, 2)
-    
     
     history.undo(game)
     assert history._get_last_action() == None
@@ -110,6 +110,20 @@ def test_undo():
     history.undo(game)
     assert player.is_surrendered() == False
     assert player.get_rank() == -1
+    
+    # test undo current player
+    actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
+    history.add_word_placement(player2, actionWP2, [], 0, 0)
+    history.add_pass(player, 0)
+    history.add_surrender(player2, 0)
+    
+    assert game.get_current_player() == player
+    history.undo(game)
+    assert game.get_current_player() == player2
+    history.undo(game)
+    assert game.get_current_player() == player
+    history.undo(game)
+    assert game.get_current_player() == player2
    
 def test_redo():
     """Test the redo methods of the History class."""
@@ -127,8 +141,9 @@ def test_redo():
     rack = Rack(ini_letters)
     
     player = Player(0, "player", rack, 0,1)
+    player2 = Player(1, "player2", Rack([]), 0,0)
     player.set_score(10)
-    player_list = [player]
+    players_list = [player, player2]
     
     letter_a = Letter("A", 1)
     letter_b = Letter("B", 1)
@@ -138,9 +153,9 @@ def test_redo():
     
     history = History()
     
-    clock = Clock([100], [player])
+    clock = Clock([100,100], players_list)
     
-    game = Game(board, player_list, bag, dictionary, history, clock)
+    game = Game(board, players_list, bag, dictionary, history, clock)
     
     letter_c = Letter("C", 1)
     letter_d = Letter("D", 1)
@@ -176,6 +191,30 @@ def test_redo():
     assert game.get_bag().get_letters() == [letter_a, letter_b]
     assert player.get_rack().get_letters() == [letter_y, letter_z]
     assert game.get_clock().get_timer(player).get_remaining_time() == 100 * 1000
+    
+    # test redo current player
+    actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
+    history.add_word_placement(player2, actionWP2, [], 0, 0)
+    
+    assert game.get_current_player() == player
+    history.undo(game)
+    assert game.get_current_player() == player2
+    history.redo(game)
+    assert game.get_current_player() == player
+    
+    # test redo clear 
+    
+    assert len(history._redoStack) == 0
+    history.add_word_placement(player2, actionWP2, [], 0, 0)
+    history.add_word_placement(player2, actionWP2, [], 0, 0)
+    history.add_word_placement(player2, actionWP2, [], 0, 0)
+    history.undo(game)
+    history.undo(game)
+    assert len(history._redoStack) == 2
+    history.add_word_placement(player2, actionWP2, [], 0, 0)
+    assert len(history._redoStack) == 0
+    
+    
     
     
     
