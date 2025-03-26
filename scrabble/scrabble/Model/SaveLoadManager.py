@@ -615,3 +615,41 @@ class SaveLoadManager:
             str_drawnletters += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
 
         file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_drawnletters + " " + str(action["post_action_data"]["word_score"]) + " \n")
+
+    
+    def _save_trade_letters(self, file, action):
+        """This method saves a trade letters to a file
+
+        :param file: The file to write to
+        :type file: file
+        :param action: The action to save
+        :type action: str
+        :return: None
+        """
+
+        assert isinstance(action, str)
+
+        # TRADE_LETTERS 0 L,-3,False;J,15,False;Q,7,False 
+        # POST_ACTION_DATA 424242 Z,-10,False;W,4,False;K,5,False
+
+        letters_to_give = action["action"]["action_data"]["initial_letters"]
+        str_letters_to_give = ""
+        for letter in letters_to_give:
+            if letter.is_blank():
+                str_letters_to_give += "?"
+            str_letters_to_give += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+
+        
+
+        file.write("TRADE_LETTERS " + str(action["action"]["player_id"]) + " " + str_letters_to_give + " \n")
+
+
+
+        letters_to_receive = action["action"]["action_data"]["new_letters"]
+        str_letters_to_receive = ""
+        for letter in letters_to_receive:
+            if letter.is_blank():
+                str_letters_to_receive += "?"
+            str_letters_to_receive += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+
+        file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_letters_to_receive + " \n")
