@@ -52,6 +52,7 @@ class ConsoleView(View):
         print(_("Welcome to the Scrabble game!"))
 
         # Wait for main to send game start to controller
+        self._request_time = time.time_ns()
         self._wait_for_response()
 
         while True:
