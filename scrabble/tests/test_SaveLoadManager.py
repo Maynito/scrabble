@@ -106,9 +106,9 @@ def test_LoadManager():
     indices = [1, 2]
     word_placements = WordPlacement(word, indices, 7, 7, Direction.VERTICAL)
 
-    drawletters = [Letter('Y', 3), Letter('V', 2), Letter('P', 6)]
+    drawnletters = [Letter('Y', 3), Letter('V', 2), Letter('P', 6)]
 
-    model.get_game().get_history().add_word_placement(model.get_game().get_current_player(), word_placements, drawletters, 4269, -136)
+    model.get_game().get_history().add_word_placement(model.get_game().get_current_player(), word_placements, drawnletters, 4269, -136)
 
     ################################ PASS ##################################
 

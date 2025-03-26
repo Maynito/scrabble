@@ -569,10 +569,49 @@ class SaveLoadManager:
                 case "TRADE_LETTERS":
                     self._save_trade_letters(file, action)
                 case "PASS":
-                    file.write("PASS " + str(histo[action]["action"]["player_id"]) + "\n")
-                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + "\n")
+                    file.write("PASS " + str(histo[action]["action"]["player_id"]) + " \n")
+                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
                 case "SURRENDER":
-                    file.write("SURRENDER " + str(histo[action]["action"]["player_id"]) + "\n")
-                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(histo[action]["post_action_data"]["player_rank"]) + "\n")
+                    file.write("SURRENDER " + str(histo[action]["action"]["player_id"]) + " \n")
+                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(histo[action]["post_action_data"]["player_rank"]) + " \n")
                     
         
+    def _save_word_placement(self, file, action):
+        """This method saves a word placement to a file
+
+        :param file: The file to write to
+        :type file: file
+        :param action: The action to save
+        :type action: str
+        :return: None
+        """
+
+        assert isinstance(action, str)
+
+        # WORD_PLACEMENT 0 A,3,False;R,5,False;T,-8,False 1;2 7 7 VERTICAL
+        # POST_ACTION_DATA 4269 Y,3,False;V,2,False;P,6,False -136
+
+        word = action["action"]["action_data"]["word"]
+        str_word = ""
+        for letter in word:
+            if letter.is_blank():
+                str_word += "?"
+            str_word += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+
+        index = action["action"]["action_data"]["letter_index"]
+        str_index = ""
+        for i in index:
+            str_index += str(i) + ";"
+        
+
+        file.write("WORD_PLACEMENT " + str(action["action"]["player_id"]) + " " + str_word + " " + str_index + " " + str(action["action"]["action_data"]["x"]) + " " + str(action["action"]["action_data"]["y"]) + " " + action["action"]["action_data"]["direction"] + " \n")
+        
+        drawnletters = action["post_action_data"]["drawn_letters"]
+        str_drawnletters = ""
+
+        for letter in drawnletters:
+            if letter.is_blank():
+                str_drawnletters += "?"
+            str_drawnletters += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+
+        file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_drawnletters + " " + str(action["post_action_data"]["word_score"]) + " \n")
