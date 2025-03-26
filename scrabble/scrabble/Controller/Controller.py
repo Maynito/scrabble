@@ -80,6 +80,10 @@ class Controller:
             game = self._model.get_game()
             game.undo()
             return Response(ResponseType.GAME, game.get_copy())
+        elif request.get_type() == RequestType.REDO:
+            game = self._model.get_game()
+            game.redo()
+            return Response(ResponseType.GAME, game.get_copy())
         elif request.get_type() == RequestType.LOAD:
             game = self._model.get_game()
             game.redo()
