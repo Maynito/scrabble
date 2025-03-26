@@ -208,7 +208,7 @@ class SaveLoadManager:
 
         objects = file.readline().split(" ")
 
-        player_id = int(objects[0])
+        playerID = int(objects[0])
         name = objects[1]
         score = int(objects[2])
         nb_skips = int(objects[3])
@@ -216,7 +216,7 @@ class SaveLoadManager:
         rank = int(objects[5])
 
         rack = self._load_rack(file)
-        player = Player(player_id, name, rack, score, nb_skips)
+        player = Player(playerID, name, rack, score, nb_skips)
         player.set_surrendered(surrendered)
         if rank != -1:
             player.set_rank(rank)
@@ -565,15 +565,15 @@ class SaveLoadManager:
         for action in histo:
             match histo[action]["action"]["action_type"]:
                 case "WORD_PLACEMENT":
-                    self._save_word_placement(file, action)
+                    self._save_word_placement(file, histo[action])
                 case "TRADE_LETTERS":
-                    self._save_trade_letters(file, action)
+                    self._save_trade_letters(file, histo[action])
                 case "PASS":
-                    file.write("PASS " + str(histo[action]["action"]["player_id"]) + " \n")
-                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
+                    file.write("PASS " + str(histo[action]["playerID"]) + " \n")
+                    file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
                 case "SURRENDER":
-                    file.write("SURRENDER " + str(histo[action]["action"]["player_id"]) + " \n")
-                    file.write("POST_ACTION_DATA" + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(histo[action]["post_action_data"]["player_rank"]) + " \n")
+                    file.write("SURRENDER " + str(histo[action]["playerID"]) + " \n")
+                    file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(histo[action]["post_action_data"]["player_rank"]) + " \n")
                     
         
     def _save_word_placement(self, file, action):
@@ -586,7 +586,7 @@ class SaveLoadManager:
         :return: None
         """
 
-        assert isinstance(action, str)
+        # assert isinstance(action, dict)
 
         # WORD_PLACEMENT 0 A,3,False;R,5,False;T,-8,False 1;2 7 7 VERTICAL
         # POST_ACTION_DATA 4269 Y,3,False;V,2,False;P,6,False -136
@@ -594,9 +594,9 @@ class SaveLoadManager:
         word = action["action"]["action_data"]["word"]
         str_word = ""
         for letter in word:
-            if letter.is_blank():
+            if word[letter]["blank"] == "True":
                 str_word += "?"
-            str_word += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+            str_word += word[letter]["letter"] + "," + str(word[letter]["value"]) + "," + str(word[letter]["blank"]) + ";"
 
         index = action["action"]["action_data"]["letter_index"]
         str_index = ""
@@ -604,15 +604,15 @@ class SaveLoadManager:
             str_index += str(i) + ";"
         
 
-        file.write("WORD_PLACEMENT " + str(action["action"]["player_id"]) + " " + str_word + " " + str_index + " " + str(action["action"]["action_data"]["x"]) + " " + str(action["action"]["action_data"]["y"]) + " " + action["action"]["action_data"]["direction"] + " \n")
+        file.write("WORD_PLACEMENT " + str(action["playerID"]) + " " + str_word + " " + str_index + " " + str(action["action"]["action_data"]["x"]) + " " + str(action["action"]["action_data"]["y"]) + " " + action["action"]["action_data"]["direction"] + " \n")
         
         drawnletters = action["post_action_data"]["drawn_letters"]
         str_drawnletters = ""
 
         for letter in drawnletters:
-            if letter.is_blank():
+            if drawnletters[letter]["blank"] == "True":
                 str_drawnletters += "?"
-            str_drawnletters += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+            str_drawnletters += drawnletters[letter]["letter"] + "," + str(drawnletters[letter]["value"]) + "," + str(drawnletters[letter]["blank"]) + ";"
 
         file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_drawnletters + " " + str(action["post_action_data"]["word_score"]) + " \n")
 
@@ -627,7 +627,7 @@ class SaveLoadManager:
         :return: None
         """
 
-        assert isinstance(action, str)
+        # assert isinstance(action, dict)
 
         # TRADE_LETTERS 0 L,-3,False;J,15,False;Q,7,False 
         # POST_ACTION_DATA 424242 Z,-10,False;W,4,False;K,5,False
@@ -635,21 +635,21 @@ class SaveLoadManager:
         letters_to_give = action["action"]["action_data"]["initial_letters"]
         str_letters_to_give = ""
         for letter in letters_to_give:
-            if letter.is_blank():
+            if letters_to_give[letter]["blank"] == "True":
                 str_letters_to_give += "?"
-            str_letters_to_give += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+            str_letters_to_give += letters_to_give[letter]["letter"] + "," + str(letters_to_give[letter]["value"]) + "," + str(letters_to_give[letter]["blank"]) + ";"
 
         
 
-        file.write("TRADE_LETTERS " + str(action["action"]["player_id"]) + " " + str_letters_to_give + " \n")
+        file.write("TRADE_LETTERS " + str(action["playerID"]) + " " + str_letters_to_give + " \n")
 
 
 
-        letters_to_receive = action["action"]["action_data"]["new_letters"]
+        letters_to_receive = action["post_action_data"]["new_letters"]
         str_letters_to_receive = ""
         for letter in letters_to_receive:
-            if letter.is_blank():
+            if letters_to_receive[letter]["blank"] == "True":
                 str_letters_to_receive += "?"
-            str_letters_to_receive += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + ";"
+            str_letters_to_receive += letters_to_receive[letter]["letter"] + "," + str(letters_to_receive[letter]["value"]) + "," + str(letters_to_receive[letter]["blank"]) + ";"
 
         file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_letters_to_receive + " \n")
