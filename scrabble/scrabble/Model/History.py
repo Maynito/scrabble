@@ -85,7 +85,7 @@ class History:
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
         assert isinstance(word_score, int), "word_score must be an int"
         
-        # self._redoStack.clear()
+        self._redoStack.clear()
         
         playerID = player.get_id()
         
