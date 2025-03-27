@@ -377,7 +377,7 @@ class GameMode(ABC):
         word_clear = word.copy()
         for i in range(len(word_clear)):
             if word_clear[i].is_blank():
-                word_clear[i] = Letter("", word_clear[i].get_value(), True)
+                word_clear[i] = Letter(value=word_clear[i].get_value(), blank=True)
         
         # Get the coord of the word
         x = action.get_x()
