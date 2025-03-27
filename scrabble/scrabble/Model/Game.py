@@ -245,7 +245,10 @@ class Game:
 
     def __eq__(self, other):
         if isinstance(other, Game) :
-            return self._board == other.get_board() and self._players == other.get_players() and self._bag == other.get_bag() and self._current_player == other.get_current_player() and self._dictionary == other.get_dictionary()
+            return self._board == other.get_board() and self._nb_players == other.get_nb_players() \
+                and self._players == other.get_players() and self._bag == other.get_bag()  \
+                and self._current_player == other.get_current_player() and self._dictionary == other.get_dictionary() \
+                and self._history == other.get_history() and self._clock == other.get_clock() and self._end == other.get_end()
         return False
 
     def __ne__(self, other):
