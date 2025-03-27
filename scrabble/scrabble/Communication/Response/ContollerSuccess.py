@@ -15,8 +15,7 @@ class ControllerSuccess:
 
     success_code -> data
 
-    SuccessCode.QUIT -> None
-    SuccessCode.SAVE -> None
+    all other success codes -> None
     """
 
     def __init__(self, success_code : SuccessCode, data: any):

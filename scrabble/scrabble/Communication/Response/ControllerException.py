@@ -17,27 +17,12 @@ class ControllerException:
 
     exception_code -> data
 
-    ExceptionCode.CRITICAL_ERROR -> none
     ExceptionCode.TIME_OUT -> Game (current player changed)
-    ExceptionCode.INVALID_NAME -> none
-    ExceptionCode.INVALID_ACTION -> none
-    ExceptionCode.INVALID_ID -> none
-
     ExceptionCode.INVALID_WORDS -> list(str) (invalid word)
-    ExceptionCode.INVALID_POSITION -> none
     ExceptionCode.LETTER_NOT_IN_RACK -> list[Letter] (letters not in rack)
 
-    ExceptionCode.BAG_TOO_SMALL -> none
+    all other exception codes -> None
 
-    ExceptionCode.UNDO_NOT_POSSIBLE -> none
-    ExceptionCode.REDO_NOT_POSSIBLE -> none
-
-    ExceptionCode.NAME_ALREADY_USED -> none
-    ExceptionCode.NAME_TOO_LONG -> none
-
-    ExceptionCode.SAVE_ERROR -> none
-
-    ExceptionCode.LOAD_ERROR -> none
     """
 
     def __init__(self, exception_code : ExceptionCode, data: any):
