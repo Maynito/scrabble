@@ -66,6 +66,8 @@ def test_history():
     
     history.undo(game)
     
+    assert history != history_bis
+    
     history_dict = history.to_dict()
     
     history_bis = History(history_dict)
