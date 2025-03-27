@@ -292,13 +292,16 @@ class Controller:
 
         game = self._model.get_game()
 
-        if game.undo():
+
+        if not game.get_history().isEmptyUndo():
 
             if game.is_blitz():
                 # cancel the elapsed time of the current player
                 player_timer = game.get_clock().get_timer(game.get_current_player())
                 elapsed_time = player_timer.get_elapsed_time()
                 player_timer.add(elapsed_time)
+
+            game.undo()
 
             return Response(ResponseType.GAME, game.get_copy())
         else:
@@ -311,17 +314,16 @@ class Controller:
 
         game = self._model.get_game()
 
-        if game.redo():
-
+        if not game.get_history().isEmptyRedo():
             if game.is_blitz():
                 # cancel the elapsed time of the current player
                 player_timer = game.get_clock().get_timer(game.get_current_player())
                 elapsed_time = player_timer.get_elapsed_time()
                 player_timer.add(elapsed_time)
 
+            game.redo()
+
             return Response(ResponseType.GAME, game.get_copy())
-        else:
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.REDO_NOT_POSSIBLE, None))
 
 
     def __str__(self):
