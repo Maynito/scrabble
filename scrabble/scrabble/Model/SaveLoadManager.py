@@ -425,9 +425,13 @@ class SaveLoadManager:
 
         self._save_dictionary(file, game.get_dictionary())
 
-        file.write("# History \n")
+        file.write("# HistoryStack \n")
 
-        self._save_history(file, game.get_history())
+        self._save_history(file, game.get_history().to_dict()["history_stack"], False)
+        
+        file.write("# RedoStack \n")
+        
+        self._save_history(file, game.get_history().to_dict()["redo_stack"], True)
 
 
 
@@ -548,19 +552,19 @@ class SaveLoadManager:
 
 
 
-    def _save_history(self, file, history):
+    def _save_history(self, file, histo, redo):
         """This method saves a history to a file
 
         :param file: The file to write to
         :type file: file
-        :param history: The history to save
-        :type history: History
+        :param histo: The history to save
+        :type histo: History
+        :param redo: True if the history is a redo stack, False otherwise
+        :type redo: bool
         :return: None
         """
         
         #assert isinstance(history, History)
-
-        histo = history.to_dict()
 
         for action in histo:
             match histo[action]["action"]["action_type"]:
@@ -574,7 +578,12 @@ class SaveLoadManager:
                 case "SURRENDER":
                     file.write("SURRENDER " + str(histo[action]["playerID"]) + " \n")
                     file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(histo[action]["post_action_data"]["player_rank"]) + " \n")
-                    
+                case "TIMEOUT":
+                    file.write("TIMEOUT " + str(histo[action]["playerID"]) + " \n")
+                    file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
+
+            if redo:
+                file.write("NEXT_PLAYERID " + str(histo[action]["next_playerID"]) + " \n")
         
     def _save_word_placement(self, file, action):
         """This method saves a word placement to a file

@@ -4,12 +4,12 @@ ClassicGameMode
 # Players 
 2 
 0 player1 0 0 False -1 
-N,1,False I,1,False ,0,True F,4,False Q,10,False T,1,False B,3,False 
+N,1,False K,5,False Y,4,False S,1,False E,1,False O,1,False R,1,False Y,4,False V,4,False P,3,False Z,10,False W,4,False K,5,False 
 1 player2 0 0 False -1 
-E,1,False O,1,False G,2,False E,1,False T,1,False V,4,False W,4,False 
+L,1,False F,4,False E,1,False I,1,False G,2,False N,1,False Y,4,False 
 # CurrentPlayer 
 0 player1 0 0 False -1 
-N,1,False I,1,False ,0,True F,4,False Q,10,False T,1,False B,3,False 
+N,1,False K,5,False Y,4,False S,1,False E,1,False O,1,False R,1,False Y,4,False V,4,False P,3,False Z,10,False W,4,False K,5,False 
 # Board 
 15 15 
 None;3;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;3;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;3;1 
@@ -19,7 +19,7 @@ None;1;2 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1
 None;1;1 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;1 
 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 
 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 
-None;3;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 A,5,False;11;3 B,5,False;11;3 C,5,False;11;3 D,5,False;11;3 None;1;2 None;1;1 None;1;1 None;3;1 
+None;3;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 A,1,False;11;3 B,3,False;11;3 C,3,False;11;3 D,2,False;11;3 None;1;2 None;1;1 None;1;1 None;3;1 
 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 
 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 
 None;1;1 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;1 
@@ -28,7 +28,18 @@ None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;2
 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 
 None;3;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;3;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;3;1 
 # BagOfLetters 
-?,0,True E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False I,1,False I,1,False I,1,False I,1,False I,1,False I,1,False I,1,False I,1,False O,1,False O,1,False O,1,False O,1,False O,1,False O,1,False O,1,False R,1,False R,1,False R,1,False R,1,False R,1,False R,1,False N,1,False N,1,False N,1,False N,1,False N,1,False T,1,False T,1,False T,1,False T,1,False L,1,False L,1,False L,1,False L,1,False S,1,False S,1,False S,1,False S,1,False U,1,False U,1,False U,1,False U,1,False D,2,False D,2,False D,2,False D,2,False G,2,False G,2,False B,3,False C,3,False C,3,False M,3,False M,3,False P,3,False P,3,False F,4,False H,4,False H,4,False V,4,False W,4,False Y,4,False Y,4,False K,5,False J,8,False X,8,False Z,10,False  
+?,0,True ?,0,True E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False A,1,False I,1,False I,1,False I,1,False I,1,False I,1,False I,1,False I,1,False I,1,False O,1,False O,1,False O,1,False O,1,False O,1,False O,1,False O,1,False R,1,False R,1,False R,1,False R,1,False R,1,False N,1,False N,1,False N,1,False N,1,False T,1,False T,1,False T,1,False T,1,False T,1,False T,1,False L,1,False L,1,False L,1,False S,1,False S,1,False S,1,False U,1,False U,1,False U,1,False U,1,False D,2,False D,2,False D,2,False D,2,False G,2,False G,2,False B,3,False B,3,False C,3,False C,3,False M,3,False M,3,False P,3,False P,3,False F,4,False H,4,False H,4,False V,4,False V,4,False W,4,False W,4,False J,8,False X,8,False Q,10,False Z,10,False 
 # Dictionary 
 /autofs/unitytravail/travail/materrien/M1_S2/pdp/scrabble-2/scrabble/scrabble/resources/dictionaries/en.txt en 
-# History 
+# HistoryStack 
+WORD_PLACEMENT 0 A,1,False;R,1,False;T,1,False; 1;2; 7 7 VERTICAL 
+POST_ACTION_DATA 4269 Y,4,False;V,4,False;P,3,False; -136 
+PASS 0 
+POST_ACTION_DATA 95186 
+SURRENDER 0 
+POST_ACTION_DATA 7777 -1 
+TRADE_LETTERS 0 L,1,False;J,8,False;Q,10,False; 
+POST_ACTION_DATA 424242 Z,10,False;W,4,False;K,5,False; 
+TIMEOUT 0 
+POST_ACTION_DATA 123456 
+# RedoStack 
