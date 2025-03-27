@@ -37,13 +37,13 @@ class GameMode(ABC):
         assert options is None or isinstance(options, dict), "options must be a dictionary"
         self._options = options
 
-    def init_game(self, start_game: StartGame) -> Game:
+    def init_game(self, start_game: StartGame) -> Game | ControllerException:
         """This method initializes the game.
 
         :param start_game: The start game request
         :type start_game: StartGame
-        :return: The game
-        :rtype: Game
+        :return: The game or a ControllerException
+        :rtype: Game | ControllerException
         """
 
         assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
@@ -93,7 +93,10 @@ class GameMode(ABC):
                     board.set_tile(i, j, Tile())
 
         # Generate the game
-        dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
+        try:
+            dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
+        except:
+            return ControllerException(ExceptionCode.DICTIONARY_NOT_FOUND, None)
 
         # blitz mode
         clock = None
