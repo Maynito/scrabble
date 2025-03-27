@@ -168,7 +168,10 @@ class Controller:
         # Check clock of the player
         if game.is_blitz():
             player_timer = game.get_clock().get_timer(game.get_current_player())
+            elapsed_time = player_timer.stop()
             if player_timer.is_finished():
+
+                game.get_history().add_timeout(game.get_current_player(), elapsed_time)
 
                 end = game_mode.is_game_over(game)
 
@@ -182,6 +185,8 @@ class Controller:
                     self._logger.debug("Game is over " + str(end))
                     game_mode.end_game(game, end)
                     return Response(ResponseType.GAME, game.get_copy())
+            else:
+                player_timer.start()
 
 
         isValid = game_mode.is_action_valid(action, game)
