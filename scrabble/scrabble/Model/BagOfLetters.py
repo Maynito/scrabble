@@ -64,7 +64,7 @@ class BagOfLetters:
         if letter in self._letters:
             self._letters.remove(letter)
         else:
-            raise ValueError("The letter is not in the bag")
+            raise ValueError("The letter is not in the bag " + str(letter))
 
     def get_letters(self) -> list[Letter]:
         """This method returns the list of letters in the bag.
