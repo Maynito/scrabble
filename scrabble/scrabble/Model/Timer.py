@@ -44,6 +44,14 @@ class Timer:
 
         return elapsed
 
+    def get_initial_time(self) -> int:
+        """This method returns the initial time in milliseconds.
+
+        :return: The initial time in milliseconds
+        :rtype: int
+        """
+        return self._initial_time * 1000
+
     def add(self, time: int):
         """This method adds time to the timer.
 
