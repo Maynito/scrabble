@@ -207,7 +207,7 @@ class Controller:
             if end == EndType.NOT_ENDED:
                 next = game_mode.get_next_player(game)
                 self._logger.debug("Setting the next player " + str(next))
-                game.set_current_player(next) # again stop the current player but it's ok
+                game.set_current_player(next)
                 #start the timer of the next player
                 if game.is_blitz():
                     game.get_clock().start(next)
