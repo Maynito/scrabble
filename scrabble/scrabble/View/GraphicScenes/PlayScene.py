@@ -744,8 +744,6 @@ class PlayScene:
                 
         implied_letters.sort()
         row, col = implied_letters[0][:2]
-        
-        print((row, col))
               
         while (row, col) in self._board:
             
@@ -766,8 +764,6 @@ class PlayScene:
                 
             if (row, col) not in self._board :
                 break
-            
-            print( (row, col) )
             
             tile = self._board[(row, col)]
             letter = tile[1].get_text()
