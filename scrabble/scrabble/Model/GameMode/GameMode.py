@@ -391,6 +391,11 @@ class GameMode(ABC):
                     game.get_board().fill_tile(x_i, y_i, word[i])
                     player.get_rack().remove(word[i])
                     coord_filled.append((x_i, y_i))
+                elif word[i].is_blank():
+                    game.get_board().fill_tile(x_i, y_i, word[i])
+                    blank = player.get_rack().get_letters()[player.get_rack().get_letters().index(Letter(blank=True))]
+                    player.get_rack().remove(blank)
+                    coord_filled.append((x_i, y_i))
                 else:
                     assert False, "Letter not in rack, is_action_valid wrong ?"
             else:
@@ -546,6 +551,8 @@ class GameMode(ABC):
         assert game.get_board().is_init(), "The board need to be initialized"
 
         # TODO : ControllerException
+        
+        # TODO : check first word 
 
         # Check position of the word in the board
         if game.get_board().is_blank() :
@@ -579,12 +586,19 @@ class GameMode(ABC):
         other_words = self._get_coord_filled(action, game.get_board(), new_board)
 
         # check player rack
+        cpt_blank = 0
         for coord in other_words[0]:
             letter = new_board.get_tile(coord[0], coord[1]).get_letter()
-            if not letter in game.get_current_player().get_rack().get_letters():
-                return False
-            if action.get_word().count(letter) > game.get_current_player().get_rack().get_letters().count(letter):
-                return False
+            if not letter.is_blank():
+                if not letter in game.get_current_player().get_rack().get_letters():
+                    return False
+                if action.get_word().count(letter) > game.get_current_player().get_rack().get_letters().count(letter):
+                    return False
+            else:
+                cpt_blank += 1
+        
+        if cpt_blank > game.get_current_player().get_rack().get_letters().count(Letter(blank=True)):
+            return False
 
         if len(other_words) > 1:
             other_words = other_words[-1:]

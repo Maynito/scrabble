@@ -68,6 +68,11 @@
   background: radial-gradient(@--end-blue, @--start-blue);
 }
 
+.letter_board {
+  font-weight: bold;
+  font-size: 15px;
+}
+
 #history {
   background: linear-gradient(@--start-black, @--end-black);
   color: #ffffff;
