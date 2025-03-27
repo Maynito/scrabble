@@ -837,13 +837,13 @@ def test_get_next_player():
     game.set_current_player(game.get_players()[2])
     assert game_mode.get_next_player(game) == game.get_players()[1]
 
-    game.get_clock().get_timer(game.get_current_player()).reduce(999) # player 2
+    game.get_clock().get_timer(game.get_current_player()).reduce(999*1000) # player 2 (-999 seconds)
     assert game_mode.get_next_player(game) == game.get_players()[1]
     game.set_current_player(game.get_players()[1])
     assert game_mode.get_next_player(game) == game.get_players()[2]
 
     game.set_current_player(game.get_players()[2])
-    game.get_clock().get_timer(game.get_current_player()).reduce(1) # player 2 (lost by time)
+    game.get_clock().get_timer(game.get_current_player()).reduce(1*1000) # player 2 (lost by time) (-1 seconds => 0 seconds left)
     assert game_mode.get_next_player(game) == game.get_players()[1]
     game.set_current_player(game.get_players()[1])
     assert game_mode.get_next_player(game) == game.get_players()[1] # player 2 lost by time
