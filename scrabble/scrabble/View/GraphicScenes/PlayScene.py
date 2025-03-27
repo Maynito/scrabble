@@ -11,6 +11,7 @@ import os
 from scrabble.Model.Game import Game
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Letter import Letter
 
 from scrabble.View.i18n import _, LANGUAGES
 from scrabble.View.GraphicViewConst import *
@@ -602,7 +603,7 @@ class PlayScene:
                 
         self._logger.debug("Letter dropped")
                 
-                
+            
     def _on_blank_letter_clicked(self, widget, event_box, letter, popover):
         """This method is called when a blank letter is clicked
         
@@ -751,8 +752,11 @@ class PlayScene:
             if l:
                 all_word_letters.append(l)
             else :
-                all_word_letters.append(self._actual_rack[tile[2]][3])
-            
+                letter = self._actual_rack[tile[2]][3]
+                if letter.is_blank():
+                    letter = Letter(tile[1].get_text(), letter.get_value(), True)
+                all_word_letters.append(letter)
+                
             if orientation == Direction.VERTICAL:
                 col += 1
             else:

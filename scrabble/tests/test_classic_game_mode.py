@@ -428,56 +428,7 @@ def _test_is_word_placement_valid():
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
     assert gamemode.is_action_valid(action, game) == False
 
-    """
-
-    action_placement = WordPlacement("aa", 8, 7, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == True
-
-
-    board.fill_tile(8, 8, Letter('a', 1))
-
-    action_placement = WordPlacement("argon", 10, 3, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == True
-
-
-    board.fill_tile(10, 3, Letter('a', 1))
-    board.fill_tile(11, 3, Letter('r', 1))
-    board.fill_tile(12, 3, Letter('g', 1))
-    board.fill_tile(13, 3, Letter('o', 1))
-
-    action_placement = WordPlacement("trio", 11, 5, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == True
-
-    board.fill_tile(11, 5, Letter('t', 1))
-    board.fill_tile(12, 5, Letter('r', 1))
-    board.fill_tile(13, 5, Letter('i', 1))
-
-    action_placement = WordPlacement("aggregate", 12, 2, Direction.VERTICAL)
-    action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == True
-
-
-    board.fill_tile(12, 2, Letter('a', 1))
-    board.fill_tile(12, 4, Letter('g', 1))
-    board.fill_tile(12, 6, Letter('e', 1))
-    board.fill_tile(12, 8, Letter('a', 1))
-    board.fill_tile(12, 9, Letter('t', 1))
-    board.fill_tile(12, 10, Letter('e', 1))
-
-    action_placement = WordPlacement("cats", 9, 11, Direction.HORIZONTAL)
-    action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == True
-
-
-    board.fill_tile(9, 11, Letter('c', 1))
-    board.fill_tile(10, 11, Letter('a', 1))
-    board.fill_tile(11, 11, Letter('t', 1))
-    board.fill_tile(12, 11, Letter('s', 1))
-
-    """
+    # TODO : add test with blank letter
 
 
 def test_is_game_over():
