@@ -51,6 +51,9 @@ class GameMode(ABC):
         # Get the language of the game
         lang = start_game.get_game_language()
 
+        if not lang in ['en', 'fr']:
+            return ControllerException(ExceptionCode.INVALID_LANGUAGE, None)
+
         # Generate all the letters for the bag
         letters = self._get_letters_to_draw(lang)
 
@@ -60,6 +63,8 @@ class GameMode(ABC):
         history = History()
 
         # Generate the players
+        if start_game.get_nb_players() < 1 or start_game.get_nb_players() > 4:
+            return ControllerException(ExceptionCode.INVALID_NUMBER_OF_PLAYERS, None)
         players = []
         for i in range(start_game.get_nb_players()):
             _id = i
