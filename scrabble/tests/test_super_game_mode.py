@@ -43,7 +43,7 @@ def test_init_game():
     assert game.get_dictionary() == Dictionary(lang="en")
 
     board = game.get_board()
-    
+
     assert board.get_height() == 21
     assert board.get_width() == 21
     for i in range(21):
@@ -62,7 +62,7 @@ def test_init_game():
                             (1, 19), (2, 18), (3, 17), (4, 16), (5, 15), (6, 14), (13, 7), (13, 13),
                             (14, 6), (15, 5), (16, 4), (17, 3), (18, 2), (19, 1),
                             (1, 8), (2, 9), (11, 2), (12, 1), (8, 1), (9, 2), (2, 11), (1, 12),
-                            (8, 19), (9, 18), (11, 18), (12, 19), (19, 8), (18, 9), (18, 11), (19, 12)]:
+                            (8, 19), (9, 18), (11, 18), (12, 19), (19, 8), (18, 9), (18, 11), (19, 12), (10,10)]:
                 assert tile.get_word_multiplier() == 2
             # quadruple the value of the letter
             elif (i, j) in [(2, 5), (5, 2), (2, 15), (5, 18), (15, 2), (18, 5), (15, 18), (18, 15)]:
