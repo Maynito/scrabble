@@ -283,8 +283,8 @@ class PlayScene:
             letter_box.set_size_request(BOX_WIDTH, BOX_HEIGHT)
             
             if self._want_trade_letter[0]:
-                letter_box.connect("button-press-event", self._trade_letter_selector, id_letter, player_rack[i].get_letter())
-                if (id_letter,letter) in self._want_trade_letter[1]:
+                letter_box.connect("button-press-event", self._trade_letter_selector, id_letter, player_rack[i])
+                if (id_letter,player_rack[i]) in self._want_trade_letter[1]:
                     letter_box.get_style_context().add_class("want-trade")
                 else :
                     letter_box.get_style_context().add_class("rack_letter")
@@ -486,7 +486,7 @@ class PlayScene:
 ######################### Event Functions ##########################
 ####################################################################  
 
-    def _trade_letter_selector(self, widget, event, id_letter : str, letter : str):
+    def _trade_letter_selector(self, widget, event, id_letter : str, letter : Letter):
         """This method is called when a letter is clicked to be traded
 
         :param widget: The widget that was clicked
@@ -501,8 +501,6 @@ class PlayScene:
         
         assert isinstance(id_letter, str), "id_letter must be a str"
         
-        if letter == "":
-            letter = "?"
         if (id_letter,letter) in self._want_trade_letter[1]:
             self._want_trade_letter[1].remove((id_letter, letter))
             self._logger.debug("Letter clicked to be untraded")

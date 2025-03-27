@@ -167,7 +167,7 @@ class GraphicView(View):
                 letters = self._window.get_trade_letters()
                 self._logger.debug("Trade letters: " + str(letters))
                 if letters:
-                    self._communication.send_request(self._handle_command("trade " + "".join(letters)))
+                    self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.TRADE_LETTERS, TradeLetters(letters))))
                 self._logger.debug("Trade")
             case "surrender":
                 self._logger.debug("Surrender")
@@ -186,95 +186,6 @@ class GraphicView(View):
         
         self._window.apply_css()
             
-        
-                
-
-                
-                
-####################################################################
-############################## HANDLES #############################
-####################################################################                
-                
-                
-    def _handle_command(self, command: str) -> Request | None:
-        """This method handles a command.
-
-        :param command: The command to handle
-        :type command: str
-        """
-        assert isinstance(command, str), "command must be a string"
-
-        self._logger.debug("Command handling: " + command)
-
-        command_name = command.split(" ")[0]
-
-        if command_name == "trade":
-            return self._handle_command_trade(command)
-        else:
-            self._logger.debug("Unknown command")
-
-        return None 
-
-
-    def _handle_command_trade(self, command: str) -> Request | None:
-        """This method handles the trade command.
-
-        :param command: The command to handle
-        :type command: str
-        """
-        assert isinstance(command, str), "command must be a string"
-
-        commands = command.split(" ")
-        assert commands[0] == "trade", "command must start with 'trade'"
-
-        if len(commands) != 2:
-            print(_("Usage") + ": trade <letters>")
-            return None
-
-        letters = commands[1]
-        letters = letters.upper()
-        letters = list(letters)
-
-        if len(letters) == 0:
-            print(_("You must specify at least one letter to trade"))
-            return None
-
-        # check if the current player has the letters
-        current_player = self._game.get_current_player()
-
-        letters_to_trade = []
-
-        rack_letters = current_player.get_rack().get_letters().copy()
-
-        def has_letter(letter: str, rack_letters: list[Letter]) -> Letter | None:
-            for rack_letter in rack_letters:
-                if rack_letter.get_letter() == letter:
-                    return rack_letter
-            return None
-        
-        def get_blank(rack_letters: list[Letter]) -> Letter | None:
-            for rack_letter in rack_letters:
-                if rack_letter.is_blank():
-                    return rack_letter
-            return None
-
-        for letter in letters:
-            letter_in_rack = has_letter(letter, rack_letters)
-            if letter_in_rack:
-                letters_to_trade.append(letter_in_rack)
-                rack_letters.remove(letter_in_rack)
-            else:
-                blank = get_blank(rack_letters)
-                if blank:
-                    letters_to_trade.append(blank)
-                    rack_letters.remove(blank)
-                else:
-                    print(_("You don't have the letter (or not enough)"), letter)
-                    return None
-
-        trade_letters = TradeLetters(letters_to_trade)
-        return Request(RequestType.ACTION, Action(ActionType.TRADE_LETTERS, trade_letters))
-
 ####################################################################
 ############################ RESPONSES  ############################
 ####################################################################
