@@ -127,6 +127,12 @@ class Controller:
 
         self._logger.debug("Start game handled: " + str(start_game))
 
+        # Load game
+        if start_game.get_game_path() is not None:
+            return self._handle_load(Load(start_game.get_game_path()))
+
+        # Init game
+
         if start_game.get_game_mode() == GameModeType.CLASSIC:
             self._model = Model(ClassicGameMode())
         elif start_game.get_game_mode() == GameModeType.SUPER:
