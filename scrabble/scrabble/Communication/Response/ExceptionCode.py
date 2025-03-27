@@ -30,3 +30,8 @@ class ExceptionCode(Enum):
 
     #LOAD
     LOAD_ERROR = 600
+
+    #Initialization
+    DICTIONARY_NOT_FOUND = 700
+    INVALID_NUMBER_OF_PLAYERS = 701
+    INVALID_LANGUAGE = 702
