@@ -103,12 +103,14 @@ class PlayScene:
         button.get_style_context().add_class("buttons")
         button.set_halign(Gtk.Align.START)
         button.set_valign(Gtk.Align.START)
-        bar.pack_start(button, True, True, 0)
+        bar.pack_start(button, False, False, 0)
 
         for i in range(game.get_nb_players()):
             player_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            player_box.set_halign(Gtk.Align.CENTER)
+            
             score = Gtk.Label(label=game.get_players()[i].get_name() + " : " + str(game.get_players()[i].get_score()))
-            player_box.pack_start(score, True, True, 0)
+            player_box.pack_start(score, False, False, 0)
             
             # player timers
             if game.get_clock():
@@ -120,7 +122,7 @@ class PlayScene:
                 else:
                     timer = Gtk.Label(label=_("Time out"))
                     
-                player_box.pack_start(timer, True, True, 0)
+                player_box.pack_start(timer, False, False, 0)
             
             bar.pack_start(player_box, True, True, 0)
 
@@ -231,7 +233,7 @@ class PlayScene:
                 case "TRADE_LETTERS":
                     label.set_text(player.get_name() + " " + _("traded"))
             
-            history.pack_start(label, True, True, 0)
+            history.pack_start(label, False, False, 0)
         
         return history
 
@@ -245,6 +247,7 @@ class PlayScene:
         self._actual_rack = {}
 
         view_rack = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        view_rack.set_halign(Gtk.Align.CENTER)
 
         if rack:
             player_rack = rack
@@ -268,15 +271,16 @@ class PlayScene:
             letter_box.set_name(letter)
             
             label.set_valign(Gtk.Align.START)
-            letter_grid.pack_start(label, True, True, 0)
+            letter_grid.pack_start(label, False, False, 0)
 
             value_letter = player_rack[i].get_value()
             value = Gtk.Label(label=value_letter)
             value.get_style_context().add_class("value_rack")
             value.set_valign(Gtk.Align.START)
-            letter_grid.pack_start(value, True, True, 0)
+            letter_grid.pack_start(value, False, False, 0)
             
             letter_box.add(letter_grid)
+            letter_box.set_size_request(BOX_WIDTH, BOX_HEIGHT)
             
             if self._want_trade_letter[0]:
                 letter_box.connect("button-press-event", self._trade_letter_selector, id_letter, player_rack[i].get_letter())
@@ -291,7 +295,7 @@ class PlayScene:
                                             Gdk.DragAction.COPY)
                 letter_box.connect("drag-data-get", self._on_drag_data_get, letter, id_letter, value_letter)
             
-            view_rack.pack_start(letter_box, True, True, 0)
+            view_rack.pack_start(letter_box, False, False, 0)
             self._actual_rack[id_letter] = (letter_box, label, letter == "?", player_rack[i], value)
 
         return view_rack
@@ -313,18 +317,19 @@ class PlayScene:
             for j in range(board.get_height()):
                 tile = board.get_tile(i, j)
                 frame = Gtk.Frame()
-                if tile.get_letter_multiplier() == 2:
-                    name = "2L"
-                elif tile.get_letter_multiplier() == 3:
-                    name = "3L"
-                elif tile.get_word_multiplier() == 2:
-                    name = "2W"
-                elif tile.get_word_multiplier() == 3:
-                    name = "3W" 
-                elif i == self._game.get_board().get_width() // 2 and j == self._game.get_board().get_height() // 2:
-                    name = "center"
-                else :
-                    name = ""
+                
+                name = ""
+                if tile.get_letter() == None:
+                    if i == self._game.get_board().get_width() // 2 and j == self._game.get_board().get_height() // 2:
+                        name = "center"
+                    elif tile.get_letter_multiplier() == 2:
+                        name = "2L"
+                    elif tile.get_letter_multiplier() == 3:
+                        name = "3L"
+                    elif tile.get_word_multiplier() == 2:
+                        name = "2W"
+                    elif tile.get_word_multiplier() == 3:
+                        name = "3W" 
 
                 frame.set_size_request(BOX_WIDTH, BOX_HEIGHT)
                 letter = tile.get_letter().get_letter() if tile.get_letter() else ""
@@ -337,17 +342,18 @@ class PlayScene:
                     case_type = f"bonus {name if name != 'center' else ''}"
                 else:
                     label = Gtk.Label(label=letter)       
+                    label.get_style_context().add_class("letter_board")
                     case_type = "letter"
                     
                     
                 letter_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-                label.set_valign(Gtk.Align.START)
-                letter_box.pack_start(label, True, True, 0)
+                label.set_valign(Gtk.Align.END)
+                letter_box.pack_start(label, False, False, 0)
                 
                 value_letter = tile.get_letter().get_value() if tile.get_letter() else ""
                 value = Gtk.Label(label=value_letter)
                 value.set_valign(Gtk.Align.START)
-                letter_box.pack_start(value, True, True, 0)
+                letter_box.pack_start(value, False, False, 0)
 
                 board_slot.add(letter_box)
                 board_slot.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.COPY)
@@ -581,6 +587,7 @@ class PlayScene:
         if old_id_letter in self._actual_rack or old_id_letter is None: # if the letter is in the rack or the cell is empty
             
             label.set_text(new_letter)
+            label.get_style_context().add_class("letter_board")
             old_value.set_text(new_value)
             self._board[(i, j)] = (event_box, label, new_id_letter, case_type, tile, old_value) # update the board
             widget.get_style_context().remove_class("board-tile")
@@ -672,6 +679,7 @@ class PlayScene:
                 widget.get_style_context().add_class("board-tile")
             else :  # if it is a bonus
                 label.set_text(mult.split(" ")[1]) # set the bonus to the label
+            label.get_style_context().remove_class("letter_board")
             value.set_text("")
             self._board[(i, j)] = (event_box, label, None, mult, tile, value) # update the board
             
