@@ -265,7 +265,7 @@ class PlayScene:
             letter_grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
             
             letter = player_rack[i].get_letter()
-            label = Gtk.Label(label="?" if player_rack[i].is_blank() else letter)
+            label = Gtk.Label(label=letter)
             label.get_style_context().add_class("letter_rack")
             
             letter_box.set_name(letter)
@@ -296,7 +296,7 @@ class PlayScene:
                 letter_box.connect("drag-data-get", self._on_drag_data_get, letter, id_letter, value_letter)
             
             view_rack.pack_start(letter_box, False, False, 0)
-            self._actual_rack[id_letter] = (letter_box, label, letter == "?", player_rack[i], value)
+            self._actual_rack[id_letter] = (letter_box, label, player_rack[i].is_blank(), player_rack[i], value)
 
         return view_rack
 
@@ -540,7 +540,7 @@ class PlayScene:
         
         is_blank = letter == ''
         
-        data.set_text(f"{'?' if is_blank else letter},{id_letter},{value}", -1)
+        data.set_text(f"{letter},{id_letter},{value}", -1)
         widget.set_visible(False) # hide the widget
         
         self._logger.debug("Letter dragged")
