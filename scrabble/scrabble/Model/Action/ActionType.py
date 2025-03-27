@@ -5,4 +5,5 @@ class ActionType(Enum):
     TRADE_LETTERS = 2
     PASS = 3
     SURRENDER = 4
+    TIMEOUT = 5
 

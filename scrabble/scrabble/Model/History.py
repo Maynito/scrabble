@@ -176,6 +176,30 @@ class History:
         tuple = (playerID, action, postActionData)
         
         self._historyStack.append(tuple)
+        
+    def add_timeout(self, player : Player, elapsed_time : int) -> None:
+        """This method adds a timeout to the history.
+        
+        :param player: the player who timed out
+        :type player: Player
+        :param elapsed_time: the time taken by the player to timeout
+        :type elapsed_time: int
+        :return: None
+        """
+        assert isinstance(player, Player), "player must be a Player object"
+        assert isinstance(elapsed_time, int), "elapsed_time must be an int"
+        
+        self._redoStack.clear()
+        
+        playerID = player.get_id()
+        
+        action = Action(ActionType.TIMEOUT)
+        
+        postActionData = [elapsed_time]
+        
+        tuple = (playerID, action, postActionData)
+        
+        self._historyStack.append(tuple)
     
     def to_dict(self) -> dict:
         """This method returns the history as a dictionary.
@@ -498,7 +522,6 @@ class History:
         assert isinstance(player, Player), "player must be a Player object"
         player.set_rank(-1)
         player.set_surrendered(False)
-        
     
     def redo(self, game : 'Game') -> None:
         """This method redoes the last action.

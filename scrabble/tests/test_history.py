@@ -60,6 +60,8 @@ def test_history():
     
     history.add_surrender(player, 0)
     
+    history.add_timeout(player, 20)
+    
     history.add_pass(player, 0)
     
     history.undo(game)
@@ -130,6 +132,15 @@ def test_history():
     #             "post_action_data": {
     #                 "elapsed_time": 0,
     #                 "player_rank": 1  # Le rang attribué au joueur après sa reddition
+    #             }
+    #         },
+    #         "4": {
+    #             "playerID": 0,
+    #             "action": {
+    #                 "action_type": "TIMEOUT"
+    #             },
+    #             "post_action_data": {
+    #                 "elapsed_time": 20
     #             }
     #         }
     #     },
@@ -209,6 +220,9 @@ def test_undo():
     assert player.is_surrendered() == False
     assert player.get_rank() == -1
     
+    history.add_timeout(player, 0)
+    history.undo(game)
+    
     # test undo current player
     actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
     history.add_word_placement(player2, actionWP2, [], 0, 0)
@@ -258,6 +272,7 @@ def test_redo():
     letter_c = Letter("C", 1)
     letter_d = Letter("D", 1)
     
+    history.add_timeout(player, 0)
     history.add_surrender(player, 0)
     history.add_pass(player, 0)
     actionTL = TradeLetters([letter_y, letter_z])
@@ -269,6 +284,10 @@ def test_redo():
     history.undo(game)
     history.undo(game)
     history.undo(game)
+    history.undo(game)
+    
+    history.redo(game)
+    #timeout action nothing to do
     
     history.redo(game)
     assert player.is_surrendered() == True
