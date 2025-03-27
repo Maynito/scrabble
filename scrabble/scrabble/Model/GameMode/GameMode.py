@@ -362,8 +362,15 @@ class GameMode(ABC):
 
         # Get the player
         player = game.get_current_player()
-        # Get the word
+        # Get the word with letter blank set at true letter
         word = action.get_word()
+
+        # create a copy of the word with blank letter set at ""
+        word_clear = word.copy()
+        for i in range(len(word_clear)):
+            if word_clear[i].is_blank():
+                word_clear[i] = Letter("", word_clear[i].get_value(), True)
+        
         # Get the coord of the word
         x = action.get_x()
         y = action.get_y()
@@ -379,14 +386,9 @@ class GameMode(ABC):
             x_i = x + i * inc[direction][0]
             y_i = y + i * inc[direction][1]
             if game.get_board().get_tile(x_i, y_i).is_empty():
-                if word[i] in player.get_rack():
+                if word_clear[i] in player.get_rack():
                     game.get_board().fill_tile(x_i, y_i, word[i])
-                    player.get_rack().remove(word[i])
-                    coord_filled.append((x_i, y_i))
-                elif word[i].is_blank():
-                    game.get_board().fill_tile(x_i, y_i, word[i])
-                    blank = player.get_rack().get_letters()[player.get_rack().get_letters().index(Letter(blank=True))]
-                    player.get_rack().remove(blank)
+                    player.get_rack().remove(word_clear[i])
                     coord_filled.append((x_i, y_i))
                 else:
                     assert False, "Letter not in rack, is_action_valid wrong ?"
