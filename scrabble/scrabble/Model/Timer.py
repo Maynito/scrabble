@@ -36,6 +36,8 @@ class Timer:
         """
         assert self._start_time is not None, "Timer not started"
         elapsed = self._get_elapsed_time()
+        if elapsed > self._remaining_time:
+            elapsed = self._remaining_time
         self._remaining_time -= elapsed
         self._start_time = None
         self._running = False
