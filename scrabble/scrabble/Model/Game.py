@@ -166,7 +166,7 @@ class Game:
         if self.is_blitz() and start_clock:
             self._clock.start(self._current_player)
 
-    def switch_player(self, player_old: Player, player_new: Player) -> None:
+    def switch_player(self, player_new: Player) -> None:
         """This method switches the current player. Stop and start the clock if the game is a blitz game.
 
         :param player_old: The old player
@@ -175,11 +175,11 @@ class Game:
         :type player_new: Player
         :return: None
         """
-        assert isinstance(player_old, Player), "player_old must be a Player object"
+        assert isinstance(self._current_player, Player), "current_player must be a Player object"
         assert isinstance(player_new, Player), "player_new must be a Player object"
 
         if self.is_blitz():
-            self._clock.stop(player_old)
+            self._clock.stop(self._current_player)
             self._clock.start(player_new)
 
         self._current_player = player_new
