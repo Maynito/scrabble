@@ -332,10 +332,7 @@ class SaveLoadManager:
             if letter == "\n":
                 continue
             letter = letter.split(",")
-            if letter[0] == "?":
-                letters.append(Letter("", int(letter[1]), True))
-            else:
-                letters.append(Letter(letter[0], int(letter[1]), False))
+            letters.append(Letter(letter[0], int(letter[1]), letter[0] == "?")) # blank if letter[0] == "?" else False
 
         return BagOfLetters(letters)
 
@@ -523,8 +520,6 @@ class SaveLoadManager:
         str_letters = ""
 
         for letter in letters:
-            if letter.is_blank():
-                str_letters += "?"
             str_letters += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + " "
 
         file.write(f"{str_letters}\n")
@@ -603,8 +598,6 @@ class SaveLoadManager:
         word = action["action"]["action_data"]["word"]
         str_word = ""
         for letter in word:
-            if word[letter]["blank"] == "True":
-                str_word += "?"
             str_word += word[letter]["letter"] + "," + str(word[letter]["value"]) + "," + str(word[letter]["blank"]) + ";"
 
         index = action["action"]["action_data"]["letter_index"]
@@ -619,8 +612,6 @@ class SaveLoadManager:
         str_drawnletters = ""
 
         for letter in drawnletters:
-            if drawnletters[letter]["blank"] == "True":
-                str_drawnletters += "?"
             str_drawnletters += drawnletters[letter]["letter"] + "," + str(drawnletters[letter]["value"]) + "," + str(drawnletters[letter]["blank"]) + ";"
 
         file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_drawnletters + " " + str(action["post_action_data"]["word_score"]) + " \n")
@@ -644,8 +635,6 @@ class SaveLoadManager:
         letters_to_give = action["action"]["action_data"]["initial_letters"]
         str_letters_to_give = ""
         for letter in letters_to_give:
-            if letters_to_give[letter]["blank"] == "True":
-                str_letters_to_give += "?"
             str_letters_to_give += letters_to_give[letter]["letter"] + "," + str(letters_to_give[letter]["value"]) + "," + str(letters_to_give[letter]["blank"]) + ";"
 
         
@@ -657,8 +646,6 @@ class SaveLoadManager:
         letters_to_receive = action["post_action_data"]["new_letters"]
         str_letters_to_receive = ""
         for letter in letters_to_receive:
-            if letters_to_receive[letter]["blank"] == "True":
-                str_letters_to_receive += "?"
             str_letters_to_receive += letters_to_receive[letter]["letter"] + "," + str(letters_to_receive[letter]["value"]) + "," + str(letters_to_receive[letter]["blank"]) + ";"
 
         file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_letters_to_receive + " \n")

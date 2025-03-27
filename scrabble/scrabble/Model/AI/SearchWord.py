@@ -39,7 +39,7 @@ class SearchWord:
        joker = 0
        available_letters = []
        for letter in rack.get_letters():
-            if letter.get_letter() == "":
+            if letter.is_blank():
                 joker += 1
             else:
                 available_letters.append(letter.get_letter().upper())

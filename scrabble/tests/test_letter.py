@@ -14,8 +14,8 @@ def test_letter():
     assert a != a2
     assert a.is_blank() == False
 
-    c = Letter("", 0, True)
-    assert c.get_letter() == ""
+    c = Letter("?", 0, True)
+    assert c.get_letter() == "?"
     assert c.get_value() == 0
     assert c.is_blank() == True
 

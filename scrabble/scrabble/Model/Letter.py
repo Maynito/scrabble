@@ -1,7 +1,7 @@
 class Letter:
     """This class represents a letter in the game. It has a letter and a value.
 
-    :param letter: The letter (default: "")
+    :param letter: The letter (default: "?")
     :type letter: str
     :param value: The value of the letter (default: 0)
     :type value: int
@@ -9,14 +9,18 @@ class Letter:
     :type blank: bool
     """
 
-    def __init__(self, letter: str = "", value: int = 0, blank: bool = False):
+    def __init__(self, letter: str = "?", value: int = 0, blank: bool = False):
         """Constructor method"""
         assert isinstance(letter, str), "letter must be a str"
-        assert letter == "" or len(letter) == 1, "letter must be a single character"
+        assert len(letter) == 1, "letter must be a single character"
         assert isinstance(value, int), "value must be an int"
+        assert isinstance(blank, bool), "blank must be a bool"
+        assert not (letter == "?") or blank, "'?' reserved for blank letters"
+
         self._letter = letter.upper()
         self._value = value
         self._blank = blank
+        self._blank_setted = False
 
     def get_letter(self) -> str:
         """This method returns the letter. (automatically uppercased)
@@ -52,7 +56,7 @@ class Letter:
         assert isinstance(letter, str), "letter must be a str"
         assert len(letter) == 1, "letter must be a single character"
         assert self._blank, "Letter must be a blank letter"
-        assert self._letter == "", "Letter must not be set already"
+        assert self._blank_setted == False, "Letter already setted"
 
         self._letter = letter
 

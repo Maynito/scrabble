@@ -61,7 +61,7 @@ def test_search_word():
                  Letter("R", 1),
                  Letter("Y", 1),
                  Letter("O", 1),
-                 Letter("", 1, True), ])
+                 Letter("?", 1, True), ])
     find_words = search_word.find_possible_words(rack, board)
     assert find_words == {('d7v', 'SORRY'),
                           ('e7v', 'SORRY'),
@@ -123,7 +123,7 @@ def test_search_word():
     dictionary_perf = Dictionary()
     search_word = SearchWord(dictionary)
 
-    rack = Rack([Letter("", 1, True),
+    rack = Rack([Letter("?", 1, True),
                  Letter("R", 1),
                  Letter("C", 1),
                  Letter("K", 1),
