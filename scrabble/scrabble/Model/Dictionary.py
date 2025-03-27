@@ -20,6 +20,8 @@ class Dictionary:
             script_dir = os.path.dirname(os.path.abspath(__file__))
             project_dir = os.path.dirname(script_dir)
             path = os.path.join(project_dir, "resources/dictionaries", lang + ".txt")
+        else:
+            lang = "custom"
             
         self._path = path
         self._dict = {}
@@ -38,6 +40,14 @@ class Dictionary:
         :rtype: str
         """
         return self._lang
+
+    def is_custom(self) -> bool:
+        """This method returns True if the dictionary is a custom dictionary.
+
+        :return: True if the dictionary is a custom dictionary, False otherwise
+        :rtype: bool
+        """
+        return self._lang == "custom"
         
     def is_word_in(self, word : str) -> bool:
         """This method checks if a word is in the dictionary.
