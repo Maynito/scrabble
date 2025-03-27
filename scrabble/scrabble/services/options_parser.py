@@ -272,18 +272,42 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
 
     default = get_default()
 
+    game_language= args.language or default['game_language']
+    game_path = args.filename or default['game_path']
+    game_mode = args.game_mode or game_mode_map[default['game_mode']]
+    dictionary_path = args.dictionary or default['dictionary_path']
+    nb_players = args.players or default['nb_player']
+    if nb_players < 1:
+        print("Invalid number of players, must be at least 1", file=sys.stderr)
+        sys.exit(1)
+    player_names = args.players_names or default['player_names']
+    blitz = args.blitz or default['blitz']
+    blitz_time = args.blitz_time or default['blitz_time']
+    for bt in blitz_time:
+        if bt < 1:
+            print("Invalid blitz time, must be at least 1", file=sys.stderr)
+            sys.exit(1)
+    player_ai = player_ai or default['player_ai']
+    for id in player_ai:
+        if id < 1 or id > 4:
+            print("Invalid player AI, must be between 1 and 4", file=sys.stderr)
+            sys.exit(1)
+    ai_modes = ai_modes or default['ai_modes']
+    ai_options = ai_options or default['ai_options']
+
+
     start_game = StartGame(
-        game_language=args.language or default['game_language'],
-        game_path=args.filename or default['game_path'],
-        game_mode=game_mode or game_mode_map[default['game_mode']],
-        dictionary_path=args.dictionary or default['dictionary_path'],
-        nb_players=args.players or default['nb_player'],
-        player_names=args.players_names or default['player_names'],
-        blitz=args.blitz or default['blitz'],
-        blitz_time=args.blitz_time or default['blitz_time'],
-        player_ai=player_ai or default['player_ai'],
-        ai_modes=ai_modes or default['ai_modes'],
-        ai_options=ai_options or default['ai_options']
+        game_language=game_language,
+        game_path=game_path,
+        game_mode=game_mode,
+        dictionary_path=dictionary_path,
+        nb_players=nb_players,
+        player_names=player_names,
+        blitz=blitz,
+        blitz_time=blitz_time,
+        player_ai=player_ai,
+        ai_modes=ai_modes,
+        ai_options=ai_options
     )
 
     return global_settings, start_game
