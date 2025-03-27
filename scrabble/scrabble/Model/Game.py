@@ -188,19 +188,35 @@ class Game:
         self.set_current_player(self.get_player_by_id(id), handle_clock)
 
 
-    def undo(self) -> None:
+    def undo(self) -> bool:
         """This method undoes the last action of the current player.
 
-        :return: None
+        :return: True if the action was undone, False otherwise
+        :rtype: bool
         """
+        history = self.get_history()
+
+        if history.isEmptyUndo():
+            return False
+
         self._history.undo(self)
 
-    def redo(self) -> None:
-        """This method redoes the last undone action of the current player.
+        return True
 
-        :return: None
+    def redo(self) -> bool:
+        """This method redoes the last action of the current player.
+
+        :return: True if the action was redone, False otherwise
+        :rtype: bool
         """
+        history = self.get_history()
+
+        if history.isEmptyRedo():
+            return False
+
         self._history.redo(self)
+
+        return True
 
     def get_copy(self) -> 'Game':
         """This method returns a copy of the game.
