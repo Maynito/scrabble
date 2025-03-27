@@ -173,8 +173,8 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         type=str,
         help="""Specify AI modes and options. Format: mode_name options
         random: {} (no options)
-        Monte-Carlo: {depth:int, time:int}
-        (ex : --ai-modes random '{}' Monte-Carlo '{depth:5,time:10}').
+        Tactical: {difficulty:int[0-3]}
+        (ex for 3 players ai: --ai-modes random '{}' Tactical '{difficulty:0}' Tactical '{difficulty:2}').
         """
     )
 
