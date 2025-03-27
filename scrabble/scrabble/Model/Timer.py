@@ -43,12 +43,21 @@ class Timer:
         return elapsed
 
     def add(self, time: int):
-        """This method adds time to the timer."""
-        self._remaining_time += time * 1000
+        """This method adds time to the timer.
+
+        :param time: The time to add in milliseconds
+        :type time: int
+        """
+        self._remaining_time += time
 
     def reduce(self, time: int):
-        """This method reduces time to the timer."""
-        self._remaining_time -= time * 1000
+        """This method reduces time to the timer.
+
+        :param time: The time to reduce in milliseconds
+        :type time: int
+        """
+
+        self._remaining_time -= time
 
     def get_remaining_time(self) -> int:
         """This method returns the remaining time in milliseconds.
