@@ -24,11 +24,7 @@ from scrabble.Communication.Request.StartGame import StartGame
 
 
 def test_init_game():
-    start_game = StartGame()
-
-    start_game.game_language = "en"
-    start_game.nb_players = 2
-    start_game.players_name = ["player1", "player2"]
+    start_game = StartGame(nb_players=3, player_names=["Alice", "Bob", "Charlie"], game_language="en")
 
     game_mode = ClassicGameMode()
 
@@ -68,6 +64,17 @@ def test_init_game():
             else:
                 assert tile == Tile()
 
+    history = game.get_history()
+    assert history._isEmpty() == True
+
+    start_game_blitz = StartGame(game_language="en", nb_players=3, player_names=["Alice", "Bob", "Charlie"], blitz=True, blitz_time=[1800, 1800, 1800])
+    game_mode_blitz = ClassicGameMode()
+    game_blitz = game_mode_blitz.init_game(start_game_blitz)
+
+    assert game_blitz.is_blitz() == True
+
+    for player in game.get_players():
+        assert game_blitz.get_clock().get_timer(player).get_remaining_time() == 1800 * 1000 # in ms
 
 def test_end_game():
     game_mode = ClassicGameMode()
