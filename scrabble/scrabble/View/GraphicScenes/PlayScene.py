@@ -208,7 +208,7 @@ class PlayScene:
         history.set_halign(Gtk.Align.FILL)
         history.set_name("history")
         
-        game_histo = self._game.get_history().to_dict()
+        game_histo = self._game.get_history().to_dict()["history_stack"]
         
         histo_list = [action for action in game_histo]
         
@@ -618,7 +618,7 @@ class PlayScene:
         
         assert isinstance(letter, str), "letter must be a str"
         
-        label = event_box.get_children()[0]
+        label = event_box.get_children()[0].get_children()[0]
         label.set_text(letter)
         popover.popdown()
         
@@ -694,8 +694,8 @@ class PlayScene:
         if not implied_letters:
             return False
 
-        rows = {row for row, col, lettre in implied_letters}
-        cols = {col for row, col, lettre in implied_letters}
+        rows = {row for row, _, _, _ in implied_letters}
+        cols = {col for _, col, _, _ in implied_letters}
 
         # If all the rows are the same or all the columns are the same
         return len(rows) == 1 or len(cols) == 1
@@ -718,6 +718,8 @@ class PlayScene:
         
         row, col = implied_letters[0][:2]
         
+        implied_letters_check = [(row, col, letter) for row, col, letter, _ in implied_letters]
+        
         all_word_letters = []
         
         while (row, col) in self._board:
@@ -725,16 +727,17 @@ class PlayScene:
             letter = tile[1].get_text()
             info = tile[3].split(" ")
             
-            is_in = (row, col, letter) in implied_letters
+            is_in = (row, col, letter) in implied_letters_check
             
             if letter and (info[0] != "bonus" or letter != info[1]) and not is_in:
-                implied_letters.append((row, col, letter))
+                implied_letters.append((row, col, letter, "None"))
+                implied_letters_check.append((row, col, letter))
             else:
                 if not is_in:
                     break
 
             if orientation == Direction.VERTICAL:
-                col -= 1    
+                col -= 1
             else:
                 row -= 1
                 
@@ -751,7 +754,7 @@ class PlayScene:
                 all_word_letters.append(self._actual_rack[tile[2]][3])
             
             if orientation == Direction.VERTICAL:
-                col += 1    
+                col += 1
             else:
                 row += 1
             
@@ -759,10 +762,11 @@ class PlayScene:
             letter = tile[1].get_text()
             info = tile[3].split(" ")
             
-            is_in = (row, col, letter) in implied_letters
+            is_in = (row, col, letter) in implied_letters_check
             
             if letter and (info[0] != "bonus" or letter != info[1]) and not is_in:
-                implied_letters.append((row, col, letter))
+                implied_letters.append((row, col, letter, "None"))
+                implied_letters_check.append((row, col, letter))
             else:
                 if not is_in:
                     break
@@ -779,20 +783,15 @@ class PlayScene:
         """
 
         # Find all the letters played
-        player_letters = []
         implied_letters = []
         for (row, col), (event_box, label, id_letter, case_type, tile, value) in self._board.items():
             letter = label.get_text()
             if id_letter and id_letter in self._actual_rack:
                 if case_type == "letter" and letter :
-                    implied_letters.append((row, col, letter))
-                    # garder l'indice 
-                    player_letters.append(int(id_letter.split("_")[1]))
+                    implied_letters.append((row, col, letter, id_letter))
                 if case_type.split(" ")[0] == "bonus" and letter != case_type.split(" ")[1]: # if it is a bonus and the letter is not the bonus
-                    implied_letters.append((row, col, letter))
-                    player_letters.append(int(id_letter.split("_")[1]))
+                    implied_letters.append((row, col, letter, id_letter))
 
-        print(player_letters)
         if not implied_letters:
             self._logger.debug("No letter played")
             return None 
@@ -804,12 +803,12 @@ class PlayScene:
         # Sort the letters played
         implied_letters.sort()
         # Determine the orientation of the word
-        first_row, first_col, _ = implied_letters[0]
+        first_row, first_col = implied_letters[0][:2]
         
         # We need at least two letters to determine the orientation
         orientation = Direction.HORIZONTAL
         if len(implied_letters) > 1:
-            second_row, _, _ = implied_letters[1]
+            second_row, _, _, _ = implied_letters[1]
             if first_row == second_row:
                 orientation = Direction.VERTICAL
             else:
@@ -818,7 +817,7 @@ class PlayScene:
         all_word_letters, implied_letters = self._create_implies(implied_letters, orientation)
 
         # Determine the orientation of the word
-        row, col, _ = implied_letters[0]
+        row, col = implied_letters[0][:2]
 
         # Find the beginning of the word
         word = []
@@ -847,8 +846,14 @@ class PlayScene:
                     return None
 
         # Convert the coordinates to the Scrabble format
-        scrabble_line, scrabble_column, _ = implied_letters[0]
-
+        scrabble_line, scrabble_column = implied_letters[0][:2]
+        
+        player_letters = []
+        
+        for i in range(len(implied_letters)):
+            if implied_letters[i][3] != "None":
+                player_letters.append(i)
+        
         command = WordPlacement(all_word_letters, player_letters, scrabble_line, scrabble_column, orientation)
         
         self._logger.debug(f"generated command : {str(command)}")
