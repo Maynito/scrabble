@@ -268,7 +268,7 @@ class ConsoleView(View):
             else:
                 letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
                 if letter_in_board.get_letter() != w:
-                    print(_("You can't place the word here"), w)
+                    print(_("You can't place the word here"))
                     return None
                 word_letters.append(letter_in_board)
 
