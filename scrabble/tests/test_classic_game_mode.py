@@ -67,14 +67,14 @@ def test_init_game():
     history = game.get_history()
     assert history._isEmpty() == True
 
-    start_game_blitz = StartGame(game_language="en", nb_players=3, player_names=["Alice", "Bob", "Charlie"], blitz=True, blitz_time=[1800, 1800, 1800])
+    start_game_blitz = StartGame(game_language="en", nb_players=3, player_names=["Alice", "Bob", "Charlie"], blitz=True, blitz_time=[10000, 1000, 10])
     game_mode_blitz = ClassicGameMode()
     game_blitz = game_mode_blitz.init_game(start_game_blitz)
 
     assert game_blitz.is_blitz() == True
 
-    for player in game.get_players():
-        assert game_blitz.get_clock().get_timer(player).get_remaining_time() == 1800 * 1000 # in ms
+    for player in game_blitz.get_players():
+        assert game_blitz.get_clock().get_timer(player).get_remaining_time() == start_game_blitz.get_blitz_time()[player.get_id()] * 1000
 
 def test_end_game():
     game_mode = ClassicGameMode()
