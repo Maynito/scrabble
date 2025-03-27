@@ -92,3 +92,9 @@ class Timer:
 
     def __str__(self):
         return "Timer(" + str(self._initial_time) + ", " + str(self.get_remaining_time()) + ", " + str(self.is_finished()) + ")"
+
+    def __eq__(self, other):
+        if not isinstance(other, Timer):
+            return False
+
+        return self._initial_time == other._initial_time and self._remaining_time == other._remaining_time and self._running == other._running

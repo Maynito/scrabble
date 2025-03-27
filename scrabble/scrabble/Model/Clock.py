@@ -57,3 +57,21 @@ class Clock:
 
     def __str__(self):
         return "Clock(" + str(self._timers) + ")"
+
+    def __eq__(self, other):
+        if not isinstance(other, Clock):
+            return False
+
+        if len(self._timers) != len(other._timers):
+            return False
+
+        for player_id, timer in self._timers.items():
+            timer_me = timer
+            timer_other = other._timers[player_id]
+
+            if timer_me != timer_other:
+                return False
+
+        return True
+
+
