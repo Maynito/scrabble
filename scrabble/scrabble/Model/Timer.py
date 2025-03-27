@@ -35,7 +35,7 @@ class Timer:
         :rtype: int
         """
         assert self._start_time is not None, "Timer not started"
-        elapsed = self._get_elapsed_time()
+        elapsed = self.get_elapsed_time()
         if elapsed > self._remaining_time:
             elapsed = self._remaining_time
         self._remaining_time -= elapsed
@@ -67,7 +67,7 @@ class Timer:
 
         ret = self._remaining_time
         if self._running:
-            ret -= self._get_elapsed_time()
+            ret -= self.get_elapsed_time()
 
         if ret <= 0:
             if self._running:
@@ -84,7 +84,7 @@ class Timer:
 
         return self.get_remaining_time() <= 0
 
-    def _get_elapsed_time(self) -> int:
+    def get_elapsed_time(self) -> int:
         """This method returns the elapsed time in milliseconds.
         Timer must be started."""
         assert self._start_time is not None, "Timer not started"
