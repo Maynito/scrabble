@@ -1,4 +1,8 @@
+import os
 from threading import Thread
+
+from docutils.utils.math.latex2mathml import letters
+
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.StartGame import StartGame
@@ -8,25 +12,224 @@ from scrabble.Communication.Request.ChangeName import ChangeName
 from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Model.Game import Game
+from scrabble.Model.Letter import Letter
 
 from scrabble.services.Logger import Logger
 from scrabble.services.GlobalSettings import GlobalSettings
 
 from scrabble.Communication.Communication import Communication
 
+TEST_PATH = os.path.dirname(os.path.realpath(__file__))
+RESOURCES_DIR = os.path.join(TEST_PATH, "resources")
 
 
-
-def test_request_change_name():
-
+def test_request_start_game_classic_game_mode():
     global_settings = GlobalSettings()
     communication = Communication(Logger(global_settings))
     controller = Controller(communication, Logger(global_settings))
     controller_thread = Thread(target=controller.start, daemon=True)
     controller_thread.start()
 
+    # Test nb_players
 
-    request = Request(RequestType.START_GAME, StartGame(nb_players=3, player_names=["Alice", "Bob", "Charlie"], blitz=True))
+    def _test_nb_players(nb_players):
+        start_game = StartGame(nb_players=nb_players)
+        request = Request(RequestType.START_GAME, start_game)
+        communication.send_request(request)
+        response = communication.receive_response()
+        assert response.get_type() == ResponseType.GAME
+        game = response.get_response()
+        assert game.get_nb_players() == nb_players
+
+    _test_nb_players(1)
+    _test_nb_players(2)
+    _test_nb_players(3)
+    _test_nb_players(4)
+
+    def _test_player_names(player_names):
+        start_game = StartGame(nb_players=len(player_names), player_names=player_names)
+        request = Request(RequestType.START_GAME, start_game)
+        communication.send_request(request)
+        response = communication.receive_response()
+        assert response.get_type() == ResponseType.GAME
+        game = response.get_response()
+        for i, name in enumerate(player_names):
+            assert game.get_players()[i].get_name() == name
+
+    _test_player_names(["Alice"])
+    _test_player_names(["Alice", "Bob"])
+    _test_player_names(["Alice", "Bob", "Charlie"])
+    _test_player_names(["Alice", "Bob", "Charlie", "David"])
+
+    def _test_game_language(language):
+        start_game = StartGame(game_language=language)
+        request = Request(RequestType.START_GAME, start_game)
+        communication.send_request(request)
+        response = communication.receive_response()
+        assert response.get_type() == ResponseType.GAME
+        game = response.get_response()
+        assert game.get_dictionary().get_lang() == language
+
+    _test_game_language("en")
+    _test_game_language("fr")
+
+    def _test_blitz(blitz):
+        start_game = StartGame(blitz=blitz)
+        request = Request(RequestType.START_GAME, start_game)
+        communication.send_request(request)
+        response = communication.receive_response()
+        assert response.get_type() == ResponseType.GAME
+        game = response.get_response()
+        assert game.is_blitz() == blitz
+
+    _test_blitz(True)
+    _test_blitz(False)
+
+    def _test_blitz_time(blitz_time: list[int]):
+        start_game = StartGame(blitz=True, blitz_time=blitz_time, nb_players=len(blitz_time))
+        request = Request(RequestType.START_GAME, start_game)
+        communication.send_request(request)
+        response = communication.receive_response()
+        assert response.get_type() == ResponseType.GAME
+        game = response.get_response()
+        for i, player in enumerate(game.get_players()):
+            timer = game.get_clock().get_timer(player)
+            assert timer.get_initial_time() == blitz_time[i] * 1000  # in milliseconds
+
+    _test_blitz_time([10])
+    _test_blitz_time([10, 20])
+    _test_blitz_time([10, 20, 30])
+    _test_blitz_time([10, 20, 30, 40])
+
+    # Test custom dictionary
+    test1_path = os.path.join(RESOURCES_DIR, "dictionaries", "test1.txt")
+    print(test1_path)
+    start_game = StartGame(dictionary_path=test1_path)
+    request = Request(RequestType.START_GAME, start_game)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_dictionary().get_dict() == {"dummy": True, "sausage": True, "gamble": True, "franck": True}
+    assert game.get_dictionary().get_lang() == "custom"
+    assert game.get_dictionary().is_custom()
+    assert game.get_dictionary().get_path() == test1_path
+
+    # Test bag fr
+    data = [
+        ('?', 2, 0),
+        ('E', 15, 1),
+        ('A', 9, 1),
+        ('I', 8, 1),
+        ('N', 6, 1),
+        ('O', 6, 1),
+        ('R', 6, 1),
+        ('S', 6, 1),
+        ('T', 6, 1),
+        ('U', 6, 1),
+        ('L', 5, 1),
+        ('D', 3, 2),
+        ('G', 2, 2),
+        ('M', 3, 2),
+        ('B', 2, 3),
+        ('C', 2, 3),
+        ('P', 2, 3),
+        ('F', 2, 4),
+        ('H', 2, 4),
+        ('V', 2, 4),
+        ('J', 1, 8),
+        ('Q', 1, 8),
+        ('K', 1, 10),
+        ('W', 1, 10),
+        ('X', 1, 10),
+        ('Y', 1, 10),
+        ('Z', 1, 10)
+    ]
+
+    start_game = StartGame(game_language="fr")
+    request = Request(RequestType.START_GAME, start_game)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    bag = game.get_bag()
+    letters = bag.get_letters()
+    letters += game.get_players()[0].get_rack().get_letters()
+    letters += game.get_players()[1].get_rack().get_letters()
+    assert len(letters) == 102
+
+    for letter_str, count, value in data:
+        letter = Letter(letter_str, value, letter_str == "?")
+        assert letters.count(letter) == count
+
+    # Test bag en
+
+    data = [
+        ('?', 2, 0),
+        ('E', 12, 1),
+        ('A', 9, 1),
+        ('I', 9, 1),
+        ('O', 8, 1),
+        ('R', 6, 1),
+        ('N', 6, 1),
+        ('T', 6, 1),
+        ('L', 4, 1),
+        ('S', 4, 1),
+        ('U', 4, 1),
+        ('D', 4, 2),
+        ('G', 3, 2),
+        ('B', 2, 3),
+        ('C', 2, 3),
+        ('M', 2, 3),
+        ('P', 2, 3),
+        ('F', 2, 4),
+        ('H', 2, 4),
+        ('V', 2, 4),
+        ('W', 2, 4),
+        ('Y', 2, 4),
+        ('K', 1, 5),
+        ('J', 1, 8),
+        ('X', 1, 8),
+        ('Q', 1, 10),
+        ('Z', 1, 10)
+    ]
+
+    start_game = StartGame(game_language="en")
+    request = Request(RequestType.START_GAME, start_game)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    bag = game.get_bag()
+    letters = bag.get_letters()
+    letters += game.get_players()[0].get_rack().get_letters()
+    letters += game.get_players()[1].get_rack().get_letters()
+
+    assert len(letters) == 100
+    for letter_str, count, value in data:
+        letter = Letter(letter_str, value, letter_str == "?")
+        assert letters.count(letter) == count
+
+
+
+    # Test Board
+    # todo
+
+
+
+
+
+
+
+def test_request_change_name():
+    global_settings = GlobalSettings()
+    communication = Communication(Logger(global_settings))
+    controller = Controller(communication, Logger(global_settings))
+    controller_thread = Thread(target=controller.start, daemon=True)
+    controller_thread.start()
+
+    request = Request(RequestType.START_GAME,
+                      StartGame(nb_players=3, player_names=["Alice", "Bob", "Charlie"], blitz=True))
     communication.send_request(request)
 
     response = communication.receive_response()
@@ -35,7 +238,6 @@ def test_request_change_name():
     assert game.get_players()[0].get_name() == "Alice"
     assert game.get_players()[1].get_name() == "Bob"
     assert game.get_players()[2].get_name() == "Charlie"
-
 
     # Test successful name change
     expected_game = game.get_copy()
@@ -49,7 +251,6 @@ def test_request_change_name():
     game = response.get_response()
     assert game == expected_game
 
-
     # Test successful name change but not for the current player
     expected_game = game.get_copy()
     expected_game.get_players()[2].set_name("David")
@@ -61,7 +262,6 @@ def test_request_change_name():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
     assert game == expected_game
-
 
     # Test name conflict
     request = ChangeName(1, "David")
@@ -86,4 +286,3 @@ def test_request_change_name():
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
     assert response.get_response().get_exception_code() == ExceptionCode.NAME_TOO_LONG
-
