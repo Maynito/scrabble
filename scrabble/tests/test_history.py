@@ -190,6 +190,8 @@ def test_undo():
     
     game = Game(board, players_list, bag, dictionary, history, clock)
     
+    clock.start(player)
+    
     letter_c = Letter("C", 1)
     letter_d = Letter("D", 1)
     
@@ -202,7 +204,7 @@ def test_undo():
     assert board.is_blank()
     assert player.get_score() == 8
     assert game.get_bag().get_letters() == [letter_a, letter_b, letter_y, letter_z]
-    assert game.get_clock().get_timer(player).get_remaining_time() == (100 + 20) * 1000
+    assert game.get_clock().get_timer(player).get_remaining_time() == (100 * 1000) + 20
     
     actionTL = TradeLetters([letter_a, letter_b])
     history.add_trade_letters(player, actionTL, [letter_c, letter_d], 0)
@@ -268,6 +270,8 @@ def test_redo():
     clock = Clock([100,100], players_list)
     
     game = Game(board, players_list, bag, dictionary, history, clock)
+    
+    clock.start(player)
     
     letter_c = Letter("C", 1)
     letter_d = Letter("D", 1)

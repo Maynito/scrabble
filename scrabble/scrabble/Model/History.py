@@ -396,14 +396,14 @@ class History:
         
         player = game.get_player_by_id(playerID)
         
-        game.set_current_player(player)
+        game.set_current_player(player, handle_clock = True)
         
         elapsed_time = postActionData[0]
         if game.is_blitz():
             clock = game.get_clock()
             player_clock = clock.get_timer(player)
             player_clock.add(elapsed_time)
-        
+
         if (action.get_action_type() == ActionType.WORD_PLACEMENT):
             word_placement = action.get_action_data()
             drawn_letters = postActionData[1]
@@ -532,13 +532,16 @@ class History:
         :return: None
         """
         
+        if self._redoStack == []:
+            return
+        
         playerID, action, postActionData, next_playerID = self._redoStack.pop()
         
         self._historyStack.append((playerID, action, postActionData))
         
         player = game.get_player_by_id(playerID)
         
-        game.set_current_player(game.get_player_by_id(next_playerID))
+        game.set_current_player_by_id(next_playerID, handle_clock = True)
         
         elapsed_time = postActionData[0]
         if game.is_blitz():
