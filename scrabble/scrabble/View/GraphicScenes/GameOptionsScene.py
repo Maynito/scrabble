@@ -326,8 +326,13 @@ class GameOptions:
         assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
         if len(self._players) >= MAX_PLAYER:
             return
+        cpt = 1
+        name = self._player_name + " " + str(cpt)
+        while name in [player[0] for player in self._players]:
+            cpt += 1
+            name = self._player_name + " " + str(cpt)
         
-        self._players.append([self._player_name + " " + str(len(self._players) + 1), False, BASE_BLITZ_TIME, _("minutes")])
+        self._players.append([name, False, BASE_BLITZ_TIME, _("minutes")])
         self.display()   
         
         self._logger.debug("Player added")

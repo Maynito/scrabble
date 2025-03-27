@@ -161,7 +161,7 @@ class GraphicView(View):
                     self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, command)))
             case "pass":
                 self._logger.debug("Pass")
-                self._communication.send_request(self._handle_command("pass"))
+                self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.PASS)))
             case "trade":
                 # recup la list de lettre
                 letters = self._window.get_trade_letters()
@@ -171,7 +171,7 @@ class GraphicView(View):
                 self._logger.debug("Trade")
             case "surrender":
                 self._logger.debug("Surrender")
-                self._communication.send_request(self._handle_command("surrender"))
+                self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.SURRENDER)))
             case "undo":
                 self._logger.debug("Undo")
             case "redo":
@@ -208,13 +208,7 @@ class GraphicView(View):
 
         command_name = command.split(" ")[0]
 
-        if command_name == "pass":
-            return Request(RequestType.ACTION, Action(ActionType.PASS))
-        elif command_name == "surrender":
-            return Request(RequestType.ACTION, Action(ActionType.SURRENDER))
-        elif command_name == "play":
-            return self._handle_command_play(command)
-        elif command_name == "trade":
+        if command_name == "trade":
             return self._handle_command_trade(command)
         else:
             self._logger.debug("Unknown command")
@@ -311,7 +305,9 @@ class GraphicView(View):
                 self._logger.debug("Game ended")
                 exit(0)
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
-            print(_("Error:"), response.get_response().get_message())
+            print(_("Error:"), str(response.get_response()))
+        elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:
+            print(_("Success:"), str(response.get_response()))
         elif response.get_type() == ResponseType.PING:
             print("pong")
 

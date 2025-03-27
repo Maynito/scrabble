@@ -17,7 +17,7 @@ class History:
 
     def __init__(self, history_dict : dict = None):
         """Constructor method
-        historyStack is a stack that contains the history of the game.
+        undoStack is a stack that contains the history of the game.
         redoStack is a stack that contains the actions that we undoned and can be redone.
         
         The history is a stack of tuples.
@@ -32,19 +32,27 @@ class History:
         """
         assert(isinstance(history_dict, dict) or history_dict is None), "history_dict must be a dict or None"
 
-        self._historyStack = []
+        self._undoStack = []
         self._redoStack = []
         if history_dict is not None:
             self._history_from_dict(history_dict)
 
 
-    def _isEmpty(self) -> bool:
+    def isEmptyUndo(self) -> bool:
         """This method checks if the history is empty.
         
         :return: True if the history is empty, False otherwise
         :rtype: bool
         """
-        return len(self._historyStack) == 0
+        return len(self._undoStack) == 0
+    
+    def isEmptyRedo(self) -> bool:
+        """This method checks if the redo stack is empty.
+        
+        :return: True if the redo stack is empty, False otherwise
+        :rtype: bool
+        """
+        return len(self._redoStack) == 0
 
     def _get_last_action(self) -> tuple[int, Action, any]:
         """This method returns the last action from the history.
@@ -52,17 +60,17 @@ class History:
         :return: the last action from the history
         :rtype: tuple[int, Action, any]
         """
-        if self._isEmpty():
+        if self.isEmptyUndo():
             return None
-        return self._historyStack[-1]
+        return self._undoStack[-1]
 
     def _remove_last_action(self) -> None:
         """This method removes the last action from the history.
         
         :return: None
         """
-        if not self._isEmpty():
-            self._historyStack.pop()
+        if not self.isEmptyUndo():
+            self._undoStack.pop()
 
     def add_word_placement(self, player : Player, word_placement : WordPlacement, drawn_letters: list[Letter], elapsed_time : int, word_score : int) -> None:
         """This method adds a word placement to the history.
@@ -95,7 +103,7 @@ class History:
 
         tuple = (playerID, action, postActionData)
 
-        self._historyStack.append(tuple)
+        self._undoStack.append(tuple)
 
     def add_trade_letters(self, player : Player, trade_letter : TradeLetters, newLetters: list[Letter], elapsed_time : int) -> None:
         """This method adds a trade letters to the history.
@@ -125,7 +133,7 @@ class History:
 
         tuple = (playerID, action, postActionData)
 
-        self._historyStack.append(tuple)
+        self._undoStack.append(tuple)
 
     def add_pass(self, player : Player, elapsed_time : int) -> None:
         """This method adds a pass to the history.
@@ -149,7 +157,7 @@ class History:
 
         tuple = (playerID, action, postActionData)
 
-        self._historyStack.append(tuple)
+        self._undoStack.append(tuple)
 
     def add_surrender(self, player : Player, elapsed_time : int) -> None:
         """This method adds a surrender to the history.
@@ -175,7 +183,7 @@ class History:
 
         tuple = (playerID, action, postActionData)
 
-        self._historyStack.append(tuple)
+        self._undoStack.append(tuple)
 
     def add_timeout(self, player : Player, elapsed_time : int) -> None:
         """This method adds a timeout to the history.
@@ -199,7 +207,7 @@ class History:
 
         tuple = (playerID, action, postActionData)
 
-        self._historyStack.append(tuple)
+        self._undoStack.append(tuple)
 
     def to_dict(self) -> dict:
         """This method returns the history as a dictionary.
@@ -281,15 +289,15 @@ class History:
         dict["history_stack"] = {}
         dict["redo_stack"] = {}
 
-        for i in range(len(self._historyStack)):
+        for i in range(len(self._undoStack)):
 
-            action = self._historyStack[i][1]
+            action = self._undoStack[i][1]
             actionType = action.get_action_type()
             actionData = action.get_action_data()
-            postActionData = self._historyStack[i][2]
+            postActionData = self._undoStack[i][2]
 
             dict["history_stack"][i] = {}
-            dict["history_stack"][i]["playerID"] = self._historyStack[i][0]
+            dict["history_stack"][i]["playerID"] = self._undoStack[i][0]
             dict["history_stack"][i]["action"] = {}
             dict["history_stack"][i]["action"]["action_type"]= actionType.name
             dict["history_stack"][i]["action"]["action_data"] = {}
@@ -440,7 +448,7 @@ class History:
                     self._redoStack.append(tuple)
                 else:
                     tuple = (playerID, action, postActionData)
-                    self._historyStack.append(tuple)
+                    self._undoStack.append(tuple)
 
 
 
@@ -454,10 +462,10 @@ class History:
         """
         #assert isinstance(game, Game), "game must be a Game object"
 
-        if self._isEmpty():
+        if self.isEmptyUndo():
             return
 
-        playerID, action, postActionData = self._historyStack.pop()
+        playerID, action, postActionData = self._undoStack.pop()
 
         current_playerID = game.get_current_player().get_id()
 
@@ -606,7 +614,7 @@ class History:
 
         playerID, action, postActionData, next_playerID = self._redoStack.pop()
 
-        self._historyStack.append((playerID, action, postActionData))
+        self._undoStack.append((playerID, action, postActionData))
 
         player = game.get_player_by_id(playerID)
 
@@ -738,15 +746,15 @@ class History:
         player.set_surrendered(True)
 
     def __str__(self):
-        return "History(" + str(self._historyStack) + ")"
+        return "History(" + str(self._undoStack) + ")"
 
     def __eq__(self, other):
         if isinstance(other, History):
-            if len(self._historyStack) != len(other._historyStack):
+            if len(self._undoStack) != len(other._undoStack):
                 return False
 
-            for i in range(len(self._historyStack)):
-                if self._historyStack[i] != other._historyStack[i]:
+            for i in range(len(self._undoStack)):
+                if self._undoStack[i] != other._undoStack[i]:
                     return False
 
             if len(self._redoStack) != len(other._redoStack):

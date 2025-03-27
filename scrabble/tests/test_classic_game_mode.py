@@ -65,7 +65,8 @@ def test_init_game():
                 assert tile == Tile()
 
     history = game.get_history()
-    assert history._isEmpty() == True
+    assert history.isEmptyUndo() == True
+    assert history.isEmptyRedo() == True
 
     start_game_blitz = StartGame(game_language="en", nb_players=3, player_names=["Alice", "Bob", "Charlie"], blitz=True, blitz_time=[10000, 1000, 10])
     game_mode_blitz = ClassicGameMode()
