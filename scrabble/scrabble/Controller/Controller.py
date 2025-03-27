@@ -107,9 +107,9 @@ class Controller:
         elif request.get_type() == RequestType.LOAD:
             return self._handle_load(request.get_request())
         elif request.get_type() == RequestType.UNDO:
-            return self._handle_undo(request.get_request())
+            return self._handle_undo()
         elif request.get_type() == RequestType.REDO:
-            return self._handle_redo(request.get_request())
+            return self._handle_redo()
         else:
             assert False, "Other request types ???"
 
@@ -285,17 +285,10 @@ class Controller:
         self._model = model
         return Response(ResponseType.GAME, self._model.get_game().get_copy())
 
-    def _handle_undo(self, undo: Action) -> Response:
-        """This method handles an undo request.
+    def _handle_undo(self) -> Response:
+        """This method handles an undo request."""
 
-        :param undo: The undo request to handle
-        :type undo: Action
-        :return: The response
-        :rtype: Response
-        """
-        assert isinstance(undo, Action), "undo must be a Action"
-
-        self._logger.debug("Undo handled: " + str(undo))
+        self._logger.debug("Undo handled")
 
         game = self._model.get_game()
 
@@ -311,17 +304,10 @@ class Controller:
         else:
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.UNDO_NOT_POSSIBLE, None))
 
-    def _handle_redo(self, redo: Action) -> Response:
-        """This method handles a redo request.
+    def _handle_redo(self) -> Response:
+        """This method handles a redo request."""
 
-        :param redo: The redo request to handle
-        :type redo: Action
-        :return: The response
-        :rtype: Response
-        """
-        assert isinstance(redo, Action), "redo must be a Action"
-
-        self._logger.debug("Redo handled: " + str(redo))
+        self._logger.debug("Redo handled")
 
         game = self._model.get_game()
 
