@@ -150,15 +150,42 @@ class Game:
         assert isinstance(end, EndType), "end must be an EndType object"
         self._end = end
 
-    def set_current_player(self, player: Player) -> None:
-        """This method sets the current player.
+    def set_current_player(self, player: Player, start_clock : bool = False) -> None:
+        """This method sets the current player, and may start the clock if the game is a blitz game.
 
         :param player: The current player
         :type player: Player
+
+        :param start_clock: Whether to start the clock or not
+        :type start_clock: bool
+
         :return: None
         """
         assert isinstance(player, Player), "player must be a Player object"
         self._current_player = player
+        if self.is_blitz() and start_clock:
+            self._clock.start(self._current_player)
+
+    def switch_player(self, player_old: Player, player_new: Player) -> None:
+        """This method switches the current player. Stop and start the clock if the game is a blitz game.
+
+        :param player_old: The old player
+        :type player_old: Player
+        :param player_new: The new player
+        :type player_new: Player
+        :return: None
+        """
+        assert isinstance(player_old, Player), "player_old must be a Player object"
+        assert isinstance(player_new, Player), "player_new must be a Player object"
+
+        if self.is_blitz():
+            self._clock.stop(player_old)
+            self._clock.start(player_new)
+
+        self._current_player = player_new
+
+
+
 
     def set_current_player_by_id(self, id: int) -> None:
         """This method sets the current player by its id.
