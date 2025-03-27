@@ -29,6 +29,7 @@ class Clock:
         :param player: The player, must be in the clock
         :type player: Player
         """
+        assert isinstance(player, Player), "player must be in the clock"
         assert player.get_id() in self._timers, "Player not in clock"
         self._timers[player.get_id()].start()
 
@@ -38,6 +39,7 @@ class Clock:
         :param player: The player, must be in the clock
         :type player: Player
         """
+        assert isinstance(player, Player), "player must be in the clock"
         assert player.get_id() in self._timers, "Player not in clock"
         self._timers[player.get_id()].stop()
 
@@ -49,6 +51,7 @@ class Clock:
         :return: The timer
         :rtype: Timer
         """
+        assert isinstance(player, Player), "player must be in the clock"
         assert player.get_id() in self._timers, "Player not in clock"
         return self._timers[player.get_id()]
 
