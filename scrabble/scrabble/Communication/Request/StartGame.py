@@ -9,7 +9,7 @@ class StartGame:
     """This class represents a request to start the game.
 
 
-    :param game_path: The game path to load. (optional)
+    :param game_path: The game path to load. (optional) (ignore all other parameters, equal to load a game)
     :type game_path: str
     :param game_language: The game language. (default "en")
     :type game_language: str
