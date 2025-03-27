@@ -145,8 +145,8 @@ class Controller:
         # Start the timer
         if self._model.get_game().is_blitz():
             current_player = self._model.get_game().get_current_player()
-            player_timer = self._model.get_game().get_clock().get_timer(current_player)
-            player_timer.start()
+            self._model.get_game().get_clock().start(current_player)
+
 
         return Response(ResponseType.GAME, self._model.get_game().get_copy())
 
@@ -174,12 +174,8 @@ class Controller:
 
                 if end == EndType.NOT_ENDED:
                     next = game_mode.get_next_player(game)
-                    self._logger.debug("Next player is " + str(next))
-                    game.set_current_player(next)
-
-                    player_timer = game.get_clock().get_timer(game.get_current_player())
-                    player_timer.start()
-                    self._logger.debug("Timer started" + str(player_timer))
+                    self._logger.debug("Setting the next player " + str(next))
+                    game.set_current_player(next, handle_clock=True)
 
                     return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.TIME_OUT, game.get_copy()))
                 else:
@@ -205,13 +201,8 @@ class Controller:
 
             if end == EndType.NOT_ENDED:
                 next = game_mode.get_next_player(game)
-                self._logger.debug("Next player is " + str(next))
-                game.set_current_player(next)
-
-                if game.is_blitz():
-                    player_timer = game.get_clock().get_timer(game.get_current_player())
-                    player_timer.start()
-                    self._logger.debug("Timer started" + str(player_timer))
+                self._logger.debug("Setting the next player " + str(next))
+                game.set_current_player(next, handle_clock=True) # again stop the current player but it's ok
 
             else:
                 self._logger.debug("Game is over " + str(end))
