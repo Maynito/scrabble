@@ -2,6 +2,7 @@ from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.Game import Game
 from scrabble.Model.Board import Board
+from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Rack import Rack
@@ -18,6 +19,14 @@ class SuperGameMode(GameMode):
         """Constructor method"""
         assert isinstance(options, dict), "options must be a dictionary"
         super().__init__(options)
+
+    def get_type(self) -> GameModeType:
+        """This method returns the type of the game mode.
+
+        :return: The type of the game mode
+        :rtype: GameModeType
+        """
+        return GameModeType.SUPER
 
     def init_game(self, start_game: StartGame) -> Game:
         """This method initializes the game.

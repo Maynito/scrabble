@@ -1,12 +1,14 @@
-from abc import ABC
+from abc import ABC, abstractmethod
 import os
 from copy import deepcopy
+import scrabble.services.scrabble_pattern_infinite_extended as spie
 
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Player import Player
 from scrabble.Model.GameMode.EndType import EndType
@@ -29,13 +31,20 @@ from scrabble.Model.Clock import Clock
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
-    # todo add a attribute game_mode_type : GameModeType (maybe)
-
     def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
         # assert self.__class__ != GameMode, "You cannot create an instance of GameMode"
         assert options is None or isinstance(options, dict), "options must be a dictionary"
         self._options = options
+
+    @abstractmethod
+    def get_type(self) -> GameModeType:
+        """This method returns the type of the game mode.
+
+        :return: The type of the game mode
+        :rtype: GameModeType
+        """
+        assert False, "Abstract method, you need to implement it in the child class"
 
     def init_game(self, start_game: StartGame) -> Game | ControllerException:
         """This method initializes the game.
