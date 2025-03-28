@@ -585,7 +585,9 @@ class ConsoleView(View):
 
             if self._game.is_blitz():
                 player_timer = self._game.get_clock().get_timer(player)
-                msg += "  time: " + self._get_human_readable_time(player_timer.get_remaining_time())
+                remaining_time = player_timer.get_remaining_time()
+                msg += " " + _("time") + ": "
+                msg += _("Time out") if remaining_time <= 0 else self._get_human_readable_time(remaining_time)
 
             if player.is_surrendered():
                 msg += " (surrendered)"
