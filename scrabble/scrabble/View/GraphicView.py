@@ -61,6 +61,10 @@ class GraphicView(View):
         self._window.set_position(Gtk.WindowPosition.CENTER)
         self._window.set_resizable(False)
         
+        
+
+
+
         self._window.set_name("Scrabble")
         
         self._window.connect("key-press-event", self._on_key_press)
@@ -210,11 +214,11 @@ class GraphicView(View):
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
                 self._window.play_screen(self._game)
-                self._window.apply_css()
             else:
                 # score board
                 self._logger.debug("Game ended")
-                exit(0)
+                self._window.score_board_scene(self._game)
+            self._window.apply_css()
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
             print(_("Error:"), str(response.get_response()))
         elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:

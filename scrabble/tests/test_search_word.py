@@ -132,6 +132,8 @@ def test_search_word():
                  Letter("I", 1), ])
 
     find_words = search_word.find_possible_words(rack, board)
+    for word in find_words:
+        print(word)
     assert find_words == {('f7v', 'HELLO'),
                           ('f7v', 'HELLS'),
                           ('f0h', 'ROCKETCHAT'),

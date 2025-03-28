@@ -10,6 +10,8 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
     :param on_button_clicked: The function to call when a button is clicked
     :type on_button_clicked: callable
     """
+    
+    # TODO : Implement the display of the about us screen
         
     box = Gtk.Grid()
         

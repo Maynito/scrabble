@@ -14,6 +14,7 @@ from scrabble.View.GraphicScenes.GameOptionsScene import GameOptions
 from scrabble.View.GraphicScenes.PlayScene import PlayScene
 from scrabble.View.GraphicScenes.MenuOptionsScene import MenuOptionsScene
 from scrabble.View.GraphicScenes.AboutUsScene import about_us_scene
+from scrabble.View.GraphicScenes.ScoreBoardScene import ScoreBoardScene
 
 from scrabble.services.Logger import Logger
 
@@ -29,6 +30,8 @@ class GraphicWindowManager(Gtk.Window):
     def __init__(self, on_button_clicked : callable, logger: Logger):
         """Constructor method"""
         super().__init__(title="Scrabble-2")
+
+        Gtk.Settings.get_default().set_property("gtk-theme-name", "BlackMATE")
         
         self._logger = logger
         self._logger.debug("GraphicWindowManager created")
@@ -167,6 +170,19 @@ class GraphicWindowManager(Gtk.Window):
         self._clear_window()
         self.add(about_us_scene(self._on_button_clicked))
         self.show_all()
+        
+    def score_board_scene(self, game : Game):
+        """ This method displays the score board scene.
+        
+        :param game: The game
+        :type game: Game
+        """
+        
+        assert isinstance(game, Game), "game must be a Game"
+        
+        self._clear_window()
+        score_board_scene = ScoreBoardScene(self._on_button_clicked, self._logger, game, self)
+        score_board_scene.display()
         
 
         

@@ -159,9 +159,13 @@ def test_LoadManager():
 
     model_load = save_load_manager.load(path)
 
-    # save_load_manager.save(model_load, os.path.join(SAVE_PATH, "load_test_save.txt"))
+    save_load_manager.save(model_load, os.path.join(SAVE_PATH, "load_test_save.txt"))
+    
+    model_double_load = save_load_manager.load(os.path.join(SAVE_PATH, "load_test_save.txt"))
 
-    # assert model == model_load
+    assert model == model_load
+    
+    assert model == model_double_load
     
     
     ################################ UNDO ##################################
@@ -171,7 +175,9 @@ def test_LoadManager():
         
     save_load_manager.save(model, os.path.join(SAVE_PATH, "load_test_save_undo.txt"))
     
-
+    model_undo = save_load_manager.load(os.path.join(SAVE_PATH, "load_test_save_undo.txt"))
+    
+    assert model == model_undo
 
     # clear the test folder
     if os.path.exists(SAVE_PATH):
