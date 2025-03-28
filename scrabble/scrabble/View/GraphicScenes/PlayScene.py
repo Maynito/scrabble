@@ -87,14 +87,14 @@ class PlayScene:
 
         self._clear_window()
 
-        if self._game_mode != game_mode or self._game != game:
+        if game_mode and self._game_mode != game_mode or self._game != game:
+            print("Game mode changed")
             self._game = game
+            self._game_mode = game_mode
             self._want_trade_letter = (False, [])
 
         if game_mode:
             self._game_mode = game_mode
-
-        print("Game mode in play screen : " + str(self._game_mode))
 
         if self._letter_dict == {}:
             self._creat_dict_letter(game.get_dictionary().get_lang())
@@ -447,18 +447,6 @@ class PlayScene:
         self.display(self._game, rack)
 
         self._logger.debug("Rack shuffled")
-
-    def _trade_letter(self, widget, event):
-        """This method is called when the trade button is clicked
-
-        :param widget: The widget that was clicked
-        :type widget: Gtk.Widget
-        :param rack: The rack
-        :type rack: list
-        """
-        self.switch_trade_letter()
-        self.display(self._game)
-        self._logger.debug("Trade button clicked")
         
     def _format_time(self, ms: int) -> str:
         """This method formats the time

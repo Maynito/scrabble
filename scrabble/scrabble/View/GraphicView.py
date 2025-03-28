@@ -228,11 +228,11 @@ class GraphicView(View):
                 self._game = response.get_response().get_data()
                 self._window.play_screen(self._game, self._game_mode)
             else :
-                print(_("Error:"), str(response.get_response()))
+                self._logger.debug(_("Error:"), str(response.get_response()))
         elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:
-            print(_("Success:"), str(response.get_response()))
+            self._logger.debug(_("Success:"), str(response.get_response()))
         elif response.get_type() == ResponseType.PING:
-            print("pong")
+            self._logger.debug("pong")
 
         return None
 
