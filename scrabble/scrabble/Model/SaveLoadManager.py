@@ -192,9 +192,9 @@ class SaveLoadManager:
         # TODO : ici on y a accès mais apparemment pas dans le from dict
         # str(history_dict["history_stack"][0]["action"]["action_data"]))
 
-        # history = History(history_dict)
+        history = History(history_dict)
 
-        history = History()
+        # history = History()
         
         game = Game(board, players, bag, dictionary, history, clock)
 
@@ -422,33 +422,34 @@ class SaveLoadManager:
                     post_action_data["drawn_letters"] = self._get_dict_of_letters(post_data[2])
                     post_action_data["word_score"] = int(post_data[3])
 
-                    history[cpt_index] = {"playerID": playerID, "action": {"action_type": "WORD_PLACEMENT", "action_data": action_data}, "post_action_data": post_action_data}
-
                 case "TRADE_LETTERS":
 
                     letter_traded = self._get_dict_of_letters(objects[2])
+                    
+                    action_data = {}
+                    action_data["initial_letters"] = letter_traded
 
                     post_data = file.readline().split(" ")
                     post_action_data = {}
                     post_action_data["elapsed_time"] = int(post_data[1])
                     post_action_data["new_letters"] = self._get_dict_of_letters(post_data[2])
 
-                    history[cpt_index] = {"playerID": playerID,"action": {"action_type": "TRADE_LETTERS", "action_data": {"initial_letters": letter_traded}}, "post_action_data": post_action_data}
-
                 case "PASS" | "TIMEOUT":
+                    action_data = {}
+                    
                     post_data = file.readline().split(" ")
                     post_action_data = {}
                     post_action_data["elapsed_time"] = int(post_data[1])
 
-                    history[cpt_index] = {"playerID": playerID,"action": {"action_type": objects[0]}, "post_action_data": post_action_data}
-
                 case "SURRENDER":
+                    action_data = {}
+                    
                     post_data = file.readline().split(" ")
                     post_action_data = {}
                     post_action_data["elapsed_time"] = int(post_data[1])
                     post_action_data["player_rank"] = int(post_data[2])
-
-                    history[cpt_index] = {"playerID": playerID,"action": {"action_type": "SURRENDER"}, "post_action_data": post_action_data}
+            
+            history[cpt_index] = {"playerID": playerID,"action": {"action_type": objects[0],  "action_data" : action_data}, "post_action_data": post_action_data}
 
             if redo:
                 next_playerID = file.readline().split(" ")[1]
