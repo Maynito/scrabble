@@ -274,7 +274,7 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
 
     game_language= args.language or default['game_language']
     game_path = args.filename or default['game_path']
-    game_mode = args.game_mode or game_mode_map[default['game_mode']]
+    game_mode = game_mode_map[args.game_mode] if args.game_mode else game_mode_map[default['game_mode']]
     dictionary_path = args.dictionary or default['dictionary_path']
     nb_players = args.players or default['nb_player']
     if nb_players < 1:
