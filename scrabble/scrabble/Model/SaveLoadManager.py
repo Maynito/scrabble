@@ -332,7 +332,11 @@ class SaveLoadManager:
             if letter == "\n":
                 continue
             letter = letter.split(",")
-            letters.append(Letter(letter[0], int(letter[1]), letter[0] == "?")) # blank if letter[0] == "?" else False
+            if letter[2] == "True":
+                is_blank = True
+            else:
+                is_blank = False
+            letters.append(Letter(letter[0], int(letter[1]), is_blank)) 
 
         return BagOfLetters(letters)
 

@@ -29,6 +29,8 @@ class GraphicWindowManager(Gtk.Window):
     def __init__(self, on_button_clicked : callable, logger: Logger):
         """Constructor method"""
         super().__init__(title="Scrabble-2")
+
+        Gtk.Settings.get_default().set_property("gtk-theme-name", "BlackMATE")
         
         self._logger = logger
         self._logger.debug("GraphicWindowManager created")

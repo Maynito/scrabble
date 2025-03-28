@@ -61,6 +61,10 @@ class GraphicView(View):
         self._window.set_position(Gtk.WindowPosition.CENTER)
         self._window.set_resizable(False)
         
+        
+
+
+
         self._window.set_name("Scrabble")
         
         self._window.connect("key-press-event", self._on_key_press)
