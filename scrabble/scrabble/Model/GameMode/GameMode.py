@@ -79,7 +79,7 @@ class GameMode(ABC):
         players = []
 
         def _is_ai(index: int) -> bool:
-            return index in start_game.get_player_ai()
+            return (index+1) in start_game.get_player_ai()
 
         ai_count = 0
         for i in range(start_game.get_nb_players()):
