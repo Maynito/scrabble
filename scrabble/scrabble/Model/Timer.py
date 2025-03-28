@@ -58,20 +58,31 @@ class Timer:
         :param time: The time to add in milliseconds
         :type time: int
         """
+        assert isinstance(time, int), "time must be an int"
+        assert time >= 0, "time must be greater than or equal to 0"
+
         self._remaining_time += time
 
     def reduce(self, time: int):
-        """This method reduces time to the timer.
+        """This method reduces time to the timer. If the time is negative, it is set to 0.
 
         :param time: The time to reduce in milliseconds
         :type time: int
         """
+        assert isinstance(time, int), "time must be an int"
+        assert time >= 0, "time must be greater than or equal to 0"
 
         self._remaining_time -= time
+        if self._remaining_time < 0:
+            self._remaining_time = 0
 
     def get_remaining_time(self) -> int:
         """This method returns the remaining time in milliseconds.
-        May stop the timer if it is finished."""
+        May stop the timer if it is finished.
+
+        :return: The remaining time in milliseconds (>= 0)
+        :rtype: int
+        """
 
         ret = self._remaining_time
         if self._running:
@@ -88,15 +99,30 @@ class Timer:
 
     def is_finished(self) -> bool:
         """This method returns whether the timer is finished.
-        May stop the timer if it is finished."""
+        May stop the timer if it is finished.
+
+        :return: True if the timer is finished, False otherwise
+        :rtype: bool
+        """
 
         return self.get_remaining_time() <= 0
 
     def get_elapsed_time(self) -> int:
         """This method returns the elapsed time in milliseconds.
-        Timer must be started."""
+        Timer must be started.
+
+        :return: The elapsed time in milliseconds (>= 0 and <= remaining time)
+        :rtype: int
+
+        """
         assert self._start_time is not None, "Timer not started"
-        return (time.time_ns() - self._start_time) // 1_000_000
+        ret = (time.time_ns() - self._start_time) // 1_000_000
+        if ret < 0:
+            ret = 0
+        if ret > self._remaining_time:
+            ret = self._remaining_time
+
+        return ret
 
     def __str__(self):
         return "Timer(" + str(self._initial_time) + ", " + str(self.get_remaining_time()) + ", " + str(self.is_finished()) + ")"
