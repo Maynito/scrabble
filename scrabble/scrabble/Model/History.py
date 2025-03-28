@@ -454,6 +454,7 @@ class History:
 
     def undo(self, game : 'Game') -> None:
         """This method undoes the last action.
+        It updates the game and the player, but does not "play" the player.
     
         :param game: the game to update
         :type game: Game
@@ -473,7 +474,7 @@ class History:
 
         player = game.get_player_by_id(playerID)
 
-        game.set_current_player(player, handle_clock = True)
+        game.set_current_player(player)
 
         elapsed_time = postActionData[0]
         if game.is_blitz():
@@ -481,24 +482,24 @@ class History:
             player_clock = clock.get_timer(player)
             player_clock.add(elapsed_time)
 
-        if (action.get_action_type() == ActionType.WORD_PLACEMENT):
+        if action.get_action_type() == ActionType.WORD_PLACEMENT:
             word_placement = action.get_action_data()
             drawn_letters = postActionData[1]
             word_score = postActionData[2]
             self._undo_word_placement(game, player, word_placement, drawn_letters, word_score)
             return
 
-        elif (action.get_action_type() == ActionType.TRADE_LETTERS):
+        elif action.get_action_type() == ActionType.TRADE_LETTERS:
             trade_letters = action.get_action_data()
             new_letters = postActionData[1]
             self._undo_trade_letters(game, player, trade_letters, new_letters)
             return
 
-        elif (action.get_action_type() == ActionType.PASS):
+        elif action.get_action_type() == ActionType.PASS:
             self._undo_pass(player)
             return
 
-        elif (action.get_action_type() == ActionType.SURRENDER):
+        elif action.get_action_type() == ActionType.SURRENDER:
             self._undo_surrender(player)
             return
 
@@ -602,6 +603,7 @@ class History:
 
     def redo(self, game : 'Game') -> None:
         """This method redoes the last action.
+        It updates the game and the player, but does not "play" the player.
     
         :param game: the game to update
         :type game: Game
@@ -618,7 +620,7 @@ class History:
 
         player = game.get_player_by_id(playerID)
 
-        game.set_current_player_by_id(next_playerID, handle_clock = True)
+        game.set_current_player_by_id(next_playerID)
 
         elapsed_time = postActionData[0]
         if game.is_blitz():
