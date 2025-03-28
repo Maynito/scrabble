@@ -19,7 +19,9 @@ def get_scrabble_board(N: int) -> List[List[str]]:
     N = N // 2 + 1  # Quarter board size calculation
 
     quarter_board = _initialize_main_diagonal(N)
-    _add_letter_multipliers(quarter_board, N)
+    empty_quarter = [["--" for _ in range(N)] for _ in range(N)]
+    _add_letter_multipliers(empty_quarter, N)
+    print_board(empty_quarter)
     _add_word_multipliers(quarter_board, N)
 
     half_board = _mirror_vertical(quarter_board)
@@ -96,19 +98,19 @@ def _add_letter_multipliers(quarter_board: List[List[str]], N: int) -> None:
     :param N: Quarter-board dimension
     :raises AssertionError: For invalid input types or dimensions
 
-    -- -- -- -- 5L -- -- -- -- -- 4L -- -- -- -- -- 4L -- -- --
-    -- -- -- -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- 4L -- --
-    -- -- -- -- -- -- 5L -- -- -- -- -- 4L -- -- -- -- -- 3L --
-    5L -- -- -- -- -- -- 6L -- -- -- -- -- 5L -- -- -- -- -- 3L
-    -- 4L -- -- -- -- -- -- 4L -- -- -- -- -- 3L -- -- -- -- --
-    -- -- 5L -- -- -- -- -- -- 3L -- -- -- -- -- 4L -- -- -- --
-    -- -- -- 6L -- -- -- -- -- -- 4L -- -- -- -- -- 3L -- -- --
-    -- -- -- -- 4L -- -- -- -- -- -- 5L -- -- -- -- -- 3L -- --
-    -- -- -- -- -- 3L -- -- -- -- -- -- 3L -- -- -- -- -- 2L --
-    4L -- -- -- -- -- 4L -- -- -- -- -- -- 2L -- -- -- -- -- 2L
-    -- 3L -- -- -- -- -- 5L -- -- -- -- -- -- 3L -- -- -- -- --
-    -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- -- 4L -- -- -- --
-    -- -- -- 5L -- -- -- -- -- 2L -- -- -- -- -- -- 2L -- -- --
+    -- -- -- 5L -- -- -- -- -- 4L -- -- -- -- -- -- 4L -- -- --
+    -- -- -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- -- 4L -- --
+    -- -- -- -- -- 5L -- -- -- -- -- 4L -- -- -- -- -- -- 3L --
+    5L -- -- -- -- -- 6L -- -- -- -- -- 5L -- -- -- -- -- -- 3L
+    -- 4L -- -- -- -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- --
+    -- -- 5L -- -- -- -- -- 3L -- -- -- -- -- -- 4L -- -- -- --
+    -- -- -- 6L -- -- -- -- -- 4L -- -- -- -- -- -- 3L -- -- --
+    -- -- -- -- 4L -- -- -- -- -- 5L -- -- -- -- -- -- 3L -- --
+    -- -- -- -- -- 3L -- -- -- -- -- 3L -- -- -- -- -- -- 2L --
+    4L -- -- -- -- -- 4L -- -- -- -- -- 2L -- -- -- -- -- -- 2L
+    -- 3L -- -- -- -- -- 5L -- -- -- -- -- 3L -- -- -- -- -- --
+    -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- 4L -- -- -- -- --
+    -- -- -- 5L -- -- -- -- -- 2L -- -- -- -- -- 2L -- -- -- --
     -- -- -- -- 3L -- -- -- -- -- 3L -- -- -- -- -- -- 3L -- --
     -- -- -- -- -- -- -- -- -- -- -- 4L -- -- -- -- -- -- 2L --
     -- -- -- -- -- 4L -- -- -- -- -- -- 2L -- -- -- -- -- -- 2L
@@ -149,6 +151,7 @@ def _add_letter_multipliers(quarter_board: List[List[str]], N: int) -> None:
 
         # Infinite diagonal continuation
         y += -1 if is_bottom else 0
+        x += 0 if is_bottom else -1
         count = 0
         current_coef -= 2
 
@@ -301,3 +304,10 @@ def print_board(board: List[List[str]]) -> None:
     for row in board:
         print(" ".join(f"{cell:2}" for cell in row))
     print()
+
+
+if __name__ == "__main__":
+    # Example usage
+    N = 39  # Size of the board
+    scrabble_board = get_scrabble_board(N)
+    print_board(scrabble_board)
