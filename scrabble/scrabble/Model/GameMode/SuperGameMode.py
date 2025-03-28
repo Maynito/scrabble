@@ -11,6 +11,7 @@ from scrabble.Model.Dictionary import Dictionary
 from scrabble.Model.History import History
 from scrabble.Model.Clock import Clock
 from scrabble.Model.Letter import Letter
+import scrabble.services.scrabble_pattern_infinite_extended as spie
 
 class SuperGameMode(GameMode):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
@@ -59,41 +60,31 @@ class SuperGameMode(GameMode):
             players.append(Player(_id, name, rack, score))
 
         # Generate the board
+
+        board_str = spie.get_scrabble_board(21)
+
+        def _get_tile_from_board_str(i, j) -> Tile:
+            if board_str[i][j] == '--':
+                return Tile()
+            else:
+                str = board_str[i][j]
+
+                coef = str[:-1]  # remove the last character (L or W)
+                # convert the string to int
+                coef = int(coef)
+
+                if str[-1] == 'L':
+                    return Tile(letter_multiplier=coef)
+                elif str[-1] == 'W':
+                    return Tile(word_multiplier=coef)
+                else:
+                    assert False, "scrabble pattern infinite extended error"
+
         board = Board(21, 21)
         for i in range(21):
             for j in range(21):
-                # quadruple the value of the word
-                if (i, j) in [(0, 0), (0, 20), (20, 0), (20, 20)]:
-                    board.set_tile(i, j, Tile(letter=None, word_multiplier=4))
-                # triple the value of the word
-                elif (i, j) in [(0, 7), (0, 13), (7, 0), (7, 20), (13, 0), (13, 20), (20, 7), (20, 13),
-                                (3, 3), (10, 3), (17, 3), (3, 10), (3, 17), (10, 17), (17, 10), (17, 17)]:
-                    board.set_tile(i, j, Tile(letter=None, word_multiplier=3))
-                # double the value of the word
-                elif (i, j) in [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7,7), (7,13),
-                                 (14, 14), (15, 15), (16, 16), (17, 17), (18, 18), (19, 19),
-                                (1, 19), (2, 18), (3, 17), (4, 16), (5, 15), (6, 14),(13, 7), (13, 13),
-                                 (14, 6), (15, 5), (16, 4), (17, 3), (18, 2), (19, 1),
-                                 (1,8), (2,9), (11,2),(12,1), (8,1), (9,2), (2,11), (1,12),
-                                 (8,19), (9,18), (11,18), (12,19), (19,8), (18,9), (18,11), (19,12), (10,10)]:
-                    board.set_tile(i, j, Tile(letter=None, word_multiplier=2))
-                # quadruple the value of the letter
-                elif (i, j) in [(2,5),(5,2), (2,15),(5,18), (15,2),(18,5), (15,18),(18,15)]:
-                    board.set_tile(i, j, Tile(letter=None, letter_multiplier=4))
-                # triple the value of the letter
-                elif (i, j) in [(4,1), (1,4), (16,1), (1,16), (4,19), (19,4), (16,19), (19,16),
-                                (4,8), (8,4), (16,4), (4,16), (8,19), (19,8), (16,8), (8,16),
-                                (8,8), (12,8), (8,12), (12,12), (12,4), (4,12), (12,16), (16,12)]:
-                    board.set_tile(i, j, Tile(letter=None, letter_multiplier=3))
-                # double the value of the letter
-                elif (i, j) in [(0,3), (3,0), (0,17), (17,0), (3,6), (6,3), (10,0), (0,10), (14,3), (3,14), 
-                                (20,3), (3,20), (20,17), (17,20), (17,6), (6,17), (20,10), (10,20), (14,17), (17,14),
-                                 (10,3), (3,10), (14,10), (10,14), (9,15), (11,15), (15,9), (15,11),
-                                 (10,6), (9,5), (11,5), (6,10), (5,9), (5,11)]:
-                    board.set_tile(i, j, Tile(letter=None, letter_multiplier=2))
-                # Default tiles: no multiplier
-                else:
-                    board.set_tile(i, j, Tile())
+                board.set_tile(i, j, _get_tile_from_board_str(i, j))
+
 
         # Generate the game
         dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
