@@ -598,11 +598,12 @@ class ConsoleView(View):
 
         ## show board
         board = self._game.get_board()
-        # print(" ", end="")
+        print("  ", end="")
         for y in range(int(board.get_width() / 10)):
-            print(" " * 19 + str((y + 1) * 10))
+            print(" " * 18 + str((y + 1) * 10), end="")
 
-        print(" ", end=" ")
+
+        print("\n  ", end="")
         for y in range(1, board.get_width() + 1):
             print(y % 10, end=" ")
         print("")
