@@ -150,7 +150,7 @@ class GameMode(ABC):
         SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
         SCRABBLE_PATH = os.path.dirname(os.path.dirname(SCRIPT_PATH))
         RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
-        BAGS_PATH = os.path.join(RESOURCES_PATH, "bags")
+        BAGS_PATH = os.path.join(RESOURCES_PATH, "bags", "classic")
 
         file_path = os.path.join(BAGS_PATH, lang + ".txt")
 

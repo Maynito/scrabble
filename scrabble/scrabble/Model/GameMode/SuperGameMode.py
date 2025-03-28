@@ -1,3 +1,5 @@
+import os
+
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.Game import Game
@@ -43,7 +45,7 @@ class SuperGameMode(GameMode):
         lang = start_game.get_game_language()
 
         # Generate all the letters for the bag
-        letters = self._get_letters_to_draw(lang) * 2 # double the number of letters for 21x21 board
+        letters = self._get_letters_to_draw(lang)
 
         # Generate the bag of letters
         bag = BagOfLetters(letters)
@@ -106,6 +108,38 @@ class SuperGameMode(GameMode):
         game = Game(board=board, players=players, bag=bag, dictionary=dictionary, history=history, clock=clock)
 
         return game
+
+    def _get_letters_to_draw(self, lang: str) -> list[Letter]:
+        """This method returns the letters to draw.
+
+        :param lang: The language
+        :type lang: str
+        :return: The letters to draw
+        :rtype: list[Letter]
+        """
+
+        assert lang in ['en', 'fr'], "lang must be 'en' or 'fr'"
+
+        letters = []
+        SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
+        SCRABBLE_PATH = os.path.dirname(os.path.dirname(SCRIPT_PATH))
+        RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
+        BAGS_PATH = os.path.join(RESOURCES_PATH, "bags", "super")
+
+        file_path = os.path.join(BAGS_PATH, lang + ".txt")
+
+        with open(file_path, 'r') as file:
+            for line in file:
+                value, letter, nb = line.split()
+                for i in range(int(nb)):
+                    _letter = None
+                    if str(letter) == "Joker":
+                        _letter = Letter(blank=True)
+                    else:
+                        _letter = Letter(str(letter), int(value))
+                    letters.append(_letter)
+
+        return letters
 
 
 
