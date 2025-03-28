@@ -13,12 +13,13 @@ from scrabble.View.GraphicViewConst import *
 
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
-from scrabble.Model.Letter import Letter
+from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Letter import Letter
 
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.StartGame import StartGame
@@ -50,6 +51,7 @@ class GraphicView(View):
         self._request_time: int = 0
         self._game: Game | None = None  
         self._window = GraphicWindowManager(self._on_button_clicked, self._logger)
+        self._game_mode = GameModeType.CLASSIC
         
         self._response_thread = threading.Thread(target=self._process_response, daemon=True)
         self._response_thread.start()
@@ -63,10 +65,6 @@ class GraphicView(View):
         self._window.set_position(Gtk.WindowPosition.CENTER)
         self._window.set_resizable(False)
         
-        
-
-
-
         self._window.set_name("Scrabble")
         
         self._window.connect("key-press-event", self._on_key_press)
@@ -145,8 +143,8 @@ class GraphicView(View):
                 lang = self._window.get_lang()
                 self._logger.debug("Language: " + lang)
                 
-                game_mode = self._window.get_game_mode()
-                self._logger.debug("Game mode: " + str(game_mode))
+                self._game_mode = self._window.get_game_mode()
+                self._logger.debug("Game mode: " + str(self._game_mode))
                 
                 is_blitz = self._window.get_is_blitz()
                 self._logger.debug("Blitz: " + str(is_blitz))
@@ -154,7 +152,7 @@ class GraphicView(View):
                 blitz_times = self._window.get_blitz_times()
                 self._logger.debug("Blitz time: " + str(blitz_times))
                 
-                start_game = StartGame(player_names=player_list, nb_players=len(player_list), game_language=lang, game_mode=game_mode, blitz=is_blitz, blitz_time=blitz_times)
+                start_game = StartGame(player_names=player_list, nb_players=len(player_list), game_language=lang, game_mode=self._game_mode, blitz=is_blitz, blitz_time=blitz_times)
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) 
             case "ia":
                 print("IA")
@@ -180,8 +178,10 @@ class GraphicView(View):
                 self._communication.send_request(Request(RequestType.ACTION, Action(ActionType.SURRENDER)))
             case "undo":
                 self._logger.debug("Undo")
+                self._communication.send_request(Request(RequestType.UNDO, None))
             case "redo":
                 self._logger.debug("Redo")
+                self._communication.send_request(Request(RequestType.REDO, None))
                 
             case "get game":
                 self._logger.debug("Get game")
@@ -215,7 +215,7 @@ class GraphicView(View):
         if response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
-                self._window.play_screen(self._game)
+                self._window.play_screen(self._game, self._game_mode)
             else:
                 # score board
                 self._logger.debug("Game ended")
@@ -224,7 +224,7 @@ class GraphicView(View):
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
             if response.get_response().get_exception_code() == ExceptionCode.TIME_OUT:
                 self._game = response.get_response().get_data()
-                self._window.play_screen(self._game)
+                self._window.play_screen(self._game, self._game_mode)
             else :
                 print(_("Error:"), str(response.get_response()))
         elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:

@@ -13,6 +13,8 @@ from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Letter import Letter
 
+from scrabble.Model.GameMode.GameModeType import GameModeType
+
 from scrabble.View.i18n import _, LANGUAGES
 from scrabble.View.GraphicViewConst import *
 
@@ -41,6 +43,7 @@ class PlayScene:
         self._letter_dict = {}
         self._want_trade_letter = (False,[])
         self._current_timer = None
+        self._game_mode = GameModeType.CLASSIC
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -73,7 +76,7 @@ class PlayScene:
 ############################### Scene ##############################
 ####################################################################  
 
-    def display(self, game : Game, rack : list = None):
+    def display(self, game : Game, game_mode = None,  rack : list = None):
         """This method displays the play screen.
 
         :param game: The game
@@ -86,6 +89,9 @@ class PlayScene:
         if self._game != game:
             self._game = game
             self._want_trade_letter = (False, [])
+
+        if game_mode:
+            self._game_mode = game_mode
 
         if self._letter_dict == {}:
             self._creat_dict_letter(game.get_dictionary().get_lang())
@@ -411,7 +417,12 @@ class PlayScene:
         RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
         BAGS_PATH = os.path.join(RESOURCES_PATH, "bags")
 
-        file_path = os.path.join(BAGS_PATH, lang + ".txt")
+        if self._game_mode == GameModeType.SUPER:
+            MOD_PATH = os.path.join(BAGS_PATH, "super")
+        else:
+            MOD_PATH = os.path.join(BAGS_PATH, "classic")
+
+        file_path = os.path.join(MOD_PATH, lang + ".txt")
 
         with open(file_path, 'r') as file:
             for line in file:
