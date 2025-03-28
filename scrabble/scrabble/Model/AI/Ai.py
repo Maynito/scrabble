@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 
 from scrabble.Model.Action.Action import Action
-from scrabble.Model.Game import Game
 
 
 class Ai(ABC):
@@ -17,7 +16,7 @@ class Ai(ABC):
         pass
 
     @abstractmethod
-    def get_action(self, game: Game) -> Action:
+    def get_action(self, game: 'Game') -> Action:
         """
         Returns the AI action.
         """
