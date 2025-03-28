@@ -1,6 +1,7 @@
 import os
+import time
 from threading import Thread
-from multiprocessing import Process, Queue
+import multiprocessing as mp
 
 from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
@@ -46,7 +47,7 @@ class Controller:
         self._model : Model | None = None
         self._logger = logger
         self._save_load_manager = SaveLoadManager()
-        self._ai_process : Process | None = None
+        self._ai_process : mp.Process | None = None
 
     def start(self):
         """This method starts the controller."""
@@ -197,6 +198,7 @@ class Controller:
             player_timer = game.get_clock().get_timer(game.get_current_player())
             elapsed_time = player_timer.get_elapsed_time()
             if player_timer.is_finished():
+                self._logger.debug("Player Timeout")
 
                 game.get_history().add_timeout(game.get_current_player(), elapsed_time)
 
@@ -421,24 +423,25 @@ class Controller:
         assert isinstance(playerAI, Player), "playerAI must be a Player"
         assert playerAI.is_ai(), "playerAI must be an AI"
 
-        q = Queue()
-        self._ai_process = Process(target=self._play_ai_process_func, args=(playerAI, q))
-        thread = Thread(target=self._play_ai_thread_func, args=(self._ai_process, q))
+        self._logger.debug("Play AI playing...")
+
+        result_queue = mp.Queue()
+        self._ai_process = mp.Process(target=self._play_ai_process_func, args=(playerAI, result_queue))
+        thread = Thread(target=self._play_ai_thread_func, args=(self._ai_process, result_queue), daemon=True)
         thread.start()
 
 
-    def _play_ai_process_func(self, playerAI : Player, queue : Queue) -> None:
+    def _play_ai_process_func(self, playerAI : Player, result_queue : 'mp.Queue') -> None:
         """
         This method is the function to run in the Process.
-        It wait the Action from the AI, and put it in the queue.
+        It wait the Action from the AI, and put it in the result_queue.
 
         :param playerAI: The AI player
         :type playerAI: Player
-        :param queue: The queue to put the Action
-        :type queue: Queue
+        :param result_queue: The result_queue to put the Action
+        :type result_queue: Queue
         """
         assert isinstance(playerAI, Player), "playerAI must be a Player"
-        assert isinstance(queue, Queue), "queue must be a Queue"
         assert playerAI.is_ai(), "playerAI must be an AI"
 
         game = self._model.get_game().get_copy()
@@ -446,21 +449,23 @@ class Controller:
         ai = playerAI.get_ai()
         action = ai.get_action(game)
         assert isinstance(action, Action), "AI don't return an Action"
-        queue.put(action)
+        result_queue.put(action)
         self._logger.debug("AI process finished, action: " + str(action))
 
 
-    def _play_ai_thread_func(self, process : Process, queue : Queue) -> None:
+    def _play_ai_thread_func(self, process : mp.Process, result_queue : 'mp.Queue') -> None:
         """
         This method wait the result of the Process.
 
         :param process: The Process to play the AI
         :type process: Process
+        :param result_queue: The result_queue to get the Action
+        :type result_queue: Queue
         """
 
-        assert isinstance(process, Process), "process must be a Process"
-        self._logger.debug("AI process waiting...")
+        assert isinstance(process, mp.Process), "process must be a Process"
         process.start()
+        self._logger.debug("AI process waiting...")
         process.join()
         self._logger.debug("AI process finished")
 
@@ -474,10 +479,10 @@ class Controller:
             assert False, "AI process failed"
 
         # check if the AI process has a result
-        if queue.empty():
+        if result_queue.empty():
             assert False, "AI process has no result"
 
-        action = queue.get()
+        action = result_queue.get()
         assert isinstance(action, Action), "Ai don't return an Action"
 
         self._logger.debug("AI process result: " + str(action))
