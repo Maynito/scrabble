@@ -7,6 +7,7 @@ class ExceptionCode(Enum):
     INVALID_ACTION = 1
     INVALID_NAME = 2
     INVALID_ID = 3
+    AI_TURN = 4
 
     #WordPlacement
     INVALID_WORDS = 100
@@ -24,6 +25,7 @@ class ExceptionCode(Enum):
     #ChangeName
     NAME_ALREADY_USED = 401
     NAME_TOO_LONG = 402
+    AI_CHANGE_NAME_NOT_POSSIBLE = 403
 
     #SAVE
     SAVE_ERROR = 500
