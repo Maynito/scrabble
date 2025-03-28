@@ -376,8 +376,17 @@ class SearchWord:
        word_letter = []
        for i in range (len(str(word))):
            if board.get_tile(x+i*dx, y+i*dy).is_empty():
-                #todo if letter is in rack
-                continue
+                new_rack = deepcopy(rack)
+                is_in = False
+                for letter in new_rack.get_letters():
+                    if letter.get_letter() == word[i].upper():
+                        word_letter.append(letter)
+                        new_rack.remove(letter)
+                        is_in = True
+                        break
+
+                if not is_in:
+                    word_letter.append(Letter(word[i].upper(), 0))
            else:
                word_letter.append(board.get_tile(x+i*dx, y+i*dy).get_letter())
 
