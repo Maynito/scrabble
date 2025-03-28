@@ -232,6 +232,8 @@ class PlayScene:
                     label.set_text(player.get_name() + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points"))
                 case "TRADE_LETTERS":
                     label.set_text(player.get_name() + " " + _("traded"))
+                case "TIMEOUT":
+                    label.set_text(player.get_name() + " " + _("timed out"))
             
             history.pack_start(label, False, False, 0)
         
@@ -471,9 +473,8 @@ class PlayScene:
         
         if time <= 0:
             self._current_timer = None
-            sleep(1)
+            #sleep(2)
             self._on_button_clicked(None, "pass")
-            self._on_button_clicked(None, "get game")
             timer.set_text(_("Time out"))
             return False
             
