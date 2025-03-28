@@ -329,3 +329,5 @@ def test_request_change_name():
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
     assert response.get_response().get_exception_code() == ExceptionCode.NAME_TOO_LONG
+
+    # Todo test ai change name
