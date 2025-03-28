@@ -8,10 +8,8 @@ from random import shuffle
 from time import sleep
 import os
 
+from scrabble.Model.Game import EndType
 from scrabble.Model.Game import Game
-from scrabble.Model.Action.Direction import Direction
-from scrabble.Model.Action.WordPlacement import WordPlacement
-from scrabble.Model.Letter import Letter
 
 from scrabble.View.i18n import _, LANGUAGES
 from scrabble.View.GraphicViewConst import *
@@ -39,24 +37,85 @@ class ScoreBoardScene:
         
         self._logger.debug("Displaying the score board scene")
         
-        box = Gtk.Grid()
+        window = Gtk.Grid()
+        window.set_valign(Gtk.Align.CENTER)
+        window.set_halign(Gtk.Align.CENTER)
+        # expand 
+        window.set_hexpand(True)
+        window.set_vexpand(True)
+        window.set_name("score_board")
+        self._screen.add(window)
         
         button = Gtk.Button(label=_("Back"))
+        button.set_valign(Gtk.Align.START)
+        button.set_halign(Gtk.Align.START)
         button.connect("clicked", self._on_button_clicked, "menu")
         button.get_style_context().add_class("buttons")
-        box.attach(button, 0, 0, 1, 1)
+        window.attach(button, 0, 0, 1, 1)
             
         label = Gtk.Label(label=_("Score Board"))
-        box.attach(label, 0, 1, 1, 1)
+        label.set_name("score_board_label")
+        label.set_valign(Gtk.Align.CENTER)
+        label.set_halign(Gtk.Align.CENTER)
+        window.attach(label, 1, 0, 1, 1)
+
+        end_txt = _("Game end by ")
+        match self._game.get_end():
+            case EndType.FINAL_PLAY:
+                end_txt += _("Final Play")
+            case EndType.REFUSAL_TO_PLAY:    
+                end_txt += _("Refusal to Play")
+            case EndType.BLOCKING:
+                end_txt += _("Blocking")
+            case EndType.FORFEIT:
+                end_txt += _("Forfeit")
+            case EndType.NO_MORE_TIME:
+                end_txt += _("No More Time")
+
+        end = Gtk.Label(label=end_txt)
+        end.set_valign(Gtk.Align.CENTER)
+        end.set_halign(Gtk.Align.CENTER)
+        window.attach(end, 1, 1, 1, 1)
         
+        score_board = Gtk.Grid()
+        score_board.set_name("score_board_grid")
+        score_board.set_size_request(600, 400)
+        score_board.set_column_spacing(10)
+        score_board.set_row_spacing(10)
+        score_board.set_margin_top(10)
+        score_board.set_margin_bottom(10)
+        score_board.set_margin_left(10)
+        score_board.set_margin_right(10)
+        score_board.set_column_homogeneous(True)
+        score_board.set_row_homogeneous(True)
+        score_board.set_border_width(10)
+        score_board.set_valign(Gtk.Align.CENTER)
+        score_board.set_halign(Gtk.Align.CENTER)
+        window.attach(score_board, 1, 2, 1, 1)
+
+        label = Gtk.Label(label=_("Rank"))
+        score_board.attach(label, 0, 0, 1, 1)
+        label = Gtk.Label(label=_("Player"))
+        score_board.attach(label, 1, 0, 1, 1)
+        label = Gtk.Label(label=_("Score"))
+        score_board.attach(label, 2, 0, 1, 1)
+        label = Gtk.Label(label=_("Surrendered"))
+        score_board.attach(label, 3, 0, 1, 1)
+
+
         players = self._game.get_players()
-        players.sort(key=lambda x: x.get_score(), reverse=True)
+        players.sort(key=lambda x: x.get_rank())
         
         for i, player in enumerate(players):
-            label = Gtk.Label(label=player.get_name() + " : " + str(player.get_score()))
-            box.attach(label, 0, i + 2, 1, 1)
+            label = Gtk.Label(label=str(player.get_rank()))
+            score_board.attach(label, 0, i + 2, 1, 1)
+            label = Gtk.Label(label=player.get_name())
+            score_board.attach(label, 1, i + 2, 1, 1)
+            label = Gtk.Label(label=str(player.get_score()))
+            score_board.attach(label, 2, i + 2, 1, 1)
+            label = Gtk.Label(label=str(player.is_surrendered()))
+            score_board.attach(label, 3, i + 2, 1, 1)
             
-        self._screen.add(box)
         self._screen.show_all()
         
         

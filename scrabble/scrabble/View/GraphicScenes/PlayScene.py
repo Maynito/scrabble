@@ -88,7 +88,6 @@ class PlayScene:
         self._clear_window()
 
         if game_mode and self._game_mode != game_mode or self._game != game:
-            print("Game mode changed")
             self._game = game
             self._game_mode = game_mode
             self._want_trade_letter = (False, [])
@@ -125,9 +124,12 @@ class PlayScene:
             if game.get_clock():
                 clock = game.get_clock().get_timer(game.get_players()[i])
                 if clock.get_remaining_time() > 0:
-                    timer = Gtk.Label(label= str(self._format_time(clock.get_remaining_time())))
+                    if game.get_players()[i].is_surrendered():
+                        timer = Gtk.Label(label=_("Surrendered"))
+                    else :
+                        timer = Gtk.Label(label= str(self._format_time(clock.get_remaining_time())))
                     if game.get_current_player() == game.get_players()[i]:
-                        self._current_timer = GLib.timeout_add(100, self._update_timer, timer, clock)
+                        self._current_timer = GLib.timeout_add(1, self._update_timer, timer, clock)
                 else:
                     timer = Gtk.Label(label=_("Time out"))
                     
@@ -493,7 +495,6 @@ class PlayScene:
         
         if time <= 0:
             self._current_timer = None
-            #sleep(2)
             self._on_button_clicked(None, "pass")
             timer.set_text(_("Time out"))
             return False

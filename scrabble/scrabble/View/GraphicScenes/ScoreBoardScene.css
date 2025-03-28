@@ -1,0 +1,22 @@
+#score_board { 
+    color: @--text-color;
+}
+
+
+#score_board #score_board_grid {
+    background: linear-gradient(@--start-black, @--end-black);
+    border: @--start-blue 0.5em solid;
+    border-radius: 1em;
+    padding: 1em;
+}
+
+
+#score_board label {
+    font-weight: bold;
+    border: none;
+}
+
+#score_board #score_board_label {
+    font-size: 2.5em;
+    color: @--text-color;
+}
