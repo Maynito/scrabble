@@ -1,8 +1,12 @@
 import os
+from threading import Thread
+from multiprocessing import Process, Queue
+
 from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Communication.Response.SuccessCode import SuccessCode
 from scrabble.Model.GameMode.EndType import EndType
+from scrabble.Model.Player import Player
 from scrabble.services.Logger import Logger
 
 from scrabble.Communication.Communication import Communication
@@ -42,6 +46,7 @@ class Controller:
         self._model : Model | None = None
         self._logger = logger
         self._save_load_manager = SaveLoadManager()
+        self._ai_process : Process | None = None
 
     def start(self):
         """This method starts the controller."""
@@ -97,6 +102,7 @@ class Controller:
         elif request.get_type() == RequestType.GAME:
             return Response(ResponseType.GAME, self._model.get_game().get_copy())
         elif request.get_type() == RequestType.START_GAME:
+            self._cancel_ai()
             return self._handle_start_game(request.get_request())
         elif request.get_type() == RequestType.ACTION:
             return self._handle_action(request.get_request())
@@ -105,10 +111,13 @@ class Controller:
         elif request.get_type() == RequestType.SAVE:
             return self._handle_save(request.get_request())
         elif request.get_type() == RequestType.LOAD:
+            self._cancel_ai()
             return self._handle_load(request.get_request())
         elif request.get_type() == RequestType.UNDO:
+            self._cancel_ai()
             return self._handle_undo()
         elif request.get_type() == RequestType.REDO:
+            self._cancel_ai()
             return self._handle_redo()
         else:
             assert False, "Other request types ???"
@@ -140,10 +149,10 @@ class Controller:
 
         self._model.set_game(self._model.get_game_mode().init_game(start_game))
 
-        # Start the timer
-        if self._model.get_game().is_blitz():
-            current_player = self._model.get_game().get_current_player()
-            self._model.get_game().get_clock().start(current_player)
+        current_player = self._model.get_game().get_current_player()
+
+        # Play the first player
+        self._play(current_player)
 
 
         return Response(ResponseType.GAME, self._model.get_game().get_copy())
@@ -158,11 +167,30 @@ class Controller:
         """
         assert isinstance(action, Action), "action must be an Action"
 
-        self._logger.debug("Action handled: " + str(action))
+        self._logger.debug("Action handling: " + str(action))
+
+        # Check if the turn of a AI
+        if self._model.get_game().get_current_player().is_ai():
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.AI_TURN, None))
+
+        return self._apply_action(action)
+
+
+
+    def _apply_action(self, action: Action) -> Response:
+        """This method applies the action and change to the next player.
+
+        :param action: The action request to handle
+        :type action: Action
+        :return: The response
+        :rtype: Response
+        """
+        assert isinstance(action, Action), "action must be an Action"
+
+        self._logger.debug("Apply Action: " + str(action))
 
         game_mode = self._model.get_game_mode()
         game = self._model.get_game()
-
 
         # Check clock of the player
         if game.is_blitz():
@@ -175,11 +203,7 @@ class Controller:
                 end = game_mode.is_game_over(game)
 
                 if end == EndType.NOT_ENDED:
-                    next = game_mode.get_next_player(game)
-                    self._logger.debug("Setting the next player " + str(next))
-                    game.set_current_player(next)
-                    #start the timer of the next player
-                    game.get_clock().start(next)
+                    self._next_player()
 
                     return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.TIME_OUT, game.get_copy()))
                 else:
@@ -205,12 +229,7 @@ class Controller:
             end = game_mode.is_game_over(game)
 
             if end == EndType.NOT_ENDED:
-                next = game_mode.get_next_player(game)
-                self._logger.debug("Setting the next player " + str(next))
-                game.set_current_player(next)
-                #start the timer of the next player
-                if game.is_blitz():
-                    game.get_clock().start(next)
+                self._next_player()
 
             else:
                 self._logger.debug("Game is over " + str(end))
@@ -223,6 +242,41 @@ class Controller:
                 return Response(ResponseType.CONTROLLER_EXCEPTION, isValid)
 
         return Response(ResponseType.GAME, game.get_copy())
+
+    def _next_player(self) -> None:
+        """This method sets the next player of the game.
+        change current player to next player
+        start the timer of the next player
+        and play the next player
+        """
+        
+        game_mode = self._model.get_game_mode()
+        game = self._model.get_game()
+        
+        next = game_mode.get_next_player(game)
+        self._logger.debug("Setting the next player " + str(next))
+        game.set_current_player(next)
+        self._play(next)
+
+
+
+    def _play(self, player : Player) -> None:
+        """
+        This method plays the player.
+        start the timer of the player
+        """
+
+        assert isinstance(player, Player), "player must be a Player"
+
+        if self._model.get_game().is_blitz():
+            # start the timer of the player
+            self._model.get_game().get_clock().start(player)
+
+        if player.is_ai():
+            self._play_ai(player)
+
+        # else: human, so nothing to do, wait request
+
 
     def _handle_change_name(self, change_name: ChangeName) -> Response:
         """This method handles a change name request.
@@ -256,7 +310,13 @@ class Controller:
             controller_exception = ControllerException(ExceptionCode.INVALID_ID, None)
             return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
 
-        self._model.get_game().get_players()[change_name.get_player_id()].set_name(change_name.get_name())
+        player = self._model.get_game().get_player_by_id(change_name.get_player_id())
+
+        if player.is_ai():
+            controller_exception = ControllerException(ExceptionCode.AI_CHANGE_NAME_NOT_POSSIBLE, None)
+            return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
+
+        player.set_name(change_name.get_name())
 
         return Response(ResponseType.GAME, self._model.get_game())
 
@@ -291,6 +351,13 @@ class Controller:
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.LOAD_ERROR, None))
 
         self._model = model
+
+        game = self._model.get_game()
+
+        # Play the current player
+        current_player = game.get_current_player()
+        self._play(current_player)
+
         return Response(ResponseType.GAME, self._model.get_game().get_copy())
 
     def _handle_undo(self) -> Response:
@@ -306,10 +373,14 @@ class Controller:
             if game.is_blitz():
                 # cancel the elapsed time of the current player
                 player_timer = game.get_clock().get_timer(game.get_current_player())
-                elapsed_time = player_timer.get_elapsed_time()
+                elapsed_time = player_timer.stop()
                 player_timer.add(elapsed_time)
 
             game.undo()
+
+            # Play the current player
+            current_player = game.get_current_player()
+            self._play(current_player)
 
             return Response(ResponseType.GAME, game.get_copy())
         else:
@@ -326,12 +397,115 @@ class Controller:
             if game.is_blitz():
                 # cancel the elapsed time of the current player
                 player_timer = game.get_clock().get_timer(game.get_current_player())
-                elapsed_time = player_timer.get_elapsed_time()
+                elapsed_time = player_timer.stop()
                 player_timer.add(elapsed_time)
 
             game.redo()
 
+            # Play the current player
+            current_player = game.get_current_player()
+            self._play(current_player)
+
             return Response(ResponseType.GAME, game.get_copy())
+
+
+    def _play_ai(self, playerAI : Player) -> None:
+        """
+        This method plays the AI. Asynchronously.
+        Will send the game after apply the AI action.
+
+        :param playerAI: The AI player
+        :type playerAI: Player
+        """
+
+        assert isinstance(playerAI, Player), "playerAI must be a Player"
+        assert playerAI.is_ai(), "playerAI must be an AI"
+
+        q = Queue()
+        self._ai_process = Process(target=self._play_ai_process_func, args=(playerAI, q))
+        thread = Thread(target=self._play_ai_thread_func, args=(self._ai_process, q))
+        thread.start()
+
+
+    def _play_ai_process_func(self, playerAI : Player, queue : Queue) -> None:
+        """
+        This method is the function to run in the Process.
+        It wait the Action from the AI, and put it in the queue.
+
+        :param playerAI: The AI player
+        :type playerAI: Player
+        :param queue: The queue to put the Action
+        :type queue: Queue
+        """
+        assert isinstance(playerAI, Player), "playerAI must be a Player"
+        assert isinstance(queue, Queue), "queue must be a Queue"
+        assert playerAI.is_ai(), "playerAI must be an AI"
+
+        game = self._model.get_game().get_copy()
+        self._logger.debug("AI getting action")
+        ai = playerAI.get_ai()
+        action = ai.get_action(game)
+        assert isinstance(action, Action), "AI don't return an Action"
+        queue.put(action)
+        self._logger.debug("AI process finished, action: " + str(action))
+
+
+    def _play_ai_thread_func(self, process : Process, queue : Queue) -> None:
+        """
+        This method wait the result of the Process.
+
+        :param process: The Process to play the AI
+        :type process: Process
+        """
+
+        assert isinstance(process, Process), "process must be a Process"
+        self._logger.debug("AI process waiting...")
+        process.start()
+        process.join()
+        self._logger.debug("AI process finished")
+
+        # check canceled :
+        if self._ai_process is None:
+            self._logger.debug("AI process canceled")
+            return
+
+        # check AI process failed
+        if process.exitcode != 0:
+            assert False, "AI process failed"
+
+        # check if the AI process has a result
+        if queue.empty():
+            assert False, "AI process has no result"
+
+        action = queue.get()
+        assert isinstance(action, Action), "Ai don't return an Action"
+
+        self._logger.debug("AI process result: " + str(action))
+
+
+        response = self._apply_action(action)
+
+        if response.get_type() == ResponseType.GAME:
+            self._communication.send_response(response)
+        elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
+            if response.get_response().get_exception_code() == ExceptionCode.TIME_OUT: # don't care, send game
+                res = Response(ResponseType.GAME, self._model.get_game().get_copy())
+                self._communication.send_response(res)
+            else:
+                assert False, "AI return invalid action ???"
+
+        else :
+            assert False, "other response from _apply_action ???"
+
+
+
+
+    def _cancel_ai(self):
+        """This method cancels the AI thread."""
+
+        if self._ai_process is not None:
+            self._ai_process.terminate()
+            self._ai_process = None
 
 
     def __str__(self):
