@@ -5,6 +5,8 @@ import scrabble.services.scrabble_pattern_infinite_extended as spie
 
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
+from scrabble.Model.AI.AiType import AiType
+from scrabble.Model.AI.Ai_random import RandomAI
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Game import Game
@@ -51,7 +53,7 @@ class GameMode(ABC):
 
         :param start_game: The start game request
         :type start_game: StartGame
-        :return: The game or a ControllerException
+        :return: The game or a ControllerException if the game cannot be initialized
         :rtype: Game | ControllerException
         """
 
@@ -75,12 +77,28 @@ class GameMode(ABC):
         if start_game.get_nb_players() < 1 or start_game.get_nb_players() > 4:
             return ControllerException(ExceptionCode.INVALID_NUMBER_OF_PLAYERS, None)
         players = []
+
+        def _is_ai(index: int) -> bool:
+            return index in start_game.get_player_ai()
+
+        ai_count = 0
         for i in range(start_game.get_nb_players()):
             _id = i
-            name = "Player_" + str(i) if len(start_game.get_player_names()) <= i else start_game.get_player_names()[i]
+            name = ""
+            ai = None
+
+            if _is_ai(i):
+                ai_modes = start_game.get_ai_modes()
+                ai_mode = ai_modes[ai_count]
+                if ai_mode == AiType.RANDOM:
+                    ai = RandomAI()
+                name = ai.get_name()
+                ai_count += 1
+            else:
+                name = "Player_" + str(i) if len(start_game.get_player_names()) <= (i - ai_count) else start_game.get_player_names()[i - ai_count]
+
             rack = Rack(bag.draw(7))
-            score = 0
-            players.append(Player(_id, name, rack, score))
+            players.append(Player(_id, name, rack, ai=ai))
 
         # Generate the board
 
@@ -111,7 +129,6 @@ class GameMode(ABC):
                 board.set_tile(i, j, _get_tile_from_board_str(i, j))
 
 
-        # Generate the game
         try:
             dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
         except:
