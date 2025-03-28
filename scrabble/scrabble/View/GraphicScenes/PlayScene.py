@@ -192,7 +192,22 @@ class PlayScene:
         actions.set_valign(Gtk.Align.END)
         actions.set_halign(Gtk.Align.CENTER)
 
-        screen.attach(actions, 2, 1, 1, 3)
+        screen.attach(actions, 2, 1, 1, 4)
+        
+        if game.is_blitz():
+            clock = game.get_clock().get_timer(game.get_players()[i])
+            
+            blitz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            blitz.set_name("blitz")
+            blitz.set_valign(Gtk.Align.CENTER)
+            
+            blitz_label = Gtk.Label(label=_("Remaining time :"))
+            blitz.pack_start(blitz_label, False, False, 0)
+                        
+            self._big_clock = Gtk.Label(label= str(self._format_time(clock.get_remaining_time())))
+            blitz.pack_start(self._big_clock, False, False, 0)
+            
+            screen.attach(blitz, 2, 1, 1, 1)
 
         self._screen.add(screen)
         self._screen.show_all()
@@ -469,7 +484,10 @@ class PlayScene:
         assert isinstance(timer, Gtk.Label), "timer must be a Gtk.Label"
         
         time = clock.get_remaining_time()
-        timer.set_text(self._format_time(time))
+        time_formated = self._format_time(time)
+        timer.set_text(time_formated)
+        
+        self._big_clock.set_text(time_formated)
         
         if time <= 0:
             self._current_timer = None
