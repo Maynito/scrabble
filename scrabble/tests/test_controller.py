@@ -104,7 +104,6 @@ def test_request_start_game_classic_game_mode():
 
     # Test custom dictionary
     test1_path = os.path.join(RESOURCES_DIR, "dictionaries", "test1.txt")
-    print(test1_path)
     start_game = StartGame(dictionary_path=test1_path)
     request = Request(RequestType.START_GAME, start_game)
     communication.send_request(request)
