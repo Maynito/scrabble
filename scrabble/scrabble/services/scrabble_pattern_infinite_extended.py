@@ -19,9 +19,7 @@ def get_scrabble_board(N: int) -> List[List[str]]:
     N = N // 2 + 1  # Quarter board size calculation
 
     quarter_board = _initialize_main_diagonal(N)
-    empty_quarter = [["--" for _ in range(N)] for _ in range(N)]
-    _add_letter_multipliers(empty_quarter, N)
-    print_board(empty_quarter)
+    _add_letter_multipliers(quarter_board, N)
     _add_word_multipliers(quarter_board, N)
 
     half_board = _mirror_vertical(quarter_board)
@@ -304,10 +302,3 @@ def print_board(board: List[List[str]]) -> None:
     for row in board:
         print(" ".join(f"{cell:2}" for cell in row))
     print()
-
-
-if __name__ == "__main__":
-    # Example usage
-    N = 39  # Size of the board
-    scrabble_board = get_scrabble_board(N)
-    print_board(scrabble_board)
