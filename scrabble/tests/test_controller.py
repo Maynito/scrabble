@@ -13,6 +13,7 @@ from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Model.Game import Game
 from scrabble.Model.Letter import Letter
+from scrabble.Model.Tile import Tile
 
 from scrabble.services.Logger import Logger
 from scrabble.services.GlobalSettings import GlobalSettings
@@ -213,9 +214,52 @@ def test_request_start_game_classic_game_mode():
 
 
     # Test Board
-    # todo
+    board = game.get_board()
+
+    board_str = [
+        ['3W', '--', '--', '2L', '--', '--', '--', '3W', '--', '--', '--', '2L', '--', '--', '3W'],
+        ['--', '2W', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '2W', '--'],
+        ['--', '--', '2W', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2W', '--', '--'],
+        ['2L', '--', '--', '2W', '--', '--', '--', '2L', '--', '--', '--', '2W', '--', '--', '2L'],
+        ['--', '--', '--', '--', '2W', '--', '--', '--', '--', '--', '2W', '--', '--', '--', '--'],
+        ['--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--'],
+        ['--', '--', '2L', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2L', '--', '--'],
+        ['3W', '--', '--', '2L', '--', '--', '--', '2W', '--', '--', '--', '2L', '--', '--', '3W'],
+        ['--', '--', '2L', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2L', '--', '--'],
+        ['--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--'],
+        ['--', '--', '--', '--', '2W', '--', '--', '--', '--', '--', '2W', '--', '--', '--', '--'],
+        ['2L', '--', '--', '2W', '--', '--', '--', '2L', '--', '--', '--', '2W', '--', '--', '2L'],
+        ['--', '--', '2W', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2W', '--', '--'],
+        ['--', '2W', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '2W', '--'],
+        ['3W', '--', '--', '2L', '--', '--', '--', '3W', '--', '--', '--', '2L', '--', '--', '3W'],
+    ]
+
+    def _get_tile_from_board_str(i, j) -> Tile:
+        if board_str[i][j] == '--':
+            return Tile()
+        else:
+            str = board_str[i][j]
+
+            coef = str[:-1]  # remove the last character (L or W)
+            # convert the string to int
+            coef = int(coef)
+
+            if str[-1] == 'L':
+                return Tile(letter_multiplier=coef)
+            elif str[-1] == 'W':
+                return Tile(word_multiplier=coef)
+            else:
+                assert False, "scrabble pattern infinite extended error"
+
+    for i in range(15):
+        for j in range(15):
+            assert board.get_tile(i, j) == _get_tile_from_board_str(i, j)
 
 
+    # test history
+    history = game.get_history()
+    assert history.isEmptyUndo() == True
+    assert history.isEmptyRedo() == True
 
 
 
