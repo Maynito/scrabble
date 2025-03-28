@@ -183,7 +183,7 @@ class Player:
 
     def __str__(self):
         return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(
-            self._score) + ", " + str(self._surrendered) + ", " + str(self._rank) + ")"
+            self._score) + ", "  + str(self._nb_skips) + ", " + str(self._surrendered) + ", " + str(self._rank) + ")"
 
     def __eq__(self, other):
         if isinstance(other, Player):
