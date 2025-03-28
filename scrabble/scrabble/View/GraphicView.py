@@ -20,12 +20,14 @@ from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.TradeLetters import TradeLetters
 
-from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Communication import Communication
+from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.Request import Request
+
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 
 from scrabble.services.Logger import Logger
 
@@ -220,7 +222,11 @@ class GraphicView(View):
                 self._window.score_board_scene(self._game)
             self._window.apply_css()
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
-            print(_("Error:"), str(response.get_response()))
+            if response.get_response().get_exception_code() == ExceptionCode.TIME_OUT:
+                self._game = response.get_response().get_data()
+                self._window.play_screen(self._game)
+            else :
+                print(_("Error:"), str(response.get_response()))
         elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:
             print(_("Success:"), str(response.get_response()))
         elif response.get_type() == ResponseType.PING:
