@@ -214,7 +214,7 @@ def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
     def _get_starting_coefficient(i: int) -> int:
         return 3 + i // 2
 
-    def _draw_diagonal(x: int, y: int, start_coef: int, is_bottom: bool) -> None:
+    def _draw_diagonal(x: int, y: int, start_coef: int) -> None:
         dx = dy = -1  # Diagonal direction (up-left)
         count = 0
         current_coef = start_coef - 1
@@ -234,8 +234,8 @@ def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
     for i in range(num_diagonals):
         coord = _get_first_diag_coord(i)
         start_coef = _get_starting_coefficient(i)
-        _draw_diagonal(coord, N-1, start_coef, True)
-        _draw_diagonal(N-1, coord, start_coef, False)
+        _draw_diagonal(coord, N-1, start_coef)
+        _draw_diagonal(N-1, coord, start_coef)
 
 
 def _is_inside_board(x: int, y: int, board: List[List[str]]) -> bool:
