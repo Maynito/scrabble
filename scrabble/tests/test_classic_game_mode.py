@@ -725,6 +725,35 @@ def _test_apply_trade_letters():
     assert len(game.get_bag().get_letters()) == 2
     assert len(game.get_current_player().get_rack().get_letters()) == 2
 
+    # Player trade two same letters but has only one copy
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("C", 1), Letter("C", 1)]))
+    assert isinstance(game_mode.is_action_valid(action, game), ControllerException)
+
+    # Player trade two letters but has only one of them
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("A", 1), Letter("B", 1)]))
+    assert isinstance(game_mode.is_action_valid(action, game), ControllerException)
+
+    # Player trade three letters but has only two 
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("C", 1), Letter("D", 1), Letter("E", 1)]))
+    assert isinstance(game_mode.is_action_valid(action, game), ControllerException)
+
+    game = Game(Board(15, 15), [Player(0, "player1", Rack([Letter("A", 1), Letter("B", 1)]), 0)],
+                BagOfLetters([]), Dictionary(lang="en"))
+    
+    # Player trade letters but bag is empty
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("A", 1), Letter("B", 1)]))
+    assert isinstance(game_mode.is_action_valid(action, game), ControllerException)
+
+    game = Game(Board(15, 15), [Player(0, "player1", Rack([Letter("A", 1), Letter("A", 1)]), 0)],
+                BagOfLetters([Letter("B", 1), Letter("B", 1)]), Dictionary(lang="en"))
+
+    # Player trade two same letters 
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters([Letter("A", 1), Letter("A", 1)]))
+    game_mode.apply_action(action, game)
+
+    assert Letter("A", 1) not in game.get_current_player().get_rack().get_letters()
+    assert Letter("B", 1) not in game.get_bag().get_letters()
+
 
 def _test_apply_word_placement():
     """
