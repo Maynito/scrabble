@@ -42,7 +42,6 @@ class GraphicWindowManager(Gtk.Window):
         self._game_options = GameOptions(self._on_button_clicked, self, self._logger)
         self._play_game = PlayScene(self._on_button_clicked, self, self._logger)
         self._menu_options = MenuOptionsScene(self._on_button_clicked, self, self._logger)
-            
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -151,7 +150,7 @@ class GraphicWindowManager(Gtk.Window):
         """ This method displays the game options screen."""
         self._game_options.display()
 
-    def play_screen(self, game : Game):
+    def play_screen(self, game : Game, game_mode):
         """ This method displays the play screen.
         
         :param game: The game
@@ -159,7 +158,7 @@ class GraphicWindowManager(Gtk.Window):
         """
         assert isinstance(game, Game), "game must be a Game"
         
-        self._play_game.display(game)
+        self._play_game.display(game, game_mode)
         
     def menu_options_screen(self):
         """ This method displays the menu options screen."""

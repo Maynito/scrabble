@@ -13,6 +13,8 @@ from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Letter import Letter
 
+from scrabble.Model.GameMode.GameModeType import GameModeType
+
 from scrabble.View.i18n import _, LANGUAGES
 from scrabble.View.GraphicViewConst import *
 
@@ -41,6 +43,7 @@ class PlayScene:
         self._letter_dict = {}
         self._want_trade_letter = (False,[])
         self._current_timer = None
+        self._game_mode = GameModeType.CLASSIC
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -73,7 +76,7 @@ class PlayScene:
 ############################### Scene ##############################
 ####################################################################  
 
-    def display(self, game : Game, rack : list = None):
+    def display(self, game : Game, game_mode = None, rack : list = None):
         """This method displays the play screen.
 
         :param game: The game
@@ -83,9 +86,15 @@ class PlayScene:
         assert isinstance(game, Game), "game must be a Game"
 
         self._clear_window()
-        if self._game != game:
+
+        if game_mode and self._game_mode != game_mode or self._game != game:
+            print("Game mode changed")
             self._game = game
+            self._game_mode = game_mode
             self._want_trade_letter = (False, [])
+
+        if game_mode:
+            self._game_mode = game_mode
 
         if self._letter_dict == {}:
             self._creat_dict_letter(game.get_dictionary().get_lang())
@@ -411,7 +420,12 @@ class PlayScene:
         RESOURCES_PATH = os.path.join(SCRABBLE_PATH, "resources")
         BAGS_PATH = os.path.join(RESOURCES_PATH, "bags")
 
-        file_path = os.path.join(BAGS_PATH, lang + ".txt")
+        if self._game_mode == GameModeType.SUPER:
+            MOD_PATH = os.path.join(BAGS_PATH, "super")
+        else:
+            MOD_PATH = os.path.join(BAGS_PATH, "classic")
+
+        file_path = os.path.join(MOD_PATH, lang + ".txt")
 
         with open(file_path, 'r') as file:
             for line in file:
@@ -433,18 +447,6 @@ class PlayScene:
         self.display(self._game, rack)
 
         self._logger.debug("Rack shuffled")
-
-    def _trade_letter(self, widget, event):
-        """This method is called when the trade button is clicked
-
-        :param widget: The widget that was clicked
-        :type widget: Gtk.Widget
-        :param rack: The rack
-        :type rack: list
-        """
-        self.switch_trade_letter()
-        self.display(self._game)
-        self._logger.debug("Trade button clicked")
         
     def _format_time(self, ms: int) -> str:
         """This method formats the time
