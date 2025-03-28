@@ -63,6 +63,7 @@ class StartGame:
         assert all(x >= 0 for x in player_ai), "player_ai must be a list of positive integers"
         assert isinstance(ai_modes, list) and all(isinstance(x, AiType) for x in ai_modes), "ai_modes must be a list[AiType]"
         assert isinstance(ai_options, list) and all(isinstance(x, dict) for x in ai_options), "ai_options must be a list[dict[str, any]]"
+        assert len(player_ai) == len(ai_modes) == len(ai_options), "player_ai, ai_modes and ai_options must have the same length"
 
 
         self._game_path = game_path
