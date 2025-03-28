@@ -295,6 +295,10 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     ai_modes = ai_modes or default['ai_modes']
     ai_options = ai_options or default['ai_options']
 
+    if not (len(player_ai) == len(ai_modes) == len(ai_options)):
+        print("You need to specify the same number of AI modes and options as players", file=sys.stderr)
+        sys.exit(1)
+
 
     start_game = StartGame(
         game_language=game_language,
