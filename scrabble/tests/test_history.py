@@ -273,8 +273,6 @@ def test_redo():
     
     game = Game(board, players_list, bag, dictionary, history, clock)
     
-    clock.start(player)
-    
     letter_c = Letter("C", 1)
     letter_d = Letter("D", 1)
     
