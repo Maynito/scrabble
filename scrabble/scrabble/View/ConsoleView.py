@@ -55,14 +55,20 @@ class ConsoleView(View):
         self._request_time = time.time_ns()
         self._wait_for_response()
 
+        assert self._game is not None, "game not started by the main ???"
+
         while True:
-            print(_("\nPlease enter a command:"))
-            command = input(">")
-            request = self._handle_command(command)
-            if request is not None:
-                self._request_time = time.time_ns()
-                self._communication.send_request(request)
+
+            if self._game.get_current_player().is_ai():
                 self._wait_for_response()
+            else :
+                print(_("\nPlease enter a command:"))
+                command = input(">")
+                request = self._handle_command(command)
+                if request is not None:
+                    self._request_time = time.time_ns()
+                    self._communication.send_request(request)
+                    self._wait_for_response()
 
     ###################################################################
     ############################ COMMANDS  ############################
@@ -525,6 +531,10 @@ class ConsoleView(View):
                     exit(0)
                 return
 
+            elif exception_code == ExceptionCode.AI_TURN:
+                print(_("You cannot play, it's the turn of the AI"))
+                return
+
             else:
                 print(_("Error:"), exception_code)
 
@@ -632,18 +642,22 @@ class ConsoleView(View):
 
         ## show current player
         current_player = self._game.get_current_player()
-        print("###", _("turn of"), "(" + str(current_player.get_id()) + ")", current_player.get_name(), "###")
 
-        if self._game.is_blitz():
-            player_timer = self._game.get_clock().get_timer(current_player)
-            print(_("Time remaining") + ":", self._get_human_readable_time(player_timer.get_remaining_time()))
+        if current_player.is_ai():
+            print("###", _("turn of the AI"), current_player.get_name(), "###")
+        else:
+            print("###", _("turn of"), "(" + str(current_player.get_id()) + ")", current_player.get_name(), "###")
 
-        print(_("rack") + ":", end=" ")
-        for letter in current_player.get_rack():
-            if not letter.is_blank():
-                print(letter.get_letter(), end=" ")
-            else:
-                print('?', end=" ")
+            if self._game.is_blitz():
+                player_timer = self._game.get_clock().get_timer(current_player)
+                print(_("Time remaining") + ":", self._get_human_readable_time(player_timer.get_remaining_time()))
+
+            print(_("rack") + ":", end=" ")
+            for letter in current_player.get_rack():
+                if not letter.is_blank():
+                    print(letter.get_letter(), end=" ")
+                else:
+                    print('?', end=" ")
 
         print("")
         print("")
