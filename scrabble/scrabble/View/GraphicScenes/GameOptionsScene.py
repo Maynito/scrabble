@@ -97,6 +97,8 @@ class GameOptions:
         """ This method displays the classic game screen."""
                 
         self._clear_window()
+        self._gamemode = GameModeType.CLASSIC
+        
         box = Gtk.Grid()
         box.set_halign(Gtk.Align.FILL)
         box.set_valign(Gtk.Align.FILL)
@@ -180,10 +182,12 @@ class GameOptions:
         players.set_valign(Gtk.Align.START)
         players.set_vexpand(True)
         players.set_hexpand(True)
+        style_box.pack_start(players, True, True, 0)
 
         for i in range(len(self._players)):
             player_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
             player_box.set_valign(Gtk.Align.START)
+            players.pack_start(player_box, True, True, 0)
             if self._players[i][1]:
                 player = Gtk.Label(label="not implemented")
             else:
@@ -237,9 +241,7 @@ class GameOptions:
             button.set_halign(Gtk.Align.END)
             player_box.pack_start(button, True, True, 0)
             
-            players.pack_start(player_box, True, True, 0)
             
-            style_box.pack_start(players, True, True, 0)
             
         return style_box
     

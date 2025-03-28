@@ -116,7 +116,8 @@ class GraphicView(View):
             case "menu":
                 self._logger.debug("Switch to menu screen")
                 self._window.menu_screen()
-            
+                self._window.set_size_request(WINDOW_WIDTH, WINDOW_HEIGHT)
+        
             # menu screen
             case "newgame":
                 self._logger.debug("Switch to game options screen")
@@ -215,6 +216,7 @@ class GraphicView(View):
         if response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
+                print("Game Mode : " + str(self._game_mode))
                 self._window.play_screen(self._game, self._game_mode)
             else:
                 # score board

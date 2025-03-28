@@ -1,12 +1,10 @@
 #title {
-  padding: 5em 11em;
-  
+  padding: 50px 110px;
 }
 
 #title .buttons {
   border-radius: 50%;
   font-size: 8em;
-  border-radius: 50%;
   transition: all 0.1s ease-in-out;
   color: @--text-color;
 }

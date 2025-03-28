@@ -76,7 +76,7 @@ class PlayScene:
 ############################### Scene ##############################
 ####################################################################  
 
-    def display(self, game : Game, game_mode = None,  rack : list = None):
+    def display(self, game : Game, game_mode = None, rack : list = None):
         """This method displays the play screen.
 
         :param game: The game
@@ -86,12 +86,15 @@ class PlayScene:
         assert isinstance(game, Game), "game must be a Game"
 
         self._clear_window()
-        if self._game != game:
+
+        if self._game_mode != game_mode or self._game != game:
             self._game = game
             self._want_trade_letter = (False, [])
 
         if game_mode:
             self._game_mode = game_mode
+
+        print("Game mode in play screen : " + str(self._game_mode))
 
         if self._letter_dict == {}:
             self._creat_dict_letter(game.get_dictionary().get_lang())
