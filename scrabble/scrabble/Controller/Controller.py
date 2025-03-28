@@ -177,7 +177,9 @@ class Controller:
                 if end == EndType.NOT_ENDED:
                     next = game_mode.get_next_player(game)
                     self._logger.debug("Setting the next player " + str(next))
-                    game.set_current_player(next, handle_clock=True)
+                    game.set_current_player(next)
+                    #start the timer of the next player
+                    game.get_clock().start(next)
 
                     return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.TIME_OUT, game.get_copy()))
                 else:
