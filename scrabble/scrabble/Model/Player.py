@@ -1,3 +1,4 @@
+from scrabble.Model.AI.Ai import Ai
 from scrabble.Model.Rack import Rack
 
 
@@ -17,7 +18,7 @@ class Player:
 
     """
 
-    def __init__(self, id: int, name: str, rack: Rack, score: int = 0, nb_skips: int = 0):
+    def __init__(self, id: int, name: str, rack: Rack, score: int = 0, nb_skips: int = 0, ai: Ai = None):
         """Constructor method"""
         assert isinstance(id, int), "id must be an int"
         assert isinstance(name, str), "name must be a str"
@@ -31,6 +32,23 @@ class Player:
         self._nb_skips = nb_skips
         self._surrendered = False
         self._rank = -1
+        self._ai = ai
+
+    def is_ai(self) -> bool:
+        """This method returns True if the player is an AI, False otherwise.
+
+        :return: True if the player is an AI, False otherwise
+        :rtype: bool
+        """
+        return self._ai is not None
+
+    def get_ai(self) -> Ai:
+        """This method returns the AI of the player.
+
+        :return: The AI of the player
+        :rtype: Ai
+        """
+        return self._ai
 
     def get_id(self) -> int:
         """This method returns the id of the player.
