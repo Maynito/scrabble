@@ -11,6 +11,7 @@ from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Dictionary import Dictionary
+from scrabble.Model.History import History
 
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
@@ -181,10 +182,20 @@ class SaveLoadManager:
                         bag = self._load_bag_of_letters(file)
                     case "Dictionary":
                         dictionary = self._load_dictionary(file)
-                    case "History":
-                        history = self._load_history(file)
-                
+                    case "HistoryStack":
+                        history_stack = self._load_history(file)
+                    case "RedoStack":
+                        redo_stack = self._load_history(file, True)
 
+        history_dict = {"history_stack": history_stack, "redo_stack": redo_stack}
+
+        # TODO : ici on y a accès mais apparemment pas dans le from dict
+        # str(history_dict["history_stack"][0]["action"]["action_data"]))
+
+        # history = History(history_dict)
+
+        history = History()
+        
         game = Game(board, players, bag, dictionary, history, clock)
 
         game.set_current_player(current_player)
@@ -364,7 +375,7 @@ class SaveLoadManager:
 
 
 
-    def _load_history(self, file):
+    def _load_history(self, file, redo=False) -> dict:
         """This method loads a history from a file
 
         :param file: The file to read from
@@ -375,13 +386,107 @@ class SaveLoadManager:
 
         # assert isinstance(file, file)
 
-        
+        size = int(file.readline())
 
-        
-        
+        history = {}
 
+        cpt_index = 0
 
+        for i in range(size):
+            line = file.readline()
+            objects = line.split(" ")
+
+            playerID = int(objects[1])
+
+            match objects[0]:
+                case "WORD_PLACEMENT":
+                    word_placed = self._get_dict_of_letters(objects[2])
+                    letter_index = []
+                    for index in objects[3].split(";"):
+                        if index == "":
+                            continue
+                        letter_index.append(int(index))
+                    x = int(objects[4])
+                    y = int(objects[5])
+                    direction = objects[6].rstrip("\n")
+                    action_data = {}
+                    action_data["word"] = word_placed
+                    action_data["letter_index"] = letter_index
+                    action_data["x"] = x
+                    action_data["y"] = y
+                    action_data["direction"] = direction
+
+                    post_data = file.readline().split(" ")
+                    post_action_data = {}
+                    post_action_data["elapsed_time"] = int(post_data[1])
+                    post_action_data["drawn_letters"] = self._get_dict_of_letters(post_data[2])
+                    post_action_data["word_score"] = int(post_data[3])
+
+                    history[cpt_index] = {"playerID": playerID, "action": {"action_type": "WORD_PLACEMENT", "action_data": action_data}, "post_action_data": post_action_data}
+
+                case "TRADE_LETTERS":
+
+                    letter_traded = self._get_dict_of_letters(objects[2])
+
+                    post_data = file.readline().split(" ")
+                    post_action_data = {}
+                    post_action_data["elapsed_time"] = int(post_data[1])
+                    post_action_data["new_letters"] = self._get_dict_of_letters(post_data[2])
+
+                    history[cpt_index] = {"playerID": playerID,"action": {"action_type": "TRADE_LETTERS", "action_data": {"initial_letters": letter_traded}}, "post_action_data": post_action_data}
+
+                case "PASS" | "TIMEOUT":
+                    post_data = file.readline().split(" ")
+                    post_action_data = {}
+                    post_action_data["elapsed_time"] = int(post_data[1])
+
+                    history[cpt_index] = {"playerID": playerID,"action": {"action_type": objects[0]}, "post_action_data": post_action_data}
+
+                case "SURRENDER":
+                    post_data = file.readline().split(" ")
+                    post_action_data = {}
+                    post_action_data["elapsed_time"] = int(post_data[1])
+                    post_action_data["player_rank"] = int(post_data[2])
+
+                    history[cpt_index] = {"playerID": playerID,"action": {"action_type": "SURRENDER"}, "post_action_data": post_action_data}
+
+            if redo:
+                next_playerID = file.readline().split(" ")[1]
+                history[cpt_index]["next_playerID"] = int(next_playerID)
             
+            cpt_index += 1
+        return history
+
+
+    def _get_dict_of_letters(self, objects):
+        """This method loads a dictionary of letters from a file
+
+        :param objects: The objects to read from
+        :type objects: list
+        :return: The loaded dictionary of letters
+        :rtype: dict
+        """
+
+        assert isinstance(objects, str)
+
+        letters = {}
+
+        objects = objects.split(";")
+
+        cpt_index = 0
+        for letter in objects:
+            if letter == "":
+                continue
+            letter = letter.split(",")
+            if letter[2] == "True":
+                is_blank = True
+            else:
+                is_blank = False
+            letters[cpt_index] = {"letter" : letter[0], "value": int(letter[1]), "blank": is_blank}
+            cpt_index += 1
+
+        return letters
+
         
 
 
@@ -564,6 +669,8 @@ class SaveLoadManager:
         """
         
         #assert isinstance(history, History)
+
+        file.write(f"{len(histo)} \n")
 
         for action in histo:
             match histo[action]["action"]["action_type"]:
