@@ -1,12 +1,11 @@
 #play-screen .buttons {
   color: @--text-color;
-
 }
 
 .rack_letter {
   border: 2px solid @--start-blue;
   border-radius: 5px;
-  background: linear-gradient(@--start-black, @--end-black);
+  background: radial-gradient(@--end-blue, @--start-blue);
 }
 
 .event-box-rack {
