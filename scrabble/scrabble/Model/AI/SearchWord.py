@@ -7,6 +7,8 @@ from scrabble.Model.Rack import Rack
 from scrabble.Model.Board import Board
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Tile import Tile
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Action.Direction import Direction
 
 class SearchWord:
    def __init__(self, words: dict):
@@ -14,7 +16,7 @@ class SearchWord:
        self.gaddag = GADDAG(words)
 
 
-   def find_possible_words(self, rack: Rack, board: Board) -> set[tuple[str, str]]:
+   def find_possible_words(self, rack: Rack, board: Board) -> list[WordPlacement]:
        """
            This method finds all possible words that can be formed with the letters in the rack and the letters on the board.
            It returns a list of tuples. Each tuple contains a word and a list of coordinates where the word can be placed.
@@ -56,9 +58,12 @@ class SearchWord:
                            if letter.upper() in available_letters:
                                for dx, dy in directions:
                                    start_x, start_y = x - i * dx, y - i * dy
-                                   if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker):
-                                       move = self._get_word_move(word, start_x, start_y, dx, dy, letter, "right")
+                                   indices = []
+                                   if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker, indices):
+                                       move = self._get_word_move(word, start_x, start_y, dx, dy)
                                        possible_words.add((move, str(word).upper()))
+                                       #move = self._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
+                                       #possible_words.append(move)
        else:
            for x, y in anchor_squares:
                for i, (dx, dy) in enumerate(directions):
@@ -108,12 +113,14 @@ class SearchWord:
                        if len(word) <= len(substring):
                            continue
 
-                       start_x, start_y = self._get_start_position(x+(1*dx), y+(1*dy), dx, dy, word, substring)
-                       if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker):
-                           move = self._get_word_move(word, start_x, start_y, dx, dy, substring, "right")
-                           possible_words.add((move, str(word).upper()))
 
-
+                       for start_x, start_y in self._get_start_position(x+dx, y+dy, dx, dy, word, substring):
+                           indices = []
+                           if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker, indices):
+                               move = self._get_word_move(word, start_x, start_y, dx, dy)
+                               possible_words.add((move, str(word).upper()))
+                               #move = self._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
+                               #possible_words.append(move)
 
        return possible_words
 
@@ -134,8 +141,8 @@ class SearchWord:
 
 
        anchor_squares = []
-       dirs = [(0, 1), (1, 0), (0, -1), (-1, 0)]
-
+       dirs = [(0, 1), (1, 0)]
+       # (0, -1), (-1, 0)
 
        for x in range(board.get_width()):
            for y in range(board.get_height()):
@@ -152,9 +159,8 @@ class SearchWord:
        return anchor_squares
 
 
-   def _get_start_position(self, x: int, y: int, dx: int, dy: int, word: str, substring: str) -> tuple[int, int]:
+   def _get_start_position(self, x: int, y: int, dx: int, dy: int, word: str, substring: str) -> list[tuple[int, int]]:
        """ Get the start position of the word.
-
 
            :param x: The x-coordinate of the anchor square
            :type x: int
@@ -169,18 +175,19 @@ class SearchWord:
            :param substring: The substring of the word
            :type substring: str
            :return: The start position of the word
-           :rtype: tuple[int, int]
+           :rtype: list[tuple[int, int]]
        """
 
        substring_first = substring[0]
        word_len, sub_len = len(word), len(substring)
+       starts = []
 
        for i in range(word_len - sub_len + 1):
            if word[i].upper() == substring_first and all(
                    word[i + j].upper() == substring[j] for j in range(1, sub_len)):
-               return x - (i * dx), y - (i * dy)
+                starts.append(((x - (i * dx)), (y - (i * dy))))
 
-       return x, y
+       return starts
 
    def _get_prefix(self, board: Board, x: int, y: int, dx: int, dy: int) -> str:
        """ Get prefix by moving backward from anchor.
@@ -238,7 +245,7 @@ class SearchWord:
        return suffix
 
 
-   def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, available_letters: list[str], jokers: int) -> bool:
+   def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, available_letters: list[str], jokers: int, indices: list[int]) -> bool:
        """ Validate if word can be placed on the board.
 
 
@@ -258,6 +265,8 @@ class SearchWord:
            :type available_letters: list[str]
            :param jokers: The number of jokers in the rack
            :type jokers: int
+           :param indices: The indices of the letters in the word that are in the rack
+           :type indices: list[int]
            :return: True if the word can be placed, False otherwise
            :rtype: bool
        """
@@ -279,17 +288,19 @@ class SearchWord:
 
 
        word = str(word).upper()
-       for letter in word:
+       for i in range (len(word)):
            if board.get_tile(x, y).is_empty():
-               if letter not in new_available_letters:
+               if word[i] not in new_available_letters:
                    if jokers > 0:
+                        indices.append(i)
                         jokers -= 1
                    else:
                         return False
                else:
-                   new_available_letters.remove(letter)
+                   indices.append(i)
+                   new_available_letters.remove(word[i])
            else:
-               if board.get_tile(x, y).get_letter().get_letter() != letter:
+               if board.get_tile(x, y).get_letter().get_letter() != word[i]:
                 return False
 
            x += dx
@@ -298,7 +309,7 @@ class SearchWord:
        return True
 
 
-   def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int, prefix_suffix: str, left_right: str) -> str:
+   def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int) -> str:
        """ Generate the move where the word will be placed.
 
 
@@ -325,23 +336,50 @@ class SearchWord:
 
 
        if dx == 1:
-           if left_right == "left":
-               builder.append(str(chr(y + 97)))
-               builder.append(str(x - len(str(prefix_suffix))))
-               builder.append("h")
-           elif left_right == "right":
                builder.append(str(chr(y + 97)))
                builder.append(str(x))
                builder.append("h")
        elif dy == 1:
-           if left_right == "left":
-               builder.append(str(chr(y + 97 - len(str(prefix_suffix)))))
-               builder.append(str(x))
-               builder.append("v")
-           elif left_right == "right":
                builder.append(str(chr(y + 97)))
                builder.append(str(x))
                builder.append("v")
 
 
        return ''.join(builder)
+
+   def _get_word_placement(self, word: str, x: int, y: int, dx: int, dy: int, indices: list[int], board: Board, rack: Rack) -> WordPlacement:
+       """ Generate the move where the word will be placed.
+
+
+           :param word: The word to be placed
+           :type word: str
+           :param x: The x-coordinate of the anchor square
+           :type x: int
+           :param y: The y-coordinate of the anchor square
+           :type y: int
+           :param dx: The x-direction
+           :type dx: int
+           :param dy: The y-direction
+           :type dy: int
+           :param indices: The indices of the letters in the word that are in the rack
+           :type indices: list[int]
+           :param board: The game board
+           :type board: Board
+           :param rack: The rack of the player
+           :type rack: Rack
+           :return: The move where the word will be placed
+           :rtype: WordPlacement
+       """
+
+       direction = Direction.HORIZONTAL if dx == 1 else Direction.VERTICAL
+
+       word_letter = []
+       for i in range (len(str(word))):
+           if board.get_tile(x+i*dx, y+i*dy).is_empty():
+                #todo if letter is in rack
+                continue
+           else:
+               word_letter.append(board.get_tile(x+i*dx, y+i*dy).get_letter())
+
+       return WordPlacement(word_letter, indices, x, y, direction)
+
