@@ -42,6 +42,7 @@ class SaveLoadManager:
             date_time = time.strftime("%Y%m%d-%H%M%S")
             return f"ScrabbleSave_{date_time}.txt"
 
+        # TODO : add a bool o overwrite the file if it already exists
 
         if path is None:
             path = os.path.join(SAVE_PATH, _get_default_filename())
