@@ -89,7 +89,7 @@ class GameMode(ABC):
 
             if _is_ai(i):
                 ai_modes = start_game.get_ai_modes()
-                ai_mode = ai_modes[ai_count]
+                ai_mode = ai_modes[ai_count][0]
                 if ai_mode == AiType.RANDOM:
                     ai = RandomAI()
                 name = ai.get_name()
