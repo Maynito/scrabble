@@ -37,6 +37,7 @@ class GameOptions:
         self._player_name = _("player")
         self._players = [[self._player_name + " 1", False, BASE_BLITZ_TIME, _("minutes")], [self._player_name + " 2", False, BASE_BLITZ_TIME, _("minutes")]]
         self._blitz_bool = False
+        self._undo_redo_bool = False
         self._lang = "en"
         self._gamemode = GameModeType.CLASSIC
         
@@ -88,6 +89,14 @@ class GameOptions:
         :rtype: bool
         """
         return self._blitz_bool
+
+    def get_undo_redo_bool(self):
+        """ This method returns the undo/redo bool.
+        
+        :return: The undo/redo bool
+        :rtype: bool
+        """
+        return self._undo_redo_bool
 
 ####################################################################
 ############################### Scene ##############################
@@ -150,6 +159,12 @@ class GameOptions:
         blitz_check.connect("toggled", self._check_blitz)
         blitz_check.set_name("blitz")
         box.attach(blitz_check, 0, 4, 1, 1)
+
+        undo_redo_check = Gtk.CheckButton(label=_("Undo/Redo"))
+        undo_redo_check.set_active(self._undo_redo_bool)
+        undo_redo_check.connect("toggled", self._check_undo_redo)
+        undo_redo_check.set_name("undo_redo")
+        box.attach(undo_redo_check, 1, 4, 1, 1)
         
         button = Gtk.Button(label=_("Start Game"))
         button.connect("clicked", self._on_button_clicked, "start_game")
@@ -295,6 +310,20 @@ class GameOptions:
         self.display()
         
         self._logger.debug("Blitz changed to " + str(self._blitz_bool))
+
+
+    def _check_undo_redo(self, widget):
+        """ This method checks if the player is an IA.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        """
+        assert isinstance(widget, Gtk.CheckButton), "widget must be a Gtk.CheckButton"
+        
+        self._undo_redo_bool = not self._undo_redo_bool
+        self.display()
+        
+        self._logger.debug("Undo Redo changed to " + str(self._undo_redo_bool))
         
         
     def _check_ia(self, widget, player : int):

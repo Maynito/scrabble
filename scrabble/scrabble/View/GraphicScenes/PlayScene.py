@@ -44,6 +44,7 @@ class PlayScene:
         self._want_trade_letter = (False,[])
         self._current_timer = None
         self._game_mode = GameModeType.CLASSIC
+        self._undo_redo = False
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -69,14 +70,14 @@ class PlayScene:
         """This method switches the trade letter"""
         
         self._want_trade_letter = (not self._want_trade_letter[0], [])
-        self.display(self._game)
+        self.display(game=self._game, undo_redo=self._undo_redo)
         self._logger.debug("Trade letter switched")
 
 ####################################################################
 ############################### Scene ##############################
 ####################################################################  
 
-    def display(self, game : Game, game_mode = None, rack : list = None):
+    def display(self, game : Game, game_mode = None, rack : list = None, undo_redo : bool = False):
         """This method displays the play screen.
 
         :param game: The game
@@ -94,6 +95,9 @@ class PlayScene:
 
         if game_mode:
             self._game_mode = game_mode
+
+        if self._undo_redo != undo_redo:
+            self._undo_redo = undo_redo
 
         if self._letter_dict == {}:
             self._creat_dict_letter(game.get_dictionary().get_lang())
@@ -158,16 +162,18 @@ class PlayScene:
         # actions 
         actions = Gtk.Grid()
         actions.set_name("actions")
+
+        if self._undo_redo:
         
-        button = Gtk.Button(label=_("Undo"))
-        button.connect("clicked", self._on_button_clicked, "undo")
-        button.get_style_context().add_class("buttons")
-        actions.attach(button, 0, 0, 1, 1)
-        
-        button = Gtk.Button(label=_("Redo"))
-        button.connect("clicked", self._on_button_clicked, "redo")
-        button.get_style_context().add_class("buttons")
-        actions.attach(button, 1, 0, 1, 1)
+            button = Gtk.Button(label=_("Undo"))
+            button.connect("clicked", self._on_button_clicked, "undo")
+            button.get_style_context().add_class("buttons")
+            actions.attach(button, 0, 0, 1, 1)
+            
+            button = Gtk.Button(label=_("Redo"))
+            button.connect("clicked", self._on_button_clicked, "redo")
+            button.get_style_context().add_class("buttons")
+            actions.attach(button, 1, 0, 1, 1)
 
         button = Gtk.Button()
         button.connect("clicked", self._on_button_clicked, "trade")
@@ -298,14 +304,16 @@ class PlayScene:
             
             letter_box.set_name(letter)
             
-            label.set_valign(Gtk.Align.START)
-            letter_grid.pack_start(label, False, False, 0)
+            label.set_valign(Gtk.Align.END)
+            label.set_halign(Gtk.Align.END)
+            letter_grid.pack_start(label, True, False, 0)
 
             value_letter = player_rack[i].get_value()
             value = Gtk.Label(label=value_letter)
             value.get_style_context().add_class("value_rack")
             value.set_valign(Gtk.Align.START)
-            letter_grid.pack_start(value, False, False, 0)
+            value.set_halign(Gtk.Align.END)
+            letter_grid.pack_start(value, True, False, 0)
             
             letter_box.add(letter_grid)
             letter_box.set_size_request(BOX_WIDTH, BOX_HEIGHT)
@@ -376,12 +384,14 @@ class PlayScene:
                     
                 letter_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
                 label.set_valign(Gtk.Align.END)
-                letter_box.pack_start(label, False, False, 0)
+                label.set_valign(Gtk.Align.END)
+                letter_box.pack_start(label, True, False, 0)
                 
                 value_letter = tile.get_letter().get_value() if tile.get_letter() else ""
                 value = Gtk.Label(label=value_letter)
                 value.set_valign(Gtk.Align.START)
-                letter_box.pack_start(value, False, False, 0)
+                value.set_halign(Gtk.Align.END)
+                letter_box.pack_start(value, False, True, 0)
 
                 board_slot.add(letter_box)
                 board_slot.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.COPY)
@@ -446,7 +456,7 @@ class PlayScene:
 
         rack = self._game.get_current_player().get_rack().get_letters()
         shuffle(rack)
-        self.display(self._game, rack)
+        self.display(game=self._game, rack=rack, undo_redo=self._undo_redo)
 
         self._logger.debug("Rack shuffled")
         
@@ -530,7 +540,7 @@ class PlayScene:
             self._want_trade_letter[1].append((id_letter, letter))
             self._logger.debug("Letter clicked to be traded")
             
-        self.display(self._game)    
+        self.display(game=self._game, undo_redo=self._undo_redo)    
         
 
 

@@ -152,6 +152,8 @@ class GraphicView(View):
                 
                 blitz_times = self._window.get_blitz_times()
                 self._logger.debug("Blitz time: " + str(blitz_times))
+
+                self._undo_redo = self._window.get_undo_redo()
                 
                 start_game = StartGame(player_names=player_list, nb_players=len(player_list), game_language=lang, game_mode=self._game_mode, blitz=is_blitz, blitz_time=blitz_times)
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) 
@@ -216,8 +218,7 @@ class GraphicView(View):
         if response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
-                print("Game Mode : " + str(self._game_mode))
-                self._window.play_screen(self._game, self._game_mode)
+                self._window.play_screen(self._game, self._game_mode, self._undo_redo)
             else:
                 # score board
                 self._logger.debug("Game ended")
@@ -226,13 +227,13 @@ class GraphicView(View):
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
             if response.get_response().get_exception_code() == ExceptionCode.TIME_OUT:
                 self._game = response.get_response().get_data()
-                self._window.play_screen(self._game, self._game_mode)
+                self._window.play_screen(self._game, self._game_mode, self._undo_redo)
             else :
-                self._logger.debug(_("Error:"), str(response.get_response()))
+                print(_("Error:"), str(response.get_response())) # TODO : print on view for user
         elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:
-            self._logger.debug(_("Success:"), str(response.get_response()))
-        elif response.get_type() == ResponseType.PING:
-            self._logger.debug("pong")
+            print(_("Success:"), str(response.get_response())) # TODO : print on view for user
+        elif response.get_type() == ResponseType.PING: # TODO : print on view for user
+            print("pong")
 
         return None
 
