@@ -8,6 +8,5 @@
 "blitz": false,
 "blitz_time": [1800, 1800],
 "player_ai": [],
-"ai_modes": [],
-"ai_options": []
+"ai_modes": []
 }

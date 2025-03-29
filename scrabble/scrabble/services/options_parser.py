@@ -48,8 +48,7 @@ def get_default(path: str = None) -> dict[str, any]:
                 "blitz" in default_config and
                 "blitz_time" in default_config and
                 "player_ai" in default_config and
-                "ai_modes" in default_config and
-                "ai_options" in default_config
+                "ai_modes" in default_config
         )
     except:
         print("Error: Invalid default configuration file.", file=sys.stderr)
@@ -179,7 +178,7 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     )
 
     def parse_ai_modes(ai_modes):
-        parsed_modes = {}
+        parsed_modes = []
         for i in range(0, len(ai_modes), 2):
             mode = ai_modes[i]
             if i + 1 >= len(ai_modes):
@@ -202,7 +201,7 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
                 print("Error: Invalid options for AI mode " + mode + ".")
                 exit(1)
 
-            parsed_modes[mode] = options
+            parsed_modes.append((mode, options))
 
         return parsed_modes
 
@@ -250,19 +249,14 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
 
     # Advanced AI modes
     ai_modes = []
-    ai_options = []
     if args.ai_modes:
         try:
-            parsed_ai_modes = parse_ai_modes(args.ai_modes)
-            for mode, options in parsed_ai_modes.items():
-                ai_modes.append(ai_mapping[mode])
-                ai_options.append(options)
+            ai_modes = parse_ai_modes(args.ai_modes)
         except Exception as e:
             print("Error: Invalid AI modes.", file=sys.stderr)
             sys.exit(1)
     else:
         ai_modes = None
-        ai_options = None
 
     # Final validation
     if args.players and (args.players < 1 or args.players > 4):
@@ -293,11 +287,22 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
             print("Invalid player AI, must be between 1 and 4", file=sys.stderr)
             sys.exit(1)
     ai_modes = ai_modes or default['ai_modes']
-    ai_options = ai_options or default['ai_options']
-
-    if not (len(player_ai) == len(ai_modes) == len(ai_options)):
+    if not (len(player_ai) == len(ai_modes)):
         print("You need to specify the same number of AI modes and options as players", file=sys.stderr)
+        print(player_ai, ai_modes, file=sys.stderr)
         sys.exit(1)
+
+    # Get AI id
+    ai_modes_tmp = ai_modes
+    ai_modes = []
+    for mode in ai_modes_tmp:
+        if mode[0] == "random":
+            ai_modes.append((AiType.RANDOM, mode[1]))
+        elif mode[0] == "Tactical":
+            ai_modes.append((AiType.TACTICAL, mode[1]))
+        else:
+            print("Error: Invalid mode", file=sys.stderr)
+            sys.exit(1)
 
 
     start_game = StartGame(
@@ -311,7 +316,6 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         blitz_time=blitz_time,
         player_ai=player_ai,
         ai_modes=ai_modes,
-        ai_options=ai_options
     )
 
     return global_settings, start_game

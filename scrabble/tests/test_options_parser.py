@@ -16,8 +16,7 @@ def test_get_default():
                 "blitz" in config and
                 "blitz_time" in config and
                 "player_ai" in config and
-                "ai_modes" in config and
-                "ai_options" in config
+                "ai_modes" in config
         )
 
 
@@ -41,8 +40,7 @@ def test_get_default():
     assert config_test1["blitz"] == False
     assert config_test1["blitz_time"] == [42, 69]
     assert config_test1["player_ai"] == [1, 3]
-    assert config_test1["ai_modes"] == ["random", "random"]
-    assert config_test1["ai_options"] == []
+    assert config_test1["ai_modes"] == [['random', {}], ['random', {}]]
 
     try:
         get_default(os.path.join(CONFIGS_DIR, '.config_test2'))

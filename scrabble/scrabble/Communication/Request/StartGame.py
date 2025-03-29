@@ -29,24 +29,21 @@ class StartGame:
     :type dictionary_path: str
     :param player_ai: The player AI. (default [])
     :type player_ai: list[int]
-    :param ai_modes: The AI mode. (default "random" for all)
-    :type ai_modes: list[AiType]
-    :param ai_options: The AI options. (default {} for all)
-    :type ai_options: list[dict[str, any]]
+    :param ai_modes: The AI mode with its options.
+    :type ai_modes: list[tuple[AiType, dict[str, any]]]
     """
 
     def __init__(self, game_path: str = None, game_language: str = 'en', nb_players: int = 2,
                  player_names: list[str] = None, blitz: bool = False,
                  blitz_time: list[int] = None, game_mode: GameModeType = GameModeType.CLASSIC,
                  game_mode_options: dict[str, any] = None, dictionary_path: str = None, player_ai: list[int] = None,
-                 ai_modes: list[AiType] = None, ai_options: list[dict[str, any]] = None):
+                 ai_modes: list[tuple[AiType, dict[str, any]]] = None):
 
         player_names = player_names or []
         blitz_time = blitz_time or []
         game_mode_options = game_mode_options or {}
         player_ai = player_ai or []
         ai_modes = ai_modes or []
-        ai_options = ai_options or []
 
         assert game_path is None or isinstance(game_path, str), "game_path must be a str"
         assert isinstance(game_language, str), "game_language must be a str"
@@ -61,9 +58,9 @@ class StartGame:
         assert dictionary_path is None or isinstance(dictionary_path, str), "dictionary_path must be a str"
         assert isinstance(player_ai, list) and all(isinstance(x, int) for x in player_ai), "player_ai must be a list[int]"
         assert all(x >= 0 for x in player_ai), "player_ai must be a list of positive integers"
-        assert isinstance(ai_modes, list) and all(isinstance(x, AiType) for x in ai_modes), "ai_modes must be a list[AiType]"
-        assert isinstance(ai_options, list) and all(isinstance(x, dict) for x in ai_options), "ai_options must be a list[dict[str, any]]"
-        assert len(player_ai) == len(ai_modes) == len(ai_options), "player_ai, ai_modes and ai_options must have the same length"
+        assert isinstance(ai_modes, list) and (ai_modes == [] or all(isinstance(x, tuple) and len(x) == 2
+               and isinstance(x[0], AiType) and isinstance(x[1], dict) for x in ai_modes)), "ai_modes must be a list[tuple[AiType, dict[str, any]]]"
+        assert len(player_ai) == len(ai_modes), "player_ai and ai_modes must have the same length"
 
 
         self._game_path = game_path
@@ -77,7 +74,6 @@ class StartGame:
         self._dictionary_path = dictionary_path
         self._player_ai = player_ai
         self._ai_modes = ai_modes
-        self._ai_options = ai_options
 
     def get_game_path(self) -> str:
         """This method returns the game path to load.
@@ -162,18 +158,10 @@ class StartGame:
     def get_ai_modes(self) -> list[AiType]:
         """This method returns the AI mode.
 
-        :return: The AI mode
-        :rtype: list[AiType]
+        :return: The AI mode with its options.
+        :rtype: list[tuple[AiType, dict[str, any]]]
         """
         return self._ai_modes
-
-    def get_ai_options(self) -> list[dict[str, any]]:
-        """This method returns the AI options.
-
-        :return: The AI options
-        :rtype: list[dict[str, any]]
-        """
-        return self._ai_options
 
     def __str__(self):
         return "StartGame(" + "game_path=" + str(self._game_path) + ", game_language=" + str(
@@ -181,4 +169,4 @@ class StartGame:
             self._player_names) + ", blitz=" + str(self._blitz) + ", blitz_time=" + str(
             self._blitz_time) + ", game_mode=" + str(self._game_mode) + ", game_mode_options=" + str(
             self._game_mode_options) + ", dictionary_path=" + str(self._dictionary_path) + ", player_ai=" + str(
-            self._player_ai) + ", ai_modes=" + str(self._ai_modes) + ", ai_options=" + str(self._ai_options) + ")"
+            self._player_ai) + ", ai_modes=" + str(self._ai_modes) + ")"
