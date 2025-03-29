@@ -191,7 +191,7 @@ class PlayScene:
         actions.attach(button, 1, 1, 1, 1)
 
         button = Gtk.Button(label=_("Surrend"))
-        button.connect("clicked", self._on_button_clicked, "surrender")
+        button.connect("clicked", self._on_surrender_clicked)
         button.get_style_context().add_class("buttons")
         actions.attach(button, 0, 2, 1, 1)
         
@@ -521,6 +521,37 @@ class PlayScene:
 ######################### Event Functions ##########################
 ####################################################################  
 
+
+    def _on_surrender_clicked (self, widget):
+        """This method is called when the surrender button is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        """
+        # popover are you sure 
+
+        popover = Gtk.Popover()
+        popover.set_relative_to(widget)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.get_style_context().add_class("popover")
+        popover.add(box)
+
+        label = Gtk.Label(label=_("Are you sure you want to surrender ?"))
+        box.pack_start(label, False, False, 0)
+        button = Gtk.Button(label=_("Yes"))
+        button.connect("clicked", self._on_button_clicked, "surrender")
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
+
+        button = Gtk.Button(label=_("No"))
+        button.connect("clicked", lambda widget: popover.popdown())
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
+
+        popover.show_all()
+
+
     def _trade_letter_selector(self, widget, event, id_letter : str, letter : Letter):
         """This method is called when a letter is clicked to be traded
 
@@ -631,7 +662,7 @@ class PlayScene:
                 popover.set_relative_to(widget)
                 
                 box = Gtk.Grid()
-                box.set_name("popover")
+                box.get_style_context().add_class("popover")
                 popover.add(box)
                 
                 for letter in self._letter_dict:
