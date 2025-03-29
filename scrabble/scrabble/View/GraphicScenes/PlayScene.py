@@ -70,14 +70,14 @@ class PlayScene:
         """This method switches the trade letter"""
         
         self._want_trade_letter = (not self._want_trade_letter[0], [])
-        self.display(game=self._game, undo_redo=self._undo_redo)
+        self.display(game=self._game)
         self._logger.debug("Trade letter switched")
 
 ####################################################################
 ############################### Scene ##############################
 ####################################################################  
 
-    def display(self, game : Game, game_mode = None, rack : list = None, undo_redo : bool = False):
+    def display(self, game : Game, game_mode = None, rack : list = None, undo_redo : bool = None):
         """This method displays the play screen.
 
         :param game: The game
@@ -96,7 +96,7 @@ class PlayScene:
         if game_mode:
             self._game_mode = game_mode
 
-        if self._undo_redo != undo_redo:
+        if undo_redo and self._undo_redo != undo_redo:
             self._undo_redo = undo_redo
 
         if self._letter_dict == {}:
@@ -374,17 +374,20 @@ class PlayScene:
 
                 if name:
                     label = Gtk.Label(label=letter if letter else name if name != "center" else "")
+                    label.set_valign(Gtk.Align.CENTER)
+                    label.set_halign(Gtk.Align.CENTER)
                     label.set_name(name)
                     case_type = f"bonus {name if name != 'center' else ''}"
                 else:
-                    label = Gtk.Label(label=letter)       
+                    label = Gtk.Label(label=letter)
+                    label.set_valign(Gtk.Align.END)
+                    label.set_halign(Gtk.Align.END)   
                     label.get_style_context().add_class("letter_board")
                     case_type = "letter"
                     
                     
                 letter_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-                label.set_valign(Gtk.Align.END)
-                label.set_valign(Gtk.Align.END)
+                
                 letter_box.pack_start(label, True, False, 0)
                 
                 value_letter = tile.get_letter().get_value() if tile.get_letter() else ""
@@ -456,7 +459,7 @@ class PlayScene:
 
         rack = self._game.get_current_player().get_rack().get_letters()
         shuffle(rack)
-        self.display(game=self._game, rack=rack, undo_redo=self._undo_redo)
+        self.display(game=self._game, rack=rack)
 
         self._logger.debug("Rack shuffled")
         
@@ -540,7 +543,7 @@ class PlayScene:
             self._want_trade_letter[1].append((id_letter, letter))
             self._logger.debug("Letter clicked to be traded")
             
-        self.display(game=self._game, undo_redo=self._undo_redo)    
+        self.display(game=self._game)    
         
 
 
@@ -628,6 +631,7 @@ class PlayScene:
                 popover.set_relative_to(widget)
                 
                 box = Gtk.Grid()
+                box.set_name("popover")
                 popover.add(box)
                 
                 for letter in self._letter_dict:

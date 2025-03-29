@@ -68,6 +68,7 @@
 
 .board-tile {
   background: linear-gradient(@--start-black, @--end-black);
+  border: 0.5px solid @--text-color;
 }
 
 .played-letter {
@@ -83,4 +84,8 @@
   background: linear-gradient(@--start-black, @--end-black);
   color: #ffffff;
   border: 1px solid @--start-blue;
+}
+
+#popover .buttons {
+  color: @--text-color;
 }
