@@ -24,8 +24,10 @@
 
 #actions .buttons {
   font-size: 2.8em;
-  border: 1px solid @--start-black;
+  border: 1px solid @--text-color;
   color: @--text-color;
+
+  margin: 4px;
 }
 
 .t2L {
@@ -46,20 +48,20 @@
 }
 
 .want-trade {
-  color: #880000;
-  border: 2px solid #800000;
+  background: radial-gradient(@--start-red, @--end-red);
+  border: 2px solid  @--end-red;
   border-radius: 5px;
   padding: 5px;
   margin: 5px;
-  background: linear-gradient(@--start-black, @--end-black);
 }
 
 .btn-on {
-  background: radial-gradient(#bb2200, #800000);
-  border: none;
+  background: radial-gradient(@--start-red, @--end-red);
+  border: 1px solid @--text-color;
   font-weight: bold;
-  font-size: 2.9em;
+  font-size: 2.8em;
   color: @--text-color;
+  margin: 4px;
 }
 
 .letter_dropped {
@@ -87,11 +89,6 @@
 }
 
 .popover .buttons {
+  border: 1px solid @--text-color;
   color: @--text-color;
-}
-
-.popover {
-  border: none;
-  background: none;
-  color: #000000;
 }

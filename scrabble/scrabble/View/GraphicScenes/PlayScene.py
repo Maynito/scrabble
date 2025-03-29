@@ -45,6 +45,7 @@ class PlayScene:
         self._current_timer = None
         self._game_mode = GameModeType.CLASSIC
         self._undo_redo = False
+        self._dragged_letter_id = None
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -288,6 +289,8 @@ class PlayScene:
         else:
             player_rack = self._game.get_current_player().get_rack().get_letters()
 
+        self._dragged_letter_id = None
+
         for i in range(len(player_rack)):
             id_letter = f"letter_{i}"
 
@@ -302,7 +305,7 @@ class PlayScene:
             label = Gtk.Label(label=letter)
             label.get_style_context().add_class("letter_rack")
             
-            letter_box.set_name(letter)
+            letter_box.set_name(id_letter)
             
             label.set_valign(Gtk.Align.END)
             label.set_halign(Gtk.Align.END)
@@ -329,7 +332,12 @@ class PlayScene:
                 letter_box.drag_source_set(Gdk.ModifierType.BUTTON1_MASK,
                                             [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)],
                                             Gdk.DragAction.COPY)
+
                 letter_box.connect("drag-data-get", self._on_drag_data_get, letter, id_letter, value_letter)
+
+                letter_box.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("text/plain", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.COPY)
+
+                letter_box.connect("drag-data-received", self._swap_letter_dropped)
             
             view_rack.pack_start(letter_box, False, False, 0)
             self._actual_rack[id_letter] = (letter_box, label, player_rack[i].is_blank(), player_rack[i], value)
@@ -602,10 +610,10 @@ class PlayScene:
         assert isinstance(letter, str), "letter must be a str"
         assert isinstance(id_letter, str), "id_letter must be a str"
         
-        is_blank = letter == ''
-        
         data.set_text(f"{letter},{id_letter},{value}", -1)
         widget.set_visible(False) # hide the widget
+
+        self._dragged_letter_id = id_letter  # Stocke l'id de la lettre glissée
         
         self._logger.debug("Letter dragged")
 
@@ -637,6 +645,8 @@ class PlayScene:
         assert isinstance(time, int), "time must be a int"
         assert isinstance(i, int), "i must be a int"
         assert isinstance(j, int), "j must be a int"
+
+        self._dragged_letter_id = None
         
         received_data = data.get_text()
         new_letter, new_id_letter, new_value = received_data.split(",")
@@ -749,6 +759,42 @@ class PlayScene:
             self._board[(i, j)] = (event_box, label, None, mult, tile, value) # update the board
             
         self._logger.debug("Letter clicked")
+
+    def _swap_letter_dropped(self, widget, context, x, y, data, info, time):
+        """Called when a letter is dropped.
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param context: The context of the drag
+        :type context: Gtk.DragContext
+        :param x: The x position
+        :type x: int
+        :param y: The y position
+        :type y: int
+        :param data: The data received
+        :type data: Gtk.SelectionData
+        :param info: The info
+        :type info: int
+        :param time: The time
+        :type time: int
+        """
+
+        if self._dragged_letter_id:
+            target_id = widget.get_name()
+
+            rack = self._game.get_current_player().get_rack().get_letters()
+            dragged_letter = int(self._dragged_letter_id.split("_")[1])
+            target_letter = int(target_id.split("_")[1])
+
+            rack[dragged_letter], rack[target_letter] = rack[target_letter], rack[dragged_letter]
+
+            self.display(game=self._game, rack=rack)
+            
+            self._dragged_letter_id = None
+            
+            self._logger.debug(f"Letters swapped: {self._dragged_letter_id} <-> {target_id}")
+
+
         
 ####################################################################
 ########################## Commands Play ###########################
