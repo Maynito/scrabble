@@ -112,7 +112,7 @@ class PlayScene:
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
 
         button = Gtk.Button(label=_("Menu"))
-        button.connect("clicked", self._on_button_clicked, "menu")
+        button.connect("clicked", self._menu_button_clicked)
         button.get_style_context().add_class("buttons")
         button.set_halign(Gtk.Align.START)
         button.set_valign(Gtk.Align.START)
@@ -794,6 +794,33 @@ class PlayScene:
             
             self._logger.debug(f"Letters swapped: {self._dragged_letter_id} <-> {target_id}")
 
+    def _menu_button_clicked(self, widget):
+        """This method is called when the menu button is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        """
+        
+        popover = Gtk.Popover()
+        popover.set_relative_to(widget)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.get_style_context().add_class("popover")
+        popover.add(box)
+
+        button = Gtk.Button(label=_("Back to game"))
+        button.connect("clicked", lambda widget: popover.popdown())
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
+
+        button = Gtk.Button(label=_("Back to menu"))
+        button.connect("clicked", self._on_button_clicked, "menu")
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
+
+        popover.show_all()
+        
+        self._logger.debug("Menu button clicked")
 
         
 ####################################################################
