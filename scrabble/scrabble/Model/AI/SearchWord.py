@@ -12,22 +12,29 @@ from scrabble.Model.Action.Direction import Direction
 
 class SearchWord:
    def __init__(self, words: dict):
-       assert isinstance(words, dict), "words must be a dict"
-       self.gaddag = GADDAG(words)
+     """
+        Constructor method
+
+        :param words: The dictionary of words
+        :type words: dict
+     """
+
+     assert isinstance(words, dict), "words must be a dict"
+     self.gaddag = GADDAG(words)
 
 
-   def find_possible_words(self, rack: Rack, board: Board) -> list[WordPlacement]:
+   def find_possible_words(self, rack: Rack, board: Board) -> set[WordPlacement]:
        """
            This method finds all possible words that can be formed with the letters in the rack and the letters on the board.
-           It returns a list of tuples. Each tuple contains a word and a list of coordinates where the word can be placed.
+           It returns a set of WordPlacement objects that represent the possible words that can be placed on the board.
 
 
            :param rack: The rack of the player
            :type rack: Rack
            :param board: The game board
            :type board: Board
-           :return: A set of tuples. Each tuple contains a word and a list of coordinates where the word can be placed
-           :rtype: set[tuple[str, list[tuple[int, int]]]]
+           :return: A set of WordPlacement objects
+           :rtype: set[WordPlacement]
        """
 
 
