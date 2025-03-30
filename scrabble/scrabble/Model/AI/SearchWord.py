@@ -60,10 +60,10 @@ class SearchWord:
                                    start_x, start_y = x - i * dx, y - i * dy
                                    indices = []
                                    if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker, indices):
-                                       move = self._get_word_move(word, start_x, start_y, dx, dy)
-                                       possible_words.add((move, str(word).upper()))
-                                       #move = self._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
-                                       #possible_words.append(move)
+                                       #move = self._get_word_move(word, start_x, start_y, dx, dy)
+                                       #possible_words.add((move, str(word).upper()))
+                                       move = self._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
+                                       possible_words.add(move)
        else:
            for x, y in anchor_squares:
                for i, (dx, dy) in enumerate(directions):
@@ -117,10 +117,10 @@ class SearchWord:
                        for start_x, start_y in self._get_start_position(x+dx, y+dy, dx, dy, word, substring):
                            indices = []
                            if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker, indices):
-                               move = self._get_word_move(word, start_x, start_y, dx, dy)
-                               possible_words.add((move, str(word).upper()))
-                               #move = self._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
-                               #possible_words.append(move)
+                               #move = self._get_word_move(word, start_x, start_y, dx, dy)
+                               #possible_words.add((move, str(word).upper()))
+                               move = self._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
+                               possible_words.add(move)
 
        return possible_words
 
@@ -386,7 +386,7 @@ class SearchWord:
                         break
 
                 if not is_in:
-                    word_letter.append(Letter(word[i].upper(), 0))
+                    word_letter.append(Letter(word[i].upper(), 0, True))
            else:
                word_letter.append(board.get_tile(x+i*dx, y+i*dy).get_letter())
 
