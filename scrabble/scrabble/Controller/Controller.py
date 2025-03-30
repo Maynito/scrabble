@@ -510,7 +510,6 @@ def _play_ai_process_func(game : Game, playerAI : Player, result_queue : 'mp.Que
     """
     assert isinstance(playerAI, Player), "playerAI must be a Player"
     assert playerAI.is_ai(), "playerAI must be an AI"
-    logger.debug("debug3 " + str(type(result_queue)) + " " + str(result_queue))
     logger.debug("AI getting action")
     ai = playerAI.get_ai()
     action = ai.get_action(game)
