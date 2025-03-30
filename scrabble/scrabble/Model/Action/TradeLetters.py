@@ -36,3 +36,6 @@ class TradeLetters:
     
     def __ne__(self, other) -> bool:
         return not self.__eq__(other)
+
+    def __hash__(self) -> int:
+        return hash(tuple(self._letters))

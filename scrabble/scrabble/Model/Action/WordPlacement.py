@@ -116,5 +116,9 @@ class WordPlacement:
     def __ne__(self, value):
         return not self.__eq__(value)
 
+    def __hash__(self) -> int:
+        return hash((tuple(self._word), self._x, self._y, self._direction))
+
+
 
 
