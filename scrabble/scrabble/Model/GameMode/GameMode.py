@@ -7,6 +7,7 @@ from scrabble.Communication.Response.ControllerException import ControllerExcept
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.AI.Ai_random import RandomAI
+from scrabble.Model.AI.Ai_tatical import TacticalAI
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Game import Game
@@ -92,6 +93,11 @@ class GameMode(ABC):
                 ai_mode = ai_modes[ai_count][0]
                 if ai_mode == AiType.RANDOM:
                     ai = RandomAI()
+                elif ai_mode == AiType.TACTICAL:
+                    try:
+                        ai = TacticalAI(ai_modes[ai_count][1], self)
+                    except:
+                        return ControllerException(ExceptionCode.AI_INVALID_PARAM, None)
                 name = ai.get_name()
                 ai_count += 1
             else:
@@ -272,6 +278,57 @@ class GameMode(ABC):
                 assert False, "Infinite loop"
 
         return players[index]
+
+
+    def get_score(self, game: Game, action: Action) -> (bool, int):
+        """
+        This method returns if the action is valid and the score of the action.
+        (mainly for the AI)
+
+        :param game: The game
+        :type game: Game
+        :param action: The action
+        :type action: Action
+
+        :return: True if the action is valid, False otherwise
+        :rtype: (bool, int)
+
+        """
+        assert isinstance(game, Game), "game must be a Game object"
+        assert isinstance(action, Action), "action must be an Action object"
+
+        if action.get_action_type() == ActionType.WORD_PLACEMENT:
+
+            word_placement = action.get_action_data()
+
+            if not self._is_word_placement_valid(word_placement, game):
+                return False, 0
+
+            coord_filled = []
+            for index in word_placement.get_letter_index():
+                if word_placement.get_direction() == Direction.HORIZONTAL:
+                    coord_filled.append((word_placement.get_x() + index, word_placement.get_y()))
+                else:
+                    coord_filled.append((word_placement.get_x(), word_placement.get_y() + index))
+
+
+            # put the letter on the board
+            for i in range(len(word_placement.get_letter_index())):
+                x, y = coord_filled[i]
+                game.get_board().fill_tile(x, y, word_placement.get_word()[index])
+
+
+            return True, self._get_entire_score_word(word_placement, game, coord_filled)
+
+        if action.get_action_type() == ActionType.TRADE_LETTERS:
+            return True, 0
+        if action.get_action_type() == ActionType.PASS:
+            return True, 0
+        if action.get_action_type() == ActionType.SURRENDER:
+            return True, 0
+
+        assert False, "Other action ???"
+
 
     def _can_play(self, game: Game, player: Player) -> bool:
         """This method checks if a player can play.
@@ -678,6 +735,7 @@ class GameMode(ABC):
             all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in coord_filled), \
             "coord_filled must be a list of tuple of int"
 
+
         # init the score at 50 if the player put all his letter
         # or init it at 0
         score = 50 if len(coord_filled) == 7 else 0
@@ -696,6 +754,7 @@ class GameMode(ABC):
             action.get_direction(),
             game.get_board()
         )
+
 
         # Check all the generated words and add there score to the global score
         for word in other_words:

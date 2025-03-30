@@ -5,6 +5,7 @@ from scrabble.Communication.Response.ControllerException import ControllerExcept
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.AI.Ai_random import RandomAI
+from scrabble.Model.AI.Ai_tatical import TacticalAI
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.Game import Game
 from scrabble.Model.Board import Board
@@ -78,6 +79,11 @@ class SuperGameMode(GameMode):
                 ai_mode = ai_modes[ai_count][0]
                 if ai_mode == AiType.RANDOM:
                     ai = RandomAI()
+                elif ai_mode == AiType.TACTICAL:
+                    try:
+                        ai = TacticalAI(ai_modes[ai_count][1], self)
+                    except:
+                        return ControllerException(ExceptionCode.AI_INVALID_PARAM, None)
                 name = ai.get_name()
                 ai_count += 1
             else:

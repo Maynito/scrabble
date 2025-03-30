@@ -172,8 +172,8 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         type=str,
         help="""Specify AI modes and options. Format: mode_name options
         random: {} (no options)
-        Tactical: {difficulty:int[0-3]}
-        (ex for 3 players ai: --ai-modes random '{}' Tactical '{difficulty:0}' Tactical '{difficulty:2}').
+        tactical: {difficulty:int[0-3]}
+        (ex for 3 players ai: --ai-modes random '{}' tactical '{difficulty:0}' tactical '{difficulty:2}').
         """
     )
 
@@ -298,7 +298,7 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     for mode in ai_modes_tmp:
         if mode[0] == "random":
             ai_modes.append((AiType.RANDOM, mode[1]))
-        elif mode[0] == "Tactical":
+        elif mode[0] == "tactical":
             ai_modes.append((AiType.TACTICAL, mode[1]))
         else:
             print("Error: Invalid mode", file=sys.stderr)
