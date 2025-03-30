@@ -1,0 +1,33 @@
+#about-us {
+  padding: 50px;
+  font-family: Arial, sans-serif;
+  border : none;
+}
+
+#about-us .buttons {
+    background: radial-gradient(@--end-blue, @--start-blue);
+    border: none;
+    font-weight: bold;
+}
+
+#about-us #member-photo {
+  border: 2px solid white;
+  background: linear-gradient(@--start-black, @--end-black);
+  border-radius: 50%;
+}
+
+#about-us #member-title, #about-us #member-description {
+  font-family: Arial, sans-serif;
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+
+
+#about-us #member-box {
+  background: linear-gradient(@--start-blue, @--end-blue); /* Dégradé bleu */
+  border-radius: 15px;  /* Coins arrondis pour un meilleur effet visuel */
+  border: 2px solid white; /* Bordure blanche */
+  padding: 10px; /* Espacement interne */
+  margin: 10px; /* Espacement externe */
+}
