@@ -149,8 +149,18 @@ class Controller:
             self._model = Model(ClassicGameMode())
         elif start_game.get_game_mode() == GameModeType.SUPER:
             self._model = Model(SuperGameMode())
+        else:
+            assert False, "Other game modes ???"
 
-        self._model.set_game(self._model.get_game_mode().init_game(start_game))
+
+        response = self._model.get_game_mode().init_game(start_game)
+        if isinstance(response, ControllerException):
+            return Response(ResponseType.CONTROLLER_EXCEPTION, response)
+        elif not isinstance(response, Game):
+            assert False, "init_game must return a Game or a ControllerException"
+
+        game = response
+        self._model.set_game(game)
 
         current_player = self._model.get_game().get_current_player()
 
@@ -477,7 +487,7 @@ class Controller:
                 res = Response(ResponseType.GAME, self._model.get_game().get_copy())
                 self._communication.send_response(res)
             else:
-                assert False, "AI return invalid action ???"
+                assert False, "AI return invalid action ???" + str(response)
 
         else :
             assert False, "other response from _apply_action ???"

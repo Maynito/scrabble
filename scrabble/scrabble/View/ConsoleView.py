@@ -520,6 +520,9 @@ class ConsoleView(View):
             if exception_code == ExceptionCode.CRITICAL_ERROR:
                 print(_("Critical error"))
                 exit(1)
+            elif exception_code == ExceptionCode.AI_INVALID_PARAM:
+                print(_("Invalid AI parameter"))
+                exit(1)
 
             elif exception_code == ExceptionCode.TIME_OUT:
                 print(_("Too long to play, you have no more time"))
