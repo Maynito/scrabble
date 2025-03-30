@@ -170,9 +170,9 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         '--ai-modes',
         nargs='+',
         type=str,
-        help="""Specify AI modes and options. Format: mode_name options
-        random: {} (no options)
-        tactical: {difficulty:int[0-3]}
+        help="""Specify AI modes and options. Format: mode_name options |||
+        random: {} (no options) | 
+        tactical: {difficulty:int[0-3]} |||
         (ex for 3 players ai: --ai-modes random '{}' tactical '{difficulty:0}' tactical '{difficulty:2}').
         """
     )
