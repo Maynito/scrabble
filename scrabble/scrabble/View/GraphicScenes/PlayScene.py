@@ -46,6 +46,7 @@ class PlayScene:
         self._game_mode = GameModeType.CLASSIC
         self._undo_redo = False
         self._dragged_letter_id = None
+        self._save_name = None
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -66,6 +67,15 @@ class PlayScene:
         """
         
         return self._want_trade_letter
+    
+    def get_save_name(self):
+        """This method returns the save name
+
+        :return: The save name
+        :rtype: str
+        """
+        
+        return self._save_name
     
     def switch_trade_letter(self):
         """This method switches the trade letter"""
@@ -812,6 +822,11 @@ class PlayScene:
         button.connect("clicked", lambda widget: popover.popdown())
         button.get_style_context().add_class("buttons")
         box.pack_start(button, False, False, 0)
+        
+        button = Gtk.Button(label=_("Save the game"))
+        button.connect("clicked", self._on_save_clicked, popover)
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
 
         button = Gtk.Button(label=_("Back to menu"))
         button.connect("clicked", self._on_button_clicked, "menu")
@@ -821,6 +836,69 @@ class PlayScene:
         popover.show_all()
         
         self._logger.debug("Menu button clicked")
+        
+    def _on_save_clicked(self, widget, popover):
+        """This method is called when the save button is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param popover: The popover
+        :type popover: Gtk.Popover
+        """
+        
+        assert isinstance(popover, Gtk.Popover), "popover must be a Gtk.Popover"
+        
+        # clear popover
+        for child in popover.get_children():
+            popover.remove(child)
+            
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.get_style_context().add_class("popover")
+        popover.add(box)
+        
+        # Entry 
+        entry = Gtk.Entry()
+        entry.set_placeholder_text(_("Enter the name of the save"))
+        entry.set_name("entry")
+        box.pack_start(entry, False, False, 0)
+        
+        # Save button
+        button = Gtk.Button(label=_("Save"))
+        button.connect("clicked", self._on_save_validate, entry.get_text(), popover)
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
+        
+        # Cancel button
+        button = Gtk.Button(label=_("Cancel"))
+        button.connect("clicked", lambda widget: popover.popdown())
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
+        
+        popover.show_all()
+        
+        self._logger.debug("Save button clicked")
+        
+    def _on_save_validate(self, widget, name, popover):
+        """This method is called when the save button is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param name: The name of the save
+        :type name: str
+        :param popover: The popover
+        :type popover: Gtk.Popover
+        """
+        
+        assert isinstance(name, str), "name must be a str"
+        
+        self._save_name = name
+        
+        self._on_button_clicked(widget, "save")
+        
+        popover.popdown()
+        
+        self._logger.debug("Save name : " + name)
+        
 
         
 ####################################################################

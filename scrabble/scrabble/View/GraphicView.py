@@ -14,19 +14,17 @@ from scrabble.View.GraphicViewConst import *
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
 from scrabble.Model.GameMode.GameModeType import GameModeType
-from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
-from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.TradeLetters import TradeLetters
-from scrabble.Model.Letter import Letter
 
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.StartGame import StartGame
-from scrabble.Communication.Response.Response import Response
-from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.Request import Request
+from scrabble.Communication.Request.Save import Save
+from scrabble.Communication.Response.Response import Response
+from scrabble.Communication.Response.ResponseType import ResponseType
 
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 
@@ -132,7 +130,7 @@ class GraphicView(View):
                 self._window.menu_options_screen()
             case "quit":
                 self._logger.debug("Quit the game")
-                Gtk.main_quit()
+                self._communication.send_request(Request(RequestType.QUIT, None))
                 
             # classic game screen
             case "start_game":
@@ -186,6 +184,10 @@ class GraphicView(View):
                 self._logger.debug("Redo")
                 self._communication.send_request(Request(RequestType.REDO, None))
                 
+            case "save":
+                self._logger.debug("Save game")
+                self._communication.send_request(Request(RequestType.SAVE, Save(self._window.get_save_name())))
+            
             case "get game":
                 self._logger.debug("Get game")
                 self._communication.send_request(Request(RequestType.GAME, None))

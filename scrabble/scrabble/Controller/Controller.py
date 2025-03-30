@@ -61,7 +61,7 @@ class Controller:
                     self.finish()
                     self._communication.send_response(Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.QUIT, None)))
                     break
-
+                
                 response = self._handle_request(request)
                 self._communication.send_response(response)
         except Exception as e:
@@ -335,7 +335,7 @@ class Controller:
         assert isinstance(save, Save), "save must be a Save"
 
         if self._save_load_manager.save(self._model, save.get_path()) :
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerSuccess(SuccessCode.SAVE, None))
+            return Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.SAVE, None))
         else :
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.SAVE_ERROR, None))
 

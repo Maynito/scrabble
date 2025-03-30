@@ -138,6 +138,14 @@ class GraphicWindowManager(Gtk.Window):
         :rtype: bool
         """
         return self._game_options.get_undo_redo_bool()
+    
+    def get_save_name(self):
+        """ This method returns the save name.
+        
+        :return: The save name
+        :rtype: str
+        """
+        return self._play_game.get_save_name()
       
 ####################################################################
 ############################## Scenes ##############################

@@ -7,8 +7,8 @@ class Save:
     :type path: str
     """
 
-    def __init__(self, path: str):
-        assert isinstance(path, str), "path must be a str"
+    def __init__(self, path: str = None):
+        assert isinstance(path, str | None), "path must be a str"
         self._path = path
 
 
