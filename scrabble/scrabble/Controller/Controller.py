@@ -1,11 +1,13 @@
 import os
 import time
+import pickle
 from threading import Thread
 import multiprocessing as mp
 
 from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Communication.Response.SuccessCode import SuccessCode
+from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.EndType import EndType
 from scrabble.Model.Player import Player
 from scrabble.services.Logger import Logger
@@ -425,32 +427,10 @@ class Controller:
 
         self._logger.debug("Play AI playing...")
 
-        result_queue = mp.Queue()
-        self._ai_process = mp.Process(target=self._play_ai_process_func, args=(playerAI, result_queue))
+        result_queue = mp.Manager().Queue()
+        self._ai_process = mp.Process(target=_play_ai_process_func, args=(self._model.get_game().get_copy(), playerAI, result_queue, self._logger))
         thread = Thread(target=self._play_ai_thread_func, args=(self._ai_process, result_queue), daemon=True)
         thread.start()
-
-
-    def _play_ai_process_func(self, playerAI : Player, result_queue : 'mp.Queue') -> None:
-        """
-        This method is the function to run in the Process.
-        It wait the Action from the AI, and put it in the result_queue.
-
-        :param playerAI: The AI player
-        :type playerAI: Player
-        :param result_queue: The result_queue to put the Action
-        :type result_queue: Queue
-        """
-        assert isinstance(playerAI, Player), "playerAI must be a Player"
-        assert playerAI.is_ai(), "playerAI must be an AI"
-
-        game = self._model.get_game().get_copy()
-        self._logger.debug("AI getting action")
-        ai = playerAI.get_ai()
-        action = ai.get_action(game)
-        assert isinstance(action, Action), "AI don't return an Action"
-        result_queue.put(action)
-        self._logger.debug("AI process finished, action: " + str(action))
 
 
     def _play_ai_thread_func(self, process : mp.Process, result_queue : 'mp.Queue') -> None:
@@ -515,3 +495,25 @@ class Controller:
 
     def __str__(self):
         return "Controller(" + str(self._communication) + ", " + str(self._model) + ")"
+
+
+
+def _play_ai_process_func(game : Game, playerAI : Player, result_queue : 'mp.Queue', logger : Logger ) -> None:
+    """
+    This function is the function to run in the Process.
+    It wait the Action from the AI, and put it in the result_queue.
+
+    :param playerAI: The AI player
+    :type playerAI: Player
+    :param result_queue: The result_queue to put the Action
+    :type result_queue: Queue
+    """
+    assert isinstance(playerAI, Player), "playerAI must be a Player"
+    assert playerAI.is_ai(), "playerAI must be an AI"
+    logger.debug("debug3 " + str(type(result_queue)) + " " + str(result_queue))
+    logger.debug("AI getting action")
+    ai = playerAI.get_ai()
+    action = ai.get_action(game)
+    assert isinstance(action, Action), "AI don't return an Action"
+    result_queue.put(action)
+    logger.debug("AI process finished, action: " + str(action))
