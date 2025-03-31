@@ -27,6 +27,7 @@ class MenuOptionsScene:
         self._logger.debug("MenuOptionsScene created")
         
         self._fullscreen = False
+        self._lang = "en"
         
         
     def _clear_window(self):
@@ -55,7 +56,10 @@ class MenuOptionsScene:
         lang_selector = Gtk.ComboBoxText()
         lang_selector.append_text(_("English"))
         lang_selector.append_text(_("French"))
-        lang_selector.set_active(0)
+        if self._lang == "en":
+            lang_selector.set_active(0)
+        else:
+            lang_selector.set_active(1)
         lang_selector.connect("changed", self._modify_lang)
         box.attach(lang_selector, 1, 0, 1, 1)
         
@@ -87,7 +91,7 @@ class MenuOptionsScene:
         else:
             self._lang = "fr"
             
-        self.display()
+        # self.display()
         change_language(self._lang)
             
         self._logger.debug("UI language changed to " + self._lang)
