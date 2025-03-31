@@ -1,9 +1,11 @@
+import random
 import gi, cairo
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GdkPixbuf, Gdk
 
 from scrabble.View.i18n import _
+from scrabble import __version__
 
 def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
     """ This method displays the about us screen.
@@ -11,8 +13,6 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
     :param on_button_clicked: The function to call when a button is clicked
     :type on_button_clicked: callable
     """
-    
-    # TODO : Implement the display of the about us screen
         
     box = Gtk.Grid()
     box.set_row_homogeneous(True)
@@ -28,17 +28,19 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
     back_button = Gtk.Button(label=_("Back"))
     back_button.connect("clicked", on_button_clicked, "menu")
     back_button.get_style_context().add_class("buttons")
-    back_button.set_size_request(-1, -1)  # Prevent resizing
+    back_button.set_size_request(-1, -1) 
     header_box.pack_start(back_button, False, False, 0)
 
     members = [
-        {"name": "Theo Grandsart", "description": "Titre 1", "photo": "scrabble/resources/images/test.jpg"},
-        {"name": "Romain Wach", "description": "Titre 2", "photo": "scrabble/resources/images/test.jpg"},
-        {"name": "Maxime Terrien", "description": "Titre 3", "photo": "scrabble/resources/images/test.jpg"},
-        {"name": "Kenzo Farrugia", "description": "Titre 4", "photo": "scrabble/resources/images/test.jpg"},
-        {"name": "Bastien Prevot", "description": "Titre 5", "photo": "scrabble/resources/images/test.jpg"},
-        {"name": "Lucas Autret", "description": "Titre 6", "photo": "scrabble/resources/images/test.jpg"}
+        {"name": "Theo Grandsart", "description": "Full Stack Chef", "photo": "scrabble/resources/images/théo.png"},
+        {"name": "Romain Wach", "description": "Titre 2", "photo": "scrabble/resources/images/romain.png"},
+        {"name": "Maxime Terrien", "description": "External File Commander", "photo": "scrabble/resources/images/maxime.png"},
+        {"name": "Kenzo Farrugia", "description": "IA Master", "photo": "scrabble/resources/images/kenzo.png"},
+        {"name": "Bastien Prevot", "description": "Frontend Artist", "photo": "scrabble/resources/images/bastien.png"},
+        {"name": "Lucas Autret", "description": "Titre 6", "photo": "scrabble/resources/images/lucas.png"},
     ]
+
+    random.shuffle(members)
 
 
     for i, member in enumerate(members, start=0):
@@ -83,10 +85,11 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
         member_box.pack_start(text_box, True, True, 0)
         box.attach(member_box, column, row, 1, 1)
 
+    game_version = Gtk.Label(label=f"Version: {__version__}")
 
     main_box.pack_start(header_box, False, False, 0)
     main_box.pack_start(box, True, True, 0)
-    
+    main_box.pack_start(game_version, False, False, 0)
         
     return main_box
 
@@ -97,29 +100,23 @@ class CircularImage(Gtk.DrawingArea):
         self.connect("draw", self.on_draw)
 
     def on_draw(self, widget, cr):
-        # Obtenez les dimensions du widget
         allocation = self.get_allocation()
         widget_width = allocation.width
         widget_height = allocation.height
 
-        # Obtenez les dimensions de l'image
         width = self.pixbuf.get_width()
         height = self.pixbuf.get_height()
-        radius = min(widget_width, widget_height) / 2  # Rayon basé sur la taille du widget
+        radius = min(widget_width, widget_height) / 2 
 
-        # Calculer le centre du widget
         center_x = widget_width / 2
         center_y = widget_height / 2
 
-        # Créez un masque circulaire
         cr.arc(center_x, center_y, radius, 0, 2 * 3.14159)
         cr.clip()
 
-        # Redimensionnez l'image pour qu'elle s'adapte au cercle
         scaled_pixbuf = self.pixbuf.scale_simple(
             int(radius * 2), int(radius * 2), GdkPixbuf.InterpType.BILINEAR
         )
 
-        # Dessinez l'image dans le masque circulaire
         Gdk.cairo_set_source_pixbuf(cr, scaled_pixbuf, center_x - radius, center_y - radius)
         cr.paint()
