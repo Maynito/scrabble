@@ -13,7 +13,7 @@ Pour installer les dépendances système nécessaires, exécutez les commandes s
 
 ### Sur Debian/Ubuntu :
 ```sh
-sudo apt install gcc gobject-introspection libgirepository1.0-dev libcairo2-dev pkg-config python3-dev
+sudo apt install gcc gobject-introspection libgirepository1.0-dev libcairo2-dev pkg-config python3-dev gir1.2-gtk-3.0
 ```
 
 ## Installation
