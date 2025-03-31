@@ -486,7 +486,10 @@ class GameOptions:
         ia_selector = Gtk.ComboBoxText()
         ia_selector.append_text(_("Tactical"))
         ia_selector.append_text(_("Random"))
-        ia_selector.set_active(0)
+        if self._ai_options[player][0] == AiType.TACTICAL:
+            ia_selector.set_active(0)
+        else:
+            ia_selector.set_active(1)
         ia_selector.connect("changed", self._modify_ia_type, player)
         box.pack_start(ia_selector, True, True, 0)
         
@@ -500,7 +503,6 @@ class GameOptions:
         
         popover.show_all()
         
-        # TODO : implement the IA options
         self._logger.debug("IA options for player " + str(player) + " clicked")
         
         
