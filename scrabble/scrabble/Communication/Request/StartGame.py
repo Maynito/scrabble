@@ -155,7 +155,7 @@ class StartGame:
         """
         return self._player_ai
 
-    def get_ai_modes(self) -> list[AiType]:
+    def get_ai_modes(self) -> list[tuple[AiType, dict[str, any]]]:
         """This method returns the AI mode.
 
         :return: The AI mode with its options.
