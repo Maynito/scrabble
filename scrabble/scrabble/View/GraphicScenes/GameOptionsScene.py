@@ -100,7 +100,7 @@ class GameOptions:
         :return: The blitz time
         :rtype: list[int]
         """
-        return [player[2] * self._multipliers[player[3]] for player in self._players if not player[1]]
+        return [player[2] * self._multipliers[player[3]] for player in self._players]
     
     def get_blitz_bool(self):
         """ This method returns the blitz bool.
