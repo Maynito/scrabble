@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 import os
-from copy import deepcopy
 import scrabble.services.scrabble_pattern_infinite_extended as spie
 
 from scrabble.Communication.Response.ControllerException import ControllerException
@@ -80,7 +79,7 @@ class GameMode(ABC):
         players = []
 
         def _is_ai(index: int) -> bool:
-            return (index+1) in start_game.get_player_ai()
+            return (index + 1) in start_game.get_player_ai()
 
         ai_count = 0
         for i in range(start_game.get_nb_players()):
@@ -101,7 +100,8 @@ class GameMode(ABC):
                 name = ai.get_name()
                 ai_count += 1
             else:
-                name = "Player_" + str(i) if len(start_game.get_player_names()) <= (i - ai_count) else start_game.get_player_names()[i - ai_count]
+                name = "Player_" + str(i) if len(start_game.get_player_names()) <= (i - ai_count) else \
+                    start_game.get_player_names()[i - ai_count]
 
             rack = Rack(bag.draw(7))
             players.append(Player(_id, name, rack, ai=ai))
@@ -116,7 +116,7 @@ class GameMode(ABC):
             else:
                 str = board_str[i][j]
 
-                coef = str[:-1] # remove the last character (L or W)
+                coef = str[:-1]  # remove the last character (L or W)
                 # convert the string to int
                 coef = int(coef)
 
@@ -127,13 +127,10 @@ class GameMode(ABC):
                 else:
                     assert False, "scrabble pattern infinite extended error"
 
-
-
         board = Board(15, 15)
         for i in range(15):
             for j in range(15):
                 board.set_tile(i, j, _get_tile_from_board_str(i, j))
-
 
         try:
             dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
@@ -146,7 +143,7 @@ class GameMode(ABC):
 
             times = start_game.get_blitz_time()
 
-            need_to_fill = len(players) - len(times) # fill default time 1800
+            need_to_fill = len(players) - len(times)  # fill default time 1800
             if need_to_fill > 0:
                 times += [1800] * need_to_fill
             if need_to_fill < 0:
@@ -206,7 +203,10 @@ class GameMode(ABC):
         assert game.get_current_player().is_surrendered() == False, "Current player is surrendered ???"
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
-            return self._is_word_placement_valid(action.get_action_data(), game)
+            result = self._is_word_placement_valid_with_score(action.get_action_data(), game)
+            if isinstance(result, ControllerException):
+                return result
+            return True
         if action.get_action_type() == ActionType.TRADE_LETTERS:
             return self._is_trade_letters_valid(action.get_action_data(), game)
         if action.get_action_type() == ActionType.PASS:
@@ -279,7 +279,6 @@ class GameMode(ABC):
 
         return players[index]
 
-
     def get_score(self, game: Game, action: Action) -> (bool, int):
         """
         This method returns if the action is valid and the score of the action.
@@ -301,24 +300,12 @@ class GameMode(ABC):
 
             word_placement = action.get_action_data()
 
-            if not self._is_word_placement_valid(word_placement, game):
+            result = self._is_word_placement_valid_with_score(word_placement, game)
+
+            if isinstance(result, ControllerException):
                 return False, 0
 
-            coord_filled = []
-            for index in word_placement.get_letter_index():
-                if word_placement.get_direction() == Direction.HORIZONTAL:
-                    coord_filled.append((word_placement.get_x() + index, word_placement.get_y()))
-                else:
-                    coord_filled.append((word_placement.get_x(), word_placement.get_y() + index))
-
-
-            # put the letter on the board
-            for i in range(len(word_placement.get_letter_index())):
-                x, y = coord_filled[i]
-                game.get_board().fill_tile(x, y, word_placement.get_word()[index])
-
-
-            return True, self._get_entire_score_word(word_placement, game, coord_filled)
+            return True, result
 
         if action.get_action_type() == ActionType.TRADE_LETTERS:
             return True, 0
@@ -328,7 +315,6 @@ class GameMode(ABC):
             return True, 0
 
         assert False, "Other action ???"
-
 
     def _can_play(self, game: Game, player: Player) -> bool:
         """This method checks if a player can play.
@@ -443,37 +429,42 @@ class GameMode(ABC):
 
         return None
 
-    def _apply_word_placement(self, action: WordPlacement, game: Game, elapsed_time: int = 0) -> None:
+    def _apply_word_placement(self, word_placement: WordPlacement, game: Game, elapsed_time: int = 0) -> None:
         """This method applies a word placement to the game and add the score to the player.
 
-        :param action: The word placement
-        :type action: WordPlacement
+        :param word_placement: The word placement, must to be valid
+        :type word_placement: WordPlacement
         :param game: The game
         :type game: Game
         :return: None
         """
 
-        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(word_placement, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
+
+        result = self._is_word_placement_valid_with_score(word_placement, game)
+        if isinstance(result, ControllerException):
+            assert False, "the word placement is not valid, but it should be ???"
+
+        score = result
 
         # Get the player
         player = game.get_current_player()
         # Get the word with letter blank set at true letter
-        word = action.get_word()
+        word = word_placement.get_word()
 
-        # create a copy of the word with blank letter set at ""
+        # Get the coord of the word
+        x = word_placement.get_x()
+        y = word_placement.get_y()
+        # Get the direction of the word
+        direction = word_placement.get_direction()
+
+        # create a copy of the word with blank letter "unset" for remove the letter from the rack
+        # because the blank letter are not set in the rack
         word_clear = word.copy()
         for i in range(len(word_clear)):
             if word_clear[i].is_blank():
                 word_clear[i] = Letter(value=word_clear[i].get_value(), blank=True)
-        
-        # Get the coord of the word
-        x = action.get_x()
-        y = action.get_y()
-        # Get the direction of the word
-        direction = action.get_direction()
-
-        coord_filled = []
 
         ### Apply the word to the board
         inc = {Direction.HORIZONTAL: (1, 0), Direction.VERTICAL: (0, 1)}
@@ -485,7 +476,6 @@ class GameMode(ABC):
                 if word_clear[i] in player.get_rack():
                     game.get_board().fill_tile(x_i, y_i, word[i])
                     player.get_rack().remove(word_clear[i])
-                    coord_filled.append((x_i, y_i))
                 else:
                     assert False, "Letter not in rack, is_action_valid wrong ?"
             else:
@@ -493,11 +483,10 @@ class GameMode(ABC):
                     assert False, "Letter not the same as the one on the board, is_action_valid wrong ?"
 
         ### update the score of the player
-        score = self._get_entire_score_word(action, game, coord_filled)
         player.add_score(score)
 
         ### Update the rack of the player
-        number_to_draw = min(len(game.get_bag()), len(coord_filled))
+        number_to_draw = min(len(game.get_bag()), len(word_placement.get_player_letters_index()))
         drawn_letters = []
         if number_to_draw > 0:
             drawn_letters = game.get_bag().draw(number_to_draw)
@@ -505,7 +494,8 @@ class GameMode(ABC):
                 player.get_rack().add(letter)
 
         # Update the history
-        game.get_history().add_word_placement(game.get_current_player(), action, drawn_letters, elapsed_time, score)
+        game.get_history().add_word_placement(game.get_current_player(), word_placement, drawn_letters, elapsed_time,
+                                              score)
 
         return None
 
@@ -603,7 +593,7 @@ class GameMode(ABC):
         if len(game.get_bag()) < 7:
             return ControllerException(ExceptionCode.BAG_TOO_SMALL, None)
 
-        rack_letters =  game.get_current_player().get_rack().get_letters().copy()
+        rack_letters = game.get_current_player().get_rack().get_letters().copy()
 
         # Check if the player has the letters in his rack
         def has_letter(letter: Letter, rack_letters: list[Letter]) -> Letter | None:
@@ -626,425 +616,321 @@ class GameMode(ABC):
 
         return True
 
-    def _is_word_placement_valid(self, action: WordPlacement, game: Game) -> bool | ControllerException:
-        """This method checks a word placement is valid. Otherwise, it returns a ControllerException.
+    def _is_word_placement_valid_with_score(self, word_placement: WordPlacement,
+                                            game: Game) -> int | ControllerException:
+        """This method checks a word placement is valid and return the score. Otherwise, it returns a ControllerException.
 
-        :param action: The placement to check
-        :type action: WordPlacement
+        :param word_placement: The placement to check
+        :type word_placement: WordPlacement
         :param game: The game
         :type game: Game
-        :return: True if the placement is valid, otherwise a ControllerException
-        :rtype: bool | ControllerException
+        :return: Return the score if the word placement is valid, otherwise a ControllerException
+        :rtype: int | ControllerException
         """
-        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(word_placement, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
         assert game.get_board().is_init(), "The board need to be initialized"
 
-        # TODO : ControllerException
-        
-        # TODO : check first word 
+        word_letters = word_placement.get_word()
+        player_letters_index = word_placement.get_player_letters_index()
+        direction = word_placement.get_direction()
+        x = word_placement.get_x()
+        y = word_placement.get_y()
 
-        # Check position of the word in the board
-        if game.get_board().is_blank() :
-            # start <= 7 <= end for HORIZONTAL or VERTICAL
-            if action.get_x() < 7 < action.get_x() + len(action.get_word()) and action.get_direction() == Direction.VERTICAL:
-                return False
-            if action.get_y() < 7 < action.get_y() + len(action.get_word()) and action.get_direction() == Direction.HORIZONTAL:
-                return False
+        # check x, y
+        if x < 0 or x >= game.get_board().get_width() or y < 0 or y >= game.get_board().get_height():
+            return ControllerException(ExceptionCode.INVALID_POSITION)
 
-        if action.get_x() < 0 or action.get_y() < 0:
-            return False
-        if action.get_x() >= game.get_board().get_width() or action.get_y() >= game.get_board().get_height():
-            return False
-        if action.get_x() + len(
-                action.get_word()) > game.get_board().get_width() and action.get_direction() == Direction.HORIZONTAL:
-            return False
-        if action.get_y() + len(
-                action.get_word()) > game.get_board().get_height() and action.get_direction() == Direction.VERTICAL:
-            return False
-
-        # Get the dictionary of the game
-        dictionary = game.get_dictionary()
-
-        # Check in first if the word we want to put is valid
-        if not dictionary.is_word_in(action.get_word_str().lower()):
-            return False
-
-        # Create the new board with the word
-        new_board = self._get_board_with_word(action, game.get_board())
-        # Get all other words created by the placement
-        other_words = self._get_coord_filled(action, game.get_board(), new_board)
-
-        # check player rack
-        cpt_blank = 0
-        for coord in other_words[0]:
-            letter = new_board.get_tile(coord[0], coord[1]).get_letter()
-            if not letter.is_blank():
-                if not letter in game.get_current_player().get_rack().get_letters():
-                    return False
-                if action.get_word().count(letter) > game.get_current_player().get_rack().get_letters().count(letter):
-                    return False
+        player_letters_with_coord = []  # (letter, (x, y))
+        for index in player_letters_index:
+            if direction == Direction.HORIZONTAL:
+                player_letters_with_coord.append((word_letters[index], (x + index, y)))
             else:
-                cpt_blank += 1
-        
-        if cpt_blank > game.get_current_player().get_rack().get_letters().count(Letter(blank=True)):
-            return False
+                player_letters_with_coord.append((word_letters[index], (x, y + index)))
 
-        if len(other_words) > 1:
-            other_words = other_words[-1:]
-        else :
-            other_words = []
+        # if the board is blank, the word must be placed in the center, the center must be filled
+        if game.get_board().is_blank():
+            end_x = x + (len(word_letters) - 1) * (1 if direction == Direction.HORIZONTAL else 0)
+            end_y = y + (len(word_letters) - 1) * (1 if direction == Direction.VERTICAL else 0)
 
-        if not other_words and not game.get_board().is_blank() :
-            link = False
-            for i in range(len(action.get_word())):
-                if action.get_direction() == Direction.HORIZONTAL:
-                    if not game.get_board().get_tile(action.get_x() + i, action.get_y()).is_empty():
-                        link = True
-                else:
-                    if not game.get_board().get_tile(action.get_x(), action.get_y() + i).is_empty():
-                        link = True
-            if not link:
-                return False
+            # Check if the word passes through the center (7, 7)
+            if direction == Direction.HORIZONTAL:
+                if not (x <= 7 <= end_x and y == 7):
+                    return ControllerException(ExceptionCode.INVALID_POSITION)
+            elif direction == Direction.VERTICAL:
+                if not (y <= 7 <= end_y and x == 7):
+                    return ControllerException(ExceptionCode.INVALID_POSITION)
 
-        # Check all the generated words if they are valid
-        for word in other_words:
-            word = self._list_of_coord_to_word(word, new_board)
-            if not dictionary.is_word_in(word.lower()):
-                return False
-        return True
+        # check if the word, doesn't leave the board
+        # and if the word touch a letter already on the board
+        else:
+            touch = False
 
-    def _get_entire_score_word(self, action: WordPlacement, game: Game, coord_filled: list[tuple[int, int]]) -> int:
-        """This method calculate the score of a word with all the word created.
+            for _, coord in player_letters_with_coord:
 
-        :param action: The Action WordPlacement
-        :type action: WordPlacement
-        :param game: The game, with the word already placed
+                _x = coord[0]
+                _y = coord[1]
+
+                if _x < 0 or _x >= game.get_board().get_width() or _y < 0 or _y >= game.get_board().get_height():
+                    return ControllerException(ExceptionCode.INVALID_POSITION)
+
+                # top
+                if _y - 1 >= 0:
+                    if not game.get_board().get_tile(_x, _y - 1).is_empty():
+                        touch = True
+                        break
+
+                # bottom
+                if _y + 1 < game.get_board().get_height():
+                    if not game.get_board().get_tile(_x, _y + 1).is_empty():
+                        touch = True
+                        break
+
+                # left
+                if _x - 1 >= 0:
+                    if not game.get_board().get_tile(_x - 1, _y).is_empty():
+                        touch = True
+                        break
+
+                # right
+                if _x + 1 < game.get_board().get_width():
+                    if not game.get_board().get_tile(_x + 1, _y).is_empty():
+                        touch = True
+                        break
+
+            if not touch:
+                return ControllerException(ExceptionCode.INVALID_POSITION)
+
+        total_score = 0
+
+        if len(player_letters_index) == 7:
+            total_score += 50
+
+        # Check the main word
+        result = self._is_word_placement_valid_with_score_mono_check(word_placement, game)
+
+        if isinstance(result, ControllerException):
+            return result
+
+        total_score += result
+
+        # Check all the crossing words
+
+        word_placement_list = []
+        for letter, coord in player_letters_with_coord:
+            dir = direction
+            if direction == Direction.HORIZONTAL:
+                dir = Direction.VERTICAL
+            else:
+                dir = Direction.HORIZONTAL
+
+            result = self._get_word_placement_involved(game, coord[0], coord[1], letter, dir)
+            if result:
+                word_placement_list.append(result)
+
+        for _word_placement in word_placement_list:
+            # Check if the word placement is valid
+            result = self._is_word_placement_valid_with_score_mono_check(_word_placement, game)
+
+            if isinstance(result, ControllerException):
+                return result
+
+            total_score += result
+
+        return total_score
+
+    def _is_word_placement_valid_with_score_mono_check(self, word_placement: WordPlacement,
+                                                       game: Game) -> int | ControllerException:
+        """This method checks a word placement is valid and return the score. Otherwise, it returns a ControllerException.
+        The specificity of this method is that it only checks only the main word, not the words crossing it.
+
+        :param word_placement: The placement to check
+        :type word_placement: WordPlacement
+        :param game: The game
         :type game: Game
-        :param coord_filled: The coord of the tiles just filled by the word
-        :type coord_filled: list[tuple[int,int]]
-        :return: the score of the word with all the word created
-        :rtype: int
+        :return: Return the score if the word placement is valid, otherwise a ControllerException
+        :rtype: int | ControllerException
         """
-
-        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(word_placement, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
-        assert isinstance(coord_filled, list) and \
-            all(isinstance(coord, tuple) for coord in coord_filled) and \
-            all(len(coord) == 2 for coord in coord_filled) and \
-            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in coord_filled), \
-            "coord_filled must be a list of tuple of int"
+        assert game.get_board().is_init(), "The board need to be initialized"
 
+        word_letters = word_placement.get_word()
+        letter_index = word_placement.get_player_letters_index()
+        direction = word_placement.get_direction()
+        x = word_placement.get_x()
+        y = word_placement.get_y()
 
-        # init the score at 50 if the player put all his letter
-        # or init it at 0
-        score = 50 if len(coord_filled) == 7 else 0
-
-        # Create a tab for the first word with coords of all tiles
-        word_coord_filled = []
-        for i in range (len(action.get_word())) :
-            word_coord_filled.append((action.get_x() + i, action.get_y()) if action.get_direction() == Direction.HORIZONTAL else (action.get_x(), action.get_y() + i))
-
-        # Add to the global score the score of the first word
-        score += self._get_one_word_score(word_coord_filled, coord_filled, game.get_board())
-
-        # Get all generated words
-        other_words = self._get_all_word_created(
-            coord_filled,
-            action.get_direction(),
-            game.get_board()
-        )
-
-
-        # Check all the generated words and add there score to the global score
-        for word in other_words:
-            score += self._get_one_word_score(word, coord_filled, game.get_board())
-
-        return score
-
-
-    def _get_board_with_word(self, action : WordPlacement, board : Board):
-        """This method create a copy of the game board with the new word in
-
-        :param action: The Action WordPlacement
-        :type action: WordPlacement
-        :param board: The board to copy and fill
-        :type board: Board
-        :return: The board filled
-        :rtype: Board
-        """
-
-        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
-        assert isinstance(board, Board), 'board must be a Board object'
-
-        # copy he board
-        new_board = deepcopy(board)
-
-        for i in range(len(action.get_word())):
-            # Check if the word is in horizontal or vertical
-            if action.get_direction() == Direction.HORIZONTAL:
-                # Fill the tile with the letter of the word
-                new_board.fill_tile(action.get_x() + i, action.get_y(), action.get_word()[i])
+        player_letters_with_coord = []  # (letter, (x, y))
+        for index in letter_index:
+            if direction == Direction.HORIZONTAL:
+                player_letters_with_coord.append((word_letters[index], (x + index, y)))
             else:
-                # Fill the tile with the letter of the word
-                new_board.fill_tile(action.get_x(), action.get_y() + i, action.get_word()[i])
+                player_letters_with_coord.append((word_letters[index], (x, y + index)))
 
-        return new_board
+        board_letters_with_coord = []  # (letter, (x, y))
+        for index in range(len(word_letters)):
+            if not index in letter_index:
+                if direction == Direction.HORIZONTAL:
+                    board_letters_with_coord.append((word_letters[index], (x + index, y)))
+                else:
+                    board_letters_with_coord.append((word_letters[index], (x, y + index)))
 
-    def _get_coord_filled(self, action: WordPlacement, board : Board, new_board : Board) -> list[list[tuple[int, int]]]:
-        """This method create a list of list of the coords use to the placement
+        ### Check if the main word is valid ###
 
-        :param action: The action
-        :type action: WordPlacement
-        :param board: The board of the game
-        :type board: Board
-        :param new_board: The board with the word in
-        :type new_board: Board
-        :return: the list of list of tiles
-        :rtype: list[list[tuple[int, int]]]
-        """
+        # Check if the main word exists
+        word = word_placement.get_word_str()
+        if not game.get_dictionary().is_word_in(word):
+            return ControllerException(ExceptionCode.INVALID_WORDS, [word])
 
-        assert isinstance(action, WordPlacement), "action must be a WordPlacement object"
-        assert isinstance(board, Board), 'board must be a Board object'
-        assert isinstance(new_board, Board), 'new_board must be a Board object'
+        # Check if the player has the letters in his rack
+        rack_letters = game.get_current_player().get_rack().get_letters().copy()
+        missing_letters = []
+        for letter, _ in player_letters_with_coord:
 
-        all_coords = []
-        # the list of the coord of the tiles add by the word
-        coord = []
+            if letter.is_blank():
+                if letter.get_letter() == "?":
+                    return ControllerException(ExceptionCode.BLANK_LETTER_NOT_SET)
+                # else "unset" the letter, because not set in the rack
+                letter = Letter("?", letter.get_value(), blank=True)
 
-        for i in range(len(action.get_word())):
-            # Check if the word is in horizontal or vertical
-            if action.get_direction() == Direction.HORIZONTAL:
-                # Add the coord of the tile only if the tile is empty
-                if board.get_tile(action.get_x() + i, action.get_y()).is_empty():
-                    coord.append((action.get_x() + i, action.get_y()))
+            if letter in rack_letters:
+                rack_letters.remove(letter)
             else:
-                # Add the coord of the tile only if the tile is empty
-                if board.get_tile(action.get_x(), action.get_y() + i).is_empty():
-                    coord.append((action.get_x(), action.get_y() + i))
+                missing_letters.append(letter)
 
-        all_coords.append(coord)
+        if len(missing_letters) > 0:
+            return ControllerException(ExceptionCode.LETTER_NOT_IN_RACK, missing_letters)
 
-        # Create the list of all word generated by the new one
-        other_words = self._get_all_word_created(
-            coord,
-            action.get_direction(),
-            new_board
-        )
+        # Check if on the board the letters want to be placed are well empty
+        for letter, coord in player_letters_with_coord:
+            if not game.get_board().get_tile(coord[0], coord[1]).is_empty():
+                return ControllerException(ExceptionCode.INVALID_POSITION)
 
-        # concatenate the first word with te ohter words created
-        all_coords.extend(other_words)
-        return all_coords
+        # Check if the board letters is placed on the board
+        for letter, coord in board_letters_with_coord:
+            if game.get_board().get_tile(coord[0], coord[1]).get_letter() != letter:
+                return ControllerException(ExceptionCode.INVALID_POSITION)
 
-    def _get_tile_implicated(self, game: Game, coord_filled: list[list[tuple[int, int]]]):
-        """This method translate a list of list of coords in a list of list of tiles
+        # Calculate the score
+        score = 0
+        word_multiplier = 1
+
+        for letter, coord in player_letters_with_coord:
+            # get the tile
+            tile = game.get_board().get_tile(coord[0], coord[1])
+
+            # add the letter score
+            score += letter.get_value() * tile.get_letter_multiplier()
+
+            # add the word multiplier
+            word_multiplier *= tile.get_word_multiplier()
+
+        for letter, coord in board_letters_with_coord:
+            # get the tile
+            tile = game.get_board().get_tile(coord[0], coord[1])
+
+            # add the letter score
+            score += letter.get_value()  # not multiplier, because already used by a previous move
+
+            # not add the word multiplier, because already used by a previous move
+
+        return score * word_multiplier
+
+    def _get_word_placement_involved(self, game: Game, x: int, y: int, letter_player: Letter,
+                                     direction: Direction) -> WordPlacement | None:
+        """
+        This method returns the crossing word placement involved by the coordinates and the direction,
+        or None if there is no crossing word.
 
         :param game: The game
         :type game: Game
-        :param coord_filled: The list of list of coords
-        :type coord_filled: list[list[tuple[int, int]]]
-        :return: the list of list of tile
-        :rtype: list[list[Tile]]
-        """
-
-        assert isinstance(game, Game), 'game must be a Game object'
-        assert isinstance(coord_filled, list) and \
-            all(isinstance(word, list) and \
-            all(isinstance(coord, tuple) for coord in word) for word in coord_filled), \
-            'coord_list must be a list of list of coords'
-
-        # init the tab
-        all_tiles = []
-
-        # fill the tab of tile implicated in the word placement
-        for word in coord_filled :
-            word_tiles = []
-            for letter in word :
-                word_tiles.append(game.get_board().get_tile(letter[0], letter[1]))
-            all_tiles.append(word_tiles)
-
-        return all_tiles
-
-    def _get_all_word_created(self, coords: list[tuple[int,int]], direction: Direction, board: Board):
-        """This method compile all the words created by the new word.
-
-        :param coords: a list of tuple of the coord of the tiles add by the word
-        :type coords: list[tuple]
-        :param direction: The direction of the word
-        :type direction: Direction
-        :param board: The board
-        :type board: Board
-        :return: the list of words in form of list of coord
-        :rtype: list[list[tuple(int,int)]]
-        """
-
-        assert isinstance(coords, list) and \
-            all(isinstance(coord, tuple) for coord in coords) and \
-            all(len(coord) == 2 for coord in coords) and \
-            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in coords), \
-            "list_of_coord must be a list of tuple of int"
-
-        assert isinstance(direction, Direction), "direction must be a Direction object"
-        assert isinstance(board, Board), "board must be a Board object"
-
-        # Init the list of words
-        words = []
-        # For all letter of the words
-        for tile in coords:
-
-            # Get the word created, if there is one
-            word = self._get_adjacent_word(tile[0], tile[1], direction, board)
-            if word:
-                words.append(word)
-
-        return words
-
-    def _get_adjacent_word(self, x: int, y: int, direction: Direction, board: Board):
-        """This method creat the word adjacent.
-
-        :param x: The x position of the first letter of the word
+        :param x: The x coordinate of the letter player want to place
         :type x: int
-        :param y: The y position of the first letter of the word
+        :param y: The y coordinate of the letter player want to place
         :type y: int
+        :param letter_player: The letter player
+        :type letter_player: Letter
         :param direction: The direction
         :type direction: Direction
-        :param board: The board
-        :type board: Board
-        :return: the he list of coords of the word
-        :rtype: List[tuple(int,int)]
+        :return: The word placement involved, or None if there is no crossing word
+        :rtype: WordPlacement
         """
+
+        assert isinstance(game, Game), "game must be a Game object"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
+        assert isinstance(letter_player, Letter), "letter_player must be a Letter object"
         assert isinstance(direction, Direction), "direction must be a Direction object"
-        assert isinstance(board, Board), "board must be a Board object"
 
-        # Init the list of the word
+        dx = 0
+        dy = 0
+
+        if direction == Direction.HORIZONTAL:
+            dx = 1
+        else:
+            dy = 1
+
+        board = game.get_board()
+
+        board_width = board.get_width()
+        board_height = board.get_height()
+
+        # find the start x and y
+        # from the coordinate, go to the left or up until find a empty tile or the border
+
+        start_x = x
+        start_y = y
+
+        _x = x + dx * -1
+        _y = y + dy * -1
+
+        while 0 <= _x < board_width and 0 <= _y < board_height:
+            tile = board.get_tile(_x, _y)
+            if tile.is_empty():
+                break
+            else:
+                start_x = _x
+                start_y = _y
+                _x += dx * -1
+                _y += dy * -1
+
+        # find the end x and y
+        # from the coordinate, go to the right or down until find a empty tile or the border
+
+        end_x = x
+        end_y = y
+
+        _x = x + dx
+        _y = y + dy
+
+        while 0 <= _x < board_width and 0 <= _y < board_height:
+            tile = board.get_tile(_x, _y)
+            if tile.is_empty():
+                break
+            else:
+                end_x = _x
+                end_y = _y
+                _x += dx
+                _y += dy
+
+        # calculate the index of the letter in the word
+        letter_index = 0
+        if direction == Direction.HORIZONTAL:
+            letter_index = x - start_x
+        else:
+            letter_index = y - start_y
+
+        # create the word
         word = []
-        # Get the first tile of the word
-        current_tile = board.get_tile(x, y)
-        # init the futur next tile
-        next_tile = board.get_tile(x, y)
+        for _x in range(start_x, end_x + 1):
+            for _y in range(start_y, end_y + 1):  # not really 2d traversal
+                if _x == x and _y == y:
+                    word.append(letter_player)
+                else:
+                    word.append(game.get_board().get_tile(_x, _y).get_letter())
 
-        # go all up or left
-        while not next_tile.is_empty():
-
-            current_tile = next_tile
-
-            if direction == Direction.HORIZONTAL:
-                y -= 1
-            else:
-                x -= 1
-
-            if x < 0 or y < 0:
-                break
-
-            next_tile = board.get_tile(x, y)
-
-        next_tile = current_tile
-
-        # go down or right tile by tile
-        # and add the letter to the word
-        while not next_tile.is_empty():
-
-            current_tile = next_tile
-            if current_tile == next_tile:
-                word.append((x, y))
-
-            # Go to the next tile of the word
-            if direction == Direction.HORIZONTAL:
-                y += 1
-            else:
-                x += 1
-
-            if x >= board.get_width() or y >= board.get_height():
-                break
-
-            next_tile = board.get_tile(x, y)
-
-        # the word has at least one letter,
-        # if it only has one letter we do not take the word into account
-        word = word[1:]
-        return word if len(word) > 1 else []
-
-    def _get_one_word_score(self, list_of_coord: list[tuple[int, int]], list_coord_for_mult : list[tuple[int, int]], board: Board):
-        """This method calculate the score of one word.
-
-        :param list_of_coord: The list of coord of the word
-        :type list_of_coord: list[tuple(int,int)]
-        :param list_coord_for_mult: The list of coord of the letters add by the player
-        :type list_coord_for_mult: list[tuple(int,int)]
-        :param board: The board
-        :type board: Board
-        :return: the score of the word
-        :rtype: int
-        """
-
-        assert isinstance(list_of_coord, list) and \
-            all(isinstance(coord, tuple) for coord in list_of_coord) and \
-            all(len(coord) == 2 for coord in list_of_coord) and \
-            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_of_coord), \
-            "list_of_coord must be a list of tuple of int"
-
-        assert isinstance(list_coord_for_mult, list) and \
-            all(isinstance(coord, tuple) for coord in list_coord_for_mult) and \
-            all(len(coord) == 2 for coord in list_coord_for_mult) and \
-            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_coord_for_mult), \
-            "list_coord_for_mult must be a list of tuple of int"
-
-        assert isinstance(board, Board), "board must be a Board object"
-
-
-        # init the score
-        score = 0
-        # init the word multiplier
-        word_multiplier = 1
-
-        # for all tile in the word
-        for coord in list_of_coord:
-            # get the tile at the coord
-            tile = board.get_tile(coord[0], coord[1])
-            # add the score of the tile with the multiplier
-            score_tile = tile.get_letter().get_value()
-
-            if coord in list_coord_for_mult :
-                # if the letter is a new letter
-                # use le multiplicator
-                score_tile *= tile.get_letter_multiplier()
-                # update the word multiplier
-                word_multiplier *= tile.get_word_multiplier()
-
-            score += score_tile
-
-        # apply the word multiplier
-        return score * word_multiplier
-
-    def _list_of_coord_to_word(self, list_of_coord: list[tuple[int,int]], board: Board):
-        """This method convert a list of coords to a word.
-
-        :param list_of_coord: The list of coord of the word
-        :type list_of_coord: list[tuple[int,int]]
-        :param board: The board
-        :type board: Board
-        :return: the word
-        :rtype: str
-        """
-        assert isinstance(list_of_coord, list) and \
-            all(isinstance(coord, tuple) for coord in list_of_coord) and \
-            all(len(coord) == 2 for coord in list_of_coord) and \
-            all(isinstance(coord[0], int) and isinstance(coord[1], int) for coord in list_of_coord), \
-            "list_of_coord must be a list of tuple of int"
-
-        assert isinstance(board, Board), "board must be a Board object"
-
-        # init the word
-        word = ""
-
-        # for all tile in the word
-        for coord in list_of_coord:
-            # get the tile at the coord
-            tile = board.get_tile(coord[0], coord[1])
-            # add the letter of the tile to the word
-            word += tile.get_letter().get_letter()
-
-        # return the word
-        return word
+        if len(word) > 1:
+            return WordPlacement(word, [letter_index], start_x, start_y, direction)
+        else:
+            return None

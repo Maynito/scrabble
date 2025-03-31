@@ -444,15 +444,15 @@ def _test_is_word_placement_valid():
     # words not passes through 7 7
     action_placement = WordPlacement(word_sausage_valid, word_sausage_letter_index, 7, 5, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     action_placement = WordPlacement(word_sausage_valid, word_sausage_letter_index, 5, 7, Direction.VERTICAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     action_placement = WordPlacement(word_sausage_valid, word_sausage_letter_index, 5, 5, Direction.HORIZONTAL)
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     # Min Maj is same
     word_sausage_maj = [Letter('S', 1), Letter('A', 1), Letter('U', 1), Letter('S', 1), Letter('A', 1), Letter('G', 1),
@@ -508,16 +508,16 @@ def _test_is_word_placement_valid():
 
     action_placement = WordPlacement(word_aa, word_aa_letter_index, 0, 0, Direction.HORIZONTAL) 
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     # Bad positions
     action_placement = WordPlacement(word_onions, word_aa_letter_index, 35, 15, Direction.VERTICAL) 
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     action_placement = WordPlacement(word_onions, word_aa_letter_index, 14, 35, Direction.VERTICAL) 
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     # Not have Letter
     word_zoos = [Letter('z', 1), Letter('o', 1), Letter('o', 1)]
@@ -526,7 +526,7 @@ def _test_is_word_placement_valid():
 
     action_placement = WordPlacement(word_zoos, word_zoos_letter_index, 7, 4, Direction.VERTICAL) 
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     # Not in dico
     word_min_not_dico = [Letter('d', 1), Letter('s', 1), Letter('f', 1), Letter('s', 1), Letter('q', 1), Letter('f', 1)]
@@ -535,13 +535,13 @@ def _test_is_word_placement_valid():
 
     action_placement = WordPlacement(word_min_not_dico, word_min_not_dico_letter_index, 2, 13, Direction.VERTICAL) 
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     word_maj_not_dico = [Letter('A', 1), Letter('D', 1), Letter('F', 1), Letter('G', 1), Letter('H', 1), Letter('C', 1)]
 
     action_placement = WordPlacement(word_maj_not_dico, word_min_not_dico_letter_index,2, 13, Direction.VERTICAL) 
     action = Action(ActionType.WORD_PLACEMENT, action_placement)
-    assert gamemode.is_action_valid(action, game) == False
+    assert isinstance(gamemode.is_action_valid(action, game), ControllerException)
 
     # TODO : add test with blank letter
 
@@ -882,7 +882,6 @@ def _test_apply_word_placement():
 
     # Check the score
 
-    # score = 50 + 7 * (-2) * (1*1 + 1*1 + 2*(-5) + 1*1 + 1*1 + 1*1 + 1*1 + 1*3 + 1*1 + (-11)*1 + 6*1 + (-3)*1 + 1*1) # 148
     score = 50
     mult_aggregates = 7 * (-2)
     letters_aggregates = 1 * 1 + 1 + 2 * (-5) + 1 + 1 * 1 + 1 + 1 * 1 + 1 * 3 + 1 * 1 + (-11) * 1

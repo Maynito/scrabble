@@ -13,6 +13,7 @@ class ExceptionCode(Enum):
     #WordPlacement
     INVALID_WORDS = 100
     INVALID_POSITION = 101
+    BLANK_LETTER_NOT_SET = 102
 
     LETTER_NOT_IN_RACK = 102 # also TradeLetter
 
