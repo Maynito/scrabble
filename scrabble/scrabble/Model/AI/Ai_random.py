@@ -1,15 +1,27 @@
+import random
 
 from scrabble.Model.AI.Ai import Ai
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Game import Game
-
+from scrabble.Model.AI.SearchWord import SearchWord
+from scrabble.Model.GameMode.GameModeType import GameModeType
 
 class RandomAI(Ai):
 
     """
     Random AI class that randomly selects a move from the available moves.
     """
+
+    def __init__(self, ai_options: dict[str, any], game_mode : 'GameMode'):
+        self._searchWord = None
+        self._gameMode = game_mode
+
+        if not game_mode.get_type() in [GameModeType.CLASSIC, GameModeType.SUPER]:
+            raise ValueError("Game mode must be CLASSIC or SUPER")
+
+        if not isinstance(ai_options, dict):
+            raise ValueError("ai_options must be a dict")
 
 
     def get_name(self) -> str:
@@ -21,9 +33,30 @@ class RandomAI(Ai):
     def get_action(self, game: Game) -> Action:
         """
         Returns a random action (WordPlacement).
+
+        :param game: The game
+        :type game: Game
+        :return: The move to play
+        :rtype: Action
         """
-        #todo, new now PASS, wait SearchWord
 
-        action = Action(ActionType.PASS, None)
+        if self._searchWord is None:
+            self._searchWord = SearchWord(game.get_dictionary().get_dict())
 
-        return action
+        possible_word_placement = self._searchWord.find_possible_words(game.get_current_player().get_rack(),
+                                                                       game.get_board())
+
+        true_word_placement = []
+        for word_placement in possible_word_placement:
+            is_valid, score = self._gameMode.get_score(game.get_copy(),
+                                                       Action(ActionType.WORD_PLACEMENT, word_placement))
+            if is_valid:
+                true_word_placement.append((word_placement, score))
+
+        # if no word placement is possible, return a pass action
+        if len(true_word_placement) == 0:
+            return Action(ActionType.PASS)
+
+        random_choice = random.choice(true_word_placement)[0]
+
+        return Action(ActionType.WORD_PLACEMENT, random_choice)

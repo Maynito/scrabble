@@ -15,7 +15,7 @@ class TacticalAI(Ai):
 
     :param ai_options: AI options (optional) default {difficulty: 1})
     :type ai_options: dict[str, any]
-    :param game_mode: Game mode (NORMAL or TACTICAL)
+    :param game_mode: Game mode (NORMAL or SUPER)
     :type game_mode: GameMode
     :raises ValueError: If game mode is not NORMAL or TACTICAL
 
@@ -56,6 +56,11 @@ class TacticalAI(Ai):
     def get_action(self, game: Game) -> Action:
         """
         Returns the AI action.
+
+        :param game: The game
+        :type game: Game
+        :return: The move to play
+        :rtype: Action
         """
         if self._searchWord is None:
             self._searchWord = SearchWord(game.get_dictionary().get_dict())
