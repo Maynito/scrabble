@@ -77,6 +77,14 @@ class GraphicWindowManager(Gtk.Window):
         """
         return self._game_options.get_player_list()   
     
+    def get_ia_list(self):
+        """ This method returns the list of IA players.
+        
+        :return: The list of IA players
+        :rtype: list[str]
+        """
+        return self._game_options.get_ia_list()
+    
     def get_lang(self):
         """ This method returns the language.
         

@@ -56,7 +56,15 @@ class GameOptions:
         :return: The list of players
         :rtype: list[str]
         """
-        return [player[0] for player in self._players if not player[1]]
+        return [player[0] for player in self._players]
+    
+    def get_ia_list(self):
+        """ This method returns the list of IA players.
+        
+        :return: The list of IA players
+        :rtype: list[str]
+        """
+        return [(i+1) for i in range(len(self._players)) if self._players[i][1]]
     
     def get_lang(self):
         """ This method returns the language.
@@ -202,17 +210,15 @@ class GameOptions:
         for i in range(len(self._players)):
             player_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
             player_box.set_valign(Gtk.Align.START)
-            players.pack_start(player_box, True, True, 0)
-            if self._players[i][1]:
-                player = Gtk.Label(label="not implemented")
+            players.pack_start(player_box, False, False, 0)
+            
+            player = Gtk.Entry()
+            player.set_max_length(30)
+            if self._players[i] == f"Player {i + 1}":
+                player.set_placeholder_text(self._players[i][0])
             else:
-                player = Gtk.Entry()
-                player.set_max_length(30)
-                if self._players[i] == f"Player {i + 1}":
-                    player.set_placeholder_text(self._players[i][0])
-                else:
-                    player.set_text(self._players[i][0])
-                player.connect("changed", lambda widget, idx=i: self._modify_player(widget, idx))
+                player.set_text(self._players[i][0])
+            player.connect("changed", lambda widget, idx=i: self._modify_player(widget, idx))
                 
             player_box.pack_start(player, True, True, 0)
             
@@ -220,16 +226,10 @@ class GameOptions:
             ia = Gtk.CheckButton(label=_("IA"))
             ia.set_active(self._players[i][1])
             ia.connect("toggled", lambda widget, idx=i: self._check_ia(widget, idx))
+            ia.set_halign(Gtk.Align.FILL)
             player_box.pack_start(ia, True, True, 0)
-            
-            if self._players[i][1]:
-                #player when IA
-                """
-                button = Gtk.Button(label=_("Options"))
-                button.connect("clicked", self._on_button_clicked, "ia")
-                player_box.pack_start(button, True, True, 0)
-                """
-            elif self._blitz_bool:
+                
+            if self._blitz_bool:
                 blitz_time = Gtk.SpinButton()
                 blitz_time.set_range(MIN_BLITZ_TIME, MAX_BLITZ_TIME)
                 blitz_time.set_value(self._players[i][2])
@@ -237,7 +237,7 @@ class GameOptions:
                 blitz_time.set_adjustment(adjustement)
                 blitz_time.connect("value-changed", lambda widget, idx=i: self._modify_blitz_time(widget, idx))
 
-                player_box.pack_start(blitz_time, True, True, 0)
+                player_box.pack_start(blitz_time, False, False, 0)
                 
                 time_unity = Gtk.ComboBoxText()
                 time_unity.append_text(_("seconds"))
@@ -248,13 +248,21 @@ class GameOptions:
                     if key == self._players[i][3]:
                         time_unity.set_active(idx)
                 time_unity.connect("changed", self._modify_time_unity, i)
-                player_box.pack_start(time_unity, True, True, 0)
+                player_box.pack_start(time_unity, False, False, 0)
+            
+            if self._players[i][1]:
+                #player when IA
+                button = Gtk.Button(label=_("Options"))
+                button.get_style_context().add_class("buttons")
+                button.connect("clicked", self._on_button_clicked, "ia")
+                button.set_halign(Gtk.Align.END)
+                player_box.pack_start(button, False, False, 0)
             
             button = Gtk.Button(label=_("Remove"))
             button.connect("clicked", self._remove_player, i)
             button.get_style_context().add_class("buttons")
             button.set_halign(Gtk.Align.END)
-            player_box.pack_start(button, True, True, 0)
+            player_box.pack_start(button, False, False, 0)
             
             
             

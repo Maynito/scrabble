@@ -17,6 +17,7 @@ from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.AI.AiType import AiType
 
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.StartGame import StartGame
@@ -139,6 +140,11 @@ class GraphicView(View):
                 player_list = self._window.get_player_list()
                 self._logger.debug("Player list: " + str(player_list))
                 
+                ia_list = self._window.get_ia_list()
+                self._logger.debug("IA list: " + str(ia_list))
+                
+                ia_mode = [(AiType.TACTICAL, {}) for _ in range(len(ia_list))]
+                
                 lang = self._window.get_lang()
                 self._logger.debug("Language: " + lang)
                 
@@ -153,7 +159,16 @@ class GraphicView(View):
 
                 self._undo_redo = self._window.get_undo_redo()
                 
-                start_game = StartGame(player_names=player_list, nb_players=len(player_list), game_language=lang, game_mode=self._game_mode, blitz=is_blitz, blitz_time=blitz_times)
+                start_game = StartGame(
+                    player_names=player_list, 
+                    nb_players=len(player_list), 
+                    game_language=lang, 
+                    game_mode=self._game_mode, 
+                    blitz=is_blitz, 
+                    blitz_time=blitz_times, 
+                    player_ai=ia_list,
+                    ai_modes=ia_mode)
+                
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) 
             case "ia":
                 print("IA")

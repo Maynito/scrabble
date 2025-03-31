@@ -27,6 +27,7 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
 
     back_button = Gtk.Button(label=_("Back"))
     back_button.connect("clicked", on_button_clicked, "menu")
+    back_button.get_style_context().add_class("buttons")
     back_button.set_size_request(-1, -1)  # Prevent resizing
     header_box.pack_start(back_button, False, False, 0)
 
