@@ -1,3 +1,4 @@
+import random
 
 from scrabble.Model.AI.Ai import Ai
 from scrabble.Model.Action.Action import Action
@@ -73,5 +74,47 @@ class TacticalAI(Ai):
         # if no word placement is possible, return a pass action
         if len(true_word_placement) == 0:
             return Action(ActionType.PASS)
+
+
+        # dummy AI
+        if self.difficulty == 0:
+
+            pass_random = random.randint(0, 5)
+            # 20% chance to pass
+            if pass_random == 0:
+                return Action(ActionType.PASS)
+
+            worst_percent = max(1, len(true_word_placement) // 10)
+            random_choice = random.choice(true_word_placement[-worst_percent:])
+            return Action(ActionType.WORD_PLACEMENT, random_choice[0])
+
+
+        # like a human player
+        if self.difficulty == 1:
+            median_index = len(true_word_placement) // 2
+
+            # the first and third quartile
+            q1_index = len(true_word_placement) // 4
+            q3_index = (3 * len(true_word_placement)) // 4
+
+            median_score = true_word_placement[median_index][1]
+
+            max_score = true_word_placement[0][1]
+            min_score = true_word_placement[-1][1]
+
+            if median_score >= (max_score + min_score) // 1.5: # if the median is too high, we chose the first quartile
+                choice = true_word_placement[q1_index][0]
+            elif median_score <= (max_score + min_score) // 2.5: # if the median is too low, we chose the third quartile
+                choice = true_word_placement[q3_index][0]
+            else:
+                # if the median score is between the two, we choose the median
+                choice = true_word_placement[median_index][0]
+
+            return Action(ActionType.WORD_PLACEMENT, choice)
+
+
+        # strong AI
+        if self.difficulty == 2:
+            return Action(ActionType.WORD_PLACEMENT, true_word_placement[0][0])
 
         return Action(ActionType.WORD_PLACEMENT, true_word_placement[0][0])

@@ -27,8 +27,8 @@ class SearchWord:
         assert isinstance(words, dict), "words must be a dict"
 
         self.new_dict = words
-        if len(words) > 40000:
-            self.new_dict = self.reduce_dict(words, 40000)
+        if len(words) > 30000:
+            self.new_dict = self.reduce_dict(words, 30000)
 
         self.gaddag = GADDAG(self.new_dict)
 
