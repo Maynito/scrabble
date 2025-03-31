@@ -17,13 +17,14 @@ from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
-from scrabble.Model.AI.AiType import AiType
 
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.Save import Save
+from scrabble.Communication.Request.Load import Load
+
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
 
@@ -51,6 +52,7 @@ class GraphicView(View):
         self._game: Game | None = None  
         self._window = GraphicWindowManager(self._on_button_clicked, self._logger)
         self._game_mode = GameModeType.CLASSIC
+        self._undo_redo = False
         
         self._response_thread = threading.Thread(target=self._process_response, daemon=True)
         self._response_thread.start()
@@ -128,6 +130,7 @@ class GraphicView(View):
                 self._window.game_options_scene()
             case "load":
                 self._logger.debug("Load game")
+                self._window.load_game_scene()
             case "about":
                 self._logger.debug("About")
                 self._window.about_us_screen()
@@ -176,6 +179,14 @@ class GraphicView(View):
                     ai_modes=ia_mode)
                 
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) 
+                
+                
+            # load game screen
+            case "load_game":
+                self._logger.debug("Load game")
+                load_path = self._window.get_load_path()
+                self._logger.debug("Load path: " + load_path)
+                self._communication.send_request(Request(RequestType.LOAD, Load(load_path)))
             
             # play screen
             case "play":

@@ -112,7 +112,6 @@ class SaveLoadManager:
                         model.set_game(game)
         file.close()
 
-        
 
         return model
 
@@ -190,12 +189,7 @@ class SaveLoadManager:
 
         history_dict = {"history_stack": history_stack, "redo_stack": redo_stack}
 
-        # TODO : ici on y a accès mais apparemment pas dans le from dict
-        # str(history_dict["history_stack"][0]["action"]["action_data"]))
-
         history = History(history_dict)
-
-        # history = History()
         
         game = Game(board, players, bag, dictionary, history, clock)
 
@@ -221,7 +215,7 @@ class SaveLoadManager:
         objects = file.readline().split(" ")
 
         playerID = int(objects[0])
-        name = objects[1]
+        name = objects[1].replace("_", " ")
         score = int(objects[2])
         nb_skips = int(objects[3])
         surrendered = True if objects[4] == "True" else False
@@ -368,7 +362,7 @@ class SaveLoadManager:
 
         objects = file.readline().split(" ")
 
-        path = objects[0]
+        path = objects[0] if objects[1] == "custom" else None
         lang = objects[1]
 
         return Dictionary(path, lang)
@@ -557,7 +551,7 @@ class SaveLoadManager:
         assert isinstance(player, Player)
         
         id = player.get_id()
-        name = player.get_name()
+        name = player.get_name().replace(" ", "_")
         score = player.get_score()
         nb_skips = player.get_nb_skips()
         surrendered = player.is_surrendered()
