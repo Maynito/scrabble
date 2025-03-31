@@ -17,6 +17,7 @@ from scrabble.Model.GameMode.GameModeType import GameModeType
 
 from scrabble.View.i18n import _, LANGUAGES
 from scrabble.View.GraphicViewConst import *
+from scrabble.services.TilesColorFunctions import get_tile_color
 
 from scrabble.services.Logger import Logger
 
@@ -376,14 +377,10 @@ class PlayScene:
                 if tile.get_letter() == None:
                     if i == self._game.get_board().get_width() // 2 and j == self._game.get_board().get_height() // 2:
                         name = "center"
-                    elif tile.get_letter_multiplier() == 2:
-                        name = "2L"
-                    elif tile.get_letter_multiplier() == 3:
-                        name = "3L"
-                    elif tile.get_word_multiplier() == 2:
-                        name = "2W"
-                    elif tile.get_word_multiplier() == 3:
-                        name = "3W" 
+                    elif tile.get_letter_multiplier() != 1:
+                        name += f"{tile.get_letter_multiplier()}L"
+                    elif tile.get_word_multiplier() != 1:
+                        name += f"{tile.get_word_multiplier()}W"
 
                 frame.set_size_request(BOX_WIDTH, BOX_HEIGHT)
                 letter = tile.get_letter().get_letter() if tile.get_letter() else ""
@@ -424,9 +421,13 @@ class PlayScene:
                 if letter :
                     frame.get_style_context().add_class("played-letter")
                 else :
-                    frame.get_style_context().add_class("board-tile")
                     board_slot.get_style_context().add_class("t" + name)
-                
+                    if tile.get_letter_multiplier() != 1 or tile.get_word_multiplier() != 1 and name != "center":
+                        r, g, b = get_tile_color(tile.get_letter_multiplier(), tile.get_word_multiplier())
+                        frame.modify_bg(Gtk.StateType.NORMAL,  Gdk.Color(r, g, b))
+                    else:
+                        frame.get_style_context().add_class("board-tile")
+                   
                 grid.attach(frame, i, j, 1, 1)
 
                 self._board[(i, j)] = (board_slot, label, None, case_type, tile, value)
