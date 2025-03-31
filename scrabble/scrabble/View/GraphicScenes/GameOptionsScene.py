@@ -190,7 +190,7 @@ class GameOptions:
         button.connect("clicked", self._on_button_clicked, "start_game")
         button.get_style_context().add_class("buttons")
         button.set_name("start-game")
-        button.set_halign(Gtk.Align.END)
+        button.set_halign(Gtk.Align.FILL)
         button.set_valign(Gtk.Align.END)
         box.attach(button, 0, 8, 2, 1)
         
@@ -494,12 +494,23 @@ class GameOptions:
         box.pack_start(ia_selector, True, True, 0)
         
         # difficulty
+        diff_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        diff_box.set_name("difficulty")
+        diff_box.set_halign(Gtk.Align.FILL)
+        
+        label = Gtk.Label(label=_("Difficulty"))
+        label.set_name("difficulty-label")
+        label.set_halign(Gtk.Align.START)
+        diff_box.pack_start(label, True, True, 0)
+        
         difficulty = Gtk.SpinButton()
         difficulty.set_value(0)
         adjustement = Gtk.Adjustment(value=self._ai_options[player][1]["difficulty"], lower=MIN_AI_DIFFICULTY, upper=MAX_AI_DIFFICULTY, step_increment=1, page_increment=10)
         difficulty.set_adjustment(adjustement)
         difficulty.connect("value-changed", self._modify_ia_difficulty, player)
-        box.pack_start(difficulty, True, True, 0)
+        diff_box.pack_start(difficulty, True, True, 0)
+        
+        box.pack_start(diff_box, True, True, 0)
         
         popover.show_all()
         
