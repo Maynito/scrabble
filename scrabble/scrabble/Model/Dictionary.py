@@ -30,7 +30,7 @@ class Dictionary:
 
         reader = open(self._path, "r")
         for line in reader:
-            self._dict[line.strip()] = True
+            self._dict[line.strip().upper()] = True
         reader.close()
 
     def get_lang(self) -> str:
@@ -58,7 +58,7 @@ class Dictionary:
         :rtype: bool
         """
         assert isinstance(word, str), "word must be a str"
-        return word in self._dict
+        return word.upper() in self._dict
     
     def get_path(self) -> str:
         """This method returns the path of the dictionary.
