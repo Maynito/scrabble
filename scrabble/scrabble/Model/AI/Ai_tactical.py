@@ -118,7 +118,7 @@ class TacticalAI(Ai):
 
             """if median_score >= (max_score + min_score) // 1.5: # if the median is too low, we chose the third quartile
                 choice = true_word_placement[q3_index][0]"""
-            if median_score <= (max_score + min_score) // 3: # if the median is too low, we chose the first quartile
+            if median_score <= (max_score + min_score) // 2: # if the median is too low, we chose the first quartile
                 choice = true_word_placement[q1_index][0]
                 assert true_word_placement[q1_index][1] >= true_word_placement[median_index][1]
             else:
