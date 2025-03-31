@@ -653,12 +653,16 @@ class GameMode(ABC):
             end_x = x + (len(word_letters) - 1) * (1 if direction == Direction.HORIZONTAL else 0)
             end_y = y + (len(word_letters) - 1) * (1 if direction == Direction.VERTICAL else 0)
 
+
+            center_x = game.get_board().get_width() // 2
+            center_y = game.get_board().get_height() // 2
+
             # Check if the word passes through the center (7, 7)
             if direction == Direction.HORIZONTAL:
-                if not (x <= 7 <= end_x and y == 7):
+                if not (x <= center_x <= end_x and y == center_y):
                     return ControllerException(ExceptionCode.INVALID_POSITION)
             elif direction == Direction.VERTICAL:
-                if not (y <= 7 <= end_y and x == 7):
+                if not (y <= center_y <= end_y and x == center_x):
                     return ControllerException(ExceptionCode.INVALID_POSITION)
 
         # check if top or left n is correctly empty or border
