@@ -306,7 +306,7 @@ class History:
 
             if actionType == ActionType.WORD_PLACEMENT:
                 dict["history_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
-                dict["history_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_letter_index()
+                dict["history_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_player_letters_index()
                 dict["history_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
                 dict["history_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
                 dict["history_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction().name
@@ -337,7 +337,7 @@ class History:
             dict["redo_stack"][i]["next_playerID"] = self._redoStack[i][3]
             if actionType == ActionType.WORD_PLACEMENT:
                 dict["redo_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
-                dict["redo_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_letter_index()
+                dict["redo_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_player_letters_index()
                 dict["redo_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
                 dict["redo_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
                 dict["redo_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction().name
@@ -527,7 +527,7 @@ class History:
         rack = player.get_rack()
         bag = game.get_bag()
         board = game.get_board()
-        x, y, direction, word, letter_index = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word(), word_placement.get_letter_index()
+        x, y, direction, word, letter_index = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word(), word_placement.get_player_letters_index()
 
         for letter in drawn_letters:
             rack.remove(letter)
@@ -673,7 +673,7 @@ class History:
         rack = player.get_rack()
         bag = game.get_bag()
         board = game.get_board()
-        x, y, direction, word, letter_index = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word(), word_placement.get_letter_index()
+        x, y, direction, word, letter_index = word_placement.get_x(), word_placement.get_y(), word_placement.get_direction(), word_placement.get_word(), word_placement.get_player_letters_index()
 
         for letter in drawn_letters:
             rack.add(letter)

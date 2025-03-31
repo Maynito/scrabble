@@ -8,8 +8,8 @@ class WordPlacement:
 
     :param word: The word to place
     :type word: list[Letter]
-    :param letter_index: The index of the letter the player used in the word
-    :type letter_index: list[int]
+    :param player_letters_index: The index of the letter the player used in the word
+    :type player_letters_index: list[int]
     :param x: The x position of the start of the word
     :type x: int
     :param y: The y position of the start of the word
@@ -18,17 +18,17 @@ class WordPlacement:
     :type direction: Direction
     """
 
-    def __init__(self, word: list[Letter], letter_index : list[int], x: int, y: int, direction: Direction):
+    def __init__(self, word: list[Letter], player_letters_index : list[int], x: int, y: int, direction: Direction):
         """Constructor method"""
 
         assert isinstance(word, list) and all(isinstance(x, Letter) for x in word), "word must be a list of Letter"
-        assert isinstance(letter_index, list) and all(isinstance(x, int) for x in letter_index), "letter_index must be a list of int"
+        assert isinstance(player_letters_index, list) and all(isinstance(x, int) for x in player_letters_index), "letter_index must be a list of int"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
         assert isinstance(direction, Direction), "direction must be a Direction"
 
         self._word = word
-        self._letter_index = letter_index
+        self._player_letters_index = player_letters_index
         self._x = x
         self._y = y
         self._direction = direction
@@ -55,13 +55,13 @@ class WordPlacement:
 
         return word
 
-    def get_letter_index(self) -> list[int]:
+    def get_player_letters_index(self) -> list[int]:
         """This method returns the index of the letter the player used in the word.
 
         :return: The index of the letter the player used in the word
         :rtype: list[int]
         """
-        return self._letter_index
+        return self._player_letters_index
 
     def get_size(self) -> int:
         """This method returns the size of the word to place.
@@ -103,7 +103,7 @@ class WordPlacement:
 
         to_str += ", "
 
-        to_str += '[' + ", ".join([str(letter) for letter in self._letter_index]) + ']'
+        to_str += '[' + ", ".join([str(letter) for letter in self._player_letters_index]) + ']'
 
         to_str += ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
         return to_str
