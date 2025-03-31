@@ -273,7 +273,14 @@ class PlayScene:
                     list_word = game_histo[action]['action']['action_data']['word']
                     word = "".join([list_word[letter]["letter"] for letter in list_word])
                     score = game_histo[action]["post_action_data"]["word_score"]
-                    label.set_text(player.get_name() + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points"))
+                    
+                    # if blitz 
+                    if self._game.is_blitz():
+                        time = game_histo[action]["post_action_data"]["elapsed_time"]
+                        time = self._format_time(time)
+                        label.set_text(player.get_name() + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points") + " " + _("in") + " " + time)
+                    else :
+                        label.set_text(player.get_name() + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points"))
                 case "TRADE_LETTERS":
                     label.set_text(player.get_name() + " " + _("traded"))
                 case "TIMEOUT":
