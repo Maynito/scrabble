@@ -98,7 +98,7 @@ class TacticalAI(Ai):
             if pass_random == 0:
                 return Action(ActionType.PASS)
 
-            worst_percent = max(1, len(true_word_placement) // 10)
+            worst_percent = max(1, len(true_word_placement) // 5)
             random_choice = random.choice(true_word_placement[-worst_percent:])
             return Action(ActionType.WORD_PLACEMENT, random_choice[0])
 
