@@ -671,16 +671,16 @@ class GameMode(ABC):
                 if x - 1 >= 0:
                     if not game.get_board().get_tile(x - 1, y).is_empty():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
-                if x + len(word_letters) - 1 < game.get_board().get_width():
-                    if not game.get_board().get_tile(x + len(word_letters) - 1, y).is_empty():
+                if x + len(word_letters) < game.get_board().get_width():
+                    if not game.get_board().get_tile(x + len(word_letters), y).is_empty():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
 
             if direction == Direction.VERTICAL:
                 if y - 1 >= 0:
                     if not game.get_board().get_tile(x, y - 1).is_empty():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
-                if y + len(word_letters) - 1 < game.get_board().get_height():
-                    if not game.get_board().get_tile(x, y + len(word_letters) - 1).is_empty():
+                if y + len(word_letters) < game.get_board().get_height():
+                    if not game.get_board().get_tile(x, y + len(word_letters)).is_empty():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
 
 
