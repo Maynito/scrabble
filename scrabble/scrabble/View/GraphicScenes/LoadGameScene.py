@@ -2,6 +2,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 import os
+import time
 
 from scrabble.View.i18n import _
 from scrabble.View.GraphicViewConst import *
@@ -20,6 +21,9 @@ class LoadGameScene(Gtk.Box):
         self._logger = logger
         
         self._load_path = None
+        self._page = 0
+        
+        self._logger.debug("LoadGameScene initialized")
         
     def _clear_window(self):
         """ This method clears the window."""
@@ -48,37 +52,122 @@ class LoadGameScene(Gtk.Box):
 
         self._clear_window()
         
+        self._screen.set_size_request(900, 600)
+        
+        path = __file__
+        path = os.path.dirname(path)
+        path = os.path.dirname(path)
+        path = os.path.dirname(path)
+        path = os.path.join(path, "resources", "saves")
+        
         box = Gtk.Grid()
+        self._screen.add(box)
+        box.set_name("load_game_scene")
         box.set_halign(Gtk.Align.FILL)
         box.set_valign(Gtk.Align.FILL)
         
-        
         button = Gtk.Button(label=_("Back"))
+        box.attach(button, 0, 0, 1, 1) 
         button.connect("clicked", self._on_button_clicked, "menu")
         button.get_style_context().add_class("buttons")
         button.set_name("back")
         button.set_halign(Gtk.Align.START)
         button.set_valign(Gtk.Align.START)
-        box.attach(button, 0, 0, 1, 1)
         
         all_saves = self._get_all_saves()
         
         save_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.attach(save_box, 0, 1, 2, 1)
         save_box.set_valign(Gtk.Align.CENTER)
         save_box.set_halign(Gtk.Align.CENTER)
-        box.attach(save_box, 1, 1, 1, 1)
+        save_box.set_vexpand(True)
+        save_box.set_hexpand(True)
         
-        for save in all_saves:
-            button = Gtk.Button(label=save)
-            button.connect("clicked", self._launch_game, save)
-            button.get_style_context().add_class("buttons")
-            button.set_name(save)
-            button.set_halign(Gtk.Align.CENTER)
-            button.set_valign(Gtk.Align.CENTER)
-            save_box.pack_start(button, False, False, 0)
-             
+        page_saves_grid = Gtk.Grid()
+        save_box.pack_start(page_saves_grid, True, True, 0)
+        page_saves_grid.set_valign(Gtk.Align.FILL)
+        page_saves_grid.set_halign(Gtk.Align.FILL)
+        page_saves_grid.set_vexpand(True)
+        page_saves_grid.set_hexpand(True)
+            
+        i = 0
+        j = 0
+        for saves in all_saves[self._page]:
+            for save in saves:
+                unique_save_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                page_saves_grid.attach(unique_save_box, j, i, 1, 1)
+                
+                unique_save_box.get_style_context().add_class("unique_save_box")
+                unique_save_box.set_hexpand(True)
+                unique_save_box.set_vexpand(True)
+                unique_save_box.set_valign(Gtk.Align.FILL)
+                unique_save_box.set_halign(Gtk.Align.FILL)
+                # set la taille 
+                unique_save_box.set_size_request(200, 200)
+                
+                
+                name_label = Gtk.Label(label=save[0])
+                unique_save_box.pack_start(name_label, True, True, 0)
+                name_label.set_halign(Gtk.Align.CENTER)
+                name_label.set_valign(Gtk.Align.START)
+                name_label.set_name("name_save")
+                
+                save_label = Gtk.Label(label=save[1])
+                unique_save_box.pack_start(save_label, True, True, 0)
+                save_label.set_halign(Gtk.Align.CENTER)
+                save_label.set_valign(Gtk.Align.CENTER)
+                save_label.set_name("save")
+                
+                # format le temps
+                file_time = os.path.getctime(os.path.join(path, save[1]))
+                file_time = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(file_time))
+                date_label = Gtk.Label(label=_("Date : ") + str(file_time))
+                unique_save_box.pack_start(date_label, True, True, 0)
+                date_label.set_halign(Gtk.Align.CENTER)
+                date_label.set_valign(Gtk.Align.CENTER)
+                date_label.set_name("date")
+                
+                save_button = Gtk.Button(label=_("Load"))
+                unique_save_box.pack_start(save_button, True, True, 0)
+                save_button.get_style_context().add_class("save_button")
+                save_button.set_name("load")
+                save_button.set_halign(Gtk.Align.FILL)
+                save_button.set_valign(Gtk.Align.END)
+                save_button.connect("clicked", self._launch_game, save[1])
+                j += 1
+            i += 1
+            j = 0
         
-        self._screen.add(box)
+        arrow_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        box.attach(arrow_box, 1, 2, 1, 1)
+        arrow_box.set_valign(Gtk.Align.END)
+        arrow_box.set_halign(Gtk.Align.CENTER)
+        arrow_box.set_hexpand(True)
+        
+        left_arrow = Gtk.Button(label="<")
+        arrow_box.pack_start(left_arrow, True, True, 0)
+        left_arrow.set_name("left_arrow")
+        left_arrow.set_halign(Gtk.Align.CENTER)
+        left_arrow.set_valign(Gtk.Align.CENTER)
+        left_arrow.connect("clicked", self._previous_page)
+        left_arrow.get_style_context().add_class("buttons")
+        
+        # num of page
+        page_label = Gtk.Label(label=f"{self._page + 1}/{len(all_saves)}")
+        arrow_box.pack_start(page_label, True, True, 0)
+        page_label.set_name("page_label")
+        page_label.set_halign(Gtk.Align.CENTER)
+        page_label.set_valign(Gtk.Align.CENTER)
+
+        right_arrow = Gtk.Button(label=">")
+        arrow_box.pack_start(right_arrow, True, True, 0)
+        right_arrow.set_name("right_arrow")
+        right_arrow.set_halign(Gtk.Align.CENTER)
+        right_arrow.set_valign(Gtk.Align.CENTER)
+        right_arrow.connect("clicked", self._next_page)
+        right_arrow.get_style_context().add_class("buttons")
+        
+            
         self._screen.show_all()
         
 
@@ -103,12 +192,25 @@ class LoadGameScene(Gtk.Box):
         
         for file in os.listdir(path):
             if file.endswith(".txt"):
-                all_saves.append(file)
+                all_saves.append((None, file))
         
         if len(all_saves) == 0:
             self._logger.debug("No save found")
         else:
             self._logger.debug(f"Saves found : {all_saves}")
+        
+        # sort the saves by date
+        all_saves.sort(key=lambda x: os.path.getmtime(os.path.join(path, x[1])), reverse=True)
+        
+        for i in range(len(all_saves)):
+            all_saves[i] = (_("save ") + str(i+1), all_saves[i][1])
+        
+        # format the saves to be displayed in a grid
+        # 4 saves per row
+        all_saves = [all_saves[i:i + 4] for i in range(0, len(all_saves), 4)]
+        
+        # 2 saves per column
+        all_saves = [all_saves[i:i + 2] for i in range(0, len(all_saves), 2)]
         
         return all_saves
     
@@ -136,3 +238,36 @@ class LoadGameScene(Gtk.Box):
         
         self._logger.debug(f"Load game : {save}")
         
+    def _next_page(self, widget : Gtk.Button) -> None:
+        """This method goes to the next page of saves.
+
+        :param widget: The button that was clicked
+        :type widget: Gtk.Button
+        """
+        assert isinstance(widget, Gtk.Button), "widget must be a Gtk.Button"
+        
+        self._page += 1
+        
+        if self._page > len(self._get_all_saves()) - 1:
+            self._page = 0
+            
+        self.display()
+        
+        self._logger.debug(f"Next page : {self._page}")
+        
+    def _previous_page(self, widget : Gtk.Button) -> None:
+        """This method goes to the previous page of saves.
+
+        :param widget: The button that was clicked
+        :type widget: Gtk.Button
+        """
+        assert isinstance(widget, Gtk.Button), "widget must be a Gtk.Button"
+        
+        self._page -= 1
+        
+        if self._page < 0:
+            self._page = len(self._get_all_saves()) - 1
+            
+        self.display()
+        
+        self._logger.debug(f"Previous page : {self._page}")

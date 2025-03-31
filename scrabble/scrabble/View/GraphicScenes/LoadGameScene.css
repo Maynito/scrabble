@@ -1,0 +1,17 @@
+#load_game_scene .buttons {
+  border: 1px solid @--text-color;
+  margin: 5px;
+}
+
+#load_game_scene .unique_save_box {
+  background: radial-gradient(@--end-blue, @--start-blue);
+  font-weight: bold;
+  border: 1px solid @--text-color;
+  border-radius: 5px;
+  margin: 5px;
+}
+
+#load_game_scene .save_button {
+  background: linear-gradient(@--start-black, @--end-black);
+  border: 1px solid @--text-color;
+}
