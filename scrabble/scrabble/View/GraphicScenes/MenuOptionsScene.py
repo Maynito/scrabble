@@ -27,6 +27,7 @@ class MenuOptionsScene:
         self._logger.debug("MenuOptionsScene created")
         
         self._fullscreen = False
+        self._lang = "en"
         
         
     def _clear_window(self):
@@ -49,20 +50,44 @@ class MenuOptionsScene:
         box = Gtk.Grid()
         
         button = Gtk.Button(label=_("Back"))
+        button.get_style_context().add_class("buttons")
         button.connect("clicked", self._on_button_clicked, "menu")
         box.attach(button, 0, 0, 1, 1)
+        
+        option_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        option_box.set_valign(Gtk.Align.CENTER)
+        option_box.set_halign(Gtk.Align.CENTER)
+        option_box.set_vexpand(True)
+        option_box.set_hexpand(True)
+        box.attach(option_box, 1, 1, 2, 1)
+        
+        # lang selector  
+        lang_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        option_box.pack_start(lang_box, True, True, 0)
+        
+        lang_label = Gtk.Label(label=_("Language"))
+        lang_label.set_halign(Gtk.Align.START)
+        lang_label.set_valign(Gtk.Align.CENTER)
+        lang_box.pack_start(lang_label, True, True, 0)
         
         lang_selector = Gtk.ComboBoxText()
         lang_selector.append_text(_("English"))
         lang_selector.append_text(_("French"))
-        lang_selector.set_active(0)
+        if self._lang == "en":
+            lang_selector.set_active(0)
+        else:
+            lang_selector.set_active(1)
         lang_selector.connect("changed", self._modify_lang)
-        box.attach(lang_selector, 1, 0, 1, 1)
+        lang_selector.set_valign(Gtk.Align.CENTER)
+        lang_selector.set_halign(Gtk.Align.START)
         
+        lang_box.pack_start(lang_selector, True, True, 0)
+        
+        # fullscreen selector
         fullscreen_check = Gtk.CheckButton(label=_("Fullscreen"))
         fullscreen_check.set_active(self._fullscreen)
         fullscreen_check.connect("toggled", self._check_fullscreen)
-        box.attach(fullscreen_check, 1, 1, 1, 1)
+        option_box.pack_start(fullscreen_check, True, True, 0)
         
         self._screen.add(box)
         self._screen.show_all()
@@ -87,7 +112,7 @@ class MenuOptionsScene:
         else:
             self._lang = "fr"
             
-        self.display()
+        # self.display()
         change_language(self._lang)
             
         self._logger.debug("UI language changed to " + self._lang)

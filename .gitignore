@@ -3,5 +3,5 @@
 __pycache__/
 .venv/
 htmlcov/
-.coverage
+.coverage*
 scrabble.egg-info/

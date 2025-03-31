@@ -51,7 +51,16 @@ class TacticalAI(Ai):
         """
         Returns the name of the AI.
         """
-        return "TacticalAI"
+        if self.difficulty == 0:
+            return "TacticalAI (easy)"
+
+        if self.difficulty == 1:
+            return "TacticalAI (normal)"
+
+        if self.difficulty == 2:
+            return "TacticalAI (hard)"
+
+        assert False, "difficulty must be between 0 and 2"
 
     def get_action(self, game: Game) -> Action:
         """
@@ -107,10 +116,11 @@ class TacticalAI(Ai):
             max_score = true_word_placement[0][1]
             min_score = true_word_placement[-1][1]
 
-            if median_score >= (max_score + min_score) // 1.5: # if the median is too high, we chose the first quartile
+            """if median_score >= (max_score + min_score) // 1.5: # if the median is too low, we chose the third quartile
+                choice = true_word_placement[q3_index][0]"""
+            if median_score <= (max_score + min_score) // 2: # if the median is too low, we chose the first quartile
                 choice = true_word_placement[q1_index][0]
-            elif median_score <= (max_score + min_score) // 2.5: # if the median is too low, we chose the third quartile
-                choice = true_word_placement[q3_index][0]
+                assert true_word_placement[q1_index][1] >= true_word_placement[median_index][1]
             else:
                 # if the median score is between the two, we choose the median
                 choice = true_word_placement[median_index][0]

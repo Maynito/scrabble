@@ -138,7 +138,7 @@ def test_search_word():
                  Letter("K", 10),
                  Letter("E", 1),
                  Letter("T", 1),
-                 Letter("I", 1), ])
+                 Letter("I", 1)])
 
     wp_hello_75v = WordPlacement([Letter("H", 1), Letter("E", 1), Letter("L", 1), Letter("L", 1), Letter("O", 0, True)], [4], 7, 5, Direction.VERTICAL)
     wp_hells_75v = WordPlacement([Letter("H", 1), Letter("E", 1), Letter("L", 1), Letter("L", 1), Letter("S", 0, True)], [0], 7, 5, Direction.VERTICAL)

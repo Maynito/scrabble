@@ -17,6 +17,7 @@ from scrabble.Model.GameMode.GameModeType import GameModeType
 
 from scrabble.View.i18n import _, LANGUAGES
 from scrabble.View.GraphicViewConst import *
+from scrabble.services.TilesColorFunctions import get_tile_color
 
 from scrabble.services.Logger import Logger
 
@@ -376,14 +377,10 @@ class PlayScene:
                 if tile.get_letter() == None:
                     if i == self._game.get_board().get_width() // 2 and j == self._game.get_board().get_height() // 2:
                         name = "center"
-                    elif tile.get_letter_multiplier() == 2:
-                        name = "2L"
-                    elif tile.get_letter_multiplier() == 3:
-                        name = "3L"
-                    elif tile.get_word_multiplier() == 2:
-                        name = "2W"
-                    elif tile.get_word_multiplier() == 3:
-                        name = "3W" 
+                    elif tile.get_letter_multiplier() != 1:
+                        name += f"{tile.get_letter_multiplier()}L"
+                    elif tile.get_word_multiplier() != 1:
+                        name += f"{tile.get_word_multiplier()}W"
 
                 frame.set_size_request(BOX_WIDTH, BOX_HEIGHT)
                 letter = tile.get_letter().get_letter() if tile.get_letter() else ""
@@ -424,9 +421,13 @@ class PlayScene:
                 if letter :
                     frame.get_style_context().add_class("played-letter")
                 else :
-                    frame.get_style_context().add_class("board-tile")
                     board_slot.get_style_context().add_class("t" + name)
-                
+                    if tile.get_letter_multiplier() != 1 or tile.get_word_multiplier() != 1 and name != "center":
+                        r, g, b = get_tile_color(tile.get_letter_multiplier(), tile.get_word_multiplier())
+                        frame.modify_bg(Gtk.StateType.NORMAL,  Gdk.Color(r, g, b))
+                    else:
+                        frame.get_style_context().add_class("board-tile")
+                   
                 grid.attach(frame, i, j, 1, 1)
 
                 self._board[(i, j)] = (board_slot, label, None, case_type, tile, value)
@@ -859,12 +860,20 @@ class PlayScene:
         # Entry 
         entry = Gtk.Entry()
         entry.set_placeholder_text(_("Enter the name of the save"))
+        entry.connect("activate", self._on_save_validate, entry, popover)
         entry.set_name("entry")
         box.pack_start(entry, False, False, 0)
         
         # Save button
         button = Gtk.Button(label=_("Save"))
-        button.connect("clicked", self._on_save_validate, entry.get_text(), popover)
+        button.connect("clicked", self._on_save_validate, entry, popover)
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
+        
+        # save from path of the user
+        button = Gtk.Button(label=_("Save from path"))
+        # open file chooser
+        button.connect("clicked", self._on_file_clicked, popover)
         button.get_style_context().add_class("buttons")
         box.pack_start(button, False, False, 0)
         
@@ -878,7 +887,7 @@ class PlayScene:
         
         self._logger.debug("Save button clicked")
         
-    def _on_save_validate(self, widget, name, popover):
+    def _on_save_validate(self, widget, entry, popover):
         """This method is called when the save button is clicked
 
         :param widget: The widget that was clicked
@@ -889,15 +898,54 @@ class PlayScene:
         :type popover: Gtk.Popover
         """
         
-        assert isinstance(name, str), "name must be a str"
+        assert isinstance(entry, Gtk.Entry), "name must be a Gtk.Entry"
+        name = entry.get_text()
         
-        self._save_name = name
+        path = __file__
+        path = os.path.dirname(path)
+        path = os.path.dirname(path)
+        path = os.path.dirname(path)
+        path = os.path.join(path, "resources", "saves", name )
+        
+        self._save_name = path
         
         self._on_button_clicked(widget, "save")
         
         popover.popdown()
         
-        self._logger.debug("Save name : " + name)
+        self._logger.debug("Save name : " + path)
+        
+        
+    def _on_file_clicked(self, widget, popover):
+        """This method is called when the file button is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param popover: The popover
+        :type popover: Gtk.Popover
+        """
+        
+        assert isinstance(popover, Gtk.Popover), "popover must be a Gtk.Popover"
+        
+        dialog = Gtk.FileChooserDialog(title=_("Save the game"), action=Gtk.FileChooserAction.SAVE)
+        dialog.set_current_name(_("Save"))
+        
+        dialog.add_button("cancel", Gtk.ResponseType.CANCEL)
+        dialog.add_button("ok", Gtk.ResponseType.OK)
+        
+        dialog.show_all()
+        
+        response = dialog.run()
+        if response == Gtk.ResponseType.OK:
+            self._save_name = dialog.get_filename()
+            self._on_button_clicked(widget, "save")
+            
+        dialog.destroy()
+        popover.popdown()
+        
+        self._logger.debug("File button clicked")
+        self._logger.debug("File name : " + self._save_name)
+        
         
 
         

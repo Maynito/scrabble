@@ -15,6 +15,7 @@ from scrabble.View.GraphicScenes.PlayScene import PlayScene
 from scrabble.View.GraphicScenes.MenuOptionsScene import MenuOptionsScene
 from scrabble.View.GraphicScenes.AboutUsScene import about_us_scene
 from scrabble.View.GraphicScenes.ScoreBoardScene import ScoreBoardScene
+from scrabble.View.GraphicScenes.LoadGameScene import LoadGameScene
 
 from scrabble.services.Logger import Logger
 
@@ -42,6 +43,7 @@ class GraphicWindowManager(Gtk.Window):
         self._game_options = GameOptions(self._on_button_clicked, self, self._logger)
         self._play_game = PlayScene(self._on_button_clicked, self, self._logger)
         self._menu_options = MenuOptionsScene(self._on_button_clicked, self, self._logger)
+        self._loader = LoadGameScene(self._on_button_clicked, self, self._logger)
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -162,6 +164,14 @@ class GraphicWindowManager(Gtk.Window):
         :rtype: str
         """
         return self._play_game.get_save_name()
+    
+    def get_load_path(self):
+        """ This method returns the save path.
+        
+        :return: The save path
+        :rtype: str
+        """
+        return self._loader.get_load_path()
       
 ####################################################################
 ############################## Scenes ##############################
@@ -215,5 +225,7 @@ class GraphicWindowManager(Gtk.Window):
         score_board_scene = ScoreBoardScene(self._on_button_clicked, self._logger, game, self)
         score_board_scene.display()
         
-
+    def load_game_scene(self):
+        """ This method displays the load game scene."""
+        self._loader.display()
         

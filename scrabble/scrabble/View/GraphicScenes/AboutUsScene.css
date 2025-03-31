@@ -22,12 +22,11 @@
   font-weight: bold;
 }
 
-
-
 #about-us #member-box {
-  background: linear-gradient(@--start-blue, @--end-blue); /* Dégradé bleu */
-  border-radius: 15px;  /* Coins arrondis pour un meilleur effet visuel */
-  border: 2px solid white; /* Bordure blanche */
-  padding: 10px; /* Espacement interne */
-  margin: 10px; /* Espacement externe */
+  background: linear-gradient(@--start-blue, @--end-blue); 
+  border-radius: 15px; 
+  border: 2px solid white; 
+  padding: 10px; 
+  margin: 10px; 
 }
+

@@ -30,18 +30,6 @@
   margin: 4px;
 }
 
-.t2L {
-  background-color: #ffd700;
-}
-.t3L {
-  background-color: #ffa500;
-}
-.t2W {
-  background-color: #ff0000;
-}
-.t3W {
-  background-color: #800000;
-}
 .tcenter {
   background: linear-gradient(#000000, @--start-black);
   color: #ffffff;
@@ -49,7 +37,7 @@
 
 .want-trade {
   background: radial-gradient(@--start-red, @--end-red);
-  border: 2px solid  @--end-red;
+  border: 2px solid @--end-red;
   border-radius: 5px;
   padding: 5px;
   margin: 5px;
