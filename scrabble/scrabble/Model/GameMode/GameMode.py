@@ -661,7 +661,8 @@ class GameMode(ABC):
                 if not (y <= 7 <= end_y and x == 7):
                     return ControllerException(ExceptionCode.INVALID_POSITION)
 
-        # check if top or leftn is correctly empty or border
+        # check if top or left n is correctly empty or border
+        # check if the end of the word is empty or border
         # check if the word, doesn't leave the board
         # and if the word touch a letter already on the board
         else:
@@ -670,10 +671,16 @@ class GameMode(ABC):
                 if x - 1 >= 0:
                     if not game.get_board().get_tile(x - 1, y).is_empty():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
+                if x + len(word_letters) - 1 < game.get_board().get_width():
+                    if not game.get_board().get_tile(x + len(word_letters) - 1, y).is_empty():
+                        return ControllerException(ExceptionCode.INVALID_POSITION)
 
             if direction == Direction.VERTICAL:
                 if y - 1 >= 0:
                     if not game.get_board().get_tile(x, y - 1).is_empty():
+                        return ControllerException(ExceptionCode.INVALID_POSITION)
+                if y + len(word_letters) - 1 < game.get_board().get_height():
+                    if not game.get_board().get_tile(x, y + len(word_letters) - 1).is_empty():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
 
 
