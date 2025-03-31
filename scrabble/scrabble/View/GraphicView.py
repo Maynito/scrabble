@@ -148,7 +148,8 @@ class GraphicView(View):
                 ia_list = self._window.get_ia_list()
                 self._logger.debug("IA list: " + str(ia_list))
                 
-                ia_mode = [(AiType.TACTICAL, {}) for _ in range(len(ia_list))]
+                ia_mode = self._window.get_ai_options()
+                self._logger.debug("IA mode: " + str(ia_mode))
                 
                 lang = self._window.get_lang()
                 self._logger.debug("Language: " + lang)
@@ -175,8 +176,6 @@ class GraphicView(View):
                     ai_modes=ia_mode)
                 
                 self._communication.send_request(Request(RequestType.START_GAME, start_game)) 
-            case "ia":
-                print("IA")
             
             # play screen
             case "play":

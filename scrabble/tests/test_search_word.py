@@ -129,7 +129,7 @@ def test_search_word():
 
     dictionary = {"HELLO": True, "WORLD": True, "HELLS": True, "ROCKETCHAT": True, "LOITER": True, "RACKHELL": True,
                   "SHELL": True, "EL": True, "LE": True, "LEI": True, "LAXI": True}
-    dictionary_perf = Dictionary()
+    dictionary_perf = Dictionary(lang="fr")
     search_word = SearchWord(dictionary)
 
     rack = Rack([Letter("?", 1, True),

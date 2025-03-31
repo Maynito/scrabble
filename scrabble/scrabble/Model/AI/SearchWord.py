@@ -1,5 +1,8 @@
 import itertools
 import random
+import os
+import multiprocessing
+from functools import partial
 
 from gaddag import GADDAG
 from copy import deepcopy
@@ -10,7 +13,6 @@ from scrabble.Model.Letter import Letter
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.Direction import Direction
-
 
 class SearchWord:
 
@@ -24,10 +26,11 @@ class SearchWord:
 
         assert isinstance(words, dict), "words must be a dict"
 
-        if len(words) > 10000:
-            words = self.reduce_dict(words, 10000)
+        self.new_dict = words
+        if len(words) > 30000:
+            self.new_dict = self.reduce_dict(words, 30000)
 
-        self.gaddag = GADDAG(words)
+        self.gaddag = GADDAG(self.new_dict)
 
     def reduce_dict(self, words: dict, max_size: int) -> dict:
         """
@@ -94,6 +97,9 @@ class SearchWord:
                                                                         rack)
                                         possible_words.add(move)
         else:
+
+            #return self._find_possible_words_multithreading(rack, board)
+
             for x, y in anchor_squares:
                 for i, (dx, dy) in enumerate(directions):
                     adj_x, adj_y = x + dx, y + dy
@@ -152,6 +158,107 @@ class SearchWord:
 
         return possible_words
 
+    def _find_possible_words_multithreading(self, rack: Rack, board: Board) -> set[WordPlacement]:
+        """
+            This method finds all possible words that can be formed with the letters in the rack and the letters on the board.
+            It returns a set of WordPlacement objects that represent the possible words that can be placed on the board.
+
+
+            :param rack: The rack of the player
+            :type rack: Rack
+            :param board: The game board
+            :type board: Board
+            :return: A set of WordPlacement objects
+            :rtype: set[WordPlacement]
+        """
+
+        assert isinstance(rack, Rack), "rack must be a Rack object"
+        assert isinstance(board, Board), "board must be a Board object"
+
+        anchor_squares = self._get_anchor_squares(board)
+        joker = 0
+        available_letters = []
+        for letter in rack.get_letters():
+            if letter.is_blank():
+                joker += 1
+            else:
+                available_letters.append(letter.get_letter().upper())
+
+        possible_words = set()
+
+        num_workers = min(os.cpu_count(), len(anchor_squares))
+        chunk_size = max(1, len(anchor_squares) // num_workers)
+        chunks = []
+        for i in range(0, num_workers):
+            start = i * chunk_size
+            end = start + chunk_size
+            if i == num_workers - 1:
+                end = len(anchor_squares)
+            chunks.append(anchor_squares[start:end])
+
+        with multiprocessing.Pool(processes=num_workers) as pool:
+            #func = partial(self._process_anchor_squares, board=board, available_letters=available_letters, joker=joker, rack=rack)
+            results = pool.starmap(SearchWord._process_anchor_squares,
+                                   [(chunk, board, available_letters, joker, rack, self.new_dict) for chunk in chunks])
+
+        possible_words = set().union(*results)
+        return possible_words
+
+    @staticmethod
+    def _process_anchor_squares(sub_squares: list[tuple[int,int]], board: Board, available_letters: list[str], joker: int, rack: Rack, new_dict: dict) -> set[WordPlacement]:
+        """
+        This method processes the anchor squares and finds all possible words that can be formed with the letters in the rack and the letters on the board.
+        It returns a set of WordPlacement objects that represent the possible words that can be placed on the board.
+
+        :param sub_squares: The anchor squares
+        :type sub_squares: list[tuple[int, int]]
+        :param board: The game board
+        :type board: Board
+        :param gaddag: The GADDAG object
+        :type gaddag: GADDAG
+        :param available_letters: The available letters in the rack
+        :type available_letters: list[str]
+        :param joker: The number of jokers in the rack
+        :type joker: int
+        :param rack: The rack of the player
+        :type rack: Rack
+        :param new_dict: The dictionary of words
+        :type new_dict: dict
+        :return: A set of WordPlacement objects
+        :rtype: set[WordPlacement]
+
+        """
+        possible_words = set()
+
+        directions = [(0, 1), (1, 0)]
+        gaddag = GADDAG(new_dict)
+
+        for x, y in sub_squares:
+            for i, (dx, dy) in enumerate(directions):
+                adj_x, adj_y = x + dx, y + dy
+
+                if not (0 <= adj_x < board.get_width() and 0 <= adj_y < board.get_height()):
+                    continue
+
+                tile = board.get_tile(adj_x, adj_y)
+                if tile.is_empty():
+                    continue
+
+                substring = SearchWord._get_suffix(board, x, y, dx, dy)
+                for word in gaddag.contains(substring):
+
+                    if len(word) <= len(substring):
+                        continue
+
+                    for start_x, start_y in SearchWord._get_start_position(x + dx, y + dy, dx, dy, word, substring):
+                        indices = []
+                        if SearchWord._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker,
+                                                    indices):
+                            move = SearchWord._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
+                            possible_words.add(move)
+
+        return possible_words
+
 
     def _get_anchor_squares(self, board: Board) -> list[tuple[int, int]]:
         """
@@ -183,8 +290,8 @@ class SearchWord:
 
         return anchor_squares
 
-
-    def _get_start_position(self, x: int, y: int, dx: int, dy: int, word: str, substring: str) -> list[tuple[int, int]]:
+    @staticmethod
+    def _get_start_position(x: int, y: int, dx: int, dy: int, word: str, substring: str) -> list[tuple[int, int]]:
         """ Get the start position of the word.
 
             :param x: The x-coordinate of the anchor square
@@ -242,7 +349,8 @@ class SearchWord:
         return prefix
 
 
-    def _get_suffix(self, board: Board, x: int, y: int, dx: int, dy: int) -> str:
+    @staticmethod
+    def _get_suffix(board: Board, x: int, y: int, dx: int, dy: int) -> str:
         """ Get suffix by moving forward from anchor.
 
 
@@ -268,8 +376,8 @@ class SearchWord:
             suffix += board.get_tile(x, y).get_letter().get_letter()
         return suffix
 
-
-    def _validate_placement(self, word: str, x: int, y: int, dx: int, dy: int, board: Board, available_letters: list[str],
+    @staticmethod
+    def _validate_placement(word: str, x: int, y: int, dx: int, dy: int, board: Board, available_letters: list[str],
                             jokers: int, indices: list[int]) -> bool:
         """ Validate if word can be placed on the board.
 
@@ -365,8 +473,8 @@ class SearchWord:
 
         return ''.join(builder)
 
-
-    def _get_word_placement(self, word: str, x: int, y: int, dx: int, dy: int, indices: list[int], board: Board,
+    @staticmethod
+    def _get_word_placement(word: str, x: int, y: int, dx: int, dy: int, indices: list[int], board: Board,
                             rack: Rack) -> WordPlacement:
         """ Generate the move where the word will be placed.
 

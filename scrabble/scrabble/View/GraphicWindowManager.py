@@ -85,6 +85,14 @@ class GraphicWindowManager(Gtk.Window):
         """
         return self._game_options.get_ia_list()
     
+    def get_ai_options(self):
+        """ This method returns the AI options.
+        
+        :return: The AI options
+        :rtype: list[str]
+        """
+        return self._game_options.get_ai_options()
+    
     def get_lang(self):
         """ This method returns the language.
         

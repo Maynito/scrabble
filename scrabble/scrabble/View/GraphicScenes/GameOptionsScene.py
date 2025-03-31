@@ -7,6 +7,8 @@ from scrabble.View.GraphicViewConst import *
 
 from scrabble.Model.GameMode.GameModeType import GameModeType
 
+from scrabble.Model.AI.AiType import AiType
+
 from scrabble.services.Logger import Logger
 
 class GameOptions:
@@ -36,6 +38,8 @@ class GameOptions:
         # players = [name, ia, blitz_time, blitz_time_unity]
         self._player_name = _("player")
         self._players = [[self._player_name + " 1", False, BASE_BLITZ_TIME, _("minutes")], [self._player_name + " 2", False, BASE_BLITZ_TIME, _("minutes")]]
+        # ai = [[AiType.TACTICAL, {"difficulty":2}], [AiType.RANDOM, {}]]
+        self._ai_options = [[None, {"difficulty" : 2}], [None, {"difficulty" : 2}], [None, {"difficulty" : 2}], [None, {"difficulty" : 2}]]
         self._blitz_bool = False
         self._undo_redo_bool = False
         self._lang = "en"
@@ -65,6 +69,14 @@ class GameOptions:
         :rtype: list[str]
         """
         return [(i+1) for i in range(len(self._players)) if self._players[i][1]]
+    
+    def get_ai_options(self):
+        """ This method returns the list of IA options.
+        
+        :return: The list of IA options
+        :rtype: list[tuple[str, dict]]
+        """
+        return [(self._ai_options[i][0], self._ai_options[i][1]) for i in range(len(self._players)) if self._players[i][1]]
     
     def get_lang(self):
         """ This method returns the language.
@@ -254,7 +266,7 @@ class GameOptions:
                 #player when IA
                 button = Gtk.Button(label=_("Options"))
                 button.get_style_context().add_class("buttons")
-                button.connect("clicked", self._on_button_clicked, "ia")
+                button.connect("clicked", self._on_options_ai_clicked, i)
                 button.set_halign(Gtk.Align.END)
                 player_box.pack_start(button, False, False, 0)
             
@@ -347,6 +359,7 @@ class GameOptions:
         assert isinstance(player, int), "player must be a int"
         
         self._players[player][1] = not self._players[player][1]
+        self._ai_options[player] = [AiType.TACTICAL, {"difficulty": 2}] if self._players[player][1] else None
         widget.set_active(self._players[player][1])
         self.display()
         
@@ -449,3 +462,84 @@ class GameOptions:
         
         self._logger.debug("Player " + str(player) + " time unity modified to " + time_unity)
         self._logger.debug("Player " + str(player) + " blitz time modified to " + str(self._players[player][2] * self._multipliers[time_unity]) + " ms")
+        
+        
+    def _on_options_ai_clicked(self, widget, player : int):
+        """ This method modifies the IA options.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to modify
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
+        assert isinstance(player, int), "player must be a int"
+        
+        popover = Gtk.Popover()
+        popover.set_relative_to(widget)
+        
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        popover.add(box)
+        
+        # type of IA
+        ia_selector = Gtk.ComboBoxText()
+        ia_selector.append_text(_("Tactical"))
+        ia_selector.append_text(_("Random"))
+        if self._ai_options[player][0] == AiType.TACTICAL:
+            ia_selector.set_active(0)
+        else:
+            ia_selector.set_active(1)
+        ia_selector.connect("changed", self._modify_ia_type, player)
+        box.pack_start(ia_selector, True, True, 0)
+        
+        # difficulty
+        difficulty = Gtk.SpinButton()
+        difficulty.set_value(0)
+        adjustement = Gtk.Adjustment(value=self._ai_options[player][1]["difficulty"], lower=MIN_AI_DIFFICULTY, upper=MAX_AI_DIFFICULTY, step_increment=1, page_increment=10)
+        difficulty.set_adjustment(adjustement)
+        difficulty.connect("value-changed", self._modify_ia_difficulty, player)
+        box.pack_start(difficulty, True, True, 0)
+        
+        popover.show_all()
+        
+        self._logger.debug("IA options for player " + str(player) + " clicked")
+        
+        
+    def _modify_ia_type(self, widget, player : int):
+        """ This method modifies the IA type.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to modify
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.ComboBoxText), "widget must be a Gtk.ComboBoxText"
+        assert isinstance(player, int), "player must be a int"
+        
+        ia_type = widget.get_active_text()
+        if ia_type == _("Tactical"):
+            self._ai_options[player][0] = AiType.TACTICAL
+        else:
+            self._ai_options[player][0] = AiType.RANDOM
+            
+        self._logger.debug("Player " + str(player) + " IA type modified to " + ia_type)
+        
+        
+    def _modify_ia_difficulty(self, widget, player : int):
+        """ This method modifies the IA difficulty.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to modify
+        :type player: int
+        """
+        
+        assert isinstance(widget, Gtk.SpinButton), "widget must be a Gtk.SpinButton"
+        assert isinstance(player, int), "player must be a int"
+        
+        difficulty = widget.get_value_as_int()
+        self._ai_options[player][1]["difficulty"] = difficulty
+        
+        self._logger.debug("Player " + str(player) + " IA difficulty modified to " + str(difficulty))

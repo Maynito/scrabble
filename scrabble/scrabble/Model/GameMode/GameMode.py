@@ -92,7 +92,7 @@ class GameMode(ABC):
                 ai_modes = start_game.get_ai_modes()
                 ai_mode = ai_modes[ai_count][0]
                 if ai_mode == AiType.RANDOM:
-                    ai = RandomAI()
+                    ai = RandomAI(ai_modes[ai_count][1], self)
                 elif ai_mode == AiType.TACTICAL:
                     try:
                         ai = TacticalAI(ai_modes[ai_count][1], self)
