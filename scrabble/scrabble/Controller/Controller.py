@@ -58,7 +58,6 @@ class Controller:
             while True:
                 request = self._communication.receive_request()
                 if request.get_type() == RequestType.QUIT:
-                    self._cancel_ai()
                     self.finish()
                     self._communication.send_response(Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.QUIT, None)))
                     break
@@ -77,6 +76,7 @@ class Controller:
         self._logger.debug("Finishing controller")
 
         if self._model is not None:
+            self._cancel_ai()
             game = self._model.get_game()
             game_mode = self._model.get_game_mode()
             end = game_mode.is_game_over(game)
@@ -106,7 +106,6 @@ class Controller:
         elif request.get_type() == RequestType.GAME:
             return Response(ResponseType.GAME, self._model.get_game().get_copy())
         elif request.get_type() == RequestType.FINISH:
-            self._cancel_ai()
             self.finish()
             return Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.FINISH, None))
         elif request.get_type() == RequestType.START_GAME:
