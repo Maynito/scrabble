@@ -562,6 +562,9 @@ class SaveLoadManager:
         nb_skips = player.get_nb_skips()
         surrendered = player.is_surrendered()
         rank = player.get_rank()
+        ai = player.get_ai()
+        
+        # TODO : save AI
 
         file.write(f"{id} {name} {score} {nb_skips} {surrendered} {rank} \n")
 

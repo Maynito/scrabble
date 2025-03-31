@@ -829,7 +829,7 @@ class PlayScene:
         box.pack_start(button, False, False, 0)
 
         button = Gtk.Button(label=_("Back to menu"))
-        button.connect("clicked", self._on_button_clicked, "menu")
+        button.connect("clicked", self._on_button_clicked, "game quit")
         button.get_style_context().add_class("buttons")
         box.pack_start(button, False, False, 0)
 

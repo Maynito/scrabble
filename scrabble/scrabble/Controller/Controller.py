@@ -58,6 +58,7 @@ class Controller:
             while True:
                 request = self._communication.receive_request()
                 if request.get_type() == RequestType.QUIT:
+                    self._cancel_ai()
                     self.finish()
                     self._communication.send_response(Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.QUIT, None)))
                     break
@@ -83,7 +84,7 @@ class Controller:
                 path = __file__
                 path = os.path.dirname(path)
                 path = os.path.dirname(path)
-                path = os.path.join(path, "resources", "save", "autosave.txt")
+                path = os.path.join(path, "resources", "saves", "autosave.txt")
                 self._logger.debug("Autosaving game to " + path)
                 ret = self._save_load_manager.save(self._model, path)
                 assert ret, "Autosave failed"
@@ -104,6 +105,10 @@ class Controller:
             return Response(ResponseType.PING, None)
         elif request.get_type() == RequestType.GAME:
             return Response(ResponseType.GAME, self._model.get_game().get_copy())
+        elif request.get_type() == RequestType.FINISH:
+            self._cancel_ai()
+            self.finish()
+            return Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.FINISH, None))
         elif request.get_type() == RequestType.START_GAME:
             self._cancel_ai()
             return self._handle_start_game(request.get_request())

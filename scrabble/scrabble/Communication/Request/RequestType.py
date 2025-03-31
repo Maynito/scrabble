@@ -12,3 +12,4 @@ class RequestType(Enum):
     CHANGE_NAME = 7
     UNDO = 8
     REDO = 9
+    FINISH = 10

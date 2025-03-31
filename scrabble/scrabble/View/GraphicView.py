@@ -67,9 +67,14 @@ class GraphicView(View):
         self._window.set_name("Scrabble")
         
         self._window.connect("key-press-event", self._on_key_press)
-        self._window.connect("destroy", Gtk.main_quit)
+        self._window.connect("destroy", self._quit)
         self._window.apply_css()
         Gtk.main()
+        
+    def _quit(self, widget=None):
+        """This method quits the view."""
+        self._communication.send_request(Request(RequestType.QUIT, None))
+        Gtk.main_quit()
         
     def _on_key_press(self, widget, event):
         """ This method handles the key press event.
@@ -131,7 +136,7 @@ class GraphicView(View):
                 self._window.menu_options_screen()
             case "quit":
                 self._logger.debug("Quit the game")
-                self._communication.send_request(Request(RequestType.QUIT, None))
+                self._quit()
                 
             # classic game screen
             case "start_game":
@@ -206,6 +211,12 @@ class GraphicView(View):
             case "get game":
                 self._logger.debug("Get game")
                 self._communication.send_request(Request(RequestType.GAME, None))
+                
+            case "game quit":
+                self._logger.debug("Quit game")
+                self._communication.send_request(Request(RequestType.FINISH, None))
+                self._window.menu_screen()
+                self._window.set_size_request(WINDOW_WIDTH, WINDOW_HEIGHT)
             
             case _:
                 self._logger.debug("Unknown action")
