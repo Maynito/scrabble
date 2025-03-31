@@ -103,6 +103,12 @@ class GraphicView(View):
                 self._logger.debug("Refresh " + time.strftime("%H:%M:%S"))
             case Gdk.KEY_F3:
                 self._logger.debug("Flag " + time.strftime("%H:%M:%S")) 
+            case Gdk.KEY_F1:
+                self._logger.debug("Ping " + time.strftime("%H:%M:%S"))
+                self._communication.send_request(Request(RequestType.PING, None))
+            case Gdk.KEY_F12:
+                self._logger.debug("Game " + time.strftime("%H:%M:%S"))    
+                self._communication.send_request(Request(RequestType.GAME, None))
         
     def _on_button_clicked(self, widget, action):
         """ This method handles the button clicked event.
