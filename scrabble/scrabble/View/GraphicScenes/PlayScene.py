@@ -508,9 +508,9 @@ class PlayScene:
         
         # self._logger.debug(f"Time formatted : {hours:02}:{minutes:02}:{seconds:02}.{milliseconds:03}")
 
-        if hours > 1:
+        if hours >= 1:
             return f"{hours:02}:{minutes:02} {_('h')}"
-        elif minutes > 1:
+        elif minutes >= 1:
             return f"{minutes:02}:{seconds:02} {_('m')}"
         else:
             return f"{seconds}.{milliseconds:03} {_('s')}"
