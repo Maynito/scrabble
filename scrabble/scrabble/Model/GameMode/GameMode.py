@@ -7,7 +7,7 @@ from scrabble.Communication.Response.ControllerException import ControllerExcept
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.AI.Ai_random import RandomAI
-from scrabble.Model.AI.Ai_tatical import TacticalAI
+from scrabble.Model.AI.Ai_tactical import TacticalAI
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Game import Game

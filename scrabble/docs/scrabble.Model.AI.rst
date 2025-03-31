@@ -4,6 +4,22 @@ scrabble.Model.AI package
 Submodules
 ----------
 
+scrabble.Model.AI.Ai_random module
+----------------------------------
+
+.. automodule:: scrabble.Model.AI.Ai_random
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+scrabble.Model.AI.Ai_tactical module
+------------------------------------
+
+.. automodule:: scrabble.Model.AI.Ai_tactical
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 scrabble.Model.AI.AiType module
 -------------------------------
 

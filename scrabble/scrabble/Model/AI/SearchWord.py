@@ -322,8 +322,10 @@ class SearchWord:
         return starts
 
 
+    """
     def _get_prefix(self, board: Board, x: int, y: int, dx: int, dy: int) -> str:
-        """ Get prefix by moving backward from anchor.
+        
+            Get prefix by moving backward from anchor.
 
 
             :param board: The game board
@@ -338,7 +340,7 @@ class SearchWord:
             :type dy: int
             :return: The prefix of the word
             :rtype: str
-        """
+        
 
         prefix = ""
         while 0 <= x - dx < board.get_width() and 0 <= y - dy < board.get_height() and not board.get_tile(x - dx,
@@ -347,6 +349,7 @@ class SearchWord:
             y -= dy
             prefix = board.get_tile(x, y).get_letter().get_letter() + prefix
         return prefix
+        """
 
 
     @staticmethod
@@ -438,8 +441,9 @@ class SearchWord:
         return True
 
 
+    """
     def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int) -> str:
-        """ Generate the move where the word will be placed.
+            Generate the move where the word will be placed.
 
 
             :param word: The word to be placed
@@ -458,7 +462,6 @@ class SearchWord:
             :type left_right: str
             :return: The move where the word will be placed
             :rtype: str
-        """
 
         builder = []
 
@@ -472,6 +475,7 @@ class SearchWord:
             builder.append("v")
 
         return ''.join(builder)
+        """
 
     @staticmethod
     def _get_word_placement(word: str, x: int, y: int, dx: int, dy: int, indices: list[int], board: Board,

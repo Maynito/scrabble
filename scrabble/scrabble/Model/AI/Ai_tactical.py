@@ -51,7 +51,16 @@ class TacticalAI(Ai):
         """
         Returns the name of the AI.
         """
-        return "TacticalAI"
+        if self.difficulty == 0:
+            return "TacticalAI (easy)"
+
+        if self.difficulty == 1:
+            return "TacticalAI (normal)"
+
+        if self.difficulty == 2:
+            return "TacticalAI (hard)"
+
+        assert False, "difficulty must be between 0 and 2"
 
     def get_action(self, game: Game) -> Action:
         """
