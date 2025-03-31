@@ -10,7 +10,7 @@ class ControllerException:
 
     :param exception_code: The exception code of the response.
     :type exception_code: ExceptionCode
-    :param data: The data of the response.
+    :param data: The data of the response. (default: None)
     :type data: any
 
     DOCUMENTATION OF DATA
@@ -25,7 +25,7 @@ class ControllerException:
 
     """
 
-    def __init__(self, exception_code : ExceptionCode, data: any):
+    def __init__(self, exception_code : ExceptionCode, data: any = None):
         self._exception_code = exception_code
         self._data = data
 

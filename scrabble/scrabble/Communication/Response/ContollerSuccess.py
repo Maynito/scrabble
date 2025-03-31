@@ -8,7 +8,7 @@ class ControllerSuccess:
 
     :param success_code: The success code of the response.
     :type success_code: SuccessCode
-    :param data: The data of the response.
+    :param data: The data of the response. (default: None)
     :type data: any
 
     DOCUMENTATION OF DATA
@@ -18,7 +18,7 @@ class ControllerSuccess:
     all other success codes -> None
     """
 
-    def __init__(self, success_code : SuccessCode, data: any):
+    def __init__(self, success_code : SuccessCode, data: any = None):
         self._success_code = success_code
         self._data = data
 
