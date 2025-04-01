@@ -52,6 +52,16 @@ class Rack:
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.append(letter)
 
+    def add_multiple(self, letters: list[Letter]) -> None:
+        """This method adds multiple letters to the rack.
+
+        :param letters: The letters to add
+        :type letters: list[Letter]
+        :return: None
+        """
+        assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
+        self._letters.extend(letters)
+
     def __str__(self):
         if len(self._letters) == 0:
             return "Rack([])"
