@@ -66,6 +66,8 @@ class LoadGameScene(Gtk.Box):
         box.set_halign(Gtk.Align.FILL)
         box.set_valign(Gtk.Align.FILL)
         
+        ######################## HEADER #########################
+        
         button = Gtk.Button(label=_("Back"))
         box.attach(button, 0, 0, 1, 1) 
         button.connect("clicked", self._on_button_clicked, "menu")
@@ -74,10 +76,28 @@ class LoadGameScene(Gtk.Box):
         button.set_halign(Gtk.Align.START)
         button.set_valign(Gtk.Align.START)
         
+        header_label = Gtk.Label(label=_("resources/saves"))
+        box.attach(header_label, 1, 0, 1, 1)
+        header_label.set_name("header")
+        header_label.set_halign(Gtk.Align.CENTER)
+        header_label.set_valign(Gtk.Align.START)
+        header_label.set_hexpand(True)
+        header_label.set_vexpand(True)
+        
+        button_file = Gtk.Button(label=_("Find file"))
+        box.attach(button_file, 2, 0, 1, 1)
+        button_file.connect("clicked", self._on_file_clicked)
+        button_file.get_style_context().add_class("buttons")
+        button_file.set_name("file")
+        button_file.set_halign(Gtk.Align.END)
+        button_file.set_valign(Gtk.Align.START)
+        
+        ######################## SAVES #########################
+        
         all_saves = self._get_all_saves()
         
         save_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.attach(save_box, 0, 1, 2, 1)
+        box.attach(save_box, 0, 1, 3, 1)
         save_box.set_valign(Gtk.Align.CENTER)
         save_box.set_halign(Gtk.Align.CENTER)
         save_box.set_vexpand(True)
@@ -137,9 +157,11 @@ class LoadGameScene(Gtk.Box):
                 j += 1
             i += 1
             j = 0
+               
+        ######################## ARROWS #########################
         
         arrow_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        box.attach(arrow_box, 1, 2, 1, 1)
+        box.attach(arrow_box, 0, 2, 3, 1)
         arrow_box.set_valign(Gtk.Align.END)
         arrow_box.set_halign(Gtk.Align.CENTER)
         arrow_box.set_hexpand(True)
@@ -271,3 +293,33 @@ class LoadGameScene(Gtk.Box):
         self.display()
         
         self._logger.debug(f"Previous page : {self._page}")
+
+    def _on_file_clicked(self, widget):
+        """This method is called when the file button is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        """
+        
+        dialog = Gtk.FileChooserDialog(title=_("Load a game"), action=Gtk.FileChooserAction.OPEN)
+        
+        filter_text = Gtk.FileFilter()
+        filter_text.set_name("Fichiers texte")
+        filter_text.add_mime_type("text/plain")
+        dialog.add_filter(filter_text)
+
+        
+        dialog.add_button("cancel", Gtk.ResponseType.CANCEL)
+        dialog.add_button("ok", Gtk.ResponseType.OK)
+        
+        dialog.show_all()
+        
+        response = dialog.run()
+        if response == Gtk.ResponseType.OK:
+            self._load_path = dialog.get_filename()
+            self._on_button_clicked(widget, "load_game")
+            
+        dialog.destroy()
+        
+        self._logger.debug("File button clicked")
+        self._logger.debug("File name : " + self._load_path)

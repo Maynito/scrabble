@@ -1,6 +1,7 @@
 #load_game_scene .buttons {
   border: 1px solid @--text-color;
   margin: 5px;
+  font-size: 20px;
 }
 
 #load_game_scene .unique_save_box {
@@ -14,4 +15,8 @@
 #load_game_scene .save_button {
   background: linear-gradient(@--start-black, @--end-black);
   border: 1px solid @--text-color;
+}
+
+#load_game_scene #header {
+  font-size: 20px;
 }
