@@ -128,13 +128,48 @@ class PlayScene:
         button.set_halign(Gtk.Align.START)
         button.set_valign(Gtk.Align.START)
         bar.pack_start(button, False, False, 0)
+        
+        # current player
+        #player = Gtk.Label(label=_("Current player : ") + game.get_current_player().get_name())
+        #bar.pack_start(player, True, False, 0)
 
+
+        screen.attach(bar, 0, 0, 2, 1)
+        
+        # history
+        screen.attach(self._print_history(), 2, 0, 3, 3)
+
+        # board
+        screen.attach(self._print_board(), 0, 1, 2, 1)
+
+        # rack
+        if rack:
+            screen.attach(self._print_rack(rack), 0, 2, 2, 1)
+        else:
+            screen.attach(self._print_rack(), 0, 2, 2, 1)
+
+
+        # actions 
+        actions = Gtk.Grid()
+        actions.set_name("actions")
+        
+        player_grid = Gtk.Grid()
+        player_grid.set_halign(Gtk.Align.FILL)
+        player_grid.set_hexpand(True)
+        
         for i in range(game.get_nb_players()):
-            player_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            player_box.set_halign(Gtk.Align.CENTER)
+            if game.get_current_player() == game.get_players()[i]:
+                player_class = f"player-{i+1}"
+            else:
+                player_class = "player-sleep"            
+            player_name = Gtk.Label(label=game.get_players()[i].get_name())
+            player_name.get_style_context().add_class(player_class)
+            player_name.set_hexpand(True)
+            player_grid.attach(player_name, 0, -i, 1, 1)
             
-            score = Gtk.Label(label=game.get_players()[i].get_name() + " : " + str(game.get_players()[i].get_score()))
-            player_box.pack_start(score, False, False, 0)
+            score = Gtk.Label(label=str(game.get_players()[i].get_score()))
+            score.get_style_context().add_class(player_class)
+            player_grid.attach(score, 1, -i, 1, 1)
             
             # player timers
             if game.get_clock():
@@ -149,43 +184,60 @@ class PlayScene:
                 else:
                     timer = Gtk.Label(label=_("Time out"))
                     
-                player_box.pack_start(timer, False, False, 0)
+                timer.get_style_context().add_class(player_class)
+                player_grid.attach(timer, 2, -i, 1, 1)
             
-            bar.pack_start(player_box, True, True, 0)
-
-        screen.attach(bar, 0, 0, 2, 1)
+        name_header = Gtk.Label(label=_("Names"))
+        name_header.get_style_context().add_class("player-box")
+        player_grid.attach(name_header, 0, -game.get_nb_players(), 1, 1)
         
-        # history
-        screen.attach(self._print_history(), 2, 0, 3, 3)
+        score_header = Gtk.Label(label=_("Scores"))
+        score_header.get_style_context().add_class("player-box")
+        player_grid.attach(score_header, 1, -game.get_nb_players(), 1, 1)
+        
+        if game.get_clock():
+            timer_header = Gtk.Label(label=_("Timers"))
+            timer_header.get_style_context().add_class("player-box")
+            player_grid.attach(timer_header, 2, -game.get_nb_players(), 1, 1)
+        
+        actions.attach(player_grid, 0, -1, 2, 1)
+        
+        # actions buttons
 
-        # board
-        screen.attach(self._print_board(), 0, 1, 2, 1)
+        if game.is_blitz():
+            clock = game.get_clock().get_timer(game.get_current_player())
+            
+            blitz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            blitz.set_name(f"blitz-time-big-{game.get_current_player().get_id() + 1}")
+            blitz.set_valign(Gtk.Align.CENTER)
 
-        # current player
-        player = Gtk.Label(label=_("Current player : ") + game.get_current_player().get_name())
-        screen.attach(player, 0, 2, 2, 1)
-
-        # rack
-        if rack:
-            screen.attach(self._print_rack(rack), 0, 3, 2, 1)
-        else:
-            screen.attach(self._print_rack(), 0, 3, 2, 1)
-
-        # actions 
-        actions = Gtk.Grid()
-        actions.set_name("actions")
-
+            self._big_clock = Gtk.Label(label= str(self._format_time(clock.get_remaining_time())))
+            blitz.pack_start(self._big_clock, False, False, 0)
+            
+            actions.attach(blitz, 0, 0, 2, 1)
+            
+            
+        # TODO : INFO BAG
+        
+        letters = self._game.get_bag().get_letters()
+            
+        num_of_letters = Gtk.Label(label=str(len(letters)) + " " + _("letters left"))
+        num_of_letters.set_name("bag-letters-big")
+        num_of_letters.set_valign(Gtk.Align.CENTER)
+            
+        actions.attach(num_of_letters, 0, 1, 2, 1)
+             
         if self._undo_redo:
         
             button = Gtk.Button(label=_("Undo"))
             button.connect("clicked", self._on_button_clicked, "undo")
             button.get_style_context().add_class("buttons")
-            actions.attach(button, 0, 0, 1, 1)
+            actions.attach(button, 0, 2, 1, 1)
             
             button = Gtk.Button(label=_("Redo"))
             button.connect("clicked", self._on_button_clicked, "redo")
             button.get_style_context().add_class("buttons")
-            actions.attach(button, 1, 0, 1, 1)
+            actions.attach(button, 1, 2, 1, 1)
 
         button = Gtk.Button()
         button.connect("clicked", self._on_button_clicked, "trade")
@@ -195,49 +247,34 @@ class PlayScene:
         else : 
             button.get_style_context().add_class("buttons")
             button.set_label(_("Trade"))
-        actions.attach(button, 0, 1, 1, 1)
+        actions.attach(button, 0, 3, 1, 1)
 
         button = Gtk.Button(label=_("Shuffle"))
         button.connect("clicked", self._shuffle_rack)
         button.get_style_context().add_class("buttons")
-        actions.attach(button, 1, 1, 1, 1)
+        actions.attach(button, 1, 3, 1, 1)
 
         button = Gtk.Button(label=_("Surrend"))
         button.connect("clicked", self._on_surrender_clicked)
         button.get_style_context().add_class("buttons")
-        actions.attach(button, 0, 2, 1, 1)
+        actions.attach(button, 0, 4, 1, 1)
         
         button = Gtk.Button(label=_("Pass"))
         button.connect("clicked", self._on_button_clicked, "pass")
         button.get_style_context().add_class("buttons")
-        actions.attach(button, 1, 2, 1, 1)
+        actions.attach(button, 1, 4, 1, 1)
         
         
         button = Gtk.Button(label=_("Play"))
         button.connect("clicked", self._on_button_clicked, "play")
         button.get_style_context().add_class("buttons")
-        actions.attach(button, 0, 3, 2, 1)
+        actions.attach(button, 0, 5, 2, 1)
         
         actions.set_valign(Gtk.Align.END)
         actions.set_halign(Gtk.Align.CENTER)
 
         screen.attach(actions, 2, 1, 1, 4)
         
-        if game.is_blitz():
-            clock = game.get_clock().get_timer(game.get_players()[i])
-            
-            blitz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            blitz.set_name("blitz")
-            blitz.set_valign(Gtk.Align.CENTER)
-            
-            blitz_label = Gtk.Label(label=_("Remaining time :"))
-            blitz.pack_start(blitz_label, False, False, 0)
-                        
-            self._big_clock = Gtk.Label(label= str(self._format_time(clock.get_remaining_time())))
-            blitz.pack_start(self._big_clock, False, False, 0)
-            
-            screen.attach(blitz, 2, 1, 1, 1)
-
         self._screen.add(screen)
         self._screen.show_all()
         
@@ -257,10 +294,27 @@ class PlayScene:
         
         game_histo = self._game.get_history().to_dict()["history_stack"]
         
-        histo_list = [action for action in game_histo]
+        histo_list = [action for action in game_histo][-10:]   
+        histo_view = []
+        for i in range(10):
+            try:
+                histo_view.append(histo_list[10-i-1])
+            except IndexError:
+                histo_view.append("None")
+                
+        histo_view.reverse()
         
-        for action in histo_list[-10:]:
+        for action in histo_view:
             label = Gtk.Label()
+            
+            if action == "None":
+                label.set_text("")
+                history.pack_start(label, False, False, 0)
+                continue
+            if action == "Start":
+                label.set_text(_("Game started"))
+                history.pack_start(label, False, False, 0)
+                continue
             
             player = self._game.get_player_by_id(game_histo[action]["playerID"])
             
@@ -274,7 +328,6 @@ class PlayScene:
                     word = "".join([list_word[letter]["letter"] for letter in list_word])
                     score = game_histo[action]["post_action_data"]["word_score"]
                     
-                    # if blitz 
                     if self._game.is_blitz():
                         time = game_histo[action]["post_action_data"]["elapsed_time"]
                         time = self._format_time(time)
@@ -285,7 +338,7 @@ class PlayScene:
                     label.set_text(player.get_name() + " " + _("traded"))
                 case "TIMEOUT":
                     label.set_text(player.get_name() + " " + _("timed out"))
-            
+                    
             history.pack_start(label, False, False, 0)
         
         return history
@@ -509,11 +562,11 @@ class PlayScene:
         # self._logger.debug(f"Time formatted : {hours:02}:{minutes:02}:{seconds:02}.{milliseconds:03}")
 
         if hours >= 1:
-            return f"{hours:02}:{minutes:02} {_('h')}"
+            return f"{hours:02}:{minutes:02}:{seconds:02}"
         elif minutes >= 1:
-            return f"{minutes:02}:{seconds:02} {_('m')}"
+            return f"{minutes:02}:{seconds:02}"
         else:
-            return f"{seconds}.{milliseconds:03} {_('s')}"
+            return f"{seconds}.{milliseconds:03}"
         
     def _update_timer(self, timer, clock):
         """This method updates the timer

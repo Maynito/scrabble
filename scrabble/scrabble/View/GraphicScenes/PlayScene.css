@@ -74,9 +74,109 @@
   background: linear-gradient(@--start-black, @--end-black);
   color: #ffffff;
   border: 1px solid @--start-blue;
+  margin: 4px;
+  margin-top: 0px;
 }
 
 .popover .buttons {
   border: 1px solid @--text-color;
   color: @--text-color;
+}
+
+.player-box {
+  background: radial-gradient(@--end-black, #000000);
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 3px;
+}
+
+.player-sleep {
+  background: radial-gradient(@--start-grey, @--end-grey);
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 3px;
+}
+
+.player-1 {
+  background: radial-gradient(@--start-player1, @--end-player1);
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 3px;
+}
+
+.player-2 {
+  background: radial-gradient(@--start-player2, @--end-player2);
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 3px;
+}
+
+.player-3 {
+  background: radial-gradient(@--start-player3, @--end-player3);
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 3px;
+}
+
+.player-4 {
+  background: radial-gradient(@--start-player4, @--end-player4);
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 3px;
+}
+
+#bag-letters-big {
+  background: radial-gradient(@--start-grey, @--end-grey);
+
+  font-size: 1.5em;
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 4px;
+}
+
+#blitz-time-big-1 {
+  background: radial-gradient(@--start-player1, @--end-player1);
+
+  font-size: 2.8em;
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 4px;
+}
+
+#blitz-time-big-2 {
+  background: radial-gradient(@--start-player2, @--end-player2);
+
+  font-size: 2.8em;
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 4px;
+}
+
+#blitz-time-big-3 {
+  background: radial-gradient(@--start-player3, @--end-player3);
+
+  font-size: 2.8em;
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 4px;
+}
+
+#blitz-time-big-4 {
+  background: radial-gradient(@--start-player4, @--end-player4);
+
+  font-size: 2.8em;
+  border: 1px solid @--text-color;
+  color: @--text-color;
+
+  margin: 4px;
 }

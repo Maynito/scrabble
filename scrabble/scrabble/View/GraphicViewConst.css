@@ -1,7 +1,25 @@
 @define-color --start-blue #004e92;
 @define-color --end-blue #00aaff;
+
 @define-color --start-black #001a33;
 @define-color --end-black #2e2e38;
+
 @define-color --text-color #ffffff;
+
 @define-color --start-red #bb2200;
 @define-color --end-red #800000;
+
+@define-color --start-grey #808080;
+@define-color --end-grey #404040;
+
+@define-color --start-player1 #00bfff;
+@define-color --end-player1 #00008b;
+
+@define-color --start-player2 #ff6347;
+@define-color --end-player2 #8b0000;
+
+@define-color --start-player3 #32cd32;
+@define-color --end-player3 #006400;
+
+@define-color --start-player4 #b8860b;
+@define-color --end-player4 #8b5d00;
