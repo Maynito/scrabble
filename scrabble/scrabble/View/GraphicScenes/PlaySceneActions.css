@@ -1,97 +1,5 @@
-.player-class-grid {
-  border: 1px solid @--text-color;
-  color: @--text-color;
-
-  margin: 3px;
-}
-
-.player-class-grid-classic {
-  font-size: 1em;
-}
-.player-class-grid-super {
-  font-size: 1.75em;
-}
-
-.player-box {
-  background: radial-gradient(@--end-black, #000000);
-}
-.player-sleep {
-  background: radial-gradient(@--start-grey, @--end-grey);
-}
-
-.player-1 {
-  background: radial-gradient(@--start-player1, @--end-player1);
-}
-
-.player-2 {
-  background: radial-gradient(@--start-player2, @--end-player2);
-}
-
-.player-3 {
-  background: radial-gradient(@--start-player3, @--end-player3);
-}
-
-.player-4 {
-  background: radial-gradient(@--start-player4, @--end-player4);
-}
-
-#bag-letters-big {
-  background: radial-gradient(@--start-grey, @--end-grey);
-
-  font-size: 1.5em;
-  border: 1px solid @--text-color;
-  color: @--text-color;
-
-  margin: 4px;
-}
-
-#blitz-time-big-1 {
-  background: radial-gradient(@--start-player1, @--end-player1);
-
-  font-size: 2.8em;
-  border: 1px solid @--text-color;
-  color: @--text-color;
-
-  margin: 4px;
-}
-
-#blitz-time-big-2 {
-  background: radial-gradient(@--start-player2, @--end-player2);
-
-  font-size: 2.8em;
-  border: 1px solid @--text-color;
-  color: @--text-color;
-
-  margin: 4px;
-}
-
-#blitz-time-big-3 {
-  background: radial-gradient(@--start-player3, @--end-player3);
-
-  font-size: 2.8em;
-  border: 1px solid @--text-color;
-  color: @--text-color;
-
-  margin: 4px;
-}
-
-#blitz-time-big-4 {
-  background: radial-gradient(@--start-player4, @--end-player4);
-
-  font-size: 2.8em;
-  border: 1px solid @--text-color;
-  color: @--text-color;
-
-  margin: 4px;
-}
-
 .btn-on {
   background: radial-gradient(@--start-red, @--end-red);
-  border: 1px solid @--text-color;
-  font-weight: bold;
-  font-size: 2.8em;
-  color: @--text-color;
-  margin: 4px;
 }
 
 #actions .buttons {
@@ -100,4 +8,8 @@
   color: @--text-color;
 
   margin: 4px;
+}
+
+.lock-button {
+  background: radial-gradient(@--start-grey, @--end-grey);
 }

@@ -49,6 +49,7 @@ class PlayScene:
         self._dragged_letter_id = None
         self._save_name = None
         self._bag_data = False
+        self._print_ai_rack = False
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -147,10 +148,21 @@ class PlayScene:
         screen.attach(self._print_board(), 0, 1, 2, 1)
 
         # rack
-        if rack:
-            screen.attach(self._print_rack(rack), 0, 2, 2, 1)
-        else:
-            screen.attach(self._print_rack(), 0, 2, 2, 1)
+        if not game.get_current_player().is_ai() or self._print_ai_rack:
+            if rack:
+                screen.attach(self._print_rack(rack), 0, 2, 2, 1)
+            else:
+                screen.attach(self._print_rack(), 0, 2, 2, 1)
+                
+        if any([player.is_ai() for player in game.get_players()]) :
+            ai_rack_check = Gtk.CheckButton(label=_("AI rack"))
+            ai_rack_check.set_active(self._print_ai_rack)
+            ai_rack_check.connect("toggled", self._on_ai_rack_clicked)
+            ai_rack_check.set_halign(Gtk.Align.END)
+            ai_rack_check.set_valign(Gtk.Align.FILL)
+            ai_rack_check.set_size_request(BOX_WIDTH, BOX_HEIGHT)
+        
+            screen.attach(ai_rack_check, 0, 2, 2, 1)
 
 
         # actions 
@@ -232,6 +244,7 @@ class PlayScene:
             
             blitz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             blitz.set_name(f"blitz-time-big-{game.get_current_player().get_id() + 1}")
+            blitz.get_style_context().add_class("blitz-time-big")
             blitz.set_valign(Gtk.Align.CENTER)
 
             self._big_clock = Gtk.Label(label= str(self._format_time(clock.get_remaining_time())))
@@ -260,34 +273,48 @@ class PlayScene:
             actions.attach(button, 1, 2, 1, 1)
 
         button = Gtk.Button()
-        button.connect("clicked", self._on_button_clicked, "trade")
-        if self._want_trade_letter[0]:
-            button.get_style_context().add_class("btn-on")
-            button.set_label(_("Valid"))
-        else : 
-            button.get_style_context().add_class("buttons")
-            button.set_label(_("Trade"))
+        button.get_style_context().add_class("buttons")
+        button.set_label(_("Trade"))
+        if game.get_current_player().is_ai():
+            button.get_style_context().add_class("lock-button")
+        else :
+            button.connect("clicked", self._on_button_clicked, "trade")
+            if self._want_trade_letter[0]:
+                button.get_style_context().add_class("btn-on")
+                button.set_label(_("Valid"))
+                
         actions.attach(button, 0, 3, 1, 1)
 
         button = Gtk.Button(label=_("Shuffle"))
-        button.connect("clicked", self._shuffle_rack)
         button.get_style_context().add_class("buttons")
+        if game.get_current_player().is_ai() and not self._print_ai_rack:
+            button.get_style_context().add_class("lock-button")
+        else :
+            button.connect("clicked", self._shuffle_rack)
         actions.attach(button, 1, 3, 1, 1)
 
         button = Gtk.Button(label=_("Surrend"))
-        button.connect("clicked", self._on_surrender_clicked)
         button.get_style_context().add_class("buttons")
+        if game.get_current_player().is_ai() :
+            button.get_style_context().add_class("lock-button")
+        else :
+            button.connect("clicked", self._on_surrender_clicked)
         actions.attach(button, 0, 4, 1, 1)
         
         button = Gtk.Button(label=_("Pass"))
-        button.connect("clicked", self._on_button_clicked, "pass")
         button.get_style_context().add_class("buttons")
+        if game.get_current_player().is_ai():
+            button.get_style_context().add_class("lock-button")
+        else :
+            button.connect("clicked", self._on_button_clicked, "pass")
         actions.attach(button, 1, 4, 1, 1)
         
-        
         button = Gtk.Button(label=_("Play"))
-        button.connect("clicked", self._on_button_clicked, "play")
         button.get_style_context().add_class("buttons")
+        if game.get_current_player().is_ai():
+            button.get_style_context().add_class("lock-button")
+        else :
+            button.connect("clicked", self._on_button_clicked, "play")
         actions.attach(button, 0, 5, 2, 1)
         
         actions.set_valign(Gtk.Align.END)
@@ -1027,7 +1054,20 @@ class PlayScene:
         self._logger.debug("File name : " + self._save_name)
         
         
+    def _on_ai_rack_clicked(self, widget):
+        """This method is called when a letter is clicked to be traded
 
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param event: The event
+        :type event: Gdk.Event
+        """
+        
+        assert isinstance(widget, Gtk.Widget), "widget must be a Gtk.Widget"
+
+        self._print_ai_rack = not self._print_ai_rack
+
+        self.display(game=self._game)
         
 ####################################################################
 ########################## Commands Play ###########################
