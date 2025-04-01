@@ -1,8 +1,6 @@
-from copy import deepcopy
 from scrabble.Model.History import History
 from scrabble.Model.Letter import Letter
 
-from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Player import Player
 from scrabble.Model.Rack import Rack
@@ -312,7 +310,7 @@ def test_redo():
     assert game.get_bag().get_letters() == [letter_a, letter_b]
     assert player.get_rack().get_letters() == [letter_y, letter_z]
     assert game.get_clock().get_timer(player).get_remaining_time() == 100 * 1000
-    
+
     # test redo current player
     actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
     history.add_word_placement(player2, actionWP2, [], 0, 0)

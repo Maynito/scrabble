@@ -1,5 +1,6 @@
 import os
 from threading import Thread
+from time import sleep
 
 from docutils.utils.math.latex2mathml import letters
 
@@ -14,6 +15,8 @@ from scrabble.Communication.Response.ControllerException import ControllerExcept
 from scrabble.Model.Game import Game
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Tile import Tile
+from scrabble.Model.Action.Action import Action
+from scrabble.Model.Action.ActionType import ActionType
 
 from scrabble.services.Logger import Logger
 from scrabble.services.GlobalSettings import GlobalSettings
@@ -329,5 +332,33 @@ def test_request_change_name():
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
     assert response.get_response().get_exception_code() == ExceptionCode.NAME_TOO_LONG
+    
+def test_blitz():
+    # Test blitz mode
+    global_settings = GlobalSettings()
+    communication = Communication(Logger(global_settings))
+    controller = Controller(communication, Logger(global_settings))
+    controller_thread = Thread(target=controller.start, daemon=True)
+    controller_thread.start()
+
+    request = Request(RequestType.START_GAME,
+                      StartGame(nb_players=1, player_names=["Alice"], blitz=True, blitz_time=[100]))
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.is_blitz() == True
+    assert game.get_clock().get_timer(game.get_current_player()).get_initial_time() == 100 * 1000  # in milliseconds
+    
+    sleep(1)
+
+    action = Action(ActionType.PASS)
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_clock().get_timer(game.get_current_player()).get_remaining_time() >= 100000 - 6500
+    assert game.get_clock().get_timer(game.get_current_player()).get_remaining_time() <= 100000 - 3000 
 
     # Todo test ai change name
