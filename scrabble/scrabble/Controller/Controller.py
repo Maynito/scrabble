@@ -84,7 +84,7 @@ class Controller:
                 path = __file__
                 path = os.path.dirname(path)
                 path = os.path.dirname(path)
-                path = os.path.join(path, "resources", "saves", "autosave.txt")
+                path = os.path.join(path, "resources", "saves")
                 self._logger.debug("Autosaving game to " + path)
                 ret = self._save_load_manager.save(self._model, path)
                 assert ret, "Autosave failed"
