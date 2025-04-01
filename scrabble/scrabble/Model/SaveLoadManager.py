@@ -17,6 +17,8 @@ from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 
 from scrabble.Model.AI.Ai import Ai
+from scrabble.Model.AI.Ai_random import RandomAI
+from scrabble.Model.AI.Ai_tactical import TacticalAI
 from scrabble.Model.AI.AiType import AiType
 
 class SaveLoadManager:
@@ -108,8 +110,8 @@ class SaveLoadManager:
                     case "ScrabbleGameMode":
                         line = file.readline().split(" ")[0]
                         if line == "ClassicGameMode":
-                            game_mode = ClassicGameMode()
-                        model = Model(game_mode)
+                            self._game_mode = ClassicGameMode()
+                        model = Model(self._game_mode)
                     case "Game":
                         game = self._load_game(file)
                         model.set_game(game)
@@ -223,9 +225,16 @@ class SaveLoadManager:
         nb_skips = int(objects[3])
         surrendered = True if objects[4] == "True" else False
         rank = int(objects[5])
+        ai = None
+        if len(objects) > 6:
+            if objects[6] == "RANDOM":
+                ai = RandomAI({}, self._game_mode)
+            elif objects[6] == "TACTICAL":
+                difficulty = int(objects[7])
+                ai = TacticalAI({"difficulty": difficulty}, self._game_mode)
 
         rack = self._load_rack(file)
-        player = Player(playerID, name, rack, score, nb_skips)
+        player = Player(playerID, name, rack, score, nb_skips, ai)
         player.set_surrendered(surrendered)
         if rank != -1:
             player.set_rank(rank)
@@ -486,21 +495,6 @@ class SaveLoadManager:
 
         return letters
 
-    def _load_ai (self, file):
-        """This method loads an AI from a file
-        :param file: The file to read from
-        :type file: file
-        :return: The loaded AI
-        :rtype: Ai
-        """
-        # assert isinstance(file, file)
-        objects = file.readline().split(" ")
-        ai_type = objects[0]
-        difficulty = int(objects[1])
-        ai = Ai(ai_type, difficulty)
-
-        return ai
-
         
 
 
@@ -592,7 +586,7 @@ class SaveLoadManager:
                 file.write(f"{ai_type} ")
         
         file.write("\n")
-        
+
         rack = player.get_rack()
         rack_letters = rack.get_letters()
 

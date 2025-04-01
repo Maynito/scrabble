@@ -94,7 +94,7 @@ def test_LoadManager():
     """ tests for the load function """
 
     model = Model(ClassicGameMode())
-    start_game = StartGame(player_names=["player1", "player2"], player_ai=[1], ai_modes=[(AiType.TACTICAL, {"difficulty": 2})])
+    start_game = StartGame(player_names=["player1", "player2", "player3", "player4"], player_ai=[1,2], ai_modes=[(AiType.TACTICAL, {"difficulty": 2}), (AiType.RANDOM, {})])
     model.set_game(model.get_game_mode().init_game(start_game))
 
     model.get_game().get_board().set_tile(7, 7, Tile(Letter('A', 1), 11, 3))
