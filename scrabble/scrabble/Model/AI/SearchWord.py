@@ -24,8 +24,8 @@ class SearchWord:
         assert isinstance(words, dict), "words must be a dict"
 
         self.new_dict = words
-        if len(words) > 60000:
-            self.new_dict = self.reduce_dict(words, 60000)
+        if len(words) > 50000:
+            self.new_dict = self.reduce_dict(words, 50000)
 
         self.gaddag = GADDAG(self.new_dict)
 
@@ -45,6 +45,20 @@ class SearchWord:
         reduced_dict = {key: words[key] for key in sampled_keys}
         return reduced_dict
 
+    @staticmethod
+    def _reduce_list(words: list[str], max_size: int) -> list[str]:
+        """
+        Reduces the list to the specified max size by randomly sampling elements.
+
+        :param words: The list to reduce
+        :param max_size: The maximum size of the reduced list
+        :return: The reduced list
+        """
+        if len(words) <= max_size:
+            return words
+
+        sampled_words = random.sample(words, max_size)
+        return sampled_words
 
     def find_possible_words(self, rack: Rack, board: Board) -> set[WordPlacement]:
         """
@@ -64,84 +78,13 @@ class SearchWord:
         assert isinstance(board, Board), "board must be a Board object"
 
         anchor_squares = self._get_anchor_squares(board)
-        directions = [(1, 0), (0, 1)]  # Horizontal (dx=1, dy=0) and Vertical (dx=0, dy=1)
-        prefix_suffix = ["left", "right"]
-        joker = 0
-        available_letters = []
-        for letter in rack.get_letters():
-            if letter.is_blank():
-                joker += 1
-            else:
-                available_letters.append(letter.get_letter().upper())
-
-
-        anchor_squares = self._get_anchor_squares(board)
 
         multiprocessing.set_start_method("spawn", force=True)
 
         if len(anchor_squares) == 1:
             return self._find_possible_words_single_anchor(rack, board, anchor_squares[0])
         else:
-            return self._find_possible_words_multithreading(rack, board)
-
-
-            for x, y in anchor_squares:
-                    for i, (dx, dy) in enumerate(directions):
-                        adj_x, adj_y = x + dx, y + dy
-                        rev_x, rev_y = x - dx, y - dy
-
-                        """
-                        # Check suffix condition (right or down)
-                        if 0 <= adj_x < board.get_width() and 0 <= adj_y < board.get_height() and not board.get_tile(adj_x,
-                                                                                                                     adj_y).is_empty():
-                            suffix = self._get_suffix(board, x, y, dx, dy)
-                            for word in self.gaddag.ends_with(suffix):
-                                if len(word) > len(suffix):
-                                    delta = len(word) - len(suffix) - 1
-                                    start_x, start_y = (x - delta, y) if dx else (
-                                    x, y - delta)
-                                    if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
-                                        move = self._get_word_move(word, start_x, start_y, dx, dy, suffix, prefix_suffix[1])
-                                        possible_words.add((move, str(word).upper()))
-        
-        
-                        # Check prefix condition (left or up)
-                        if 0 <= rev_x < board.get_width() and 0 <= rev_y < board.get_height() and not board.get_tile(rev_x,
-                                                                                                                     rev_y).is_empty():
-                            prefix = self._get_prefix(board, x, y, dx, dy)
-                            for word in self.gaddag.starts_with(prefix):
-                                if len(word) > len(prefix):
-                                    delta = len(prefix)
-                                    start_x, start_y = (x - delta, y) if dx else (x, y - delta)
-                                    if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters):
-                                        move = self._get_word_move(word, x, y, dx, dy, prefix, prefix_suffix[0])
-                                        possible_words.add((move, str(word).upper()))
-                        """
-
-                        # Check contains condition
-                        if not (0 <= adj_x < board.get_width() and 0 <= adj_y < board.get_height()):
-                            continue
-
-                        tile = board.get_tile(adj_x, adj_y)
-                        if tile.is_empty():
-                            continue
-
-                        substring = self._get_suffix(board, x, y, dx, dy)
-                        for word in self.gaddag.contains(substring):
-
-                            if len(word) <= len(substring):
-                                continue
-
-                            for start_x, start_y in self._get_start_position(x + dx, y + dy, dx, dy, word, substring):
-                                indices = []
-                                if self._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker,
-                                                            indices):
-                                    # move = self._get_word_move(word, start_x, start_y, dx, dy)
-                                    # possible_words.add((move, str(word).upper()))
-                                    move = self._get_word_placement(word, start_x, start_y, dx, dy, indices, board, rack)
-                                    possible_words.add(move)
-
-            return possible_words
+            return self._find_possible_words_multithreading(rack, board, anchor_squares)
 
     def _find_possible_words_single_anchor(self, rack: Rack, board: Board, anchor_square: tuple[int, int]) -> set[
         WordPlacement]:
@@ -199,12 +142,29 @@ class SearchWord:
         possible_words = set()
         gaddag = GADDAG(new_dict)
 
-        for word in gaddag.ends_with(letter):
+        words = gaddag.ends_with(letter)
+
+        if len(new_dict) > 10000:
+            if len(words) > len(new_dict) // 10:
+                words = SearchWord._reduce_list(words, len(new_dict) // 10)
+
+        for word in words:
+
             if len(word) <= len(available_letters) + joker:
                 for i, word_letter in enumerate(word):
                     if word_letter.upper() in available_letters:
                         for dx, dy in directions:
                             start_x, start_y = x - i * dx, y - i * dy
+
+                            if start_x < 0 or start_y < 0:
+                                continue
+
+                            if start_x + dx * len(word) >= board.get_width():
+                                continue
+
+                            if start_y + dy * len(word) >= board.get_height():
+                                continue
+
                             indices = []
                             if SearchWord._validate_placement(word, start_x, start_y, dx, dy, board, available_letters,
                                                               joker, indices):
@@ -214,7 +174,7 @@ class SearchWord:
 
         return possible_words
 
-    def _find_possible_words_multithreading(self, rack: Rack, board: Board) -> set[WordPlacement]:
+    def _find_possible_words_multithreading(self, rack: Rack, board: Board, anchor_squares: list[tuple[int, int]]) -> set[WordPlacement]:
         """
             This method finds all possible words that can be formed with the letters in the rack and the letters on the board.
             It returns a set of WordPlacement objects that represent the possible words that can be placed on the board.
@@ -224,6 +184,8 @@ class SearchWord:
             :type rack: Rack
             :param board: The game board
             :type board: Board
+            :param anchor_squares: The anchor squares
+            :type anchor_squares: list[tuple[int, int]]
             :return: A set of WordPlacement objects
             :rtype: set[WordPlacement]
         """
@@ -231,7 +193,6 @@ class SearchWord:
         assert isinstance(rack, Rack), "rack must be a Rack object"
         assert isinstance(board, Board), "board must be a Board object"
 
-        anchor_squares = self._get_anchor_squares(board)
         joker = 0
         available_letters = []
         for letter in rack.get_letters():
@@ -299,12 +260,32 @@ class SearchWord:
                     continue
 
                 substring = SearchWord._get_suffix(board, x, y, dx, dy)
-                for word in gaddag.contains(substring):
+
+                words = gaddag.contains(substring)
+                if len(new_dict) > 10000:
+                    if len(words) > len(new_dict) // 25:
+                        words = SearchWord._reduce_list(words, len(new_dict) // 25)
+
+                for word in words:
+
+                    if len(new_dict) > 10000:
+                        if len(word) < 3 or len(word) > 9:
+                            continue
 
                     if len(word) <= len(substring):
                         continue
 
                     for start_x, start_y in SearchWord._get_start_position(x + dx, y + dy, dx, dy, word, substring):
+
+                        if start_x < 0 or start_y < 0:
+                            continue
+
+                        if start_x + dx * len(word) >= board.get_width():
+                            continue
+
+                        if start_y + dy * len(word) >= board.get_height():
+                            continue
+
                         indices = []
                         if SearchWord._validate_placement(word, start_x, start_y, dx, dy, board, available_letters, joker,
                                                     indices):
@@ -375,37 +356,6 @@ class SearchWord:
 
         return starts
 
-
-    """
-    def _get_prefix(self, board: Board, x: int, y: int, dx: int, dy: int) -> str:
-        
-            Get prefix by moving backward from anchor.
-
-
-            :param board: The game board
-            :type board: Board
-            :param x: The x-coordinate of the anchor square
-            :type x: int
-            :param y: The y-coordinate of the anchor square
-            :type y: int
-            :param dx: The x-direction
-            :type dx: int
-            :param dy: The y-direction
-            :type dy: int
-            :return: The prefix of the word
-            :rtype: str
-        
-
-        prefix = ""
-        while 0 <= x - dx < board.get_width() and 0 <= y - dy < board.get_height() and not board.get_tile(x - dx,
-                                                                                                          y - dy).is_empty():
-            x -= dx
-            y -= dy
-            prefix = board.get_tile(x, y).get_letter().get_letter() + prefix
-        return prefix
-        """
-
-
     @staticmethod
     def _get_suffix(board: Board, x: int, y: int, dx: int, dy: int) -> str:
         """ Get suffix by moving forward from anchor.
@@ -463,16 +413,6 @@ class SearchWord:
 
         new_available_letters = deepcopy(available_letters)
 
-        if x < 0 or y < 0:
-            return False
-        if x >= board.get_width() or y >= board.get_height():
-            return False
-
-        if x + dx * len(word) >= board.get_width():
-            return False
-        if y + dy * len(word) >= board.get_height():
-            return False
-
         word = str(word).upper()
         for i in range(len(word)):
             if board.get_tile(x, y).is_empty():
@@ -493,43 +433,6 @@ class SearchWord:
             y += dy
 
         return True
-
-
-    """
-    def _get_word_move(self, word: str, x: int, y: int, dx: int, dy: int) -> str:
-            Generate the move where the word will be placed.
-
-
-            :param word: The word to be placed
-            :type word: str
-            :param x: The x-coordinate of the anchor square
-            :type x: int
-            :param y: The y-coordinate of the anchor square
-            :type y: int
-            :param dx: The x-direction
-            :type dx: int
-            :param dy: The y-direction
-            :type dy: int
-            :param prefix_suffix: The prefix or suffix of the word
-            :type prefix_suffix: str
-            :param left_right: The part of the word (left or right)
-            :type left_right: str
-            :return: The move where the word will be placed
-            :rtype: str
-
-        builder = []
-
-        if dx == 1:
-            builder.append(str(chr(y + 97)))
-            builder.append(str(x))
-            builder.append("h")
-        elif dy == 1:
-            builder.append(str(chr(y + 97)))
-            builder.append(str(x))
-            builder.append("v")
-
-        return ''.join(builder)
-        """
 
     @staticmethod
     def _get_word_placement(word: str, x: int, y: int, dx: int, dy: int, indices: list[int], board: Board,
