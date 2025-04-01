@@ -21,3 +21,17 @@ class Ai(ABC):
         Returns the AI action.
         """
         pass
+
+    @abstractmethod
+    def get_options(self) -> dict[str, any]:
+        """
+        Returns the AI options.
+        """
+        pass
+
+    @abstractmethod
+    def get_type(self) -> str:
+        """
+        Returns the type of the AI.
+        """
+        pass

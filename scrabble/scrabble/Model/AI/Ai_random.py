@@ -7,6 +7,9 @@ from scrabble.Model.Game import Game
 from scrabble.Model.AI.SearchWord import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
 
+from scrabble.Model.AI.AiType import AiType
+
+
 class RandomAI(Ai):
 
     """
@@ -16,6 +19,7 @@ class RandomAI(Ai):
     def __init__(self, ai_options: dict[str, any], game_mode : 'GameMode'):
         self._searchWord = None
         self._gameMode = game_mode
+        self._options = ai_options
 
         if not game_mode.get_type() in [GameModeType.CLASSIC, GameModeType.SUPER]:
             raise ValueError("Game mode must be CLASSIC or SUPER")
@@ -29,6 +33,21 @@ class RandomAI(Ai):
         Returns the name of the AI.
         """
         return "RandomAI"
+
+
+    def get_options(self) -> int:
+        """
+        Returns the difficulty of the AI.
+        """
+        return self._options
+
+
+    def get_type(self) -> str:
+        """
+        Returns the type of the AI.
+        """
+        return AiType.RANDOM
+
 
     def get_action(self, game: Game) -> Action:
         """

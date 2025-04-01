@@ -16,6 +16,9 @@ from scrabble.Model.History import History
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 
+from scrabble.Model.AI.Ai import Ai
+from scrabble.Model.AI.AiType import AiType
+
 class SaveLoadManager:
     """This class represents the 
     """
@@ -483,6 +486,21 @@ class SaveLoadManager:
 
         return letters
 
+    def _load_ai (self, file):
+        """This method loads an AI from a file
+        :param file: The file to read from
+        :type file: file
+        :return: The loaded AI
+        :rtype: Ai
+        """
+        # assert isinstance(file, file)
+        objects = file.readline().split(" ")
+        ai_type = objects[0]
+        difficulty = int(objects[1])
+        ai = Ai(ai_type, difficulty)
+
+        return ai
+
         
 
 
@@ -557,11 +575,24 @@ class SaveLoadManager:
         surrendered = player.is_surrendered()
         rank = player.get_rank()
         ai = player.get_ai()
+
+        file.write(f"{id} {name} {score} {nb_skips} {surrendered} {rank} ")
+
+        if player.is_ai():
+
+            ai_type = ai.get_type()
+
+            if ai_type == AiType.TACTICAL:
+                ai_type = "TACTICAL"
+                difficulty = ai.get_options()["difficulty"]
+                file.write(f"{ai_type} {difficulty} ")
+
+            elif ai_type == AiType.RANDOM:
+                ai_type = "RANDOM"    
+                file.write(f"{ai_type} ")
         
-        # TODO : save AI
-
-        file.write(f"{id} {name} {score} {nb_skips} {surrendered} {rank} \n")
-
+        file.write("\n")
+        
         rack = player.get_rack()
         rack_letters = rack.get_letters()
 

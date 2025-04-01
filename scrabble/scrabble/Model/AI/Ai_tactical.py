@@ -7,6 +7,8 @@ from scrabble.Model.Game import Game
 from scrabble.Model.AI.SearchWord import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
 
+from scrabble.Model.AI.AiType import AiType
+
 
 class TacticalAI(Ai):
 
@@ -24,6 +26,7 @@ class TacticalAI(Ai):
     def __init__(self, ai_options: dict[str, any], game_mode : 'GameMode'):
         self._searchWord = None
         self._gameMode = game_mode
+        self._options = ai_options
 
         if not game_mode.get_type() in [GameModeType.CLASSIC, GameModeType.SUPER]:
             raise ValueError("Game mode must be CLASSIC or SUPER")
@@ -45,6 +48,24 @@ class TacticalAI(Ai):
         self.difficulty = ai_options["difficulty"]
 
 
+    def get_options(self) -> int:
+        """
+        Returns the options of the AI.
+
+        :return: The options of the AI
+        :rtype: list
+        """
+        return self._options
+
+
+    def get_type(self) -> str:
+        """
+        Returns the type of the AI.
+
+        :return: The type of the AI
+        :rtype: str
+        """
+        return AiType.TACTICAL 
 
 
     def get_name(self) -> str:
