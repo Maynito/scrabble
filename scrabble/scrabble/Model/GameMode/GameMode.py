@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 import os
 import scrabble.services.scrabble_pattern_infinite_extended as spie
-
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.AI.AiType import AiType
@@ -29,6 +28,8 @@ from scrabble.Communication.Request.StartGame import StartGame
 
 from scrabble.Model.Clock import Clock
 
+from scrabble.Model.Game import GameObject
+
 
 class GameMode(ABC):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
@@ -48,67 +49,22 @@ class GameMode(ABC):
         """
         assert False, "Abstract method, you need to implement it in the child class"
 
-    def init_game(self, start_game: StartGame) -> Game | ControllerException:
-        """This method initializes the game.
 
-        :param start_game: The start game request
-        :type start_game: StartGame
-        :return: The game or a ControllerException if the game cannot be initialized
-        :rtype: Game | ControllerException
+    def _get_board_classic_extended(self, size: int) -> Board:
+        """
+        This method returns the classic scrabble board with the given size.
+
+        :param size: The size of the board, must be odd and greater than 0
+        :type size: int
+        :return: The classic scrabble board
+        :rtype: Board
         """
 
-        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
+        assert isinstance(size, int), "size must be an integer"
+        assert size > 0, "size must be greater than 0"
+        assert size % 2 == 1, "size must be odd"
 
-        # Get the language of the game
-        lang = start_game.get_game_language()
-
-        if not lang in ['en', 'fr']:
-            return ControllerException(ExceptionCode.INVALID_LANGUAGE, None)
-
-        # Generate all the letters for the bag
-        letters = self._get_letters_to_draw(lang)
-
-        # Generate the bag of letters
-        bag = BagOfLetters(letters)
-
-        history = History()
-
-        # Generate the players
-        if start_game.get_nb_players() < 1 or start_game.get_nb_players() > 4:
-            return ControllerException(ExceptionCode.INVALID_NUMBER_OF_PLAYERS, None)
-        players = []
-
-        def _is_ai(index: int) -> bool:
-            return (index + 1) in start_game.get_player_ai()
-
-        ai_count = 0
-        for i in range(start_game.get_nb_players()):
-            _id = i
-            name = ""
-            ai = None
-
-            if _is_ai(i):
-                ai_modes = start_game.get_ai_modes()
-                ai_mode = ai_modes[ai_count][0]
-                if ai_mode == AiType.RANDOM:
-                    ai = RandomAI(ai_modes[ai_count][1], self)
-                elif ai_mode == AiType.TACTICAL:
-                    try:
-                        ai = TacticalAI(ai_modes[ai_count][1], self)
-                    except:
-                        return ControllerException(ExceptionCode.AI_INVALID_PARAM, None)
-                name = ai.get_name()
-                ai_count += 1
-            else:
-                name = "Player_" + str(i) if len(start_game.get_player_names()) <= (i - ai_count) else \
-                    start_game.get_player_names()[i - ai_count]
-
-            rack = Rack(bag.draw(7))
-            players.append(Player(_id, name, rack, ai=ai))
-
-        # Generate the board
-
-        board_str = spie.get_scrabble_board(15)
+        board_str = spie.get_scrabble_board(size)
 
         def _get_tile_from_board_str(i, j) -> Tile:
             if board_str[i][j] == '--':
@@ -127,35 +83,14 @@ class GameMode(ABC):
                 else:
                     assert False, "scrabble pattern infinite extended error"
 
-        board = Board(15, 15)
-        for i in range(15):
-            for j in range(15):
+        board = Board(size, size)
+        for i in range(size):
+            for j in range(size):
                 board.set_tile(i, j, _get_tile_from_board_str(i, j))
 
-        try:
-            dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
-        except:
-            return ControllerException(ExceptionCode.DICTIONARY_NOT_FOUND, None)
+        return board
 
-        # blitz mode
-        clock = None
-        if start_game.is_blitz():
-
-            times = start_game.get_blitz_time()
-
-            need_to_fill = len(players) - len(times)  # fill default time 1800
-            if need_to_fill > 0:
-                times += [1800] * need_to_fill
-            if need_to_fill < 0:
-                times = times[:len(players)]
-
-            clock = Clock(times, players)
-
-        game = Game(board=board, players=players, bag=bag, dictionary=dictionary, history=history, clock=clock)
-
-        return game
-
-    def _get_letters_to_draw(self, lang: str) -> list[Letter]:
+    def _get_bag_letters_from_lang(self, lang: str) -> list[Letter]:
         """This method returns the letters to draw.
 
         :param lang: The language
@@ -164,6 +99,7 @@ class GameMode(ABC):
         :rtype: list[Letter]
         """
 
+        # add here if new language in bags/classic/lang.txt
         assert lang in ['en', 'fr'], "lang must be 'en' or 'fr'"
 
         letters = []
@@ -186,6 +122,175 @@ class GameMode(ABC):
                     letters.append(_letter)
 
         return letters
+
+
+
+
+    def _ask_default_init(self, start_game : StartGame, game_object: GameObject) -> Board | list[Player] | BagOfLetters | Dictionary | History | Clock | ControllerException:
+        """This method asks a specific classic initialization of the game object.
+
+        :param start_game: The start game request
+        :type start_game: StartGame
+        :param game_object: The game object
+        :type game_object: GameObject
+        :return: The game object initialized or a ControllerException if the initialization failed
+        :rtype: Board | list[Player] | BagOfLetters | Dictionary | History | Clock | ControllerException
+
+        SPECIFICATION:
+
+            GameObject.PLAYERS -> players racks empty
+
+            GameObject.CLOCK -> return a clock with the "given" players from the start_game
+
+        """
+        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
+        assert isinstance(game_object, GameObject), "game_object must be a GameObject object"
+
+
+        if game_object == GameObject.BOARD:
+            board = self._get_board_classic_extended(15)
+            return board
+
+        if game_object == GameObject.PLAYERS or game_object == GameObject.CLOCK:
+
+            if start_game.get_nb_players() < 1 or start_game.get_nb_players() > 4:
+                return ControllerException(ExceptionCode.INVALID_NUMBER_OF_PLAYERS, None)
+            players = []
+
+            def _is_ai(index: int) -> bool:
+                return (index + 1) in start_game.get_player_ai()
+
+            ai_count = 0
+            for i in range(start_game.get_nb_players()):
+                _id = i
+                name = ""
+                ai = None
+
+                if _is_ai(i):
+                    ai_modes = start_game.get_ai_modes()
+                    ai_mode = ai_modes[ai_count][0]
+
+                    # add AI here if new AI in the project
+                    try:
+                        if ai_mode == AiType.RANDOM:
+                            ai = RandomAI(ai_modes[ai_count][1], self)
+                        elif ai_mode == AiType.TACTICAL:
+                            ai = TacticalAI(ai_modes[ai_count][1], self)
+                    except:
+                        return ControllerException(ExceptionCode.AI_INVALID_PARAM, None)
+
+                    name = ai.get_name()
+                    ai_count += 1
+                else:
+                    name = "Player_" + str(i) if len(start_game.get_player_names()) <= (i - ai_count) else \
+                        start_game.get_player_names()[i - ai_count]
+
+                players.append(Player(_id, name, Rack([]), ai=ai))
+
+            if game_object == GameObject.PLAYERS:
+                return players
+
+            # Generate the clock
+
+            # blitz mode
+            clock = None
+            if start_game.is_blitz():
+
+                times = start_game.get_blitz_time()
+
+                need_to_fill = len(players) - len(times)  # fill default time 1800
+                if need_to_fill > 0:
+                    times += [1800] * need_to_fill
+                if need_to_fill < 0:
+                    times = times[:len(players)]
+
+                clock = Clock(times, players)
+
+            return clock
+
+        if game_object == GameObject.HISTORY:
+            history = History()
+            return history
+
+
+        ### bag or dictionary
+
+        # Get the language of the game
+        lang = start_game.get_game_language()
+
+        if game_object == GameObject.BAG:
+            # Generate all the letters for the bag
+            try:
+                letters = self._get_bag_letters_from_lang(lang)
+            except:
+                return ControllerException(ExceptionCode.INVALID_LANGUAGE, None)
+
+            # Generate the bag of letters
+            bag = BagOfLetters(letters)
+
+            return bag
+
+        if game_object == GameObject.DICTIONARY:
+            try:
+                dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
+            except:
+                return ControllerException(ExceptionCode.DICTIONARY_NOT_FOUND, None)
+
+            return dictionary
+
+
+
+    def init_game(self, start_game: StartGame) -> Game | ControllerException:
+        """This method initializes the game.
+
+        :param start_game: The start game request
+        :type start_game: StartGame
+        :return: The game or a ControllerException if the game cannot be initialized
+        :rtype: Game | ControllerException
+        """
+
+        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
+
+
+        # Generate the board
+        board = self._ask_default_init(start_game, GameObject.BOARD)
+        if isinstance(board, ControllerException):
+            return board
+
+        # Generate the players
+        players = self._ask_default_init(start_game, GameObject.PLAYERS)
+        if isinstance(players, ControllerException):
+            return players
+
+        # Generate the bag of letters
+        bag = self._ask_default_init(start_game, GameObject.BAG)
+        if isinstance(bag, ControllerException):
+            return bag
+
+        # Generate the dictionary
+        dictionary = self._ask_default_init(start_game, GameObject.DICTIONARY)
+        if isinstance(dictionary, ControllerException):
+            return dictionary
+
+        # Generate the history
+        history = self._ask_default_init(start_game, GameObject.HISTORY)
+        if isinstance(history, ControllerException):
+            return history
+
+        # Generate the clock
+        clock = self._ask_default_init(start_game, GameObject.CLOCK)
+        if isinstance(clock, ControllerException):
+            return clock
+
+        # fill the players racks
+        for player in players:
+            player.get_rack().add_multiple(bag.draw(7))
+
+        game = Game(board=board, players=players, bag=bag, dictionary=dictionary, history=history, clock=clock)
+
+        return game
+
+
 
     def is_action_valid(self, action: Action, game: Game) -> bool | ControllerException:
         """This method checks if an action is valid. Otherwise, it returns a ControllerException.
