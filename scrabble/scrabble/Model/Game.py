@@ -5,8 +5,19 @@ from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Dictionary import Dictionary
 from scrabble.Model.Clock import Clock
+from enum import Enum
 
 from copy import deepcopy
+
+
+class GameObject(Enum):
+    BOARD = 0
+    PLAYERS = 1
+    BAG = 2
+    DICTIONARY = 3
+    HISTORY = 4
+    CLOCK = 5
+
 
 
 class Game:
