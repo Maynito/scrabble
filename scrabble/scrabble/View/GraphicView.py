@@ -53,6 +53,7 @@ class GraphicView(View):
         self._window = GraphicWindowManager(self._on_button_clicked, self._logger)
         self._game_mode = GameModeType.CLASSIC
         self._undo_redo = False
+        self._bag_data_bool = False
         
         self._response_thread = threading.Thread(target=self._process_response, daemon=True)
         self._response_thread.start()
@@ -173,6 +174,10 @@ class GraphicView(View):
                 self._logger.debug("Blitz time: " + str(blitz_times))
 
                 self._undo_redo = self._window.get_undo_redo()
+                self._logger.debug("Undo/Redo: " + str(self._undo_redo))
+                
+                self._bag_data_bool = self._window.get_bag_data_bool()
+                self._logger.debug("Bag data: " + str(self._bag_data_bool))
                 
                 start_game = StartGame(
                     player_names=player_list, 
@@ -262,7 +267,7 @@ class GraphicView(View):
         if response.get_type() == ResponseType.GAME:
             self._game = response.get_response()
             if self._game.get_end() == EndType.NOT_ENDED:
-                self._window.play_screen(self._game, self._game_mode, self._undo_redo)
+                self._window.play_screen(self._game, self._game_mode, self._undo_redo, self._bag_data_bool)
             else:
                 # score board
                 self._logger.debug("Game ended")
@@ -271,7 +276,7 @@ class GraphicView(View):
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
             if response.get_response().get_exception_code() == ExceptionCode.TIME_OUT:
                 self._game = response.get_response().get_data()
-                self._window.play_screen(self._game, self._game_mode, self._undo_redo)
+                self._window.play_screen(self._game, self._game_mode, self._undo_redo, self._bag_data_bool)
             else :
                 print(_("Error:"), str(response.get_response())) # TODO : print on view for user
         elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:

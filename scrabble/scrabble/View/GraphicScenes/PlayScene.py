@@ -48,6 +48,7 @@ class PlayScene:
         self._undo_redo = False
         self._dragged_letter_id = None
         self._save_name = None
+        self._bag_data = False
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -89,7 +90,7 @@ class PlayScene:
 ############################### Scene ##############################
 ####################################################################  
 
-    def display(self, game : Game, game_mode = None, rack : list = None, undo_redo : bool = None):
+    def display(self, game : Game, game_mode = None, rack : list = None, undo_redo : bool = None, bag_data : bool = None):
         """This method displays the play screen.
 
         :param game: The game
@@ -108,8 +109,11 @@ class PlayScene:
         if game_mode:
             self._game_mode = game_mode
 
-        if undo_redo and self._undo_redo != undo_redo:
+        if undo_redo != None and self._undo_redo != undo_redo:
             self._undo_redo = undo_redo
+            
+        if bag_data != None and self._bag_data != bag_data:
+            self._bag_data = bag_data
 
         if self._letter_dict == {}:
             self._creat_dict_letter(game.get_dictionary().get_lang())
@@ -157,6 +161,13 @@ class PlayScene:
         player_grid.set_halign(Gtk.Align.FILL)
         player_grid.set_hexpand(True)
         
+        bool_tab = [game.get_nb_players() > 3, game.is_blitz(), self._undo_redo, self._bag_data]
+        
+        if bool_tab.count(True) > 2 and self._game_mode == GameModeType.CLASSIC:
+            class_font = "player-class-grid-classic"
+        else:
+            class_font = "player-class-grid-super"
+        
         for i in range(game.get_nb_players()):
             if game.get_current_player() == game.get_players()[i]:
                 player_class = f"player-{i+1}"
@@ -164,15 +175,19 @@ class PlayScene:
                 player_class = "player-sleep"            
             player_name = Gtk.Label(label=game.get_players()[i].get_name())
             player_name.get_style_context().add_class(player_class)
+            player_name.get_style_context().add_class("player-class-grid")
+            player_name.get_style_context().add_class(class_font)
             player_name.set_hexpand(True)
             player_grid.attach(player_name, 0, -i, 1, 1)
             
             score = Gtk.Label(label=str(game.get_players()[i].get_score()))
             score.get_style_context().add_class(player_class)
+            score.get_style_context().add_class("player-class-grid")
+            score.get_style_context().add_class(class_font)
             player_grid.attach(score, 1, -i, 1, 1)
             
             # player timers
-            if game.get_clock():
+            if game.is_blitz():
                 clock = game.get_clock().get_timer(game.get_players()[i])
                 if clock.get_remaining_time() > 0:
                     if game.get_players()[i].is_surrendered():
@@ -185,19 +200,27 @@ class PlayScene:
                     timer = Gtk.Label(label=_("Time out"))
                     
                 timer.get_style_context().add_class(player_class)
+                timer.get_style_context().add_class("player-class-grid")
+                timer.get_style_context().add_class(class_font)
                 player_grid.attach(timer, 2, -i, 1, 1)
             
         name_header = Gtk.Label(label=_("Names"))
         name_header.get_style_context().add_class("player-box")
+        name_header.get_style_context().add_class("player-class-grid")
+        name_header.get_style_context().add_class(class_font)
         player_grid.attach(name_header, 0, -game.get_nb_players(), 1, 1)
         
         score_header = Gtk.Label(label=_("Scores"))
         score_header.get_style_context().add_class("player-box")
+        score_header.get_style_context().add_class("player-class-grid")
+        score_header.get_style_context().add_class(class_font)
         player_grid.attach(score_header, 1, -game.get_nb_players(), 1, 1)
         
-        if game.get_clock():
+        if game.is_blitz():
             timer_header = Gtk.Label(label=_("Timers"))
             timer_header.get_style_context().add_class("player-box")
+            timer_header.get_style_context().add_class("player-class-grid")
+            timer_header.get_style_context().add_class(class_font)
             player_grid.attach(timer_header, 2, -game.get_nb_players(), 1, 1)
         
         actions.attach(player_grid, 0, -1, 2, 1)
@@ -216,16 +239,13 @@ class PlayScene:
             
             actions.attach(blitz, 0, 0, 2, 1)
             
+        if self._bag_data:
+            letters = self._game.get_bag().get_letters()
+            num_of_letters = Gtk.Label(label=str(len(letters)) + " " + _("letters left"))
+            num_of_letters.set_name("bag-letters-big")
+            num_of_letters.set_valign(Gtk.Align.CENTER)
             
-        # TODO : INFO BAG
-        
-        letters = self._game.get_bag().get_letters()
-            
-        num_of_letters = Gtk.Label(label=str(len(letters)) + " " + _("letters left"))
-        num_of_letters.set_name("bag-letters-big")
-        num_of_letters.set_valign(Gtk.Align.CENTER)
-            
-        actions.attach(num_of_letters, 0, 1, 2, 1)
+            actions.attach(num_of_letters, 0, 1, 2, 1)
              
         if self._undo_redo:
         

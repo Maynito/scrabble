@@ -42,6 +42,7 @@ class GameOptions:
         self._ai_options = [[None, {"difficulty" : 2}], [None, {"difficulty" : 2}], [None, {"difficulty" : 2}], [None, {"difficulty" : 2}]]
         self._blitz_bool = False
         self._undo_redo_bool = False
+        self._bag_data_bool = False
         self._lang = "en"
         self._gamemode = GameModeType.CLASSIC
         
@@ -117,6 +118,14 @@ class GameOptions:
         :rtype: bool
         """
         return self._undo_redo_bool
+    
+    def get_bag_data_bool(self):
+        """ This method returns the bag data bool.
+        
+        :return: The bag data bool
+        :rtype: bool
+        """
+        return self._bag_data_bool
 
 ####################################################################
 ############################### Scene ##############################
@@ -185,6 +194,12 @@ class GameOptions:
         undo_redo_check.connect("toggled", self._check_undo_redo)
         undo_redo_check.set_name("undo_redo")
         box.attach(undo_redo_check, 1, 4, 1, 1)
+        
+        bag_data_check = Gtk.CheckButton(label=_("Data of bag"))
+        bag_data_check.set_active(self._bag_data_bool)
+        bag_data_check.connect("toggled", self._check_bag_data)
+        bag_data_check.set_name("bag-data")
+        box.attach(bag_data_check, 0, 5, 1, 1)
         
         button = Gtk.Button(label=_("Start Game"))
         button.connect("clicked", self._on_button_clicked, "start_game")
@@ -330,6 +345,19 @@ class GameOptions:
         self.display()
         
         self._logger.debug("Blitz changed to " + str(self._blitz_bool))
+        
+    def _check_bag_data(self, widget):
+        """ This method checks if the user wants to see the bag data.
+        
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        """
+        assert isinstance(widget, Gtk.CheckButton), "widget must be a Gtk.CheckButton"
+        
+        self._bag_data_bool = not self._bag_data_bool
+        self.display()
+        
+        self._logger.debug("Bag data changed to " + str(self._bag_data_bool))
 
 
     def _check_undo_redo(self, widget):

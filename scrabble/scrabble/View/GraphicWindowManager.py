@@ -172,6 +172,14 @@ class GraphicWindowManager(Gtk.Window):
         :rtype: str
         """
         return self._loader.get_load_path()
+    
+    def get_bag_data_bool(self):
+        """ This method returns whether the bag data is activated.
+        
+        :return: Whether the bag data is activated
+        :rtype: bool
+        """
+        return self._game_options.get_bag_data_bool()
       
 ####################################################################
 ############################## Scenes ##############################
@@ -192,7 +200,7 @@ class GraphicWindowManager(Gtk.Window):
         """ This method displays the game options screen."""
         self._game_options.display()
 
-    def play_screen(self, game : Game, game_mode, undo_redo : bool):
+    def play_screen(self, game : Game, game_mode, undo_redo : bool, bag_data : bool):
         """ This method displays the play screen.
         
         :param game: The game
@@ -200,7 +208,7 @@ class GraphicWindowManager(Gtk.Window):
         """
         assert isinstance(game, Game), "game must be a Game"
         
-        self._play_game.display(game=game, game_mode=game_mode, undo_redo=undo_redo)
+        self._play_game.display(game=game, game_mode=game_mode, undo_redo=undo_redo, bag_data=bag_data)
         
     def menu_options_screen(self):
         """ This method displays the menu options screen."""

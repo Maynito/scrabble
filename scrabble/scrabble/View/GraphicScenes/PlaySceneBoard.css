@@ -1,0 +1,22 @@
+.tcenter {
+  background: radial-gradient(@--start-black, #000000);
+  color: #ffffff;
+}
+
+.letter_board {
+  font-weight: bold;
+  font-size: 25px;
+}
+
+.board-tile {
+  background: linear-gradient(@--start-black, @--end-black);
+  border: 0.5px solid @--text-color;
+}
+
+.letter_dropped {
+  background: radial-gradient(@--end-blue, @--start-blue);
+}
+
+.played-letter {
+  background: radial-gradient(@--end-blue, @--start-blue);
+}
