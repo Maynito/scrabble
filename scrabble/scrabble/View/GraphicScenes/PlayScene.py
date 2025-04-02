@@ -9,6 +9,7 @@ from time import sleep
 import os
 
 from scrabble.Model.Game import Game
+from scrabble.Model.Player import Player
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Letter import Letter
@@ -50,6 +51,7 @@ class PlayScene:
         self._save_name = None
         self._bag_data = False
         self._print_ai_rack = False
+        self._change_name = [[False, None] for _ in range(4)]
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -86,6 +88,20 @@ class PlayScene:
         self._want_trade_letter = (not self._want_trade_letter[0], [])
         self.display(game=self._game)
         self._logger.debug("Trade letter switched")
+        
+        
+    def get_player_new_name(self):
+        """This method returns the new name of the player
+
+        :return: The new name of the player
+        :rtype: tuple[int, str]
+        """
+        for i in range(len(self._change_name)):
+            if self._change_name[i][1]:
+                name = self._change_name[i][1]
+                self._change_name[i] = [False, None]
+                return (i, name)
+        return (None, None)
 
 ####################################################################
 ############################### Scene ##############################
@@ -184,14 +200,35 @@ class PlayScene:
             if game.get_current_player() == game.get_players()[i]:
                 player_class = f"player-{i+1}"
             else:
-                player_class = "player-sleep"            
-            player_name = Gtk.Label(label=game.get_players()[i].get_name())
-            player_name.get_style_context().add_class(player_class)
-            player_name.get_style_context().add_class("player-class-grid")
-            player_name.get_style_context().add_class(class_font)
-            player_name.set_hexpand(True)
-            player_grid.attach(player_name, 0, -i, 1, 1)
+                player_class = "player-sleep" 
+                
+            name_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)    
+            player_grid.attach(name_box, 0, -i, 1, 1)
             
+            if self._change_name[i][0]:
+                
+                # créer un entry
+                entry = Gtk.Entry()
+                entry.set_placeholder_text(game.get_players()[i].get_name())
+                entry.connect("activate", self._on_change_name_validate, i)
+                name_box.add(entry)
+                entry.get_style_context().add_class(player_class)
+                entry.get_style_context().add_class("player-class-grid")
+                entry.get_style_context().add_class(class_font)
+                entry.set_hexpand(True)
+                
+            else :
+                name_btn = Gtk.Button()         
+                name_box.add(name_btn)
+                name_btn.get_style_context().add_class(player_class)
+                name_btn.get_style_context().add_class("player-class-grid")
+                name_btn.get_style_context().add_class(class_font)
+                name_btn.set_hexpand(True)
+                name_btn.connect("clicked", self._on_change_name, i)
+                
+                player_name = Gtk.Label(label=game.get_players()[i].get_name())
+                name_btn.add(player_name)
+                
             score = Gtk.Label(label=str(game.get_players()[i].get_score()))
             score.get_style_context().add_class(player_class)
             score.get_style_context().add_class("player-class-grid")
@@ -1069,6 +1106,50 @@ class PlayScene:
 
         self.display(game=self._game)
         
+    def _on_change_name(self, widget, player):
+        """This method is called when the button to change the name is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param player: The player
+        :type player: Player
+        :param name_box: The name box
+        :type name_box: Gtk.Entry
+        """
+        
+        assert isinstance(player, int), "player must be a Player"
+
+        self._change_name[player][0] = True
+        
+        self.display(game=self._game)
+        
+        
+    def _on_change_name_validate(self, widget, player):
+        """This method is called when the button to change the name is clicked
+
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        :param player: The player
+        :type player: Player
+        :param name_box: The name box
+        :type name_box: Gtk.Entry
+        """
+
+        assert isinstance(player, int), "player must be a Player"
+
+        name = widget.get_text()
+        
+        if name:
+            self._change_name[player][1] = name
+            self._change_name[player][0] = False
+            
+            self._on_button_clicked(widget, "change name")
+            
+            self.display(game=self._game)
+            
+            self._logger.debug("Name changed to " + name)
+            
+            
 ####################################################################
 ########################## Commands Play ###########################
 ####################################################################          

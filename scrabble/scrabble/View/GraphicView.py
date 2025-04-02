@@ -24,6 +24,7 @@ from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.Save import Save
 from scrabble.Communication.Request.Load import Load
+from scrabble.Communication.Request.ChangeName import ChangeName
 
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
@@ -224,6 +225,11 @@ class GraphicView(View):
             case "redo":
                 self._logger.debug("Redo")
                 self._communication.send_request(Request(RequestType.REDO, None))
+            case "change name":
+                self._logger.debug("Change name")
+                player_name = self._window.get_player_new_name()
+                self._logger.debug(f"Player {player_name}")
+                self._communication.send_request(Request(RequestType.CHANGE_NAME, ChangeName(player_name[0], player_name[1])))
                 
             case "save":
                 self._logger.debug("Save game")

@@ -180,6 +180,14 @@ class GraphicWindowManager(Gtk.Window):
         :rtype: bool
         """
         return self._game_options.get_bag_data_bool()
+    
+    def get_player_new_name(self):
+        """ This method returns the player name.
+        
+        :return: The player name
+        :rtype: tuple[int, str]
+        """
+        return self._play_game.get_player_new_name()
       
 ####################################################################
 ############################## Scenes ##############################
