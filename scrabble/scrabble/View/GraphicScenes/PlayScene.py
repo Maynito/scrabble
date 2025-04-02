@@ -265,13 +265,13 @@ class PlayScene:
                 clock = game.get_clock().get_timer(game.get_players()[i])
                 if clock.get_remaining_time() > 0:
                     if game.get_players()[i].is_surrendered():
-                        timer = Gtk.Label(label=_("Surrendered"))
+                        timer = Gtk.Label(label=_("Out"))
                     else :
                         timer = Gtk.Label(label= str(self._format_time(clock.get_remaining_time())))
                     if game.get_current_player() == game.get_players()[i]:
                         self._current_timer = GLib.timeout_add(1, self._update_timer, timer, clock)
                 else:
-                    timer = Gtk.Label(label=_("Time out"))
+                    timer = Gtk.Label(label=_("Out"))
                     
                 timer.get_style_context().add_class(player_class)
                 timer.get_style_context().add_class("player-class-grid")
@@ -698,7 +698,7 @@ class PlayScene:
         if time <= 0:
             self._current_timer = None
             self._on_button_clicked(None, "pass")
-            timer.set_text(_("Time out"))
+            timer.set_text(_("Out"))
             return False
             
         # self._logger.debug("Timer updated")
