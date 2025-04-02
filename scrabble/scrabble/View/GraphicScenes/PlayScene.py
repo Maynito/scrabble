@@ -1,5 +1,4 @@
 import gi
-
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
@@ -248,6 +247,10 @@ class PlayScene:
                 entry.get_style_context().add_class("player-class-grid")
                 entry.get_style_context().add_class(class_font)
                 entry.set_hexpand(True)
+                
+                # interdire les esapce dns l'antry 
+                entry.connect("changed", lambda entry: entry.set_text(entry.get_text().replace(" ", "")))
+
                 
             else :
                 name_btn = Gtk.Button()         
