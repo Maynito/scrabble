@@ -41,6 +41,7 @@ class PlayScene:
 
         self._game = None
 
+        self._actual_rack = {}
         self._letter_dict = {}
         self._want_trade_letter = (False,[])
         self._current_timer = None
@@ -52,13 +53,6 @@ class PlayScene:
         self._print_ai_rack = False
         self._change_name = [[False, None] for _ in range(4)]
         self._play_btn = None
-
-        self._name_color = {
-            0: "Blue",
-            1: "Red",
-            2: "Green",
-            3: "Yellow",
-        }
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -248,9 +242,7 @@ class PlayScene:
                 entry.get_style_context().add_class(class_font)
                 entry.set_hexpand(True)
                 
-                # interdire les esapce dns l'antry 
                 entry.connect("changed", lambda entry: entry.set_text(entry.get_text().replace(" ", "")))
-
                 
             else :
                 name_btn = Gtk.Button()         
@@ -450,17 +442,27 @@ class PlayScene:
                 continue
             
             player = self._game.get_player_by_id(game_histo[action]["playerID"])
-
-            if player.is_ai():
-                palyer_name = self._name_color[player.get_id()]
-            else :
-                palyer_name = player.get_name()
+            
+            mono_action_box = Gtk.Grid()
+            mono_action_box.set_halign(Gtk.Align.FILL)
+            mono_action_box.set_hexpand(True)
+            history.pack_start(mono_action_box, False, False, 0)
+            
+            index_label = Gtk.Label(label=str(action) + " : ")
+            index_label.get_style_context().add_class(f"player-{player.get_id() + 1}-history")
+            index_label.set_halign(Gtk.Align.START) 
+            mono_action_box.attach(index_label, 0, 0, 1, 1)
+            
+            name_label = Gtk.Label(label=player.get_name())
+            name_label.get_style_context().add_class(f"player-{player.get_id() + 1}-history")
+            name_label.set_halign(Gtk.Align.CENTER)
+            mono_action_box.attach(name_label, 1, 0, 1, 1)
             
             match game_histo[action]["action"]["action_type"]:
                 case "PASS":
-                    label.set_text(palyer_name + " " + _("passed"))
+                    label.set_text(" " + _("passed"))
                 case "SURRENDER":
-                    label.set_text(palyer_name + " " + _("surrendered"))
+                    label.set_text(" " + _("surrendered"))
                 case "WORD_PLACEMENT":
                     list_word = game_histo[action]['action']['action_data']['word']
                     word = "".join([list_word[letter]["letter"] for letter in list_word])
@@ -469,15 +471,17 @@ class PlayScene:
                     if self._game.is_blitz():
                         time = game_histo[action]["post_action_data"]["elapsed_time"]
                         time = self._format_time(time)
-                        label.set_text(palyer_name + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points") + " " + _("in") + " " + time)
+                        label.set_text(" " + _("play") + " " + word + " (" + str(score) + ") " + _("in") + " " + time)
                     else :
-                        label.set_text(palyer_name + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points"))
+                        label.set_text(" " + _("play") + " " + word + " (" + str(score) + ")")
                 case "TRADE_LETTERS":
-                    label.set_text(palyer_name + " " + _("traded"))
+                    label.set_text(" " + _("traded"))
                 case "TIMEOUT":
-                    label.set_text(palyer_name + " " + _("timed out"))
+                    label.set_text(" " + _("timed out"))
                     
-            history.pack_start(label, False, False, 0)
+            label.set_hexpand(True)
+            label.get_style_context().add_class(f"player-{player.get_id() + 1}-history")
+            mono_action_box.attach(label, 2, 0, 1, 1)
         
         return history
 
@@ -1069,7 +1073,7 @@ class PlayScene:
         box.pack_start(button, False, False, 0)
         
         # save from path of the user
-        button = Gtk.Button(label=_("Save from path"))
+        button = Gtk.Button(label=_("Save custom path"))
         # open file chooser
         button.connect("clicked", self._on_file_clicked, popover)
         button.get_style_context().add_class("buttons")

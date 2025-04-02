@@ -10,6 +10,22 @@
   margin-top: 0px;
 }
 
+.player-1-history {
+  color: @--start-player1;
+}
+
+.player-2-history {
+  color: @--start-player2;
+}
+
+.player-3-history {
+  color: @--start-player3;
+}
+
+.player-4-history {
+  color: @--start-player4;
+}
+
 .popover .buttons {
   border: 1px solid @--text-color;
   color: @--text-color;
