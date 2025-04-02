@@ -1169,10 +1169,21 @@ class PlayScene:
         """
         
         assert isinstance(player, int), "player must be a Player"
+        
+        for i in range (len(self._game.get_players())):
+            self._change_name[i][0] = False
 
         self._change_name[player][0] = True
         
         self.display(game=self._game)
+        
+        def _reset():
+            if self._change_name[player][0]:
+                self._change_name[player][0] = False
+                self.display(game=self._game)
+        
+        GLib.timeout_add(10000, _reset)
+        self._logger.debug(f"Change name clicked for player {player}")
         
         
     def _on_change_name_validate(self, widget, player):
