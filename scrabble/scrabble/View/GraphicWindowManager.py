@@ -188,6 +188,20 @@ class GraphicWindowManager(Gtk.Window):
         :rtype: tuple[int, str]
         """
         return self._play_game.get_player_new_name()
+    
+    
+####################################################################
+############################## Setters #############################
+####################################################################
+
+
+    def change_feedback(self, feedback):
+        """ This method changes the feedback.
+        
+        :param feedback: The feedback
+        :type feedback: str
+        """
+        self._play_game.change_feedback(feedback)
       
 ####################################################################
 ############################## Scenes ##############################

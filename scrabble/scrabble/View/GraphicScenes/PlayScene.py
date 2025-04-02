@@ -52,6 +52,7 @@ class PlayScene:
         self._bag_data = False
         self._print_ai_rack = False
         self._change_name = [[False, None] for _ in range(4)]
+        self._play_btn = None
 
     def _clear_window(self):
         """ This method clears the window."""
@@ -102,6 +103,30 @@ class PlayScene:
                 self._change_name[i] = [False, None]
                 return (i, name)
         return (None, None)
+    
+
+        
+    def change_feedback(self, feed_back : str):
+        """This method changes the feed back
+
+        :param feed_back: The feed back
+        :type feed_back: str
+        """
+        
+        self.display(game=self._game)
+        self._play_btn.set_label(feed_back)
+        self._play_btn.get_style_context().add_class("btn-on")
+        self._play_btn.show_all()
+        
+        def _wait():
+            self._play_btn.set_label(_("Play"))
+            self._play_btn.get_style_context().remove_class("btn-on")
+            self._play_btn.show_all()
+            return False
+    
+        GLib.timeout_add(3000, _wait)
+        self._logger.debug("Feedback changed")
+        
 
 ####################################################################
 ############################### Scene ##############################
@@ -346,13 +371,14 @@ class PlayScene:
             button.connect("clicked", self._on_button_clicked, "pass")
         actions.attach(button, 1, 4, 1, 1)
         
-        button = Gtk.Button(label=_("Play"))
-        button.get_style_context().add_class("buttons")
+        
+        self._play_btn = Gtk.Button(label=_("Play"))
+        self._play_btn.get_style_context().add_class("buttons")
         if game.get_current_player().is_ai():
-            button.get_style_context().add_class("lock-button")
+            self._play_btn.get_style_context().add_class("lock-button")
         else :
-            button.connect("clicked", self._on_button_clicked, "play")
-        actions.attach(button, 0, 5, 2, 1)
+            self._play_btn.connect("clicked", self._on_button_clicked, "play")
+        actions.attach(self._play_btn, 0, 5, 2, 1)
         
         actions.set_valign(Gtk.Align.END)
         actions.set_halign(Gtk.Align.CENTER)
