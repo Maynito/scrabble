@@ -1134,12 +1134,12 @@ class PlayScene:
         if response == Gtk.ResponseType.OK:
             self._save_name = dialog.get_filename()
             self._on_button_clicked(widget, "save")
+            self._logger.debug("File name : " + self._save_name)
             
         dialog.destroy()
         popover.popdown()
         
         self._logger.debug("File button clicked")
-        self._logger.debug("File name : " + self._save_name)
         
         
     def _on_ai_rack_clicked(self, widget):
