@@ -17,6 +17,10 @@ from scrabble.Model.Letter import Letter
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Action.Direction import Direction
+
 
 from scrabble.services.Logger import Logger
 from scrabble.services.GlobalSettings import GlobalSettings
@@ -360,5 +364,108 @@ def test_blitz():
     game = response.get_response()
     assert game.get_clock().get_timer(game.get_current_player()).get_remaining_time() >= 100000 - 6500
     assert game.get_clock().get_timer(game.get_current_player()).get_remaining_time() <= 100000 - 3000 
+    
+def test_undo():
+    # Test undo
+    global_settings = GlobalSettings()
+    communication = Communication(Logger(global_settings))
+    controller = Controller(communication, Logger(global_settings))
+    controller_thread = Thread(target=controller.start, daemon=True)
+    controller_thread.start()
 
+    request = Request(RequestType.START_GAME,
+                      StartGame(nb_players=1, player_names=["Alice"], blitz=True, blitz_time=[100]))
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    
+    # history = game.get_history()
+    # player = game.get_current_player()
+    
+    # letter_a = Letter("A", 1)
+    # letter_b = Letter("B", 1)
+    # letter_c = Letter("C", 1)
+    # letter_d = Letter("D", 1)
+    
+    # player.set_score(10)
+    # player.set_nb_skips(1)
+    # player.set_surrendered(True)
+    # player.get_rack().add(letter_a)
+    # player.get_rack().add(letter_b)
+    # player.set_rank(1)
+
+    
+    # actionWP = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
+    # request = Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, actionWP))
+    # communication.send_request(request)
+    # response = communication.receive_response()
+    # assert response.get_type() == ResponseType.GAME
+    # game = response.get_response()
+    
+    # undo pass action
+    actionPass = Action(ActionType.PASS)
+    request = Request(RequestType.ACTION, actionPass)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_current_player().get_nb_skips() == 1
+    
+    request = Request(RequestType.UNDO,None)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_current_player().get_nb_skips() == 0
+    
+    # undo surrender action
+    request = Request(RequestType.START_GAME, StartGame(nb_players=2))
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    
+    actionSurrender = Action(ActionType.SURRENDER)
+    request = Request(RequestType.ACTION, actionSurrender)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_current_player().is_surrendered() == True
+    
+    request = Request(RequestType.UNDO, None)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_current_player().is_surrendered() == False
+    
+    # assert history._get_last_action() == None
+    # assert player.get_rack().get_letters() == [letter_c, letter_d]
+    # assert board.is_blank()
+    # assert player.get_score() == 8
+    # assert game.get_bag().get_letters() == [letter_a, letter_b]
+    # assert game.get_clock().get_timer(player).get_remaining_time() == (100 * 1000) + 20
+    
+    # actionTL = TradeLetters([letter_a, letter_b])
+    # history.add_trade_letters(player, actionTL, [letter_c, letter_d], 0)
+    
+    # history.undo(game)
+    # assert player.get_rack().get_letters() == [letter_a, letter_b]
+    # assert bag.get_letters() == [letter_c, letter_d]
+    
+    # history.add_pass(player, 0)
+    # history.undo(game)
+    # assert player.get_nb_skips() == 0
+    
+    # history.add_surrender(player, 0)
+    # history.undo(game)
+    # assert player.is_surrendered() == False
+    # assert player.get_rank() == -1
+    
+    # history.add_timeout(player, 0)
+    # history.undo(game)
+    
+    
     # Todo test ai change name
