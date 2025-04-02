@@ -54,6 +54,13 @@ class PlayScene:
         self._change_name = [[False, None] for _ in range(4)]
         self._play_btn = None
 
+        self._name_color = {
+            0: "Blue",
+            1: "Red",
+            2: "Green",
+            3: "Yellow",
+        }
+
     def _clear_window(self):
         """ This method clears the window."""
         if self._current_timer:
@@ -322,20 +329,29 @@ class PlayScene:
             
             actions.attach(num_of_letters, 0, 1, 2, 1)
              
+        if bool_tab.count(True) > 2 and self._game_mode == GameModeType.CLASSIC:
+            class_font = "actions-font-size-small"
+        else:
+            class_font = "actions-font-size-big"
+
         if self._undo_redo:
         
             button = Gtk.Button(label=_("Undo"))
             button.connect("clicked", self._on_button_clicked, "undo")
             button.get_style_context().add_class("buttons")
+            button.get_style_context().add_class(class_font)
             actions.attach(button, 0, 2, 1, 1)
             
             button = Gtk.Button(label=_("Redo"))
             button.connect("clicked", self._on_button_clicked, "redo")
             button.get_style_context().add_class("buttons")
+            
+            button.get_style_context().add_class(class_font)
             actions.attach(button, 1, 2, 1, 1)
 
         button = Gtk.Button()
         button.get_style_context().add_class("buttons")
+        button.get_style_context().add_class(class_font)
         button.set_label(_("Trade"))
         if game.get_current_player().is_ai():
             button.get_style_context().add_class("lock-button")
@@ -349,6 +365,7 @@ class PlayScene:
 
         button = Gtk.Button(label=_("Shuffle"))
         button.get_style_context().add_class("buttons")
+        button.get_style_context().add_class(class_font)
         if game.get_current_player().is_ai() and not self._print_ai_rack:
             button.get_style_context().add_class("lock-button")
         else :
@@ -357,6 +374,7 @@ class PlayScene:
 
         button = Gtk.Button(label=_("Surrend"))
         button.get_style_context().add_class("buttons")
+        button.get_style_context().add_class(class_font)
         if game.get_current_player().is_ai() :
             button.get_style_context().add_class("lock-button")
         else :
@@ -365,6 +383,7 @@ class PlayScene:
         
         button = Gtk.Button(label=_("Pass"))
         button.get_style_context().add_class("buttons")
+        button.get_style_context().add_class(class_font)
         if game.get_current_player().is_ai():
             button.get_style_context().add_class("lock-button")
         else :
@@ -374,6 +393,7 @@ class PlayScene:
         
         self._play_btn = Gtk.Button(label=_("Play"))
         self._play_btn.get_style_context().add_class("buttons")
+        self._play_btn.get_style_context().add_class(class_font)
         if game.get_current_player().is_ai():
             self._play_btn.get_style_context().add_class("lock-button")
         else :
@@ -427,12 +447,17 @@ class PlayScene:
                 continue
             
             player = self._game.get_player_by_id(game_histo[action]["playerID"])
+
+            if player.is_ai():
+                palyer_name = self._name_color[player.get_id()]
+            else :
+                palyer_name = player.get_name()
             
             match game_histo[action]["action"]["action_type"]:
                 case "PASS":
-                    label.set_text(player.get_name() + " " + _("passed"))
+                    label.set_text(palyer_name + " " + _("passed"))
                 case "SURRENDER":
-                    label.set_text(player.get_name() + " " + _("surrendered"))
+                    label.set_text(palyer_name + " " + _("surrendered"))
                 case "WORD_PLACEMENT":
                     list_word = game_histo[action]['action']['action_data']['word']
                     word = "".join([list_word[letter]["letter"] for letter in list_word])
@@ -441,13 +466,13 @@ class PlayScene:
                     if self._game.is_blitz():
                         time = game_histo[action]["post_action_data"]["elapsed_time"]
                         time = self._format_time(time)
-                        label.set_text(player.get_name() + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points") + " " + _("in") + " " + time)
+                        label.set_text(palyer_name + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points") + " " + _("in") + " " + time)
                     else :
-                        label.set_text(player.get_name() + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points"))
+                        label.set_text(palyer_name + " " + _("played") + " " + word + " " + _("for") + " " + str(score) + " " + _("points"))
                 case "TRADE_LETTERS":
-                    label.set_text(player.get_name() + " " + _("traded"))
+                    label.set_text(palyer_name + " " + _("traded"))
                 case "TIMEOUT":
-                    label.set_text(player.get_name() + " " + _("timed out"))
+                    label.set_text(palyer_name + " " + _("timed out"))
                     
             history.pack_start(label, False, False, 0)
         
