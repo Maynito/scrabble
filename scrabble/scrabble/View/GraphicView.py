@@ -284,19 +284,19 @@ class GraphicView(View):
                 self._game = response.get_response().get_data()
                 self._window.play_screen(self._game, self._game_mode, self._undo_redo, self._bag_data_bool)
             else :
-                print(_("Error:"), str(response.get_response())) 
+                self._logger.debug("Error : " + str(response.get_response())) 
                 # TODO : good error message for user
                 match response.get_response().get_exception_code().name:
                     case "INVALID_WORDS":
-                        self._window.change_feedback(_("Words"))
+                        self._window.change_feedback(_("Invalid Word"))
                     case "INVALID_POSITION":
-                        self._window.change_feedback(_("Position"))
+                        self._window.change_feedback(_("Invalid Position"))
                     case _:
                         self._window.change_feedback(_("Unknown error"))
         elif response.get_type() == ResponseType.CONTROLLER_SUCCESS:
-            print(_("Success:"), str(response.get_response())) # TODO : print on view for user
-        elif response.get_type() == ResponseType.PING: # TODO : print on view for user
-            print("pong")
+            self._logger.debug("Success : " + str(response.get_response()))
+        elif response.get_type() == ResponseType.PING: 
+            self._logger.debug("Ping response: " + str(response.get_response()))
 
         return None
 

@@ -37,7 +37,7 @@ class GameOptions:
         
         # players = [name, ia, blitz_time, blitz_time_unity]
         self._player_name = _("player")
-        self._players = [[self._player_name + " 1", False, BASE_BLITZ_TIME, _("minutes")], [self._player_name + " 2", False, BASE_BLITZ_TIME, _("minutes")]]
+        self._players = [[self._player_name + "1", False, BASE_BLITZ_TIME, _("minutes")], [self._player_name + "2", False, BASE_BLITZ_TIME, _("minutes")]]
         # ai = [[AiType.TACTICAL, {"difficulty":2}], [AiType.RANDOM, {}]]
         self._ai_options = [[None, {"difficulty" : 2}], [None, {"difficulty" : 2}], [None, {"difficulty" : 2}], [None, {"difficulty" : 2}]]
         self._blitz_bool = False
@@ -163,8 +163,7 @@ class GameOptions:
         
         box.attach(self._players_box(), 2, 0, 1, 9)
         
-        # options de la game
-        
+        # options of the game
         lang_selector = Gtk.ComboBoxText()
         lang_selector.append_text(_("English"))
         lang_selector.append_text(_("French"))
@@ -240,8 +239,9 @@ class GameOptions:
             players.pack_start(player_box, False, False, 0)
             
             player = Gtk.Entry()
+            player.connect("changed", lambda entry: entry.set_text(entry.get_text().replace(" ", "")))
             player.set_max_length(30)
-            if self._players[i] == f"Player {i + 1}":
+            if self._players[i] == f"Player{i + 1}":
                 player.set_placeholder_text(self._players[i][0])
             else:
                 player.set_text(self._players[i][0])
@@ -407,10 +407,10 @@ class GameOptions:
         if len(self._players) >= MAX_PLAYER:
             return
         cpt = 1
-        name = self._player_name + " " + str(cpt)
+        name = self._player_name + str(cpt)
         while name in [player[0] for player in self._players]:
             cpt += 1
-            name = self._player_name + " " + str(cpt)
+            name = self._player_name + str(cpt)
         
         self._players.append([name, False, BASE_BLITZ_TIME, _("minutes")])
         self.display()   
