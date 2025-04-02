@@ -469,3 +469,57 @@ def test_undo():
     
     
     # Todo test ai change name
+
+def test_request_trade_letters():
+
+    global_settings = GlobalSettings()
+    communication = Communication(Logger(global_settings))
+    controller = Controller(communication, Logger(global_settings))
+    controller_thread = Thread(target=controller.start, daemon=True)
+    controller_thread.start()
+
+    request = Request(RequestType.START_GAME,
+                      StartGame(nb_players=1, player_names=["Alice"], blitz=True, blitz_time=[100]))
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_current_player().get_name() == "Alice"
+
+    # Test trade letters Success
+    expected_game = game.get_copy()
+    letters_to_trade = expected_game.get_current_player().get_rack().get_letters()
+    bag_copy = expected_game.get_bag().get_letters()
+
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters(letters_to_trade))
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+    game = response.get_response()
+
+    assert game.get_current_player().get_rack() != letters_to_trade
+    letters_traded = game.get_current_player().get_rack().get_letters()
+    for letter in letters_traded:
+        bag_copy.remove(letter)
+
+    for letter in letters_to_trade:
+        assert letter in game.get_bag().get_letters()
+        bag_copy.append(letter)
+
+    assert game.get_bag().get_letters() == bag_copy
+
+    # Test trade letters that are not in the rack
+
+    expected_game = game.get_copy()
+    letters_to_trade = [Letter("W", 1), Letter("W", 3), Letter("W", 3), Letter("W", 3), Letter("W", 3)
+                        , Letter("W", 3), Letter("W", 3)]
+
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters(letters_to_trade))
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
+    assert isinstance(response.get_response(), ControllerException)
+    
