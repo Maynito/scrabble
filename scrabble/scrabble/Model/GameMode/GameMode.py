@@ -555,6 +555,7 @@ class GameMode(ABC):
 
         # Get the player
         player = game.get_current_player()
+        player.set_nb_skips(0)
         # Get the word with letter blank set at true letter
         word = word_placement.get_word()
 
@@ -620,6 +621,7 @@ class GameMode(ABC):
         player = game.get_current_player()
 
         letters_to_trade = action.get_letters()
+        player.set_nb_skips(0)
 
         letters_draw = game.get_bag().draw(len(letters_to_trade))
 
