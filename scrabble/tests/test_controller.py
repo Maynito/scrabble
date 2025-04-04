@@ -374,36 +374,40 @@ def test_undo():
     controller_thread.start()
 
     request = Request(RequestType.START_GAME,
-                      StartGame(nb_players=1, player_names=["Alice"], blitz=True, blitz_time=[100]))
+                      StartGame(nb_players=1))
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
     
-    # history = game.get_history()
-    # player = game.get_current_player()
-    
-    # letter_a = Letter("A", 1)
-    # letter_b = Letter("B", 1)
-    # letter_c = Letter("C", 1)
-    # letter_d = Letter("D", 1)
-    
-    # player.set_score(10)
-    # player.set_nb_skips(1)
-    # player.set_surrendered(True)
-    # player.get_rack().add(letter_a)
-    # player.get_rack().add(letter_b)
-    # player.set_rank(1)
+    # undo trade letters
+    letters_to_trade = game.get_current_player().get_rack().get_letters()
+    bag_copy = game.get_bag().get_letters()
 
+    action = Action(ActionType.TRADE_LETTERS, TradeLetters(letters_to_trade))
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+    game = response.get_response()
     
-    # actionWP = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
-    # request = Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, actionWP))
-    # communication.send_request(request)
-    # response = communication.receive_response()
-    # assert response.get_type() == ResponseType.GAME
-    # game = response.get_response()
+    request = Request(RequestType.UNDO, None)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+    game = response.get_response()
     
-    # undo pass action
+    assert len(bag_copy) == len(game.get_bag().get_letters())
+    
+    assert game.get_current_player().get_rack().get_letters() == letters_to_trade
+    for letter in bag_copy:
+        assert letter in game.get_bag().get_letters()
+        assert bag_copy.count(letter) == game.get_bag().get_letters().count(letter)
+        
+    
+    # undo pass
     actionPass = Action(ActionType.PASS)
     request = Request(RequestType.ACTION, actionPass)
     communication.send_request(request)
@@ -419,7 +423,7 @@ def test_undo():
     game = response.get_response()
     assert game.get_current_player().get_nb_skips() == 0
     
-    # undo surrender action
+    # undo surrender
     request = Request(RequestType.START_GAME, StartGame(nb_players=2))
     communication.send_request(request)
     response = communication.receive_response()
