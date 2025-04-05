@@ -346,7 +346,7 @@ def test_blitz():
     controller_thread.start()
 
     request = Request(RequestType.START_GAME,
-                      StartGame(nb_players=1, player_names=["Alice"], blitz=True, blitz_time=[100]))
+                      StartGame(nb_players=1, blitz=True, blitz_time=[100]))
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
