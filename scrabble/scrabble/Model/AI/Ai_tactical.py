@@ -1,13 +1,32 @@
 import random
+import multiprocessing as mp
+import pickle
+import time
+import math
 
 from scrabble.Model.AI.Ai import Ai
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Game import Game
 from scrabble.Model.AI.SearchWord import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
-
 from scrabble.Model.AI.AiType import AiType
+
+
+def _proc_func(game_mode : 'GameMode', game: Game, sub_possible_word_placement: list[WordPlacement]) -> list[tuple[WordPlacement, int]]:
+    """
+    Process a chunk of possible word placements.
+    """
+    true_word_placement = []
+    for word_placement in sub_possible_word_placement:
+        is_valid, score = game_mode.get_score(game, Action(ActionType.WORD_PLACEMENT, word_placement))
+        if is_valid:
+            true_word_placement.append((word_placement, score))
+    return true_word_placement
+
+def _starmap_adapter(args):
+    return _proc_func(*args)
 
 
 class TacticalAI(Ai):
@@ -25,30 +44,30 @@ class TacticalAI(Ai):
 
     def __init__(self, ai_options: dict[str, any], game_mode : 'GameMode'):
         self._searchWord = None
-        self._gameMode = game_mode
+        self._game_mode = game_mode
         self._options = ai_options
 
         if not game_mode.get_type() in [GameModeType.CLASSIC, GameModeType.SUPER]:
             raise ValueError("Game mode must be CLASSIC or SUPER")
 
-        if len(ai_options.keys()) == 0:
-            ai_options = {"difficulty": 1}
+        if len(self._options.keys()) == 0:
+            self._options = {"difficulty": 1}
 
-        if not isinstance(ai_options, dict):
+        if not isinstance(self._options, dict):
             raise ValueError("ai_options must be a dict")
-        if "difficulty" not in ai_options:
+        if "difficulty" not in self._options:
             raise ValueError("ai_options must contain difficulty")
 
-        if not isinstance(ai_options["difficulty"], int):
+        if not isinstance(self._options["difficulty"], int):
             raise ValueError("ai_options difficulty must be an int")
 
-        if ai_options["difficulty"] < 0 or ai_options["difficulty"] > 2:
+        if self._options["difficulty"] < 0 or self._options["difficulty"] > 2:
             raise ValueError("ai_options difficulty must be between 0 and 2")
 
-        self.difficulty = ai_options["difficulty"]
+        self.difficulty = self._options["difficulty"]
 
 
-    def get_options(self) -> int:
+    def get_options(self) -> dict[str, any]:
         """
         Returns the options of the AI.
 
@@ -58,14 +77,14 @@ class TacticalAI(Ai):
         return self._options
 
 
-    def get_type(self) -> str:
+    def get_type(self) -> AiType:
         """
         Returns the type of the AI.
 
         :return: The type of the AI
         :rtype: str
         """
-        return AiType.TACTICAL 
+        return AiType.TACTICAL
 
 
     def get_name(self) -> str:
@@ -83,6 +102,9 @@ class TacticalAI(Ai):
 
         assert False, "difficulty must be between 0 and 2"
 
+
+
+
     def get_action(self, game: Game) -> Action:
         """
         Returns the AI action.
@@ -95,15 +117,57 @@ class TacticalAI(Ai):
         if self._searchWord is None:
             self._searchWord = SearchWord(game.get_dictionary().get_dict())
 
+
+        start_time = time.time_ns() # User timing start
+
         possible_word_placement = self._searchWord.find_possible_words(game.get_current_player().get_rack(), game.get_board())
+        possible_word_placement = list(possible_word_placement)
+
+        print("DEBUG AI: find time : ", (time.time_ns() - start_time) // 1000000, "ms") # User timing print
+
+        if not possible_word_placement: # Handle empty list before processing
+             print("DEBUG AI: possible word placement: 0")
+             return Action(ActionType.PASS)
+
+        print("DEBUG AI: possible word placement: ", len(possible_word_placement))
+
+        start_proc_time = time.time_ns() # User timing start
 
         true_word_placement = []
-        for word_placement in possible_word_placement:
-            is_valid, score = self._gameMode.get_score(game.get_copy(), Action(ActionType.WORD_PLACEMENT, word_placement))
-            if is_valid:
-                true_word_placement.append((word_placement, score))
+        result = [] # To store results from workers
 
-        # sort
+        try:
+            num_processes = mp.cpu_count()
+            factor = 1
+            chunk_size_for_tasks = max(1, len(possible_word_placement) // (num_processes * factor))
+
+            # Prepare arguments for each task (each task processes a chunk via _proc_func)
+            tasks_args = [
+                (self._game_mode, game, possible_word_placement[i:i + chunk_size_for_tasks])
+                for i in range(0, len(possible_word_placement), chunk_size_for_tasks)
+            ]
+
+            # Use imap_unordered for dynamic task distribution
+            with mp.Pool(processes=num_processes) as pool:
+                results_iterator = pool.imap_unordered(_starmap_adapter, tasks_args, chunksize=1)
+                # Collect results as they become available
+                result = [res for res in results_iterator if res] # Collect non-empty results
+
+            # flatten the result
+            for sub_result in result:
+                true_word_placement.extend(sub_result)
+
+        except Exception as e:
+            # multiprocessing error
+            # sequential processing
+            true_word_placement = _proc_func(self._game_mode, game, possible_word_placement)
+
+
+        print("DEBUG AI: proc time : ", (time.time_ns() - start_proc_time) // 1000000, "ms")
+
+        print("DEBUG AI: true word placement: ", len(true_word_placement))
+
+
         true_word_placement.sort(key=lambda x: x[1], reverse=True)
 
         # if no word placement is possible, return a pass action
