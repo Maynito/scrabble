@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.Action.Action import Action
 
 
@@ -30,7 +31,7 @@ class Ai(ABC):
         pass
 
     @abstractmethod
-    def get_type(self) -> str:
+    def get_type(self) -> AiType:
         """
         Returns the type of the AI.
         """

@@ -19,7 +19,7 @@ class RandomAI(Ai):
     def __init__(self, ai_options: dict[str, any], game_mode : 'GameMode'):
         self._searchWord = None
         self._gameMode = game_mode
-        self._options = ai_options
+        self._options = {}
 
         if not game_mode.get_type() in [GameModeType.CLASSIC, GameModeType.SUPER]:
             raise ValueError("Game mode must be CLASSIC or SUPER")
@@ -35,14 +35,14 @@ class RandomAI(Ai):
         return "RandomAI"
 
 
-    def get_options(self) -> int:
+    def get_options(self) -> dict[str, any]:
         """
         Returns the difficulty of the AI.
         """
         return self._options
 
 
-    def get_type(self) -> str:
+    def get_type(self) -> AiType:
         """
         Returns the type of the AI.
         """
