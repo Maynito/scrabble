@@ -190,7 +190,7 @@ class Controller:
 
 
 
-    def _apply_action(self, action: Action) -> Response:
+    def _apply_action(self, action: Action, i_am_ai : bool = False) -> Response:
         """This method applies the action and change to the next player.
 
         :param action: The action request to handle
@@ -227,7 +227,7 @@ class Controller:
 
 
         # Check if the turn of a AI
-        if self._model.get_game().get_current_player().is_ai():
+        if not i_am_ai and self._model.get_game().get_current_player().is_ai():
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.AI_TURN, None))
 
 
@@ -483,7 +483,7 @@ class Controller:
         self._logger.debug("AI process result: " + str(action))
 
 
-        response = self._apply_action(action)
+        response = self._apply_action(action, i_am_ai=True)
 
         if response.get_type() == ResponseType.GAME:
             self._communication.send_response(response)
