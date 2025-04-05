@@ -9,7 +9,7 @@ from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Game import Game
-from scrabble.Model.AI.SearchWord import SearchWord
+from scrabble.Model.AI.SearchWordTEST import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.AI.AiType import AiType
 
@@ -115,7 +115,7 @@ class TacticalAI(Ai):
         :rtype: Action
         """
         if self._searchWord is None:
-            self._searchWord = SearchWord(game.get_dictionary().get_dict())
+            self._searchWord = SearchWord(game.get_dictionary())
 
 
         start_time = time.time_ns() # User timing start
