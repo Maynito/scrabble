@@ -186,10 +186,6 @@ class Controller:
 
         self._logger.debug("Action handling: " + str(action))
 
-        # Check if the turn of a AI
-        if self._model.get_game().get_current_player().is_ai():
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.AI_TURN, None))
-
         return self._apply_action(action)
 
 
@@ -209,7 +205,7 @@ class Controller:
         game_mode = self._model.get_game_mode()
         game = self._model.get_game()
 
-        # Check clock of the player
+        # Check if the current player is time out
         if game.is_blitz():
             player_timer = game.get_clock().get_timer(game.get_current_player())
             elapsed_time = player_timer.get_elapsed_time()
@@ -228,6 +224,11 @@ class Controller:
                     self._logger.debug("Game is over " + str(end))
                     game_mode.end_game(game, end)
                     return Response(ResponseType.GAME, game.get_copy())
+
+
+        # Check if the turn of a AI
+        if self._model.get_game().get_current_player().is_ai():
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.AI_TURN, None))
 
 
         isValid = game_mode.is_action_valid(action, game)
