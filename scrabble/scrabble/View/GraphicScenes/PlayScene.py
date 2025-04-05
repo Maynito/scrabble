@@ -208,6 +208,9 @@ class PlayScene:
 
         # actions 
         actions = Gtk.Grid()
+        actions.set_halign(Gtk.Align.FILL)
+        actions.set_valign(Gtk.Align.END)
+        screen.attach(actions, 2, 1, 1, 4)
         actions.set_name("actions")
         
         player_grid = Gtk.Grid()
@@ -394,11 +397,6 @@ class PlayScene:
         else :
             self._play_btn.connect("clicked", self._on_button_clicked, "play")
         actions.attach(self._play_btn, 0, 5, 2, 1)
-        
-        actions.set_valign(Gtk.Align.END)
-        actions.set_halign(Gtk.Align.CENTER)
-
-        screen.attach(actions, 2, 1, 1, 4)
         
         self._screen.add(screen)
         self._screen.show_all()
