@@ -285,7 +285,6 @@ class GraphicView(View):
                 self._window.play_screen(self._game, self._game_mode, self._undo_redo, self._bag_data_bool)
             else :
                 self._logger.debug("Error : " + str(response.get_response())) 
-                # TODO : good error message for user
                 match response.get_response().get_exception_code().name:
                     case "INVALID_WORDS":
                         self._window.change_feedback(_("Invalid Word"))
