@@ -20,7 +20,7 @@ class Letter:
         self._letter = letter.upper()
         self._value = value
         self._blank = blank
-        self._blank_setted = False
+        self._blank_setted = self._letter != "?"
 
     def get_letter(self) -> str:
         """This method returns the letter. (automatically uppercased)
@@ -59,6 +59,7 @@ class Letter:
         assert self._blank_setted == False, "Letter already setted"
 
         self._letter = letter
+        self._blank_setted = True
 
     def __str__(self):
         return "Letter(" + str(self._letter) + ", " + str(self._value) + ", " + str(self._blank) + ")"
