@@ -892,19 +892,38 @@ class GameMode(ABC):
         x = word_placement.get_x()
         y = word_placement.get_y()
 
+        if not game.get_board().is_valid_coordinate(x,y):
+            return ControllerException(ExceptionCode.INVALID_POSITION)
+
         player_letters_with_coord = []  # (letter, (x, y))
         for index in letter_index:
             if direction == Direction.HORIZONTAL:
+
+                if x + index >= game.get_board().get_width():
+                    return ControllerException(ExceptionCode.INVALID_POSITION)
+
                 player_letters_with_coord.append((word_letters[index], (x + index, y)))
             else:
+
+                if y + index >= game.get_board().get_height():
+                    return ControllerException(ExceptionCode.INVALID_POSITION)
+
                 player_letters_with_coord.append((word_letters[index], (x, y + index)))
 
         board_letters_with_coord = []  # (letter, (x, y))
         for index in range(len(word_letters)):
             if not index in letter_index:
                 if direction == Direction.HORIZONTAL:
+
+                    if x + index >= game.get_board().get_width():
+                        return ControllerException(ExceptionCode.INVALID_POSITION)
+
                     board_letters_with_coord.append((word_letters[index], (x + index, y)))
                 else:
+
+                    if y + index >= game.get_board().get_height():
+                        return ControllerException(ExceptionCode.INVALID_POSITION)
+
                     board_letters_with_coord.append((word_letters[index], (x, y + index)))
 
         ### Check if the main word is valid ###
