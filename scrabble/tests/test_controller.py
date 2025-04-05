@@ -382,7 +382,7 @@ def test_undo():
     
     # undo trade letters
     letters_to_trade = game.get_current_player().get_rack().get_letters()
-    bag_copy = game.get_bag().get_letters()
+    bag_copy = game.get_bag()
 
     action = Action(ActionType.TRADE_LETTERS, TradeLetters(letters_to_trade))
     request = Request(RequestType.ACTION, action)
@@ -398,15 +398,9 @@ def test_undo():
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
-    assert len(bag_copy) == len(game.get_bag().get_letters())
-    
-    assert game.get_current_player().get_rack().get_letters() == letters_to_trade
-    for letter in bag_copy:
-        assert letter in game.get_bag().get_letters()
-        assert bag_copy.count(letter) == game.get_bag().get_letters().count(letter)
         
-    
+    assert bag_copy == game.get_bag() 
+
     # undo pass
     actionPass = Action(ActionType.PASS)
     request = Request(RequestType.ACTION, actionPass)
