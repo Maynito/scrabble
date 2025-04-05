@@ -48,6 +48,9 @@ class Board:
                     return False
         return True
 
+    def is_valid_coordinate(self, x : int, y : int):
+        return 0 <= x < self.get_width() and 0 <= y < self.get_height()
+
     def set_tile(self, x: int, y: int, tile: Tile) -> None:
         """This method sets the tile at the given position.
 
@@ -63,15 +66,15 @@ class Board:
         assert isinstance(tile, Tile), "tile must be a Tile object"
         self._tiles[y][x] = tile
 
-    def fill_tile(self, x: int, y: int, letter: Letter) -> None:
+    def fill_tile(self, x: int, y: int, letter: Letter | None) -> None:
         """This method fills the tile at the given position with the given letter.
 
         :param x: The x position of the tile, must be in the range [0, width[
         :type x: int
         :param y: The y position of the tile, must be in the range [0, height[
         :type y: int
-        :param letter: The letter to set
-        :type letter: Letter
+        :param letter: The letter to set or None to empty the tile
+        :type letter: Letter | None
         :return: None
         """
         assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
