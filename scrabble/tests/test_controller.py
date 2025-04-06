@@ -596,7 +596,7 @@ def test_request_trade_letters():
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
     
-def mtest_request_word_placement():
+def test_request_word_placement():
     global_settings = GlobalSettings()
     communication = Communication(Logger(global_settings))
     controller = Controller(communication, Logger(global_settings))
@@ -617,8 +617,8 @@ def mtest_request_word_placement():
     board_copy = expected_game.get_board()
     
     letter_to_place = game.get_current_player().get_rack().get_letters()[-1]
-    x = 0
-    y = 0
+    x = 7
+    y = 7
     direction = Direction.HORIZONTAL
     word = [letter_to_place]
     
@@ -635,7 +635,7 @@ def mtest_request_word_placement():
     bag_copy.remove(received_letter)
     rack_copy.add(received_letter)
     rack_copy.remove(letter_to_place)
-    board_copy.set_tile(x, y, Tile(letter=letter_to_place))
+    board_copy.set_tile(x, y, Tile(letter=letter_to_place, word_multiplier=2))
     
     assert game.get_bag() == bag_copy    
     assert game.get_current_player().get_rack() == rack_copy
