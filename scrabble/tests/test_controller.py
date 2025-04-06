@@ -596,3 +596,49 @@ def test_request_trade_letters():
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
     
+def mtest_request_word_placement():
+    global_settings = GlobalSettings()
+    communication = Communication(Logger(global_settings))
+    controller = Controller(communication, Logger(global_settings))
+    controller_thread = Thread(target=controller.start, daemon=True)
+    controller_thread.start()
+
+    request = Request(RequestType.START_GAME,
+                      StartGame(nb_players=1, dictionary_path=os.path.join(RESOURCES_DIR, "dictionaries", "testCWP.txt")))
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+    assert game.get_board().is_blank() == True
+    
+    expected_game = game.get_copy()
+    bag_copy = expected_game.get_bag()
+    rack_copy = expected_game.get_current_player().get_rack()
+    board_copy = expected_game.get_board()
+    
+    letter_to_place = game.get_current_player().get_rack().get_letters()[-1]
+    x = 0
+    y = 0
+    direction = Direction.HORIZONTAL
+    word = [letter_to_place]
+    
+    action = Action(ActionType.WORD_PLACEMENT, WordPlacement(word, [0], x, y, direction))
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+    game = response.get_response()
+    
+    received_letter = game.get_current_player().get_rack().get_letters()[-1]
+    
+    bag_copy.remove(received_letter)
+    rack_copy.add(received_letter)
+    rack_copy.remove(letter_to_place)
+    board_copy.set_tile(x, y, Tile(letter=letter_to_place))
+    
+    assert game.get_bag() == bag_copy    
+    assert game.get_current_player().get_rack() == rack_copy
+    assert game.get_board() == board_copy
+    
+    
