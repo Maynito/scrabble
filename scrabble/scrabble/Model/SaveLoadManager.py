@@ -413,7 +413,11 @@ class SaveLoadManager:
         for i in range(len(players)):
             
             
-            init_time = int(objects[1])            
+            init_time = int(objects[1])
+            
+            if init_time == 0:
+                init_time = 1
+                  
             timers.append(init_time)
             
             time_ms = int(objects[3])
@@ -430,6 +434,8 @@ class SaveLoadManager:
                 tmp = times_ms[index] - timers[index] * 1000
                 timer.add(tmp)
                     
+            if objects[index] == "True":
+                timer.start()
         
         return clock
 
