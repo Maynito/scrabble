@@ -16,21 +16,6 @@ from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.AI.AiType import AiType
 
 
-def _proc_func(game_mode : 'GameMode', game: Game, sub_possible_word_placement: list[WordPlacement]) -> list[tuple[WordPlacement, int]]:
-    """
-    Process a chunk of possible word placements.
-    """
-    true_word_placement = []
-    for word_placement in sub_possible_word_placement:
-        is_valid, score = game_mode.get_score(game, Action(ActionType.WORD_PLACEMENT, word_placement))
-        if is_valid:
-            true_word_placement.append((word_placement, score))
-    return true_word_placement
-
-def _starmap_adapter(args):
-    return _proc_func(*args)
-
-
 class TacticalAI(Ai):
 
     """
@@ -136,33 +121,10 @@ class TacticalAI(Ai):
         start_proc_time = time.time_ns() # User timing start
 
         true_word_placement = []
-        result = [] # To store results from workers
-
-        try:
-            num_processes = mp.cpu_count()
-            factor = 1
-            chunk_size_for_tasks = max(1, len(possible_word_placement) // (num_processes * factor))
-
-            # Prepare arguments for each task (each task processes a chunk via _proc_func)
-            tasks_args = [
-                (self._game_mode, game, possible_word_placement[i:i + chunk_size_for_tasks])
-                for i in range(0, len(possible_word_placement), chunk_size_for_tasks)
-            ]
-
-            # Use imap_unordered for dynamic task distribution
-            with mp.Pool(processes=num_processes) as pool:
-                results_iterator = pool.imap_unordered(_starmap_adapter, tasks_args, chunksize=1)
-                # Collect results as they become available
-                result = [res for res in results_iterator if res] # Collect non-empty results
-
-            # flatten the result
-            for sub_result in result:
-                true_word_placement.extend(sub_result)
-
-        except Exception as e:
-            # multiprocessing error
-            # sequential processing
-            true_word_placement = _proc_func(self._game_mode, game, possible_word_placement)
+        for word_placement in possible_word_placement:
+            is_valid, score = self._game_mode.get_score(game, Action(ActionType.WORD_PLACEMENT, word_placement))
+            if is_valid:
+                true_word_placement.append((word_placement, score))
 
 
         print("DEBUG AI: proc time : ", (time.time_ns() - start_proc_time) // 1000000, "ms")
