@@ -867,7 +867,7 @@ class SaveLoadManager:
 
 
             file.write(str(player.get_id()) + " ")
-            file.write(str(timer.get_initial_time()) + " ")
+            file.write(str(timer.get_initial_time() // 1000) + " ")
             file.write(str(timer.get_start_time()) + " ")
             file.write(str(timer.get_remaining_time()) + " ")
             file.write(str(timer.is_running()) + " ")
