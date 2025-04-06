@@ -1,5 +1,6 @@
 import os
 import multiprocessing
+import signal
 
 from gaddag import GADDAG
 
@@ -205,6 +206,12 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
         :param rack_used_index: The index of the letters used in the rack
         :type rack_used_index: list[int]
     """
+
+
+    #set ignore broken pipe error
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+
+
 
     result = set()
 
