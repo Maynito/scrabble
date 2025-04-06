@@ -9,20 +9,15 @@ from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 from scrabble.Model.SaveLoadManager import SaveLoadManager
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Letter import Letter
-from scrabble.Model.Board import Board
-from scrabble.Model.Player import Player
-from scrabble.Model.Rack import Rack
-from scrabble.Model.BagOfLetters import BagOfLetters
-from scrabble.Model.Dictionary import Dictionary
-from scrabble.Model.Game import Game
+
 
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.ActionType import ActionType 
+from scrabble.Model.Action.Action import Action
 
 from scrabble.Model.AI.AiType import AiType
-
 
 def test_SaveManager():
     """ tests for the save function """
@@ -94,37 +89,50 @@ def test_LoadManager():
     """ tests for the load function """
 
     model = Model(ClassicGameMode())
-    start_game = StartGame(player_names=["player1", "player2", "player3", "player4"], player_ai=[1,2], ai_modes=[(AiType.TACTICAL, {"difficulty": 2}), (AiType.RANDOM, {})])
+    start_game = StartGame(
+        nb_players=4,
+        player_names=["player1", "player2", "player3", "player4"],
+        blitz = True,
+        blitz_time = [5555, 9000, 1, 3000], 
+        player_ai=[1,2], 
+        ai_modes=[(AiType.TACTICAL, {"difficulty": 2}), (AiType.RANDOM, {})]
+        )
     model.set_game(model.get_game_mode().init_game(start_game))
-
-    model.get_game().get_board().set_tile(7, 7, Tile(Letter('A', 1), 11, 3))
-    model.get_game().get_board().set_tile(7, 8, Tile(Letter('B', 3), 11, 3))
-    model.get_game().get_board().set_tile(7, 9, Tile(Letter('C', 3), 11, 3))
-    model.get_game().get_board().set_tile(7, 10, Tile(Letter('D', 2), 11, 3))
-
-    ################################ WORD PLACEMENT ##################################
-
-    word = [Letter('A', 1), Letter('R', 1), Letter('T', 1)]
-    indices = [1, 2]
-    word_placements = WordPlacement(word, indices, 7, 7, Direction.VERTICAL)
-
-    drawnletters = [Letter('Y', 4), Letter('V', 4), Letter('P', 3)]
     
-    for elt in word:
-        model.get_game().get_bag().add(elt)
-    
-    for elt in drawnletters:
-        model.get_game().get_current_player().get_rack().add(elt)
-
-    model.get_game().get_history().add_word_placement(model.get_game().get_current_player(), word_placements, drawnletters, 4269, -136)
+    for player in model.get_game().get_players():
+        for letter in player.get_rack().get_letters():
+            model.get_game().get_bag().add(letter)
+            player.get_rack().remove(letter)
 
     ################################ PASS ##################################
 
-    model.get_game().get_history().add_pass(model.get_game().get_current_player(), 95186)
+    pass_action = Action(ActionType.PASS)
+    assert model.get_game_mode().is_action_valid(pass_action, model.get_game())
+    model.get_game_mode().apply_action(pass_action, model.get_game())
 
     ################################ SURRENDER ##################################
 
-    model.get_game().get_history().add_surrender(model.get_game().get_current_player(), 7777)
+    surrender_action = Action(ActionType.SURRENDER)
+    assert model.get_game_mode().is_action_valid(surrender_action, model.get_game())
+    model.get_game_mode().apply_action(surrender_action, model.get_game())
+    next = model.get_game_mode().get_next_player(model.get_game())
+    model.get_game().set_current_player(next)
+    
+    ################################ WORD PLACEMENT ##################################
+
+    word = [Letter('A', 1), Letter('R', 1), Letter('T', 1)]
+    
+    for elt in word:
+        model.get_game().get_bag().remove(elt)
+        model.get_game().get_current_player().get_rack().add(elt)
+    
+    indices = [0, 1, 2]
+    word_placements = WordPlacement(word, indices, 7, 7, Direction.VERTICAL)
+    
+    word_action = Action(ActionType.WORD_PLACEMENT, word_placements)
+    
+    assert model.get_game_mode().is_action_valid(word_action, model.get_game())
+    model.get_game_mode().apply_action(word_action, model.get_game())
 
     ################################ TRADE LETTERS ##################################
 
@@ -132,17 +140,19 @@ def test_LoadManager():
     tradequest = TradeLetters(letters_to_give)
     letters_to_receive = [Letter('Z', 10), Letter('W', 4), Letter('K', 5)]
     
-    for elt in letters_to_give:
+    for elt in letters_to_receive:
         model.get_game().get_bag().add(elt)
     
-    for elt in letters_to_receive:
+    for elt in letters_to_give:
         model.get_game().get_current_player().get_rack().add(elt)
-    model.get_game().get_history().add_trade_letters(model.get_game().get_current_player(), tradequest, letters_to_receive, 424242)
+        
+    trade_action = Action(ActionType.TRADE_LETTERS, tradequest)
+    assert model.get_game_mode().is_action_valid(trade_action, model.get_game())
+    model.get_game_mode().apply_action(trade_action, model.get_game())
     
     ################################ TIME OUT ##################################
 
     model.get_game().get_history().add_timeout(model.get_game().get_current_player(), 123456)
-
 
     save_load_manager = SaveLoadManager()
 
@@ -178,6 +188,7 @@ def test_LoadManager():
     save_load_manager.save(model, os.path.join(SAVE_PATH, "load_test_save_undo.txt"))
     
     model_undo = save_load_manager.load(os.path.join(SAVE_PATH, "load_test_save_undo.txt"))
+
     
     assert model == model_undo
 

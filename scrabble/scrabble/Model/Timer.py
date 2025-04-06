@@ -44,13 +44,13 @@ class Timer:
 
         return elapsed
 
-    def get_initial_time(self) -> int:
-        """This method returns the initial time in milliseconds.
+    def is_running(self) -> bool:
+        """This method returns whether the timer is running.
 
-        :return: The initial time in milliseconds
-        :rtype: int
+        :return: True if the timer is running, False otherwise
+        :rtype: bool
         """
-        return self._initial_time * 1000
+        return self._running
 
     def add(self, time: int):
         """This method adds time to the timer.
@@ -62,6 +62,7 @@ class Timer:
         assert time >= 0, "time must be greater than or equal to 0"
 
         self._remaining_time += time
+
 
     def reduce(self, time: int):
         """This method reduces time to the timer. If the time is negative, it is set to 0.
@@ -75,6 +76,26 @@ class Timer:
         self._remaining_time -= time
         if self._remaining_time < 0:
             self._remaining_time = 0
+
+
+    def get_initial_time(self) -> int:
+        """This method returns the initial time in milliseconds.
+
+        :return: The initial time in milliseconds
+        :rtype: int
+        """
+        return self._initial_time
+
+    
+    def get_start_time(self) -> int:
+        """This method returns the start time in milliseconds.
+        Timer must be started.
+
+        :return: The start time in milliseconds
+        :rtype: int
+        """
+        return self._start_time
+
 
     def get_remaining_time(self) -> int:
         """This method returns the remaining time in milliseconds.
@@ -107,6 +128,7 @@ class Timer:
 
         return self.get_remaining_time() <= 0
 
+
     def get_elapsed_time(self) -> int:
         """This method returns the elapsed time in milliseconds.
         Timer must be started.
@@ -123,6 +145,56 @@ class Timer:
             ret = self._remaining_time
 
         return ret
+
+    def set_remaining_time(self, time: int):
+        """This method sets the remaining time in milliseconds.
+
+        :param time: The remaining time in milliseconds
+        :type time: int
+        """
+        assert isinstance(time, int), "time must be an int"
+        assert time >= 0, "time must be greater than or equal to 0"
+
+        self._remaining_time = time
+
+    def set_start_time(self, time: int|None):
+        """This method sets the start time in milliseconds.
+        Timer must be started.
+
+        :param time: The start time in milliseconds
+        :type time: int
+        """
+
+        assert isinstance(time, int|None), "time must be an int"
+        if time is not None:
+            assert time >= 0, "time must be greater than or equal to 0"  
+            self._start_time = time
+        else:
+            self._start_time = None
+       
+       
+
+    def set_initial_time(self, time: int):
+        """This method sets the initial time in milliseconds.
+
+        :param time: The initial time in milliseconds
+        :type time: int
+        """
+        assert isinstance(time, int), "time must be an int"
+        assert time > 0, "time must be greater than 0"
+
+        self._initial_time = time
+
+    def set_running(self, running: bool):
+        """This method sets the running state of the timer.
+
+        :param running: The running state
+        :type running: bool
+        """
+        assert isinstance(running, bool), "running must be a bool"
+
+        self._running = running
+
 
     def __str__(self):
         return "Timer(" + str(self._initial_time) + ", " + str(self.get_remaining_time()) + ", " + str(self.is_finished()) + ")"

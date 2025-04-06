@@ -11,6 +11,8 @@ from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Dictionary import Dictionary
+from scrabble.Model.Clock import Clock
+from scrabble.Model.Timer import Timer
 from scrabble.Model.History import History
 
 from scrabble.Model.GameMode.GameMode import GameMode
@@ -169,6 +171,8 @@ class SaveLoadManager:
         bag = None
         dictionary = None
         history = None
+        history_stack = {}
+        redo_stack = {}
         clock = None
 
         for line in file:
@@ -187,12 +191,17 @@ class SaveLoadManager:
                         bag = self._load_bag_of_letters(file)
                     case "Dictionary":
                         dictionary = self._load_dictionary(file)
+                    case "Clock":
+                        clock = self._load_clock(file, players)
                     case "HistoryStack":
                         history_stack = self._load_history(file)
                     case "RedoStack":
                         redo_stack = self._load_history(file, True)
 
+
+        
         history_dict = {"history_stack": history_stack, "redo_stack": redo_stack}
+
 
         history = History(history_dict)
         
@@ -379,7 +388,50 @@ class SaveLoadManager:
 
         return Dictionary(path, lang)
 
+    def _load_clock(self, file, players) -> Clock:
+        """This method loads a clock from a file
 
+        :param file: The file to read from
+        :type file: file
+        :param nb_players: The number of players
+        :return: The loaded clock
+        :rtype: Clock
+        """
+
+        # assert isinstance(file, file)
+
+        objects = file.readline().split(" ")
+        if objects[0] == "None":
+            return None
+
+        timers = []
+        times_ms = []
+
+
+
+
+        for i in range(len(players)):
+            
+            
+            init_time = int(objects[1])            
+            timers.append(init_time)
+            
+            time_ms = int(objects[3])
+            times_ms.append(time_ms)
+            
+            if i != len(players) - 1:
+                objects = file.readline().split(" ")
+
+        clock = Clock(timers, players)
+        for player in players:
+            timer = clock.get_timer(player)
+            index = players.index(player)
+            if times_ms[index] // 1000 != timers[index]:
+                tmp = times_ms[index] - timers[index] * 1000
+                timer.add(tmp)
+                    
+        
+        return clock
 
 
     def _load_history(self, file, redo=False) -> dict:
@@ -538,6 +590,10 @@ class SaveLoadManager:
         file.write("# Dictionary \n")
 
         self._save_dictionary(file, game.get_dictionary())
+
+        file.write("# Clock \n")
+
+        self._save_clock(file, game.get_clock(), game.get_players())
 
         file.write("# HistoryStack \n")
 
@@ -784,3 +840,36 @@ class SaveLoadManager:
             str_letters_to_receive += letters_to_receive[letter]["letter"] + "," + str(letters_to_receive[letter]["value"]) + "," + str(letters_to_receive[letter]["blank"]) + ";"
 
         file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_letters_to_receive + " \n")
+
+    def _save_clock(self, file, clock, players):
+        """This method saves a clock to a file
+
+        :param file: The file to write to
+        :type file: file
+        :param clock: The clock to save
+        :type clock: Clock
+        :return: None
+        """
+
+        # assert isinstance(clock, Clock)
+        
+
+
+        if clock is None:
+            file.write("None \n")
+            return
+
+        for player in players:
+            timer = clock.get_timer(player)
+            
+
+
+
+
+            file.write(str(player.get_id()) + " ")
+            file.write(str(timer.get_initial_time()) + " ")
+            file.write(str(timer.get_start_time()) + " ")
+            file.write(str(timer.get_remaining_time()) + " ")
+            file.write(str(timer.is_running()) + " ")
+            file.write("\n")
+            
