@@ -30,7 +30,7 @@ def test_ai_random():
 
     game_mode = ClassicGameMode()
     # dictionary_path=os.path.join(DICT_PATH, "test1.txt")
-    start_game = StartGame(dictionary_path=os.path.join(DICT_PATH, "test1.txt"))
+    start_game = StartGame(dictionary_path=os.path.join(DICT_PATH, "test3.txt"))
     game = game_mode.init_game(start_game)
 
     random_ai = RandomAI({}, game_mode)
