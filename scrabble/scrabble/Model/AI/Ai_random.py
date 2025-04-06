@@ -6,6 +6,7 @@ from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Game import Game
 from scrabble.Model.AI.SearchWord import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
+from scrabble.Model.Action.TradeLetters import TradeLetters
 
 from scrabble.Model.AI.AiType import AiType
 
@@ -67,14 +68,17 @@ class RandomAI(Ai):
 
         true_word_placement = []
         for word_placement in possible_word_placement:
-            is_valid, score = self._gameMode.get_score(game.get_copy(),
+            is_valid, score = self._gameMode.get_score(game,
                                                        Action(ActionType.WORD_PLACEMENT, word_placement))
             if is_valid:
                 true_word_placement.append((word_placement, score))
 
         # if no word placement is possible, return a pass action
         if len(true_word_placement) == 0:
-            return Action(ActionType.PASS)
+            if len(game.get_bag().get_letters()) < 7:
+                return Action(ActionType.PASS)
+            trade_letters = TradeLetters(game.get_current_player().get_rack().get_letters())
+            return Action(ActionType.TRADE_LETTERS, trade_letters)
 
         random_choice = random.choice(true_word_placement)[0]
 

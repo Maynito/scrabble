@@ -24,8 +24,6 @@ class SearchWord:
         assert isinstance(words, dict), "words must be a dict"
 
         self.new_dict = words
-        if len(words) > 80000:
-            self.new_dict = self.reduce_dict(words, 80000)
 
         self.gaddag = GADDAG(self.new_dict)
 
@@ -144,10 +142,6 @@ class SearchWord:
 
         words = gaddag.ends_with(letter)
 
-        if len(new_dict) > 10000:
-            if len(words) > len(new_dict) // 40:
-                words = SearchWord._reduce_list(words, len(new_dict) // 40)
-
         for word in words:
 
             if len(word) <= len(available_letters) + joker:
@@ -262,15 +256,8 @@ class SearchWord:
                 substring = SearchWord._get_suffix(board, x, y, dx, dy)
 
                 words = gaddag.contains(substring)
-                if len(new_dict) > 10000:
-                    if len(words) > len(new_dict) // 25:
-                        words = SearchWord._reduce_list(words, len(new_dict) // 25)
 
                 for word in words:
-
-                    if len(new_dict) > 10000:
-                        if len(word) < 3 or len(word) > 9:
-                            continue
 
                     if len(word) <= len(substring):
                         continue

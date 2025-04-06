@@ -7,11 +7,12 @@ import math
 from scrabble.Model.AI.Ai import Ai
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Game import Game
-#from scrabble.Model.AI.SearchWord import SearchWord
+from scrabble.Model.AI.SearchWord import SearchWord
 #from scrabble.Model.AI.SearchWordTEST import SearchWord
-from scrabble.Model.AI.SearchWordTEST_multithread import SearchWord
+#from scrabble.Model.AI.SearchWordTEST_multithread import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.AI.AiType import AiType
 
@@ -102,7 +103,7 @@ class TacticalAI(Ai):
         :rtype: Action
         """
         if self._searchWord is None:
-            self._searchWord = SearchWord(game.get_dictionary()) #.get_dict() for the normal searchword import
+            self._searchWord = SearchWord(game.get_dictionary().get_dict()) #.get_dict() for the normal searchword import
 
 
         start_time = time.time_ns() # User timing start
@@ -136,18 +137,15 @@ class TacticalAI(Ai):
 
         # if no word placement is possible, return a pass action
         if len(true_word_placement) == 0:
-            return Action(ActionType.PASS)
+            if len(game.get_bag().get_letters()) < 7:
+                return Action(ActionType.PASS)
+            trade_letters = TradeLetters(game.get_current_player().get_rack().get_letters())
+            return Action(ActionType.TRADE_LETTERS, trade_letters)
 
 
         # dummy AI
         if self.difficulty == 0:
-
-            pass_random = random.randint(0, 5)
-            # 20% chance to pass
-            if pass_random == 0:
-                return Action(ActionType.PASS)
-
-            worst_percent = max(1, len(true_word_placement) // 5)
+            worst_percent = max(1, len(true_word_placement) // 3)
             random_choice = random.choice(true_word_placement[-worst_percent:])
             return Action(ActionType.WORD_PLACEMENT, random_choice[0])
 
