@@ -33,14 +33,11 @@ class ScoreBoardScene:
     def display(self):
         """This method displays the score board scene."""
         
-        # TODO : Implement the display of the score board scene
-        
         self._logger.debug("Displaying the score board scene")
         
         window = Gtk.Grid()
         window.set_valign(Gtk.Align.CENTER)
         window.set_halign(Gtk.Align.CENTER)
-        # expand 
         window.set_hexpand(True)
         window.set_vexpand(True)
         window.set_name("score_board")
@@ -99,8 +96,12 @@ class ScoreBoardScene:
         score_board.attach(label, 1, 0, 1, 1)
         label = Gtk.Label(label=_("Score"))
         score_board.attach(label, 2, 0, 1, 1)
-        label = Gtk.Label(label=_("Surrendered"))
-        score_board.attach(label, 3, 0, 1, 1)
+        if self._game.get_end() == EndType.FORFEIT:
+            label = Gtk.Label(label=_("Surrendered"))
+            score_board.attach(label, 3, 0, 1, 1)
+        if self._game.is_blitz():
+            label = Gtk.Label(label=_("Time"))
+            score_board.attach(label, 4, 0, 1, 1)
 
 
         players = self._game.get_players()
@@ -113,9 +114,39 @@ class ScoreBoardScene:
             score_board.attach(label, 1, i + 2, 1, 1)
             label = Gtk.Label(label=str(player.get_score()))
             score_board.attach(label, 2, i + 2, 1, 1)
-            label = Gtk.Label(label=str(player.is_surrendered()))
-            score_board.attach(label, 3, i + 2, 1, 1)
+            if self._game.get_end() == EndType.FORFEIT:
+                label = Gtk.Label(label=str(player.is_surrendered()))
+                score_board.attach(label, 3, i + 2, 1, 1)
+            if self._game.is_blitz():
+                label = Gtk.Label(label=str(self._format_time(self._game.get_clock().get_timer(player).get_remaining_time())))
+                score_board.attach(label, 4, i + 2, 1, 1)
             
         self._screen.show_all()
         
         
+        
+    def _format_time(self, ms: int) -> str:
+        """This method formats the time
+
+        :param time: The time in milliseconds
+        :type time: int
+        :return: The time formatted
+        :rtype: str
+        """
+
+        assert isinstance(ms, int), "time must be an int"
+        
+        total_seconds = ms // 1000
+        milliseconds = ms % 1000
+        hours = total_seconds // 3600
+        minutes = (total_seconds % 3600) // 60
+        seconds = total_seconds % 60
+        
+        # self._logger.debug(f"Time formatted : {hours:02}:{minutes:02}:{seconds:02}.{milliseconds:03}")
+
+        if hours >= 1:
+            return f"{hours:02}:{minutes:02}:{seconds:02}"
+        elif minutes >= 1:
+            return f"{minutes:02}:{seconds:02}"
+        else:
+            return f"{seconds}.{milliseconds:03}"
