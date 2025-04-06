@@ -186,7 +186,11 @@ class SearchWord:
                 y -= 1
 
         # update the current_start_word
-        new_current_start_word = Coordinate(x + 1, y + 1) # +1 because we need the coord of the first letter of the word
+        if direction == Direction.HORIZONTAL:
+            new_current_start_word = Coordinate(x + 1, y) # +1 because x,y is empty or out of border
+        else:
+            new_current_start_word = Coordinate(x, y + 1) # +1 because x,y is empty or out of border
+
 
         # update the current_rack_used_index
         new_current_rack_used_index = [shift_counter] # index of the letter we will put
@@ -203,7 +207,7 @@ class SearchWord:
                 for str_letter in self._alphabet:
                     _letter = Letter(str_letter, letter.get_value(), True)
 
-                    new_current_prefixe = prefixe + [letter] + current_prefixe
+                    new_current_prefixe = prefixe + [_letter] + current_prefixe
 
                     self._gen_rec(board, new_current_start_word, direction, new_current_prefixe, current_rack,
                                   new_current_rack_used_index)
@@ -238,10 +242,10 @@ class SearchWord:
         if len(current_rack) == 0:
             return
 
-        #check if it's useful to enlarge the word
-        if len(self._gaddag.starts_with(_get_str_letters(current_word))) == 0:
-            # any word can be formed with this prefixe, so it's useless to extend it
-            return
+        # _gen_rec already check if the prefixe is a good prefixe
+        # if len(self._gaddag.starts_with(_get_str_letters(current_word))) == 0:
+        #     # any word can be formed with this prefixe, so it's useless to extend it
+        #     return
 
         ### enlarge the word ###
 
