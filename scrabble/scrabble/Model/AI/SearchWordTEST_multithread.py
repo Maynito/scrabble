@@ -165,7 +165,7 @@ class SearchWord:
         anchors_left = []
         for y in range(board.get_height()):
             for x in range(board.get_width()):
-                if board.get_tile(y, x).is_empty():
+                if board.get_tile(x, y).is_empty():
                     if y < board.get_height() - 1 and not board.get_tile(x, y + 1).is_empty():
                         anchors_top.append(Coordinate(x, y))
                     if x < board.get_width() - 1 and not board.get_tile(x + 1, y).is_empty():
@@ -415,7 +415,6 @@ def _get_suffixe_from_coord(board: Board, coord: Coordinate, direction: Directio
     assert isinstance(direction, Direction), "direction must be a DIRECTION object"
 
     suffixe = []
-    fill_letters_index = 0
     if direction == Direction.HORIZONTAL:
         for x in range(coord.x, board.get_width()):
             tile = board.get_tile(x, coord.y)
