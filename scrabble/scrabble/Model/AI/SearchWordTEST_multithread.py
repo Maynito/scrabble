@@ -1,10 +1,8 @@
 import os
 import multiprocessing
-import pickle
-from gaddag import GADDAG
-from copy import deepcopy
 
-from scrabble.Model.Dictionary import Dictionary
+from gaddag import GADDAG
+
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Board import Board
 from scrabble.Model.Letter import Letter
@@ -17,11 +15,12 @@ class Coordinate(object):
         self.x = x
         self.y = y
 
+
 class GlobalInformation:
-    def __init__(self, result : set[WordPlacement], gaddag, dictionary : Dictionary, alphabet : list[str], board : Board):
+    def __init__(self, result: set[WordPlacement], gaddag, words: dict, alphabet: list[str], board: Board):
         self.result = result
         self.gaddag = gaddag
-        self.dictionary = dictionary
+        self.words = words
         self.alphabet = alphabet
         self.board = board
 
@@ -41,20 +40,22 @@ def _get_str_letters(letters: list[Letter]) -> str:
 
 class SearchWord:
 
-    def __init__(self, dictionary: Dictionary):
+    def __init__(self, words: dict):
         """
            Constructor method
 
-           :param dictionary: The dictionary of words
-           :type dictionary: Dictionary
+           :param words: The dictionary of words
+           :type words: dict
         """
 
-        assert isinstance(dictionary, Dictionary), "dictionary must be a Dictionary"
+        assert isinstance(words, dict), "dictionary must be a Dictionary"
 
-        #self._gaddag = GADDAG(dictionary.get_dict())
-        self._dict = dictionary
-        self._alphabet = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N",
-                          "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+        # self._gaddag = GADDAG(dictionary.get_dict())
+        self._words = words
+        #self._alphabet = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+
+        self._alphabet = ['E', 'A', 'I', 'N', 'O', 'R', 'T', 'L', 'S', 'U' ] # only letter value 1
+
 
     def find_possible_words(self, rack: Rack, board: Board) -> set[WordPlacement]:
         """
@@ -86,11 +87,11 @@ class SearchWord:
             top_anchors = [Coordinate(x_center, y_center - 1)]
             left_anchors = [Coordinate(x_center - 1, y_center)]
 
-            #we need to place the first letter in the center of the board
+            # we need to place the first letter in the center of the board
 
             rack_letter = rack.get_letters()
-            _rack_letter = deepcopy(rack_letter) # copy for the loop
-            for letter in _rack_letter :
+            _rack_letter = rack_letter.copy()  # copy for the loop
+            for letter in _rack_letter:
 
                 if letter.is_blank():
                     rack_letter.remove(letter)
@@ -117,29 +118,26 @@ class SearchWord:
             res = self._run_gen_rec(board, rack.get_letters(), top_anchors, left_anchors, [])
             word_placements_found.update(res)
 
-
         return word_placements_found
 
-    def _run_gen_rec(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate], left_anchors: list[Coordinate], rack_used_index: list[int]):
+    def _run_gen_rec(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate],
+                     left_anchors: list[Coordinate], rack_used_index: list[int]):
 
-        nb_jobs = [(anchor, Direction.VERTICAL) for anchor in top_anchors]
-        nb_jobs += [(anchor, Direction.HORIZONTAL) for anchor in left_anchors]
+        jobs = [(anchor, Direction.VERTICAL) for anchor in top_anchors]
+        jobs += [(anchor, Direction.HORIZONTAL) for anchor in left_anchors]
 
+        nb_cpu = min(os.cpu_count(), len(jobs))
 
-        #debug check pickle
-        pickle.dumps(self._dict)
-        pickle.dumps(self._alphabet)
-        pickle.dumps(board)
-        pickle.dumps(nb_jobs)
-        pickle.dumps(rack)
-        pickle.dumps(rack_used_index)
-
+        # create the tasks (one task for each process)
         tasks_args = [
-            (deepcopy(self._dict), deepcopy(self._alphabet), deepcopy(board), job, deepcopy(rack), deepcopy(rack_used_index)) for job in nb_jobs
+            (self._words, self._alphabet, board, jobs[i::nb_cpu], rack, rack_used_index)
+            for i in range(nb_cpu)
         ]
+
+        # create the result set
         result = set()
 
-        with multiprocessing.Pool(processes=os.cpu_count()) as pool:
+        with multiprocessing.Pool(nb_cpu) as pool:
             results_iterator = pool.imap_unordered(_starmap_adapter, tasks_args, chunksize=1)
             # Collect results as they become available
             results = [res for res in results_iterator if res]  # Collect non-empty results
@@ -149,10 +147,6 @@ class SearchWord:
                 result.update(res)
 
         return result
-
-
-
-
 
     def _get_anchors(self, board: Board) -> tuple[list[Coordinate], list[Coordinate]]:
         """
@@ -172,13 +166,12 @@ class SearchWord:
         for y in range(board.get_height()):
             for x in range(board.get_width()):
                 if board.get_tile(y, x).is_empty():
-                    if y < board.get_width() - 1 and not board.get_tile(y + 1, x).is_empty() :
+                    if y < board.get_height() - 1 and not board.get_tile(x, y + 1).is_empty():
                         anchors_top.append(Coordinate(x, y))
-                    if x < board.get_width() - 1 and not board.get_tile(y, x + 1).is_empty() :
+                    if x < board.get_width() - 1 and not board.get_tile(x + 1, y).is_empty():
                         anchors_left.append(Coordinate(x, y))
 
         return anchors_top, anchors_left
-
 
 
 def _starmap_adapter(args):
@@ -194,13 +187,19 @@ def _starmap_adapter(args):
     return _proc_func(*args)
 
 
-def _proc_func(dictionary : Dictionary, alphabet : list[str], board : Board , job: tuple[Coordinate, Direction], rack: list[Letter], rack_used_index: list[int]):
+def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[Coordinate, Direction]],
+               rack: list[Letter], rack_used_index: list[int]):
     """
         This method is the process function that will be run in parallel. It will call the _gen_rec function with the given parameters.
 
-        :
-        :param job: The job to run
-        :type job: tuple[Coordinate, Direction]
+        :param words: The dictionary of words
+        :type words: list[str]
+        :param alphabet: The alphabet of the game
+        :type alphabet: list[str]
+        :param board: The game board
+        :type board: Board
+        :param jobs: The jobs to run by the process
+        :type jobs: list[tuple[Coordinate, Direction]]
         :param rack: The rack of the player
         :type rack: list[Letter]
         :param rack_used_index: The index of the letters used in the rack
@@ -209,33 +208,32 @@ def _proc_func(dictionary : Dictionary, alphabet : list[str], board : Board , jo
 
     result = set()
 
-    gi = GlobalInformation(result, GADDAG(dictionary.get_dict()), dictionary, alphabet, board)
+    gi = GlobalInformation(result, GADDAG(words), words, alphabet, board)
 
+    for job in jobs:
+        anchor = job[0]
+        direction = job[1]
 
-    anchor = job[0]
-    direction = job[1]
+        if direction == Direction.VERTICAL:
+            start_word = Coordinate(anchor.x, anchor.y + 1)
+            current_prefix = _get_suffixe_from_coord(gi.board, start_word, Direction.VERTICAL)
+        else:
+            start_word = Coordinate(anchor.x + 1, anchor.y)
+            current_prefix = _get_suffixe_from_coord(gi.board, start_word, Direction.HORIZONTAL)
 
-    if direction == Direction.VERTICAL:
-        start_word = Coordinate(anchor.x, anchor.y + 1)
-        current_prefix = _get_suffixe_from_coord(gi.board, start_word, Direction.VERTICAL, [])
-    else:
-        start_word = Coordinate(anchor.x + 1, anchor.y)
-        current_prefix = _get_suffixe_from_coord(gi.board, start_word, Direction.HORIZONTAL, [])
-
-    # call the _gen_rec function with the given parameters
-    _gen_rec(gi, start_word, direction, current_prefix, rack, rack_used_index)
+        # call the _gen_rec function with the given parameters
+        _gen_rec(gi, start_word, direction, current_prefix, rack, rack_used_index)
 
     return result
 
 
-
 # function iterate all the possible starting words from a coord with the rack
-def _gen_rec(gi : GlobalInformation, current_start_word: Coordinate, direction: Direction,
+def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: Direction,
              current_prefixe: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
-
     # IF it's a good prefixe, we need to call _rec, for extend the word and find all word_placements
     if len(gi.gaddag.starts_with(_get_str_letters(current_prefixe))) != 0:
-        _rec(gi, current_start_word, direction, current_prefixe, current_rack, current_rack_used_index, len(current_prefixe) - 1)
+        _rec(gi, current_start_word, direction, current_prefixe, current_rack, current_rack_used_index,
+             len(current_prefixe) - 1)
 
     # check if we can extend the prefixe, because even if this prefixe is not a good prefixe, extend it, can be a good prefixe
 
@@ -253,9 +251,9 @@ def _gen_rec(gi : GlobalInformation, current_start_word: Coordinate, direction: 
     if direction == Direction.VERTICAL:
         y -= 1
 
-    #x,y = just before the word, normally empty or out of border
+    # x,y = just before the word, normally empty or out of border
     if not gi.board.is_valid_coordinate(x, y):
-        return # out of border we can't extend the word
+        return  # out of border we can't extend the word
 
     # calculate the next empty tile coord
     # calculate the prefixe before the letter we will put
@@ -285,12 +283,12 @@ def _gen_rec(gi : GlobalInformation, current_start_word: Coordinate, direction: 
         new_current_start_word = Coordinate(x, y + 1)  # +1 because x,y is empty or out of border
 
     # update the current_rack_used_index
-    new_current_rack_used_index = [shift_counter] # index of the letter we will put
+    new_current_rack_used_index = [shift_counter]  # index of the letter we will put
     for index in current_rack_used_index:
-        new_current_rack_used_index.append(index + shift_counter + 1) # +1 because shift_counter is the number of letters before the letter we will put
+        new_current_rack_used_index.append(
+            index + shift_counter + 1)  # +1 because shift_counter is the number of letters before the letter we will put
 
-
-    _current_rack = deepcopy(current_rack)  # copy for the loop
+    _current_rack = current_rack.copy()  # copy for the loop
 
     for letter in _current_rack:
         # blank letter, need to check for all possible letters
@@ -302,7 +300,7 @@ def _gen_rec(gi : GlobalInformation, current_start_word: Coordinate, direction: 
                 new_current_prefixe = prefixe + [_letter] + current_prefixe
 
                 _gen_rec(gi, new_current_start_word, direction, new_current_prefixe, current_rack,
-                              new_current_rack_used_index)
+                         new_current_rack_used_index)
 
             # not in loop
             current_rack.append(letter)
@@ -312,22 +310,17 @@ def _gen_rec(gi : GlobalInformation, current_start_word: Coordinate, direction: 
 
             current_rack.remove(letter)
             _gen_rec(gi, new_current_start_word, direction, new_current_prefixe, current_rack,
-                          new_current_rack_used_index)
+                     new_current_rack_used_index)
             current_rack.append(letter)
-
-
-
-
 
 
 # function to find all the words starting from a sub_word with the board and the rack
 # distance must be len(current_word) - 1
 # the current_word must be placeable from start_wp_coord
 # and after the end of this word placeable must be empty or out of border
-def _rec(gi : GlobalInformation, start_wp_coord: Coordinate, direction: Direction, current_word: list[Letter],
+def _rec(gi: GlobalInformation, start_wp_coord: Coordinate, direction: Direction, current_word: list[Letter],
          current_rack: list[Letter], rack_used_index: list[int], last_index: int):
-
-    if gi.dictionary.is_word_in(_get_str_letters(current_word)):
+    if gi.words.get(_get_str_letters(current_word)):
         wp = WordPlacement(current_word, rack_used_index, start_wp_coord.x, start_wp_coord.y, direction)
         gi.result.add(wp)
 
@@ -353,7 +346,7 @@ def _rec(gi : GlobalInformation, start_wp_coord: Coordinate, direction: Directio
 
     # x,y = just after the word
     if not gi.board.is_valid_coordinate(x, y):
-        return # out of border we can't extend the word
+        return  # out of border we can't extend the word
 
     new_rack_used_index = rack_used_index + [last_index]
 
@@ -378,8 +371,7 @@ def _rec(gi : GlobalInformation, start_wp_coord: Coordinate, direction: Directio
         if direction == Direction.VERTICAL:
             y += 1
 
-
-    _current_rack = deepcopy(current_rack)  # copy for the loop
+    _current_rack = current_rack.copy()  # copy for the loop
 
     for letter in _current_rack:
 
@@ -392,7 +384,7 @@ def _rec(gi : GlobalInformation, start_wp_coord: Coordinate, direction: Directio
                 new_current_word = current_word + [_letter] + suffix
 
                 _rec(gi, start_wp_coord, direction, new_current_word, current_rack, new_rack_used_index,
-                          last_index)
+                     last_index)
 
             # not in loop
             current_rack.append(letter)
@@ -405,8 +397,7 @@ def _rec(gi : GlobalInformation, start_wp_coord: Coordinate, direction: Directio
             current_rack.append(letter)
 
 
-def _get_suffixe_from_coord(board: Board, coord: Coordinate, direction: Direction,
-                            fill_letter: list[Letter]) -> list[Letter]:
+def _get_suffixe_from_coord(board: Board, coord: Coordinate, direction: Direction) -> list[Letter]:
     """
     This method get the suffixe from the coordinate, if across a empty tile, it will fill the tile with the letter in fill_letter, in order
 
@@ -416,15 +407,12 @@ def _get_suffixe_from_coord(board: Board, coord: Coordinate, direction: Directio
     :type coord: Coordinate
     :param direction: The direction
     :type direction: Direction
-    :param fill_letter: The letter to fill the tile with
-    :type fill_letter: list[Letter]
     :return: The suffixe of the word
     """
 
     assert isinstance(board, Board), "board must be a Board object"
     assert isinstance(coord, Coordinate), "coord must be a Coordinate object"
     assert isinstance(direction, Direction), "direction must be a DIRECTION object"
-    assert isinstance(fill_letter, list), "fill_letter must be a list"
 
     suffixe = []
     fill_letters_index = 0
@@ -432,71 +420,15 @@ def _get_suffixe_from_coord(board: Board, coord: Coordinate, direction: Directio
         for x in range(coord.x, board.get_width()):
             tile = board.get_tile(x, coord.y)
             if tile.is_empty():
-                if len(fill_letter) > fill_letters_index:
-                    suffixe.append(fill_letter[fill_letters_index])
-                    fill_letters_index += 1
-                else:
-                    break
+                break
             else:
                 suffixe.append(tile.get_letter())
     else:
         for y in range(coord.y, board.get_height()):
             tile = board.get_tile(coord.x, y)
-            if tile is None or tile.is_empty():
-                if len(fill_letter) > fill_letters_index:
-                    suffixe.append(fill_letter[fill_letters_index])
-                    fill_letters_index += 1
-                else:
-                    break
+            if tile.is_empty():
+                break
             else:
                 suffixe.append(tile.get_letter())
 
     return suffixe
-
-def _get_prefixe_from_coord(board: Board, coord: Coordinate, direction: Direction,
-                            fill_letter: list[Letter]) -> list[Letter]:
-    """
-    This method gets the prefix from the coordinate. If across an empty tile, it will fill the tile with the letter in fill_letter, in order.
-
-    :param board: The game board
-    :type board: Board
-    :param coord: The coordinates
-    :type coord: Coordinate
-    :param direction: The direction
-    :type direction: Direction
-    :param fill_letter: The letter to fill the tile with
-    :type fill_letter: list[Letter]
-    :return: The prefix of the word
-    """
-
-    assert isinstance(board, Board), "board must be a Board object"
-    assert isinstance(coord, Coordinate), "coord must be a Coordinate object"
-    assert isinstance(direction, Direction), "direction must be a DIRECTION object"
-    assert isinstance(fill_letter, list), "fill_letter must be a list"
-
-    prefix = []
-    fill_letters_index = 0
-    if direction == Direction.HORIZONTAL:
-        for x in range(coord.x, -1, -1):
-            tile = board.get_tile(x, coord.y)
-            if tile.is_empty():
-                if len(fill_letter) > fill_letters_index:
-                    prefix.insert(0, fill_letter[fill_letters_index])
-                    fill_letters_index += 1
-                else:
-                    break
-            else:
-                prefix.insert(0, tile.get_letter())
-    else:
-        for y in range(coord.y, -1, -1):
-            tile = board.get_tile(coord.x, y)
-            if tile is None or tile.is_empty():
-                if len(fill_letter) > fill_letters_index:
-                    prefix.insert(0, fill_letter[fill_letters_index])
-                    fill_letters_index += 1
-                else:
-                    break
-            else:
-                prefix.insert(0, tile.get_letter())
-
-    return prefix

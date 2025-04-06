@@ -10,9 +10,9 @@ from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Game import Game
-from scrabble.Model.AI.SearchWord import SearchWord
+#from scrabble.Model.AI.SearchWord import SearchWord
 #from scrabble.Model.AI.SearchWordTEST import SearchWord
-#from scrabble.Model.AI.SearchWordTEST_multithread import SearchWord
+from scrabble.Model.AI.SearchWordTEST_multithread import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.AI.AiType import AiType
 
