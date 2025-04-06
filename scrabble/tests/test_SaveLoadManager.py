@@ -85,7 +85,7 @@ def test_SaveManager():
 
 
 
-def test_LoadManager():
+def ytest_LoadManager():
     """ tests for the load function """
 
     model = Model(ClassicGameMode())

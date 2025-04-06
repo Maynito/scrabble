@@ -84,7 +84,7 @@ class Timer:
         :return: The initial time in milliseconds
         :rtype: int
         """
-        return self._initial_time
+        return self._initial_time * 1000
 
     
     def get_start_time(self) -> int:
