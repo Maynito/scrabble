@@ -345,16 +345,37 @@ def test_blitz():
     controller_thread = Thread(target=controller.start, daemon=True)
     controller_thread.start()
 
-    request = Request(RequestType.START_GAME,
-                      StartGame(nb_players=1, blitz=True, blitz_time=[100]))
+    request = Request(RequestType.START_GAME, StartGame(nb_players=3, blitz=True, blitz_time=[100, 1, 5]))
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
+
+    player1 = game.get_players()[0]
+    player2 = game.get_players()[1]
+    player3 = game.get_players()[2]
+
+    clock_player1 = game.get_clock().get_timer(player1)
+    clock_player2 = game.get_clock().get_timer(player2)
+    clock_player3 = game.get_clock().get_timer(player3)
+
     assert game.is_blitz() == True
-    assert game.get_clock().get_timer(game.get_current_player()).get_initial_time() == 100 * 1000  # in milliseconds
+
+    assert clock_player1.get_initial_time() == 100 * 1000  # in milliseconds
+    assert clock_player2.get_initial_time() == 1 * 1000  # in milliseconds
+    assert clock_player3.get_initial_time() == 5 * 1000  # in milliseconds
+
+    assert clock_player1.is_running()
+    assert not clock_player2.is_running()
+    assert clock_player2.get_remaining_time() == clock_player2.get_initial_time()
+    assert not clock_player3.is_running()
+    assert clock_player3.get_remaining_time() == clock_player3.get_initial_time()
+
     
-    sleep(1)
+    sleep(1) # player1 simulate 1 second of play
+
+    assert clock_player1.get_elapsed_time() >= 1000 # 1 sec
+
 
     action = Action(ActionType.PASS)
     request = Request(RequestType.ACTION, action)
@@ -362,8 +383,79 @@ def test_blitz():
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
-    assert game.get_clock().get_timer(game.get_current_player()).get_remaining_time() >= 100000 - 6500
-    assert game.get_clock().get_timer(game.get_current_player()).get_remaining_time() <= 100000 - 3000 
+
+    clock_player1 = game.get_clock().get_timer(player1)
+    clock_player2 = game.get_clock().get_timer(player2)
+    clock_player3 = game.get_clock().get_timer(player3)
+
+
+    #check if player1's timer is stopped and if at least 1 second has passed
+    assert not clock_player1.is_running()
+    assert clock_player1.get_remaining_time() <= 100 * 1000 - 1000 # 100sec - 1sec
+    assert clock_player1.get_remaining_time() >= 100 * 1000 - 2000 # >= 100sec - 2sec, so 1sec precision (maybe very slow computer)
+
+    assert clock_player2.is_running()
+    assert not clock_player3.is_running()
+    assert clock_player3.get_remaining_time() == clock_player3.get_initial_time()
+
+    sleep(1) # simulate a timeout for player2
+
+    assert clock_player2.get_elapsed_time() >= 1000 # 1 sec
+
+    action = Action(ActionType.PASS)
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
+    ce = response.get_response()
+    assert ce.get_exception_code() == ExceptionCode.TIME_OUT
+    game = ce.get_data()
+    assert isinstance(game, Game)
+
+    clock_player1 = game.get_clock().get_timer(player1)
+    clock_player2 = game.get_clock().get_timer(player2)
+    clock_player3 = game.get_clock().get_timer(player3)
+
+    assert not clock_player1.is_running()
+    assert clock_player1.get_remaining_time() <= 100 * 1000 - 1000
+    assert clock_player1.get_remaining_time() >= 100 * 1000 - 2000
+
+    assert not clock_player2.is_running()
+    assert clock_player2.get_remaining_time() == 0
+
+    assert clock_player3.is_running()
+
+    sleep(1)
+
+    assert clock_player3.get_elapsed_time() >= 1000 # 1 sec
+
+    action = Action(ActionType.PASS)
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    game = response.get_response()
+
+    clock_player1 = game.get_clock().get_timer(player1)
+    clock_player2 = game.get_clock().get_timer(player2)
+    clock_player3 = game.get_clock().get_timer(player3)
+
+    assert clock_player1.is_running()
+    assert clock_player1.get_remaining_time() <= 100 * 1000 - 1000
+    assert clock_player1.get_remaining_time() >= 100 * 1000 - 2000
+    assert not clock_player2.is_running()
+    assert clock_player2.get_remaining_time() == 0
+    assert not clock_player3.is_running()
+    assert clock_player3.get_remaining_time() <= 5 * 1000 - 1000
+    assert clock_player3.get_remaining_time() >= 5 * 1000 - 2000
+
+    return
+
+
+
+
+
+
     
 def test_undo():
     
