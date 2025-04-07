@@ -431,12 +431,13 @@ class SaveLoadManager:
         for player in players:
             timer = clock.get_timer(player)
             index = players.index(player)
-            if times_ms[index] // 1000 != timers[index]:
-                tmp = times_ms[index] - timers[index] * 1000
-                timer.add(tmp)
-                    
-            if objects[index] == "True":
-                timer.start()
+            if times_ms[index] != timers[index] * 1000:
+                tmp = timers[index] * 1000 - times_ms[index]
+
+                if tmp < 0:
+                    timer.add(-tmp)
+                else:
+                    timer.reduce(tmp) 
         
         return clock
 
