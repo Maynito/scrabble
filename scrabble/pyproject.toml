@@ -29,6 +29,7 @@ dependencies = [
   "gaddag", # GADDAG data structure
   "pycairo", # Cairo bindings
   "PyGObject==3.40.1", # GObject bindings
+  "autopep8", # Code formatter
 ]
 
 [tool.setuptools.dynamic]
