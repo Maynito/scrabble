@@ -326,7 +326,7 @@ class GameMode(ABC):
         :type game: Game
         :param elapsed_time: The elapsed time in milliseconds (default: 0)
         :type elapsed_time: int
-        :return: None
+        
         """
 
         assert isinstance(action, Action), "action must be an Action object"
@@ -499,7 +499,7 @@ class GameMode(ABC):
         :type game: Game
         :param end_type: The end type
         :type end_type: EndType
-        :return: None
+        
         """
         assert isinstance(game, Game), "game must be a Game object"
         assert isinstance(
@@ -543,7 +543,7 @@ class GameMode(ABC):
         :type word_placement: WordPlacement
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
         assert isinstance(
@@ -617,7 +617,7 @@ class GameMode(ABC):
         :type action: TradeLetters
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
         assert isinstance(
@@ -649,7 +649,7 @@ class GameMode(ABC):
 
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
         assert isinstance(game, Game), "game must be a Game object"
@@ -668,7 +668,7 @@ class GameMode(ABC):
 
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
         assert isinstance(game, Game), "game must be a Game object"

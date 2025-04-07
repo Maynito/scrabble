@@ -308,7 +308,7 @@ def _gen_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: 
     :type current_rack: list[Letter]
     :param current_rack_used_index: The current rack used index
     :type current_rack_used_index: list[int]
-    :return: None
+    
 
     """
 
@@ -422,7 +422,7 @@ def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, directio
     :type rack_used_index: list[int]
     :param last_index: The last index of the letter we will put
     :type last_index: int
-    :return: None
+    
     """
 
     word_str = _get_str_letters(current_word)

@@ -13,7 +13,7 @@ from scrabble.Model.Letter import Letter
 class SuperGameMode(GameMode):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
-    def __init__(self, options: dict[str, any] = {}):
+    def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
         assert isinstance(options, dict), "options must be a dictionary"
         super().__init__(options)

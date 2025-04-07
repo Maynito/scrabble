@@ -30,7 +30,7 @@ class SaveLoadManager:
         :type model: Model
         :param path: The filename to save the model to
         :type path: str
-        :return: None
+        
         """
 
         assert isinstance(model, Model)
@@ -534,7 +534,7 @@ class SaveLoadManager:
         :type file: file
         :param game: The game to save
         :type game: Game
-        :return: None
+        
         """
 
         assert isinstance(game, Game)
@@ -583,12 +583,12 @@ class SaveLoadManager:
         :type file: file
         :param player: The player to save
         :type player: Player
-        :return: None
+        
         """
 
         assert isinstance(player, Player)
 
-        id = player.get_id()
+        player_id = player.get_id()
         name = player.get_name().replace(" ", "_")
         score = player.get_score()
         nb_skips = player.get_nb_skips()
@@ -596,7 +596,7 @@ class SaveLoadManager:
         rank = player.get_rank()
         ai = player.get_ai()
 
-        file.write(f"{id} {name} {score} {nb_skips} {surrendered} {rank} ")
+        file.write(f"{player_id} {name} {score} {nb_skips} {surrendered} {rank} ")
 
         if player.is_ai():
 
@@ -631,7 +631,7 @@ class SaveLoadManager:
         :type file: file
         :param board: The board to save
         :type board: Board
-        :return: None
+        
         """
 
         assert isinstance(board, Board)
@@ -664,7 +664,7 @@ class SaveLoadManager:
         :type file: file
         :param bag_of_letters: The bag of letters to save
         :type bag_of_letters: BagOfLetters
-        :return: None
+        
         """
 
         assert isinstance(bag_of_letters, BagOfLetters)
@@ -686,7 +686,7 @@ class SaveLoadManager:
         :type file: file
         :param dictionary: The dictionary to save
         :type dictionary: Dictionary
-        :return: None
+        
         """
 
         assert isinstance(dictionary, Dictionary)
@@ -705,7 +705,7 @@ class SaveLoadManager:
         :type histo: History
         :param redo: True if the history is a redo stack, False otherwise
         :type redo: bool
-        :return: None
+        
         """
 
         # assert isinstance(history, History)
@@ -745,7 +745,7 @@ class SaveLoadManager:
         :type file: file
         :param action: The action to save
         :type action: str
-        :return: None
+        
         """
 
         # assert isinstance(action, dict)
@@ -786,7 +786,7 @@ class SaveLoadManager:
         :type file: file
         :param action: The action to save
         :type action: str
-        :return: None
+        
         """
 
         # assert isinstance(action, dict)
@@ -819,7 +819,7 @@ class SaveLoadManager:
         :type file: file
         :param clock: The clock to save
         :type clock: Clock
-        :return: None
+        
         """
 
         # assert isinstance(clock, Clock)

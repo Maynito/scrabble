@@ -49,7 +49,7 @@ class BagOfLetters:
 
         :param letter: The letter to add
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.append(letter)
@@ -59,7 +59,7 @@ class BagOfLetters:
 
         :param letter: The letter to remove
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         if letter in self._letters:

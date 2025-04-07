@@ -35,7 +35,7 @@ class Rack:
 
         :param letter: The letter to remove
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.remove(letter)
@@ -45,7 +45,7 @@ class Rack:
 
         :param letter: The letter to add
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.append(letter)
@@ -55,7 +55,7 @@ class Rack:
 
         :param letters: The letters to add
         :type letters: list[Letter]
-        :return: None
+        
         """
         assert isinstance(letters, list) and all(isinstance(letter, Letter)
                                                  for letter in letters), "letters must be a list of Letter objects"

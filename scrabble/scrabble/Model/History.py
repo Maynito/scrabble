@@ -1,4 +1,3 @@
-from scrabble.Model.Action import Action
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.Direction import Direction
@@ -69,7 +68,7 @@ class History:
     def _remove_last_action(self) -> None:
         """This method removes the last action from the history.
 
-        :return: None
+        
         """
         if not self.isEmptyUndo():
             self._undoStack.pop()
@@ -88,7 +87,7 @@ class History:
         :type elapsed_time: int
         :param word_score: the score of the word placed
         :type word_score: int
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(
@@ -107,9 +106,9 @@ class History:
 
         postActionData = [elapsed_time, drawn_letters, word_score]
 
-        tuple = (playerID, action, postActionData)
+        undo_element = (playerID, action, postActionData)
 
-        self._undoStack.append(tuple)
+        self._undoStack.append(undo_element)
 
     def add_trade_letters(self, player: Player, trade_letter: TradeLetters, newLetters: list[Letter],
                           elapsed_time: int) -> None:
@@ -123,7 +122,7 @@ class History:
         :type newLetters: list[Letter]
         :param elapsed_time: the time taken by the player to trade the letters
         :type elapsed_time: int
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(
@@ -139,9 +138,9 @@ class History:
 
         postActionData = [elapsed_time, newLetters]
 
-        tuple = (playerID, action, postActionData)
+        undo_element = (playerID, action, postActionData)
 
-        self._undoStack.append(tuple)
+        self._undoStack.append(undo_element)
 
     def add_pass(self, player: Player, elapsed_time: int) -> None:
         """This method adds a pass to the history.
@@ -150,7 +149,7 @@ class History:
         :type player: Player
         :param elapsed_time: the time taken by the player to pass
         :type elapsed_time: int
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
@@ -163,9 +162,9 @@ class History:
 
         postActionData = [elapsed_time]
 
-        tuple = (playerID, action, postActionData)
+        undo_element = (playerID, action, postActionData)
 
-        self._undoStack.append(tuple)
+        self._undoStack.append(undo_element)
 
     def add_surrender(self, player: Player, elapsed_time: int) -> None:
         """This method adds a surrender to the history.
@@ -174,7 +173,7 @@ class History:
         :type player: Player
         :param elapsed_time: the time taken by the player to surrender
         :type elapsed_time: int
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
@@ -189,9 +188,9 @@ class History:
 
         postActionData = [elapsed_time, player_rank]
 
-        tuple = (playerID, action, postActionData)
+        undo_element = (playerID, action, postActionData)
 
-        self._undoStack.append(tuple)
+        self._undoStack.append(undo_element)
 
     def add_timeout(self, player: Player, elapsed_time: int) -> None:
         """This method adds a timeout to the history.
@@ -200,7 +199,7 @@ class History:
         :type player: Player
         :param elapsed_time: the time taken by the player to timeout
         :type elapsed_time: int
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
@@ -213,9 +212,9 @@ class History:
 
         postActionData = [elapsed_time]
 
-        tuple = (playerID, action, postActionData)
+        undo_element = (playerID, action, postActionData)
 
-        self._undoStack.append(tuple)
+        self._undoStack.append(undo_element)
 
     def to_dict(self) -> dict:
         """This method returns the history as a dictionary.
@@ -315,9 +314,9 @@ class History:
 
         """
 
-        dict = {}
-        dict["history_stack"] = {}
-        dict["redo_stack"] = {}
+        history_dict = {}
+        history_dict["history_stack"] = {}
+        history_dict["redo_stack"] = {}
 
         for i in range(len(self._undoStack)):
 
@@ -326,35 +325,35 @@ class History:
             actionData = action.get_action_data()
             postActionData = self._undoStack[i][2]
 
-            dict["history_stack"][i] = {}
-            dict["history_stack"][i]["playerID"] = self._undoStack[i][0]
-            dict["history_stack"][i]["action"] = {}
-            dict["history_stack"][i]["action"]["action_type"] = actionType.name
-            dict["history_stack"][i]["action"]["action_data"] = {}
-            dict["history_stack"][i]["post_action_data"] = {}
-            dict["history_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
+            history_dict["history_stack"][i] = {}
+            history_dict["history_stack"][i]["playerID"] = self._undoStack[i][0]
+            history_dict["history_stack"][i]["action"] = {}
+            history_dict["history_stack"][i]["action"]["action_type"] = actionType.name
+            history_dict["history_stack"][i]["action"]["action_data"] = {}
+            history_dict["history_stack"][i]["post_action_data"] = {}
+            history_dict["history_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
 
             if actionType == ActionType.WORD_PLACEMENT:
-                dict["history_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(
+                history_dict["history_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(
                     actionData.get_word())
-                dict["history_stack"][i]["action"]["action_data"][
+                history_dict["history_stack"][i]["action"]["action_data"][
                     "letter_index"] = actionData.get_player_letters_index()
-                dict["history_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
-                dict["history_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
-                dict["history_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction(
+                history_dict["history_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
+                history_dict["history_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
+                history_dict["history_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction(
                 ).name
-                dict["history_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(
+                history_dict["history_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(
                     postActionData[1])
-                dict["history_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
+                history_dict["history_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
 
             elif actionType == ActionType.TRADE_LETTERS:
-                dict["history_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(
+                history_dict["history_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(
                     actionData.get_letters())
-                dict["history_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(
+                history_dict["history_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(
                     postActionData[1])
 
             elif actionType == ActionType.SURRENDER:
-                dict["history_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
+                history_dict["history_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
 
         for i in range(len(self._redoStack)):
 
@@ -363,36 +362,36 @@ class History:
             actionData = action.get_action_data()
             postActionData = self._redoStack[i][2]
 
-            dict["redo_stack"][i] = {}
-            dict["redo_stack"][i]["playerID"] = self._redoStack[i][0]
-            dict["redo_stack"][i]["action"] = {}
-            dict["redo_stack"][i]["action"]["action_type"] = actionType.name
-            dict["redo_stack"][i]["action"]["action_data"] = {}
-            dict["redo_stack"][i]["post_action_data"] = {}
-            dict["redo_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
-            dict["redo_stack"][i]["next_playerID"] = self._redoStack[i][3]
+            history_dict["redo_stack"][i] = {}
+            history_dict["redo_stack"][i]["playerID"] = self._redoStack[i][0]
+            history_dict["redo_stack"][i]["action"] = {}
+            history_dict["redo_stack"][i]["action"]["action_type"] = actionType.name
+            history_dict["redo_stack"][i]["action"]["action_data"] = {}
+            history_dict["redo_stack"][i]["post_action_data"] = {}
+            history_dict["redo_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
+            history_dict["redo_stack"][i]["next_playerID"] = self._redoStack[i][3]
             if actionType == ActionType.WORD_PLACEMENT:
-                dict["redo_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(
+                history_dict["redo_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(
                     actionData.get_word())
-                dict["redo_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_player_letters_index()
-                dict["redo_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
-                dict["redo_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
-                dict["redo_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction(
+                history_dict["redo_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_player_letters_index()
+                history_dict["redo_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
+                history_dict["redo_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
+                history_dict["redo_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction(
                 ).name
-                dict["redo_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(
+                history_dict["redo_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(
                     postActionData[1])
-                dict["redo_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
+                history_dict["redo_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
 
             elif actionType == ActionType.TRADE_LETTERS:
-                dict["redo_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(
+                history_dict["redo_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(
                     actionData.get_letters())
-                dict["redo_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(
+                history_dict["redo_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(
                     postActionData[1])
 
             elif actionType == ActionType.SURRENDER:
-                dict["redo_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
+                history_dict["redo_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
 
-        return dict
+        return history_dict
 
     def _list_letter_to_dict(self, list_letter: list[Letter]) -> dict:
         """This method converts a list of letters to a dict.
@@ -406,13 +405,13 @@ class History:
         assert all(isinstance(letter, Letter)
                    for letter in list_letter), "list must be a list of Letter objects"
 
-        dict = {}
+        history_dict = {}
         for i in range(len(list_letter)):
-            dict[i] = {}
-            dict[i]["letter"] = list_letter[i].get_letter()
-            dict[i]["value"] = list_letter[i].get_value()
-            dict[i]["blank"] = list_letter[i].is_blank()
-        return dict
+            history_dict[i] = {}
+            history_dict[i]["letter"] = list_letter[i].get_letter()
+            history_dict[i]["value"] = list_letter[i].get_value()
+            history_dict[i]["blank"] = list_letter[i].is_blank()
+        return history_dict
 
     def _list_letter_from_dict(self, dic: dict) -> list[Letter]:
         """This method converts a dict to a list of letters.
@@ -423,20 +422,20 @@ class History:
         """
         assert isinstance(dic, dict), "dict must be a dict"
 
-        list = []
+        letters = []
         for key in dic:
             letter = dic[key]["letter"]
             value = dic[key]["value"]
             blank = dic[key]["blank"]
-            list.append(Letter(letter, value, blank))
-        return list
+            letters.append(Letter(letter, value, blank))
+        return letters
 
     def _history_from_dict(self, dic: dict) -> None:
         """This method creates a history from a dictionary.
 
         :param dic: the dictionary to convert
         :type dic: dict
-        :return: None
+        
         """
         assert isinstance(dic, dict), "dict must be a dict"
 
@@ -490,11 +489,11 @@ class History:
                     postActionData = [elapsed_time]
 
                 if d == "redo_stack":
-                    tuple = (playerID, action, postActionData, next_playerID)
-                    self._redoStack.append(tuple)
+                    redo_element = (playerID, action, postActionData, next_playerID)
+                    self._redoStack.append(redo_element)
                 else:
-                    tuple = (playerID, action, postActionData)
-                    self._undoStack.append(tuple)
+                    undo_element = (playerID, action, postActionData)
+                    self._undoStack.append(undo_element)
 
     def undo(self, game: 'Game') -> None:
         """This method undoes the last action.
@@ -503,7 +502,7 @@ class History:
         :param game: the game to update
         :type game: Game
 
-        :return: None
+        
         """
         # assert isinstance(game, Game), "game must be a Game object"
 
@@ -563,7 +562,7 @@ class History:
         :type drawn_letters: list[Letter]
         :param word_score: the score of the word placed
         :type word_score: int
-        :return: None
+        
         """
 
         assert isinstance(player, Player), "player must be a Player object"
@@ -608,7 +607,7 @@ class History:
         :type trade_letters: TradeLetters
         :param new_letters: the new letters
         :type new_letters: list[Letter]
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(
@@ -633,7 +632,7 @@ class History:
 
         :param player: the player to update
         :type player: Player
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         player.reduce_nb_skips()
@@ -643,7 +642,7 @@ class History:
 
         :param player: the player to update
         :type player: Player
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         player.set_rank(-1)
@@ -656,7 +655,7 @@ class History:
         :param game: the game to update
         :type game: Game
 
-        :return: None
+        
         """
 
         if self._redoStack == []:
@@ -713,7 +712,7 @@ class History:
         :type drawn_letters: list[Letter]
         :param word_score: the score of the word placed
         :type word_score: int
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(
@@ -757,7 +756,7 @@ class History:
         :type trade_letters: TradeLetters
         :param new_letters: the new letters
         :type new_letters: list[Letter]
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(
@@ -782,7 +781,7 @@ class History:
 
         :param player: the player to update
         :type player: Player
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
 
@@ -795,7 +794,7 @@ class History:
         :type player: Player
         :param rank: the rank of the player
         :type rank: int
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
         assert isinstance(rank, int), "rank must be an int"

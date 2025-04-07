@@ -62,7 +62,7 @@ class Board:
         :type y: int
         :param tile: The tile to set
         :type tile: Tile
-        :return: None
+        
         """
         assert isinstance(x, int) and isinstance(
             y, int), "x and y must be integers"
@@ -78,7 +78,7 @@ class Board:
         :type y: int
         :param letter: The letter to set or None to empty the tile
         :type letter: Letter | None
-        :return: None
+        
         """
         assert isinstance(x, int) and isinstance(
             y, int), "x and y must be integers"

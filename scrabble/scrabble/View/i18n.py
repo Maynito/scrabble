@@ -20,7 +20,7 @@ def change_language(language: str = 'en'):
     :param language: The language code to use for translations (default: 'en').
     :type language: str
 
-    :return: None
+    
     """
     assert type(language) == str, "The language must be a string"
     assert language in LANGUAGES, "Unsupported language"

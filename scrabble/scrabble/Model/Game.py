@@ -107,18 +107,18 @@ class Game:
         """
         return self._current_player
 
-    def get_player_by_id(self, id: int) -> Player:
+    def get_player_by_id(self, player_id: int) -> Player:
         """This method returns the player with the given id.
 
-        :param id: The id of the player
-        :type id: int
+        :param player_id: The id of the player
+        :type player_id: int
         :return: The player with the given id
         :rtype: Player
         """
-        assert isinstance(id, int), "id must be an int"
+        assert isinstance(player_id, int), "id must be an int"
 
         for player in self._players:
-            if player.get_id() == id:
+            if player.get_id() == player_id:
                 return player
 
         assert False, "No player with the given id"
@@ -160,7 +160,7 @@ class Game:
 
         :param end: The end of the game
         :type end: EndType
-        :return: None
+        
         """
         assert isinstance(end, EndType), "end must be an EndType object"
         self._end = end
@@ -175,7 +175,7 @@ class Game:
         :param handle_clock: Whether to start the clock or not
         :type handle_clock: bool
 
-        :return: None
+        
         """
         assert isinstance(player, Player), "player must be a Player object"
 
@@ -185,20 +185,20 @@ class Game:
 
         self._current_player = player
 
-    def set_current_player_by_id(self, id: int, handle_clock: bool = False) -> None:
+    def set_current_player_by_id(self, player_id: int, handle_clock: bool = False) -> None:
         """This method sets the current player by id, if handle_clock is True, it will stop the
         current player clock and start the new player clock.
 
-        :param id: The id of the player to set as current player
-        :type id: int
+        :param player_id: The id of the player to set as current player
+        :type player_id: int
 
         :param handle_clock: Whether to start the clock or not
         :type handle_clock: bool
 
-        :return: None
+        
         """
-        assert isinstance(id, int), "id must be an int"
-        self.set_current_player(self.get_player_by_id(id), handle_clock)
+        assert isinstance(player_id, int), "id must be an int"
+        self.set_current_player(self.get_player_by_id(player_id), handle_clock)
 
     def undo(self) -> bool:
         """This method undoes the last action of the current player.

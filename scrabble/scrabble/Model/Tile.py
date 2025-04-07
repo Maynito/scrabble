@@ -37,7 +37,7 @@ class Tile:
 
         :param letter: The letter to set
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter) or (
             letter is None), "letter must be a Letter object or None"

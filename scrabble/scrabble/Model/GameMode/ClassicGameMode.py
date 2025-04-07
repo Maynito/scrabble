@@ -5,7 +5,7 @@ from scrabble.Model.GameMode.GameModeType import GameModeType
 class ClassicGameMode(GameMode):
     """This interface represents the classic game mode."""
 
-    def __init__(self, options: dict[str, any] = {}):
+    def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
         super().__init__(options)
 
