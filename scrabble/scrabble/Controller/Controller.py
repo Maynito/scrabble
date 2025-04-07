@@ -337,7 +337,7 @@ class Controller:
 
         player.set_name(change_name.get_name())
 
-        return Response(ResponseType.GAME, self._model.get_game())
+        return Response(ResponseType.GAME, self._model.get_game().get_copy())
 
     def _handle_save(self, save: Save) -> Response:
         """This method handles a save request.
