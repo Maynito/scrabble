@@ -1,5 +1,5 @@
 
-from scrabble.Model.AI.SearchWordTEST_multithread import SearchWord
+from scrabble.Model.AI.SearchWord import SearchWord
 
 
 from scrabble.Model.Letter import Letter
