@@ -333,18 +333,27 @@ class PlayScene:
             class_font = "actions-font-size-big"
 
         if self._undo_redo:
-        
+            
             button = Gtk.Button(label=_("Undo"))
-            button.connect("clicked", self._on_button_clicked, "undo")
             button.get_style_context().add_class("buttons")
             button.get_style_context().add_class(class_font)
+            
+            if game.get_history().isEmptyUndo():
+                button.get_style_context().add_class("lock-button")
+            else:
+                button.connect("clicked", self._on_button_clicked, "undo")
+                
             actions.attach(button, 0, 2, 1, 1)
             
             button = Gtk.Button(label=_("Redo"))
-            button.connect("clicked", self._on_button_clicked, "redo")
             button.get_style_context().add_class("buttons")
-            
             button.get_style_context().add_class(class_font)
+            
+            if game.get_history().isEmptyRedo():
+                button.get_style_context().add_class("lock-button")
+            else:
+                button.connect("clicked", self._on_button_clicked, "redo")
+
             actions.attach(button, 1, 2, 1, 1)
 
         button = Gtk.Button()
@@ -417,11 +426,17 @@ class PlayScene:
         
         game_histo = self._game.get_history().to_dict()["history_stack"]
         
-        histo_list = [action for action in game_histo][-10:]   
+        if self._game_mode == GameModeType.SUPER:
+            size = 15
+        else:
+            size = 10
+            
+        histo_list = [action for action in game_histo][-size:]   
         histo_view = []
-        for i in range(10):
+            
+        for i in range(size):
             try:
-                histo_view.append(histo_list[10-i-1])
+                histo_view.append(histo_list[size-i-1])
             except IndexError:
                 histo_view.append("None")
                 
