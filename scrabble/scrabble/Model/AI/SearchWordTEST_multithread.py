@@ -79,50 +79,70 @@ class SearchWord:
 
         top_anchors, left_anchors = self._get_anchors(board)
 
-        # if first turn, we need to place the first word in the center of the board
+        # if first turn, board is blank
         if board.is_blank():
+
+            #only search word we can place in the center of the board, with rack
+
+            _gaddag = GADDAG(self._words)
 
             x_center = board.get_width() // 2
             y_center = board.get_height() // 2
 
-            top_anchors = [Coordinate(x_center, y_center - 1)]
-            left_anchors = [Coordinate(x_center - 1, y_center)]
+            direction = Direction.HORIZONTAL
 
-            # we need to place the first letter in the center of the board
+            def _all_words(current_word : list[Letter], current_rack : list[Letter], current_rack_used_index : list[int]):
 
-            rack_letter = rack.get_letters()
-            _rack_letter = rack_letter.copy()  # copy for the loop
-            for letter in _rack_letter:
+                word_str = _get_str_letters(current_word)
 
-                if letter.is_blank():
-                    rack_letter.remove(letter)
-                    for str_letter in self._alphabet:
-                        _letter = Letter(str_letter, letter.get_value(), True)
+                if len(current_word) != 0:
+                    if self._words.get(word_str):
+                        wp = WordPlacement(current_word, current_rack_used_index, x_center, y_center, direction)
+                        word_placements_found.add(wp)
 
-                        board.fill_tile(x_center, y_center, _letter)
-                        res = self._run_gen_rec(board, rack_letter, top_anchors, left_anchors, [0])
-                        word_placements_found.update(res)
-                        board.fill_tile(x_center, y_center, None)
 
-                    # not in loop
-                    rack_letter.append(letter)
+                if len(current_rack) == 0:
+                    return
 
-                else:
-                    board.fill_tile(x_center, y_center, letter)
-                    rack_letter.remove(letter)
-                    res = self._run_gen_rec(board, rack_letter, top_anchors, left_anchors, [0])
-                    word_placements_found.update(res)
-                    board.fill_tile(x_center, y_center, None)
-                    rack_letter.append(letter)
+                if len(current_word) != 0 and len(_gaddag.starts_with(word_str)) == 0:
+                    return
+
+                new_current_rack_used_index = current_rack_used_index + [len(current_word)]
+
+                # extend the word
+                _current_rack = current_rack.copy()  # copy for the loop
+
+                for letter in _current_rack:
+                    # blank letter, need to check for all possible letters
+                    if letter.is_blank():
+                        current_rack.remove(letter)
+                        for str_letter in self._alphabet:
+                            _letter = Letter(str_letter, letter.get_value(), True)
+
+                            new_current_word = current_word + [_letter]
+
+                            _all_words(new_current_word, current_rack, new_current_rack_used_index)
+
+                        # not in loop
+                        current_rack.append(letter)
+
+                    else:
+                        new_current_word = current_word + [letter]
+
+                        current_rack.remove(letter)
+                        _all_words(new_current_word, current_rack, new_current_rack_used_index)
+                        current_rack.append(letter)
+
+
+            _all_words([], rack.get_letters(), [])
 
         else:
-            res = self._run_gen_rec(board, rack.get_letters(), top_anchors, left_anchors, [])
+            res = self._run_gen_rec(board, rack.get_letters(), top_anchors, left_anchors)
             word_placements_found.update(res)
 
         return word_placements_found
 
-    def _run_gen_rec(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate],
-                     left_anchors: list[Coordinate], rack_used_index: list[int]):
+    def _run_gen_rec(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate], left_anchors: list[Coordinate]):
 
         jobs = [(anchor, Direction.VERTICAL) for anchor in top_anchors]
         jobs += [(anchor, Direction.HORIZONTAL) for anchor in left_anchors]
@@ -131,7 +151,7 @@ class SearchWord:
 
         # create the tasks (one task for each process)
         tasks_args = [
-            (self._words, self._alphabet, board, jobs[i::nb_cpu], rack, rack_used_index)
+            (self._words, self._alphabet, board, jobs[i::nb_cpu], rack)
             for i in range(nb_cpu)
         ]
 
@@ -188,8 +208,7 @@ def _starmap_adapter(args):
     return _proc_func(*args)
 
 
-def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[Coordinate, Direction]],
-               rack: list[Letter], rack_used_index: list[int]):
+def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[Coordinate, Direction]], rack: list[Letter]):
     """
         This method is the process function that will be run in parallel. It will call the _gen_rec function with the given parameters.
 
@@ -203,14 +222,14 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
         :type jobs: list[tuple[Coordinate, Direction]]
         :param rack: The rack of the player
         :type rack: list[Letter]
-        :param rack_used_index: The index of the letters used in the rack
-        :type rack_used_index: list[int]
+
+        :return: The result of the all _gen_rec
+        :rtype: set[WordPlacement]
     """
 
 
     #set ignore broken pipe error
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-
 
 
     result = set()
@@ -229,7 +248,7 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
             current_prefix = _get_suffixe_from_coord(gi.board, start_word, Direction.HORIZONTAL)
 
         # call the _gen_rec function with the given parameters
-        _gen_rec(gi, start_word, direction, current_prefix, rack, rack_used_index)
+        _gen_rec(gi, start_word, direction, current_prefix, rack, [])
 
     return result
 
