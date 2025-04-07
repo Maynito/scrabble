@@ -220,73 +220,95 @@ class History:
         :return: the history as a dictionary
         :rtype: dict
 
-        Structure of the returned dictionary:
+        Structure of the returned dictionary::
 
-        {
-            "history_stack": {
-                "index": {
-                    "playerID": int,
-                    "action": {
-                        "action_type": str,
-                        "action_data": dict,
+            {
+                "history_stack": {
+                    "index": {
+                        "playerID": int,
+                        "action": {
+                            "action_type": str,
+                            "action_data": dict, # Specific structure depends on action_type
+                        },
+                        "post_action_data": {
+                            "elapsed_time": int,
+                            # ... other potential common fields
+                        }
                     },
-                    "post_action_data": {
-                        "elapsed_time": int,
-                        ...
-                    }
+                    # ... more entries indexed by integers
                 },
-                ...
-            },
-            "redo_stack": {
-                "index": {
-                    "playerID": int,
-                    "action": {
-                        "action_type": str,
-                        "action_data": dict,
+                "redo_stack": {
+                    "index": {
+                        "playerID": int,
+                        "action": {
+                            "action_type": str,
+                            "action_data": dict, # Specific structure depends on action_type
+                        },
+                        "post_action_data": {
+                            "elapsed_time": int,
+                            # ... other potential common fields
+                        },
+                        "next_playerID": int  # Specific to redo stack items
                     },
-                    "post_action_data": {
-                        "elapsed_time": int,
-                        ...
-                    },
-                    "next_playerID": int
-                },
-                ...
+                    # ... more entries indexed by integers
+                }
             }
-        }
 
         Detailed structure for each action type:
 
         - `WORD_PLACEMENT`:
-            - `action_data`: {
-                "word": {index: {"letter": str, "value": int}},
-                "letter_index": list[int],
-                "x": int,
-                "y": int,
-                "direction": str
-              }
-            - `post_action_data`: {
-                "drawn_letters": {index: {"letter": str, "value": int}},
-                "word_score": int
-              }
+
+            - `action_data`::
+
+                  {
+                      "word": {index: {"letter": str, "value": int}},
+                      "letter_index": list[int],
+                      "x": int,
+                      "y": int,
+                      "direction": str
+                  }
+
+            - `post_action_data`::
+
+                  {
+                      "drawn_letters": {index: {"letter": str, "value": int}},
+                      "word_score": int,
+                      "elapsed_time": int # Make sure common fields are present
+                  }
 
         - `TRADE_LETTERS`:
-            - `action_data`: {
-                "initial_letters": {index: {"letter": str, "value": int}}
-              }
-            - `post_action_data`: {
-                "new_letters": {index: {"letter": str, "value": int}}
-              }
+
+            - `action_data`::
+
+                  {
+                      "initial_letters": {index: {"letter": str, "value": int}}
+                  }
+
+            - `post_action_data`::
+
+                  {
+                      "new_letters": {index: {"letter": str, "value": int}},
+                      "elapsed_time": int # Make sure common fields are present
+                  }
 
         - `SURRENDER`:
-            - `post_action_data`: {
-                "player_rank": int
-              }
+
+            - `action_data`: Typically empty or None.
+            - `post_action_data`::
+
+                  {
+                      "player_rank": int,
+                      "elapsed_time": int # Make sure common fields are present
+                  }
 
         - `PASS` and `TIMEOUT`:
-            - No specific `action_data`.
-            - `post_action_data`: {
-                "elapsed_time": int
-              }
+
+            - `action_data`: Typically empty or None.
+            - `post_action_data`::
+
+                  {
+                      "elapsed_time": int
+                  }
 
         """
 
