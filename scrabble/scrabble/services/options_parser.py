@@ -143,7 +143,7 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         help="Specify the names of the players."
     )
     parser.add_argument(
-        '-gm', '--game_mode',
+        '-gm', '--game-mode',
         type=str,
         choices=['classic', 'super'],
         # default='classic',
