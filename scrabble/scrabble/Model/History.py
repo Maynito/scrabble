@@ -1,15 +1,11 @@
 from scrabble.Model.Action import Action
 from scrabble.Model.Action.Direction import Direction
-#from scrabble.Model.Game import Game
 from scrabble.Model.Player import Player
 from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.Action import Action
-
-from scrabble.Model.Tile import Tile
-from scrabble.Model.Clock import Clock
 
 class History:
     """This class represents the game history.
@@ -112,8 +108,8 @@ class History:
         :type player: Player
         :param trade_letter: representation of the trade letters
         :type trade_letter: TradeLetters
-        :param NewLetters: the new letters
-        :type NewLetters: list[Letter]
+        :param newLetters: the new letters
+        :type newLetters: list[Letter]
         :param elapsed_time: the time taken by the player to trade the letters
         :type elapsed_time: int
         :return: None
@@ -578,9 +574,7 @@ class History:
 
     def _undo_pass(self, player : Player) -> None:
         """This method undoes a pass.
-        
-        :param game: the game to update
-        :type game: Game
+
         :param player: the player to update
         :type player: Player
         :return: None
@@ -590,9 +584,7 @@ class History:
 
     def _undo_surrender(self, player : Player) -> None:
         """This method undoes a surrender.
-        
-        :param game: the game to update
-        :type game: Game
+
         :param player: the player to update
         :type player: Player
         :return: None
