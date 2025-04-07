@@ -1,5 +1,5 @@
-from scrabble.Model.Timer import Timer
 from scrabble.Model.Player import Player
+from scrabble.Model.Timer import Timer
 
 
 class Clock:

@@ -1,8 +1,5 @@
-from argparse import Namespace
-
-from scrabble.Communication.Request.RequestType import RequestType
-from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.AI.AiType import AiType
+from scrabble.Model.GameMode.GameModeType import GameModeType
 
 
 class StartGame:
@@ -38,7 +35,6 @@ class StartGame:
                  blitz_time: list[int] = None, game_mode: GameModeType = GameModeType.CLASSIC,
                  game_mode_options: dict[str, any] = None, dictionary_path: str = None, player_ai: list[int] = None,
                  ai_modes: list[tuple[AiType, dict[str, any]]] = None):
-
         player_names = player_names or []
         blitz_time = blitz_time or []
         game_mode_options = game_mode_options or {}
@@ -68,7 +64,10 @@ class StartGame:
         assert all(
             x > 0 for x in player_ai), "player_ai must be a list of positive integers (player numbers, not index)"
         assert isinstance(ai_modes, list) and (ai_modes == [] or all(isinstance(x, tuple) and len(x) == 2
-                                                                     and isinstance(x[0], AiType) and isinstance(x[1], dict) for x in ai_modes)), "ai_modes must be a list[tuple[AiType, dict[str, any]]]"
+                                                                     and isinstance(x[0], AiType) and isinstance(x[1],
+                                                                                                                 dict)
+                                                                     for x in
+                                                                     ai_modes)), "ai_modes must be a list[tuple[AiType, dict[str, any]]]"
         assert len(player_ai) == len(
             ai_modes), "player_ai and ai_modes must have the same length"
 

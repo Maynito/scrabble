@@ -1,13 +1,13 @@
+from copy import deepcopy
+from enum import Enum
+
+from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Board import Board
+from scrabble.Model.Clock import Clock
+from scrabble.Model.Dictionary import Dictionary
 from scrabble.Model.GameMode.EndType import EndType
 from scrabble.Model.History import History
 from scrabble.Model.Player import Player
-from scrabble.Model.BagOfLetters import BagOfLetters
-from scrabble.Model.Dictionary import Dictionary
-from scrabble.Model.Clock import Clock
-from enum import Enum
-
-from copy import deepcopy
 
 
 class GameObject(Enum):
@@ -34,7 +34,8 @@ class Game:
     :type history: History
     """
 
-    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary: Dictionary, history: History = None, clock: Clock = None):
+    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary: Dictionary,
+                 history: History = None, clock: Clock = None):
         """Constructor method"""
         assert isinstance(board, Board), "board must be a Board object"
         assert isinstance(players, list) and all(isinstance(player, Player)
@@ -312,7 +313,7 @@ class Game:
     def __eq__(self, other):
         if isinstance(other, Game):
             return self._board == other.get_board() and self._nb_players == other.get_nb_players() \
-                and self._players == other.get_players() and self._bag == other.get_bag()  \
+                and self._players == other.get_players() and self._bag == other.get_bag() \
                 and self._current_player == other.get_current_player() and self._dictionary == other.get_dictionary() \
                 and self._history == other.get_history() and self._clock == other.get_clock() and self._end == other.get_end()
         return False

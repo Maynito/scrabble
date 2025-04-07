@@ -1,26 +1,27 @@
 .rack_letter {
-  border: 2px solid @--start-blue;
-  border-radius: 5px;
-  background: radial-gradient(@--end-blue, @--start-blue);
+    border: 2px solid @--start-blue;
+    border-radius: 5px;
+    background: radial-gradient(@--end-blue, @--start-blue);
 }
 
 .event-box-rack {
-  padding: 5px;
-  margin: 5px;
+    padding: 5px;
+    margin: 5px;
 }
+
 .letter_rack {
-  font-weight: bold;
-  font-size: 25px;
+    font-weight: bold;
+    font-size: 25px;
 }
 
 .value_rack {
-  font-size: 10px;
+    font-size: 10px;
 }
 
 .want-trade {
-  background: radial-gradient(@--start-red, @--end-red);
-  border: 2px solid @--end-red;
-  border-radius: 5px;
-  padding: 5px;
-  margin: 5px;
+    background: radial-gradient(@--start-red, @--end-red);
+    border: 2px solid @--end-red;
+    border-radius: 5px;
+    padding: 5px;
+    margin: 5px;
 }

@@ -1,6 +1,8 @@
-from scrabble.View.i18n import _
-from gi.repository import Gtk
 import gi
+from gi.repository import Gtk
+
+from scrabble.View.i18n import _
+
 gi.require_version("Gtk", "3.0")
 
 

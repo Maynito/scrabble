@@ -1,11 +1,9 @@
+import random
 
 from scrabble.Model.Letter import Letter
 
-import random
-
 
 class BagOfLetters:
-
     """This class represents the bag of letters in the game. It contains all the letters that can be drawn by the players.
 
     :param letters: A list of Letter objects

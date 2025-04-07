@@ -1,18 +1,20 @@
-from scrabble.services.Logger import Logger
-from scrabble.View.GraphicScenes.LoadGameScene import LoadGameScene
-from scrabble.View.GraphicScenes.ScoreBoardScene import ScoreBoardScene
-from scrabble.View.GraphicScenes.AboutUsScene import about_us_scene
-from scrabble.View.GraphicScenes.MenuOptionsScene import MenuOptionsScene
-from scrabble.View.GraphicScenes.PlayScene import PlayScene
-from scrabble.View.GraphicScenes.GameOptionsScene import GameOptions
-from scrabble.View.GraphicScenes.MenuScene import menu_scene
-from scrabble.View.GraphicScenes.TitleScene import title_scene
-from scrabble.View.i18n import _
-from scrabble.Model.Game import Game
 import os
+
+import gi
 from gi.repository import Gdk
 from gi.repository import Gtk
-import gi
+
+from scrabble.Model.Game import Game
+from scrabble.View.GraphicScenes.AboutUsScene import about_us_scene
+from scrabble.View.GraphicScenes.GameOptionsScene import GameOptions
+from scrabble.View.GraphicScenes.LoadGameScene import LoadGameScene
+from scrabble.View.GraphicScenes.MenuOptionsScene import MenuOptionsScene
+from scrabble.View.GraphicScenes.MenuScene import menu_scene
+from scrabble.View.GraphicScenes.PlayScene import PlayScene
+from scrabble.View.GraphicScenes.ScoreBoardScene import ScoreBoardScene
+from scrabble.View.GraphicScenes.TitleScene import title_scene
+from scrabble.services.Logger import Logger
+
 gi.require_version("Gtk", "3.0")
 
 
@@ -68,9 +70,9 @@ class GraphicWindowManager(Gtk.Window):
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
-####################################################################
-############################## Getters #############################
-####################################################################
+    ####################################################################
+    ############################## Getters #############################
+    ####################################################################
 
     def get_player_list(self):
         """ This method returns the list of players.
@@ -190,10 +192,9 @@ class GraphicWindowManager(Gtk.Window):
         """
         return self._play_game.get_player_new_name()
 
-
-####################################################################
-############################## Setters #############################
-####################################################################
+    ####################################################################
+    ############################## Setters #############################
+    ####################################################################
 
     def change_feedback(self, feedback):
         """ This method changes the feedback.
@@ -203,9 +204,9 @@ class GraphicWindowManager(Gtk.Window):
         """
         self._play_game.change_feedback(feedback)
 
-####################################################################
-############################## Scenes ##############################
-####################################################################
+    ####################################################################
+    ############################## Scenes ##############################
+    ####################################################################
 
     def title_screen(self):
         """ This method displays the title screen."""

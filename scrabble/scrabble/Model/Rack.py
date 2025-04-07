@@ -1,10 +1,7 @@
-from tokenize import String
-
 from scrabble.Model.Letter import Letter
 
 
 class Rack:
-
     """This class represents the rack of a player. It contains the letters that the player can use to form words.
 
     :param letters: A list of Letter objects

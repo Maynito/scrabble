@@ -2,7 +2,6 @@ from scrabble.services.GlobalSettings import GlobalSettings
 
 
 class Logger:
-
     """This class represents a logger. It logs messages to the console.
 
     :param settings: The global settings

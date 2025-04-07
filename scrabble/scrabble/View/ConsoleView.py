@@ -1,30 +1,28 @@
-import time
-import random
 import copy
+import random
+import time
 
-from scrabble.Communication.Response.ExceptionCode import ExceptionCode
-from scrabble.Communication.Response.SuccessCode import SuccessCode
-from scrabble.Model.Action.ActionType import ActionType
-from scrabble.Model.Action.TradeLetters import TradeLetters
-from scrabble.Model.Action.WordPlacement import WordPlacement
-from scrabble.Model.GameMode.EndType import EndType
-from scrabble.Model.Letter import Letter
-from scrabble.View.i18n import _, LANGUAGES, change_language
-from scrabble.View.View import View
-from scrabble.services.Logger import Logger
 from scrabble.Communication.Communication import Communication
+from scrabble.Communication.Request.ChangeName import ChangeName
+from scrabble.Communication.Request.Load import Load
+from scrabble.Communication.Request.Request import Request
+from scrabble.Communication.Request.RequestType import RequestType
+from scrabble.Communication.Request.Save import Save
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
-from scrabble.Communication.Request.RequestType import RequestType
-from scrabble.Communication.Request.Request import Request
-from scrabble.Communication.Request.StartGame import StartGame
-from scrabble.Communication.Request.Save import Save
-from scrabble.Communication.Request.Load import Load
-from scrabble.Communication.Request.ChangeName import ChangeName
+from scrabble.Communication.Response.SuccessCode import SuccessCode
 from scrabble.Model.Action.Action import Action
-from scrabble.Model.Rack import Rack
-from scrabble.Model.Game import Game
+from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.EndType import EndType
+from scrabble.Model.Letter import Letter
+from scrabble.View.View import View
+from scrabble.View.i18n import _, LANGUAGES, change_language
+from scrabble.services.Logger import Logger
 
 # for test
 _("test_en")
@@ -273,7 +271,7 @@ class ConsoleView(View):
                         word_letters.append(copy_blank)
                     else:
                         print(
-                            _("You don't have the letter (or not enough)"), "<"+w+">")
+                            _("You don't have the letter (or not enough)"), "<" + w + ">")
                         return None
             else:
                 letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
@@ -346,7 +344,7 @@ class ConsoleView(View):
                     rack_letters.remove(letter_in_rack)
                 else:
                     print(_("You don't have the letter (or not enough)"),
-                          "<"+letter+">")
+                          "<" + letter + ">")
                     return None
 
         trade_letters = TradeLetters(letters_to_trade)
@@ -602,7 +600,7 @@ class ConsoleView(View):
         print("| ", end="")
         for player in players:
             msg = "(" + str(player.get_id()) + ") " + \
-                player.get_name() + " [ " + str(player.get_score()) + " ]"
+                  player.get_name() + " [ " + str(player.get_score()) + " ]"
 
             if self._game.is_blitz():
                 player_timer = self._game.get_clock().get_timer(player)

@@ -1,7 +1,4 @@
-
-
 class Load:
-
     """This class represents a request to load the game.
 
     :param path: The path where to load the game.

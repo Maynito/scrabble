@@ -1,14 +1,14 @@
-import os
 import multiprocessing
+import os
 import signal
 
 from gaddag import GADDAG
 
-from scrabble.Model.Rack import Rack
+from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Board import Board
 from scrabble.Model.Letter import Letter
-from scrabble.Model.Action.WordPlacement import WordPlacement
-from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Rack import Rack
 
 
 class Coordinate(object):
@@ -148,7 +148,8 @@ class SearchWord:
 
         return word_placements_found
 
-    def _run_processes(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate], left_anchors: list[Coordinate]):
+    def _run_processes(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate],
+                       left_anchors: list[Coordinate]):
         """
         This method runs the processes to find all the words that can be formed with the letters in the rack and the letters on the board.
 
@@ -242,7 +243,8 @@ def _starmap_adapter(args):
     return _proc_func(*args)
 
 
-def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[Coordinate, Direction]], rack: list[Letter]):
+def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[Coordinate, Direction]],
+               rack: list[Letter]):
     """
         This method is the process function that will be run in parallel. It will call the _gen_rec function with the given parameters.
 
@@ -398,7 +400,8 @@ def _gen_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: 
             current_rack.append(letter)
 
 
-def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: Direction, current_word: list[Letter],
+def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: Direction,
+                   current_word: list[Letter],
                    current_rack: list[Letter], rack_used_index: list[int], last_index: int):
     """
     This method extends the prefix of the word with the letters in the rack.

@@ -155,9 +155,12 @@ def _add_letter_multipliers(quarter_board: List[List[str]], N: int) -> None:
 
         while _is_inside_board(x, y, quarter_board):
             match count % 4:
-                case 0: current_coef += 1
-                case 1: current_coef += 2
-                case _: current_coef -= 1
+                case 0:
+                    current_coef += 1
+                case 1:
+                    current_coef += 2
+                case _:
+                    current_coef -= 1
 
             quarter_board[y][x] = f"{current_coef}L"
             x += dx
@@ -168,8 +171,8 @@ def _add_letter_multipliers(quarter_board: List[List[str]], N: int) -> None:
         coord = _get_first_diag_coord(i)
         size = _get_first_diag_size(i)
         start_coef = _get_starting_coefficient(i)
-        _draw_diagonal(coord, N-1, start_coef, size, True)
-        _draw_diagonal(N-1, coord, start_coef, size, False)
+        _draw_diagonal(coord, N - 1, start_coef, size, True)
+        _draw_diagonal(N - 1, coord, start_coef, size, False)
 
 
 def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
@@ -222,10 +225,14 @@ def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
 
         while _is_inside_board(x, y, quarter_board):
             match count % 4:
-                case 0: current_coef += 1
-                case 1: current_coef -= 1
-                case 2: pass  # No change
-                case 3: current_coef += 1
+                case 0:
+                    current_coef += 1
+                case 1:
+                    current_coef -= 1
+                case 2:
+                    pass  # No change
+                case 3:
+                    current_coef += 1
 
             quarter_board[y][x] = f"{current_coef}W"
             x += dx
@@ -235,8 +242,8 @@ def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
     for i in range(num_diagonals):
         coord = _get_first_diag_coord(i)
         start_coef = _get_starting_coefficient(i)
-        _draw_diagonal(coord, N-1, start_coef)
-        _draw_diagonal(N-1, coord, start_coef)
+        _draw_diagonal(coord, N - 1, start_coef)
+        _draw_diagonal(N - 1, coord, start_coef)
 
 
 def _is_inside_board(x: int, y: int, board: List[List[str]]) -> bool:

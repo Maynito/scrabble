@@ -3,7 +3,6 @@ from scrabble.Model.Letter import Letter
 
 
 class WordPlacement:
-
     """This class represents a word placement on the board.
     It contains the word, the start position and the direction of the word.
 
@@ -106,10 +105,10 @@ class WordPlacement:
         to_str += ", "
 
         to_str += '[' + ", ".join([str(letter)
-                                  for letter in self._player_letters_index]) + ']'
+                                   for letter in self._player_letters_index]) + ']'
 
         to_str += ", " + str(self._x) + ", " + str(self._y) + \
-            ", " + str(self._direction) + ")"
+                  ", " + str(self._direction) + ")"
         return to_str
 
     def __eq__(self, value):

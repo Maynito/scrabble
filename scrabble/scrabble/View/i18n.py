@@ -1,8 +1,7 @@
-
 """ Internationalization and localization support for the game. """
 
-import os
 import gettext
+import os
 
 # Global variable to store the current translation function
 _ = None

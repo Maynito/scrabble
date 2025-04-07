@@ -1,30 +1,33 @@
-from scrabble.services.Logger import Logger
-from scrabble.Communication.Response.ExceptionCode import ExceptionCode
-from scrabble.Communication.Response.ResponseType import ResponseType
-from scrabble.Communication.Response.Response import Response
-from scrabble.Communication.Request.ChangeName import ChangeName
-from scrabble.Communication.Request.Load import Load
-from scrabble.Communication.Request.Save import Save
-from scrabble.Communication.Request.Request import Request
-from scrabble.Communication.Request.RequestType import RequestType
-from scrabble.Communication.Request.StartGame import StartGame
-from scrabble.Communication.Communication import Communication
-from scrabble.Model.Action.TradeLetters import TradeLetters
-from scrabble.Model.Action.ActionType import ActionType
-from scrabble.Model.Action.Action import Action
-from scrabble.Model.GameMode.GameModeType import GameModeType
-from scrabble.Model.GameMode.EndType import EndType
-from scrabble.Model.Game import Game
-from scrabble.View.GraphicViewConst import *
-from scrabble.View.i18n import _
-from scrabble.View.GraphicWindowManager import GraphicWindowManager
-from scrabble.View.View import View
 import threading
 import time
+
+import gi
 from gi.repository import GLib
 from gi.repository import Gdk
 from gi.repository import Gtk
-import gi
+
+from scrabble.Communication.Communication import Communication
+from scrabble.Communication.Request.ChangeName import ChangeName
+from scrabble.Communication.Request.Load import Load
+from scrabble.Communication.Request.Request import Request
+from scrabble.Communication.Request.RequestType import RequestType
+from scrabble.Communication.Request.Save import Save
+from scrabble.Communication.Request.StartGame import StartGame
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
+from scrabble.Communication.Response.Response import Response
+from scrabble.Communication.Response.ResponseType import ResponseType
+from scrabble.Model.Action.Action import Action
+from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.EndType import EndType
+from scrabble.Model.GameMode.GameModeType import GameModeType
+from scrabble.View.GraphicViewConst import *
+from scrabble.View.GraphicWindowManager import GraphicWindowManager
+from scrabble.View.View import View
+from scrabble.View.i18n import _
+from scrabble.services.Logger import Logger
+
 gi.require_version("Gtk", "3.0")
 
 
@@ -262,9 +265,9 @@ class GraphicView(View):
 
         self._window.apply_css()
 
-####################################################################
-############################ RESPONSES  ############################
-####################################################################
+    ####################################################################
+    ############################ RESPONSES  ############################
+    ####################################################################
 
     def _process_response(self):
         """This method processes the response."""

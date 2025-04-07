@@ -68,7 +68,8 @@ class Tile:
         return self._letter_multiplier
 
     def __str__(self):
-        return "Tile(" + str(self._letter) + ", " + str(self._word_multiplier) + ", " + str(self._letter_multiplier) + ")"
+        return "Tile(" + str(self._letter) + ", " + str(self._word_multiplier) + ", " + str(
+            self._letter_multiplier) + ")"
 
     def __eq__(self, other):
         if other is None or not isinstance(other, Tile):

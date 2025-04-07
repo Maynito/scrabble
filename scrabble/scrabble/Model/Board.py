@@ -1,5 +1,5 @@
-from scrabble.Model.Tile import Tile
 from scrabble.Model.Letter import Letter
+from scrabble.Model.Tile import Tile
 
 
 class Board:

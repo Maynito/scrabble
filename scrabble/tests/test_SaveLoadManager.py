@@ -203,21 +203,18 @@ def test_LoadManager():
 
     assert model == model_undo
 
-
     ################################ SUPERSCRABBLE ##################################
-
-
 
     super_model = Model(SuperGameMode())
     start_game = StartGame(
         nb_players=4,
         player_names=["toto", "steve", "josé*84", "Théo Grandsart"],
-        blitz = True,
-        blitz_time = [12, 7896, 753159, 88446600], 
-        player_ai=[1,2], 
+        blitz=True,
+        blitz_time=[12, 7896, 753159, 88446600],
+        player_ai=[1, 2],
         ai_modes=[(AiType.TACTICAL, {"difficulty": 0}), (AiType.RANDOM, {})],
-        game_language = "fr",
-        )
+        game_language="fr",
+    )
     super_model.set_game(super_model.get_game_mode().init_game(start_game))
 
     path = os.path.join(SAVE_PATH, "save_test_super_load.txt")
@@ -227,8 +224,6 @@ def test_LoadManager():
     super_model_load = save_load_manager.load(path)
 
     assert super_model == super_model_load
-
-
 
     # clear the test folder
     if os.path.exists(SAVE_PATH):

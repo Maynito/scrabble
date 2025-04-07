@@ -1,18 +1,16 @@
 import random
 
 from scrabble.Model.AI.Ai import Ai
+from scrabble.Model.AI.AiType import AiType
+from scrabble.Model.AI.SearchWord import SearchWord
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
-from scrabble.Model.Game import Game
-from scrabble.Model.AI.SearchWord import SearchWord
-from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Action.TradeLetters import TradeLetters
-
-from scrabble.Model.AI.AiType import AiType
+from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.GameModeType import GameModeType
 
 
 class RandomAI(Ai):
-
     """
     Random AI class that randomly selects a move from the available moves.
     """

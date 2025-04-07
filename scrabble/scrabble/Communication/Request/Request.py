@@ -1,10 +1,9 @@
-from scrabble.Communication.Request.RequestType import RequestType
-from scrabble.Model.Action.Action import Action
-from scrabble.Communication.Request.StartGame import StartGame
-from scrabble.Communication.Request.Save import Save
-from scrabble.Communication.Request.Load import Load
 from scrabble.Communication.Request.ChangeName import ChangeName
-from scrabble.Model.Game import Game
+from scrabble.Communication.Request.Load import Load
+from scrabble.Communication.Request.RequestType import RequestType
+from scrabble.Communication.Request.Save import Save
+from scrabble.Communication.Request.StartGame import StartGame
+from scrabble.Model.Action.Action import Action
 
 
 class Request:

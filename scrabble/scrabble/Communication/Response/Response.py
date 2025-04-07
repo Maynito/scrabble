@@ -1,11 +1,10 @@
-from scrabble.Communication.Response.ResponseType import ResponseType
-from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
+from scrabble.Communication.Response.ControllerException import ControllerException
+from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Model.Game import Game
 
 
 class Response:
-
     """This class represents a response that can be sent by a controller. It contains a type and a data field.
 
     :param response_type: The type of the response.
@@ -29,7 +28,7 @@ class Response:
                 response, ControllerSuccess), "response must be a ControllerSuccess, for " + str(response_type.name)
         else:
             assert response is None, "response must be None, for " + \
-                str(response_type.name)
+                                     str(response_type.name)
 
         self._response_type = response_type
         self._response = response

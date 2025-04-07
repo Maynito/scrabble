@@ -1,7 +1,7 @@
 #about-us {
-  padding: 50px;
-  font-family: Arial, sans-serif;
-  border : none;
+    padding: 50px;
+    font-family: Arial, sans-serif;
+    border: none;
 }
 
 #about-us .buttons {
@@ -11,22 +11,22 @@
 }
 
 #about-us #member-photo {
-  border: 2px solid white;
-  background: linear-gradient(@--start-black, @--end-black);
-  border-radius: 50%;
+    border: 2px solid white;
+    background: linear-gradient(@--start-black, @--end-black);
+    border-radius: 50%;
 }
 
 #about-us #member-title, #about-us #member-description {
-  font-family: Arial, sans-serif;
-  font-size: 1.2em;
-  font-weight: bold;
+    font-family: Arial, sans-serif;
+    font-size: 1.2em;
+    font-weight: bold;
 }
 
 #about-us #member-box {
-  background: linear-gradient(@--start-blue, @--end-blue); 
-  border-radius: 15px; 
-  border: 2px solid white; 
-  padding: 10px; 
-  margin: 10px; 
+    background: linear-gradient(@--start-blue, @--end-blue);
+    border-radius: 15px;
+    border: 2px solid white;
+    padding: 10px;
+    margin: 10px;
 }
 

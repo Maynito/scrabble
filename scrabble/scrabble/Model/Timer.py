@@ -185,7 +185,8 @@ class Timer:
         self._running = running
 
     def __str__(self):
-        return "Timer(" + str(self._initial_time) + ", " + str(self.get_remaining_time()) + ", " + str(self.is_finished()) + ")"
+        return "Timer(" + str(self._initial_time) + ", " + str(self.get_remaining_time()) + ", " + str(
+            self.is_finished()) + ")"
 
     def __eq__(self, other):
         if not isinstance(other, Timer):

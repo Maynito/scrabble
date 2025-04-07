@@ -1,27 +1,22 @@
 import os
 import time
 
-from scrabble.Model.Model import Model
-
-from scrabble.Model.Game import Game
-from scrabble.Model.Tile import Tile
-from scrabble.Model.Board import Board
-from scrabble.Model.Player import Player
-from scrabble.Model.BagOfLetters import BagOfLetters
-from scrabble.Model.Letter import Letter
-from scrabble.Model.Rack import Rack
-from scrabble.Model.Dictionary import Dictionary
-from scrabble.Model.Clock import Clock
-from scrabble.Model.Timer import Timer
-from scrabble.Model.History import History
-
-from scrabble.Model.GameMode.GameMode import GameMode
-from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
-from scrabble.Model.GameMode.SuperGameMode import SuperGameMode
-from scrabble.Model.AI.Ai import Ai
+from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.AI.Ai_random import RandomAI
 from scrabble.Model.AI.Ai_tactical import TacticalAI
-from scrabble.Model.AI.AiType import AiType
+from scrabble.Model.BagOfLetters import BagOfLetters
+from scrabble.Model.Board import Board
+from scrabble.Model.Clock import Clock
+from scrabble.Model.Dictionary import Dictionary
+from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
+from scrabble.Model.GameMode.SuperGameMode import SuperGameMode
+from scrabble.Model.History import History
+from scrabble.Model.Letter import Letter
+from scrabble.Model.Model import Model
+from scrabble.Model.Player import Player
+from scrabble.Model.Rack import Rack
+from scrabble.Model.Tile import Tile
 
 
 class SaveLoadManager:
@@ -119,9 +114,9 @@ class SaveLoadManager:
 
         return model
 
-####################################################################
-######################## Annexe Functions ##########################
-####################################################################
+    ####################################################################
+    ######################## Annexe Functions ##########################
+    ####################################################################
 
     def _get_unique_filename(self, path: str):
         """This method build a unique name for a file
@@ -145,9 +140,9 @@ class SaveLoadManager:
 
         return new_path + ext
 
-####################################################################
-########################## Load Functions ##########################
-####################################################################
+    ####################################################################
+    ########################## Load Functions ##########################
+    ####################################################################
 
     def _load_game(self, file) -> Game:
         """This method loads a game from a file
@@ -489,7 +484,7 @@ class SaveLoadManager:
                     post_action_data["player_rank"] = int(post_data[2])
 
             history[cpt_index] = {"playerID": playerID, "action": {
-                "action_type": objects[0],  "action_data": action_data}, "post_action_data": post_action_data}
+                "action_type": objects[0], "action_data": action_data}, "post_action_data": post_action_data}
 
             if redo:
                 next_playerID = file.readline().split(" ")[1]
@@ -528,11 +523,9 @@ class SaveLoadManager:
 
         return letters
 
-
-####################################################################
-########################## Save Functions ##########################
-####################################################################
-
+    ####################################################################
+    ########################## Save Functions ##########################
+    ####################################################################
 
     def _save_game(self, file, game: Game):
         """This method saves a game to a file
@@ -576,12 +569,12 @@ class SaveLoadManager:
         file.write("# HistoryStack \n")
 
         self._save_history(file, game.get_history().to_dict()[
-                           "history_stack"], False)
+            "history_stack"], False)
 
         file.write("# RedoStack \n")
 
         self._save_history(file, game.get_history().to_dict()[
-                           "redo_stack"], True)
+            "redo_stack"], True)
 
     def _save_player(self, file, player: Player):
         """This method saves a player to a file
@@ -773,7 +766,8 @@ class SaveLoadManager:
             str_index += str(i) + ";"
 
         file.write("WORD_PLACEMENT " + str(action["playerID"]) + " " + str_word + " " + str_index + " " + str(
-            action["action"]["action_data"]["x"]) + " " + str(action["action"]["action_data"]["y"]) + " " + action["action"]["action_data"]["direction"] + " \n")
+            action["action"]["action_data"]["x"]) + " " + str(action["action"]["action_data"]["y"]) + " " +
+            action["action"]["action_data"]["direction"] + " \n")
 
         drawnletters = action["post_action_data"]["drawn_letters"]
         str_drawnletters = ""

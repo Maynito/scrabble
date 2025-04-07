@@ -1,11 +1,11 @@
 from scrabble.Model.Action import Action
-from scrabble.Model.Action.Direction import Direction
-from scrabble.Model.Player import Player
-from scrabble.Model.Action.ActionType import ActionType
-from scrabble.Model.Letter import Letter
-from scrabble.Model.Action.WordPlacement import WordPlacement
-from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.Action import Action
+from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Letter import Letter
+from scrabble.Model.Player import Player
 
 
 class History:
@@ -74,7 +74,8 @@ class History:
         if not self.isEmptyUndo():
             self._undoStack.pop()
 
-    def add_word_placement(self, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter], elapsed_time: int, word_score: int) -> None:
+    def add_word_placement(self, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter],
+                           elapsed_time: int, word_score: int) -> None:
         """This method adds a word placement to the history.
 
         :param player: the player who placed the word
@@ -93,7 +94,8 @@ class History:
         assert isinstance(
             word_placement, WordPlacement), "word_placement must be a WordPlacement object"
         assert isinstance(drawn_letters, list) and all(isinstance(letter, Letter)
-                                                       for letter in drawn_letters), "drawn_letters must be a list of letters"
+                                                       for letter in
+                                                       drawn_letters), "drawn_letters must be a list of letters"
         assert isinstance(elapsed_time, int), "elapsed_time must be an int"
         assert isinstance(word_score, int), "word_score must be an int"
 
@@ -109,7 +111,8 @@ class History:
 
         self._undoStack.append(tuple)
 
-    def add_trade_letters(self, player: Player, trade_letter: TradeLetters, newLetters: list[Letter], elapsed_time: int) -> None:
+    def add_trade_letters(self, player: Player, trade_letter: TradeLetters, newLetters: list[Letter],
+                          elapsed_time: int) -> None:
         """This method adds a trade letters to the history.
 
         :param player: the player who traded the letters
@@ -334,7 +337,8 @@ class History:
             if actionType == ActionType.WORD_PLACEMENT:
                 dict["history_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(
                     actionData.get_word())
-                dict["history_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_player_letters_index()
+                dict["history_stack"][i]["action"]["action_data"][
+                    "letter_index"] = actionData.get_player_letters_index()
                 dict["history_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
                 dict["history_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
                 dict["history_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction(
@@ -545,7 +549,8 @@ class History:
             self._undo_surrender(player)
             return
 
-    def _undo_word_placement(self, game, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter], word_score: int) -> None:
+    def _undo_word_placement(self, game, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter],
+                             word_score: int) -> None:
         """This method undoes a word placement.
 
         :param game: the game to update
@@ -565,7 +570,8 @@ class History:
         assert isinstance(
             word_placement, WordPlacement), "word_placement must be a WordPlacement object"
         assert isinstance(drawn_letters, list) and all(isinstance(letter, Letter)
-                                                       for letter in drawn_letters), "drawn_letters must be a list of letters"
+                                                       for letter in
+                                                       drawn_letters), "drawn_letters must be a list of letters"
         assert isinstance(word_score, int), "word_score must be an int"
 
         rack = player.get_rack()
@@ -693,7 +699,8 @@ class History:
             self._redo_surrender(player, rank)
             return
 
-    def _redo_word_placement(self, game, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter], word_score: int) -> None:
+    def _redo_word_placement(self, game, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter],
+                             word_score: int) -> None:
         """This method redoes a word placement.
 
         :param game: the game to update
@@ -712,7 +719,8 @@ class History:
         assert isinstance(
             word_placement, WordPlacement), "word_placement must be a WordPlacement object"
         assert isinstance(drawn_letters, list) and all(isinstance(letter, Letter)
-                                                       for letter in drawn_letters), "drawn_letters must be a list of letters"
+                                                       for letter in
+                                                       drawn_letters), "drawn_letters must be a list of letters"
         assert isinstance(word_score, int), "word_score must be an int"
 
         rack = player.get_rack()

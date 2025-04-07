@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+
 from scrabble.Communication.Communication import Communication
 from scrabble.services.Logger import Logger
 

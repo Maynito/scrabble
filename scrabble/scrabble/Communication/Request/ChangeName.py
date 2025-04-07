@@ -1,7 +1,4 @@
-
-
 class ChangeName:
-
     """This class represents a request to change the name of a player.
 
     :param player_id: The id of the player.

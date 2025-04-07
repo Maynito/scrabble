@@ -1,20 +1,22 @@
-from scrabble.services.Logger import Logger
-from scrabble.services.TilesColorFunctions import get_tile_color
-from scrabble.View.GraphicViewConst import *
-from scrabble.View.i18n import _, LANGUAGES
-from scrabble.Model.GameMode.GameModeType import GameModeType
-from scrabble.Model.Letter import Letter
-from scrabble.Model.Action.WordPlacement import WordPlacement
-from scrabble.Model.Action.Direction import Direction
-from scrabble.Model.Player import Player
-from scrabble.Model.Game import Game
 import os
-from time import sleep
 from random import shuffle
+
+import gi
 from gi.repository import GLib
 from gi.repository import Gdk
 from gi.repository import Gtk
-import gi
+
+from scrabble.Model.Action.Direction import Direction
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.Game import Game
+from scrabble.Model.GameMode.GameModeType import GameModeType
+from scrabble.Model.Letter import Letter
+from scrabble.Model.Player import Player
+from scrabble.View.GraphicViewConst import *
+from scrabble.View.i18n import _, LANGUAGES
+from scrabble.services.Logger import Logger
+from scrabble.services.TilesColorFunctions import get_tile_color
+
 gi.require_version("Gtk", "3.0")
 
 
@@ -121,10 +123,9 @@ class PlayScene:
         GLib.timeout_add(3000, _wait)
         self._logger.debug("Feedback changed")
 
-
-####################################################################
-############################### Scene ##############################
-####################################################################
+    ####################################################################
+    ############################### Scene ##############################
+    ####################################################################
 
     def display(self, game: Game, game_mode=None, rack: list = None, undo_redo: bool = None, bag_data: bool = None):
         """This method displays the play screen.
@@ -219,7 +220,7 @@ class PlayScene:
 
         for i in range(game.get_nb_players()):
             if game.get_current_player() == game.get_players()[i]:
-                player_class = f"player-{i+1}"
+                player_class = f"player-{i + 1}"
             else:
                 player_class = "player-sleep"
 
@@ -435,7 +436,7 @@ class PlayScene:
 
         for i in range(size):
             try:
-                histo_view.append(histo_list[size-i-1])
+                histo_view.append(histo_list[size - i - 1])
             except IndexError:
                 histo_view.append("None")
 
@@ -481,7 +482,7 @@ class PlayScene:
                 case "WORD_PLACEMENT":
                     list_word = game_histo[action]['action']['action_data']['word']
                     word = "".join([list_word[letter]["letter"]
-                                   for letter in list_word])
+                                    for letter in list_word])
                     score = game_histo[action]["post_action_data"]["word_score"]
 
                     if self._game.is_blitz():
@@ -665,10 +666,9 @@ class PlayScene:
 
         return grid
 
-
-####################################################################
-######################## Annexe Functions ##########################
-####################################################################
+    ####################################################################
+    ######################## Annexe Functions ##########################
+    ####################################################################
 
     def _creat_dict_letter(self, lang: str):
         """This method creates the dictionary of the letters
@@ -765,11 +765,9 @@ class PlayScene:
 
         return True
 
-
-####################################################################
-######################### Event Functions ##########################
-####################################################################
-
+    ####################################################################
+    ######################### Event Functions ##########################
+    ####################################################################
 
     def _on_surrender_clicked(self, widget):
         """This method is called when the surrender button is clicked
@@ -1252,10 +1250,9 @@ class PlayScene:
 
             self._logger.debug("Name changed to " + name)
 
-
-####################################################################
-########################## Commands Play ###########################
-####################################################################
+    ####################################################################
+    ########################## Commands Play ###########################
+    ####################################################################
 
     def _is_aligned(self, implied_letters: list) -> bool:
         """This method checks if all the letters are aligned (on the same row or column)
@@ -1425,7 +1422,9 @@ class PlayScene:
             else:
                 row += 1
 
-            if (row, col) not in self._board or not self._board[(row, col)][1].get_text() or self._board[(row, col)][3].split(" ")[0] == "bonus" and self._board[(row, col)][1].get_text() == self._board[(row, col)][3].split(" ")[1]:
+            if (row, col) not in self._board or not self._board[(row, col)][1].get_text() or \
+                    self._board[(row, col)][3].split(" ")[0] == "bonus" and self._board[(row, col)][1].get_text() == \
+                    self._board[(row, col)][3].split(" ")[1]:
                 if cpt_contiguous == len(implied_letters):
                     break
                 else:

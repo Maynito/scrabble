@@ -1,11 +1,13 @@
-from scrabble.services.Logger import Logger
-from scrabble.View.GraphicViewConst import *
-from scrabble.View.i18n import _
-import time
-import os
-import gi
-gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
+import os
+import time
+
+import gi
+
+from scrabble.View.i18n import _
+from scrabble.services.Logger import Logger
+
+gi.require_version("Gtk", "3.0")
 
 
 class LoadGameScene(Gtk.Box):
@@ -28,11 +30,9 @@ class LoadGameScene(Gtk.Box):
         for child in self._screen.get_children():
             self._screen.remove(child)
 
-
-####################################################################
-############################### Getter #############################
-####################################################################
-
+    ####################################################################
+    ############################### Getter #############################
+    ####################################################################
 
     def get_load_path(self) -> str:
         """This method returns the load path of the game.
@@ -42,9 +42,9 @@ class LoadGameScene(Gtk.Box):
         """
         return self._load_path
 
-####################################################################
-############################### Scene ##############################
-####################################################################
+    ####################################################################
+    ############################### Scene ##############################
+    ####################################################################
 
     def display(self):
         """This method displays the load game scene."""
@@ -190,11 +190,9 @@ class LoadGameScene(Gtk.Box):
 
         self._screen.show_all()
 
-
-####################################################################
-############################# Functions ############################
-####################################################################
-
+    ####################################################################
+    ############################# Functions ############################
+    ####################################################################
 
     def _get_all_saves(self) -> list:
         """This method returns all the saves in the save directory.
@@ -225,7 +223,7 @@ class LoadGameScene(Gtk.Box):
             os.path.join(path, x[1])), reverse=True)
 
         for i in range(len(all_saves)):
-            all_saves[i] = (_("save ") + str(i+1), all_saves[i][1])
+            all_saves[i] = (_("save ") + str(i + 1), all_saves[i][1])
 
         # format the saves to be displayed in a grid
         # 4 saves per row

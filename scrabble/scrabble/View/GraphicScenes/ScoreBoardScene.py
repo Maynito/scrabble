@@ -1,15 +1,10 @@
-from scrabble.services.Logger import Logger
-from scrabble.View.GraphicViewConst import *
-from scrabble.View.i18n import _, LANGUAGES
-from scrabble.Model.Game import Game
-from scrabble.Model.Game import EndType
-import os
-from time import sleep
-from random import shuffle
-from gi.repository import GLib
-from gi.repository import Gdk
-from gi.repository import Gtk
 import gi
+from gi.repository import Gtk
+
+from scrabble.Model.Game import EndType
+from scrabble.Model.Game import Game
+from scrabble.View.i18n import _
+from scrabble.services.Logger import Logger
 
 gi.require_version("Gtk", "3.0")
 

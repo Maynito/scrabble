@@ -1,9 +1,11 @@
+import random
+
+import gi
+from gi.repository import Gtk, GdkPixbuf, Gdk
+
 from scrabble import __version__
 from scrabble.View.i18n import _
-from gi.repository import Gtk, GdkPixbuf, Gdk
-import random
-import gi
-import cairo
+
 gi.require_version("Gdk", "3.0")
 
 
@@ -32,17 +34,17 @@ def about_us_scene(on_button_clicked: callable) -> Gtk.Box:
 
     members = [
         {"name": "Theo Grandsart", "description": "Full Stack Chef",
-            "photo": "scrabble/resources/images/théo.png"},
+         "photo": "scrabble/resources/images/théo.png"},
         {"name": "Romain Wach", "description": "Dictionary Writer",
-            "photo": "scrabble/resources/images/romain.png"},
+         "photo": "scrabble/resources/images/romain.png"},
         {"name": "Maxime Terrien", "description": "External File Commander",
-            "photo": "scrabble/resources/images/maxime.png"},
+         "photo": "scrabble/resources/images/maxime.png"},
         {"name": "Kenzo Farrugia", "description": "IA Master",
-            "photo": "scrabble/resources/images/kenzo.png"},
+         "photo": "scrabble/resources/images/kenzo.png"},
         {"name": "Bastien Prevot", "description": "Frontend Artist",
-            "photo": "scrabble/resources/images/bastien.png"},
+         "photo": "scrabble/resources/images/bastien.png"},
         {"name": "Lucas Autret", "description": "Initializer Supervisor",
-            "photo": "scrabble/resources/images/lucas.png"},
+         "photo": "scrabble/resources/images/lucas.png"},
     ]
 
     random.shuffle(members)

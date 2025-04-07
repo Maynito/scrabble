@@ -3,22 +3,11 @@ import os
 from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
-from scrabble.Model.AI.AiType import AiType
-from scrabble.Model.AI.Ai_random import RandomAI
-from scrabble.Model.AI.Ai_tactical import TacticalAI
-from scrabble.Model.GameMode.GameMode import GameMode
-from scrabble.Model.Game import Game, GameObject
-from scrabble.Model.Board import Board
-from scrabble.Model.GameMode.GameModeType import GameModeType
-from scrabble.Model.Player import Player
 from scrabble.Model.BagOfLetters import BagOfLetters
-from scrabble.Model.Rack import Rack
-from scrabble.Model.Tile import Tile
-from scrabble.Model.Dictionary import Dictionary
-from scrabble.Model.History import History
-from scrabble.Model.Clock import Clock
+from scrabble.Model.Game import Game, GameObject
+from scrabble.Model.GameMode.GameMode import GameMode
+from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Letter import Letter
-import scrabble.services.scrabble_pattern_infinite_extended as spie
 
 
 class SuperGameMode(GameMode):

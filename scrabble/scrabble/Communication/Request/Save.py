@@ -1,6 +1,4 @@
-
 class Save:
-
     """This class represents a request to save the game.
 
     :param path: The path where to save the game.

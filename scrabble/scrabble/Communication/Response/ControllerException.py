@@ -4,7 +4,6 @@ from scrabble.Model.Letter import Letter
 
 
 class ControllerException:
-
     """
     This class represents a exception response that can be sent by a controller. It contains a exception code and a data field.
 
@@ -40,7 +39,7 @@ class ControllerException:
                 x, Letter) for x in data), "data must be a list of Letter, for " + str(exception_code.name)
         else:
             assert data is None, "data must be None, for " + \
-                str(exception_code.name)
+                                 str(exception_code.name)
 
     def get_exception_code(self) -> ExceptionCode:
         """This method returns the exception code of the response.

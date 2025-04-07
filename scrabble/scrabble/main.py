@@ -1,18 +1,16 @@
-from threading import Thread
 import multiprocessing
+from threading import Thread
+
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Controller.Controller import Controller
 from scrabble.View.ConsoleView import ConsoleView
-from scrabble.Communication.Request.StartGame import StartGame
-from scrabble.services.GlobalSettings import GlobalSettings
 from scrabble.services.Logger import Logger
 from scrabble.services.options_parser import parse_and_get_gs_sg
 
 
 def main():
-
     multiprocessing.set_start_method("spawn")
 
     global_settings, start_game = parse_and_get_gs_sg()

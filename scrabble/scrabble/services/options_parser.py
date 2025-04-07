@@ -1,14 +1,15 @@
 """This module is responsible for parsing the command line options for the Scrabble game."""
+import argparse
 import json
 import os
-import scrabble
-import argparse
 import sys
-from scrabble.services.GlobalSettings import GlobalSettings
+
+import scrabble
+import scrabble.View.i18n as i18n
+from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.GameMode.GameModeType import GameModeType
-from scrabble.Communication.Request.StartGame import StartGame
-import scrabble.View.i18n as i18n
+from scrabble.services.GlobalSettings import GlobalSettings
 
 
 def get_default(path: str = None) -> dict[str, any]:

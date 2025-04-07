@@ -1,10 +1,12 @@
-from scrabble.services.Logger import Logger
+import gi
+from gi.repository import Gtk
+
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.View.GraphicViewConst import *
 from scrabble.View.i18n import _
-from gi.repository import Gtk
-import gi
+from scrabble.services.Logger import Logger
+
 gi.require_version("Gtk", "3.0")
 
 
@@ -50,9 +52,9 @@ class GameOptions:
         for child in self._screen.get_children():
             self._screen.remove(child)
 
-####################################################################
-############################### Getter #############################
-####################################################################
+    ####################################################################
+    ############################### Getter #############################
+    ####################################################################
 
     def get_player_list(self):
         """ This method returns the list of players.
@@ -68,7 +70,7 @@ class GameOptions:
         :return: The list of IA players
         :rtype: list[str]
         """
-        return [(i+1) for i in range(len(self._players)) if self._players[i][1]]
+        return [(i + 1) for i in range(len(self._players)) if self._players[i][1]]
 
     def get_ai_options(self):
         """ This method returns the list of IA options.
@@ -76,7 +78,8 @@ class GameOptions:
         :return: The list of IA options
         :rtype: list[tuple[str, dict]]
         """
-        return [(self._ai_options[i][0], self._ai_options[i][1]) for i in range(len(self._players)) if self._players[i][1]]
+        return [(self._ai_options[i][0], self._ai_options[i][1]) for i in range(len(self._players)) if
+                self._players[i][1]]
 
     def get_lang(self):
         """ This method returns the language.
@@ -126,9 +129,9 @@ class GameOptions:
         """
         return self._bag_data_bool
 
-####################################################################
-############################### Scene ##############################
-####################################################################
+    ####################################################################
+    ############################### Scene ##############################
+    ####################################################################
 
     def display(self):
         """ This method displays the classic game screen."""
@@ -268,7 +271,8 @@ class GameOptions:
                 blitz_time.set_range(MIN_BLITZ_TIME, MAX_BLITZ_TIME)
                 blitz_time.set_value(self._players[i][2])
                 adjustement = Gtk.Adjustment(
-                    value=self._players[i][2], lower=MIN_BLITZ_TIME, upper=MAX_BLITZ_TIME, step_increment=1, page_increment=10)
+                    value=self._players[i][2], lower=MIN_BLITZ_TIME, upper=MAX_BLITZ_TIME, step_increment=1,
+                    page_increment=10)
                 blitz_time.set_adjustment(adjustement)
                 blitz_time.connect("value-changed", lambda widget,
                                    idx=i: self._modify_blitz_time(widget, idx))
@@ -302,9 +306,9 @@ class GameOptions:
 
         return style_box
 
-####################################################################
-############################# Functions ############################
-####################################################################
+    ####################################################################
+    ############################# Functions ############################
+    ####################################################################
 
     def _modify_lang(self, widget):
         """ This method modifies the language.
@@ -446,7 +450,7 @@ class GameOptions:
         self._logger.debug("Player " + str(player) +
                            " modified to " + self._players[player][0])
 
-    def _remove_player(self, widget, player: int,):
+    def _remove_player(self, widget, player: int, ):
         """ This method removes a player.
 
         :param widget: The widget clicked
@@ -550,7 +554,8 @@ class GameOptions:
             difficulty = Gtk.SpinButton()
             difficulty.set_value(0)
             adjustement = Gtk.Adjustment(
-                value=self._ai_options[player][1]["difficulty"], lower=MIN_AI_DIFFICULTY, upper=MAX_AI_DIFFICULTY, step_increment=1)
+                value=self._ai_options[player][1]["difficulty"], lower=MIN_AI_DIFFICULTY, upper=MAX_AI_DIFFICULTY,
+                step_increment=1)
             difficulty.set_adjustment(adjustement)
             difficulty.connect(
                 "value-changed", self._modify_ia_difficulty, player)

@@ -1,37 +1,30 @@
-import os
-import time
-import pickle
-from threading import Thread
 import multiprocessing as mp
-
-from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
-from scrabble.Communication.Response.ExceptionCode import ExceptionCode
-from scrabble.Communication.Response.SuccessCode import SuccessCode
-from scrabble.Model.Game import Game
-from scrabble.Model.GameMode.EndType import EndType
-from scrabble.Model.Player import Player
-from scrabble.services.Logger import Logger
+import os
+from threading import Thread
 
 from scrabble.Communication.Communication import Communication
-from scrabble.Communication.Request.Request import Request
-from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Request.ChangeName import ChangeName
-from scrabble.Communication.Request.Save import Save
 from scrabble.Communication.Request.Load import Load
+from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
+from scrabble.Communication.Request.Save import Save
+from scrabble.Communication.Request.StartGame import StartGame
+from scrabble.Communication.Response.ContollerSuccess import ControllerSuccess
+from scrabble.Communication.Response.ControllerException import ControllerException
+from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
-
+from scrabble.Communication.Response.SuccessCode import SuccessCode
 from scrabble.Model.Action.Action import Action
-from scrabble.Model.Model import Model
-from scrabble.Model.SaveLoadManager import SaveLoadManager
-
-from scrabble.Model.GameMode.GameModeType import GameModeType
-from scrabble.Model.GameMode.GameMode import GameMode
+from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
+from scrabble.Model.GameMode.EndType import EndType
+from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.GameMode.SuperGameMode import SuperGameMode
-
-from scrabble.Communication.Response.ControllerException import ControllerException
+from scrabble.Model.Model import Model
+from scrabble.Model.Player import Player
+from scrabble.Model.SaveLoadManager import SaveLoadManager
+from scrabble.services.Logger import Logger
 
 
 class Controller:
@@ -218,7 +211,8 @@ class Controller:
                 if end == EndType.NOT_ENDED:
                     self._next_player()
 
-                    return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.TIME_OUT, game.get_copy()))
+                    return Response(ResponseType.CONTROLLER_EXCEPTION,
+                                    ControllerException(ExceptionCode.TIME_OUT, game.get_copy()))
                 else:
                     self._logger.debug("Game is over " + str(end))
                     game_mode.end_game(game, end)
@@ -252,7 +246,8 @@ class Controller:
 
         else:
             if isinstance(isValid, bool):
-                return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.INVALID_ACTION, None))
+                return Response(ResponseType.CONTROLLER_EXCEPTION,
+                                ControllerException(ExceptionCode.INVALID_ACTION, None))
             else:
                 return Response(ResponseType.CONTROLLER_EXCEPTION, isValid)
 
@@ -400,7 +395,8 @@ class Controller:
 
             return Response(ResponseType.GAME, game.get_copy())
         else:
-            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.UNDO_NOT_POSSIBLE, None))
+            return Response(ResponseType.CONTROLLER_EXCEPTION,
+                            ControllerException(ExceptionCode.UNDO_NOT_POSSIBLE, None))
 
     def _handle_redo(self) -> Response:
         """This method handles a redo request."""

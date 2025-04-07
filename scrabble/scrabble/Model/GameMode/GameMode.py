@@ -1,34 +1,31 @@
-from abc import ABC, abstractmethod
 import os
+from abc import ABC, abstractmethod
+
 import scrabble.services.scrabble_pattern_infinite_extended as spie
+from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.AI.Ai_random import RandomAI
 from scrabble.Model.AI.Ai_tactical import TacticalAI
+from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.BagOfLetters import BagOfLetters
+from scrabble.Model.Board import Board
+from scrabble.Model.Clock import Clock
+from scrabble.Model.Dictionary import Dictionary
 from scrabble.Model.Game import Game
+from scrabble.Model.Game import GameObject
+from scrabble.Model.GameMode.EndType import EndType
 from scrabble.Model.GameMode.GameModeType import GameModeType
+from scrabble.Model.History import History
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Player import Player
-from scrabble.Model.GameMode.EndType import EndType
-from scrabble.Model.Board import Board
-from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Tile import Tile
-from scrabble.Model.Dictionary import Dictionary
-from scrabble.Model.History import History
-
-from scrabble.Model.Action.Action import Action
-from scrabble.Model.Action.WordPlacement import WordPlacement
-from scrabble.Model.Action.Direction import Direction
-
-from scrabble.Communication.Request.StartGame import StartGame
-
-from scrabble.Model.Clock import Clock
-
-from scrabble.Model.Game import GameObject
 
 
 class GameMode(ABC):
@@ -123,7 +120,8 @@ class GameMode(ABC):
 
         return letters
 
-    def _ask_default_init(self, start_game: StartGame, game_object: GameObject) -> Board | list[Player] | BagOfLetters | Dictionary | History | Clock | ControllerException:
+    def _ask_default_init(self, start_game: StartGame, game_object: GameObject) -> Board | list[
+            Player] | BagOfLetters | Dictionary | History | Clock | ControllerException:
         """This method asks a specific classic initialization of the game object.
 
         :param start_game: The start game request

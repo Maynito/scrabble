@@ -2,7 +2,6 @@ from scrabble.Communication.Response.SuccessCode import SuccessCode
 
 
 class ControllerSuccess:
-
     """
     This class represents a success response that can be sent by a controller. It contains a success code and a data field.
 
