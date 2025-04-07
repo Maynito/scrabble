@@ -39,7 +39,7 @@ cd scrabble
 source .venv/bin/activate
 ```
 ```sh
-python3 scrabble/main.py --help
+scrabble --help
 ```
 
 ## Documentation
