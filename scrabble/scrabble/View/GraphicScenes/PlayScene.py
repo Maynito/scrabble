@@ -333,18 +333,27 @@ class PlayScene:
             class_font = "actions-font-size-big"
 
         if self._undo_redo:
-        
+            
             button = Gtk.Button(label=_("Undo"))
-            button.connect("clicked", self._on_button_clicked, "undo")
             button.get_style_context().add_class("buttons")
             button.get_style_context().add_class(class_font)
+            
+            if game.get_history().isEmptyUndo():
+                button.get_style_context().add_class("lock-button")
+            else:
+                button.connect("clicked", self._on_button_clicked, "undo")
+                
             actions.attach(button, 0, 2, 1, 1)
             
             button = Gtk.Button(label=_("Redo"))
-            button.connect("clicked", self._on_button_clicked, "redo")
             button.get_style_context().add_class("buttons")
-            
             button.get_style_context().add_class(class_font)
+            
+            if game.get_history().isEmptyRedo():
+                button.get_style_context().add_class("lock-button")
+            else:
+                button.connect("clicked", self._on_button_clicked, "redo")
+
             actions.attach(button, 1, 2, 1, 1)
 
         button = Gtk.Button()
