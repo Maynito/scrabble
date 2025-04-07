@@ -48,3 +48,6 @@ addopts = [ # Add options for pytest
 where = ["."]
 include = ["scrabble*"]
 exclude = ["Scripts*"]
+
+[project.scripts]
+scrabble = "scrabble.main:main"
