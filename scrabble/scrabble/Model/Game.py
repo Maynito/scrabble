@@ -252,6 +252,44 @@ class Game:
         return copy_game
 
 
+    def is_equal(self, other: 'Game', except_attributes: list[GameObject] = None) -> bool:
+        """This method checks if the game is equal to another game, except for the given attributes.
+
+        :param other: The other game
+        :type other: Game
+        :param except_attributes: The attributes to ignore
+        :type except_attributes: list[GameObject]
+        :return: True if the game is equal to the other game, False otherwise
+        :rtype: bool
+        """
+        assert isinstance(other, Game), "other must be a Game object"
+        assert except_attributes is None or isinstance(except_attributes, list) and all(isinstance(attr, GameObject) for attr in except_attributes), "except_attributes must be a list of GameObject objects"
+
+        if except_attributes is None:
+            except_attributes = []
+
+        ret = True
+
+        if GameObject.BOARD not in except_attributes:
+            ret = ret and self._board == other.get_board()
+        if GameObject.PLAYERS not in except_attributes:
+            ret = ret and self._players == other.get_players()
+        if GameObject.BAG not in except_attributes:
+            ret = ret and self._bag == other.get_bag()
+        if GameObject.DICTIONARY not in except_attributes:
+            ret = ret and self._dictionary == other.get_dictionary()
+        if GameObject.HISTORY not in except_attributes:
+            ret = ret and self._history == other.get_history()
+        if GameObject.CLOCK not in except_attributes:
+            ret = ret and self._clock == other.get_clock()
+
+        # basic check
+        ret = ret and self._current_player == other.get_current_player()
+        ret = ret and self._end == other.get_end()
+
+        return ret
+
+
 
     def __str__(self):
         msg = "Game(\n"
@@ -264,6 +302,10 @@ class Game:
             msg += str(player) + "\n"
         msg += "  bag=\n"
         msg += str(self._bag) + "\n"
+        msg += "  clock=\n"
+        msg += str(self._clock) + "\n"
+        msg += "  history=\n"
+        msg += str(self._history) + "\n"
         msg += ")"
 
         return msg
