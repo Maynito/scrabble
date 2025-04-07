@@ -15,7 +15,7 @@ def apply_autopep8(directory):
             if file.endswith('.py'):
                 file_path = os.path.join(root, file)
                 print("Applying autopep8 on {}".format(file_path))
-                subprocess.run([sys.executable, '-m', 'autopep8', '--in-place', file_path], check=True)
+                subprocess.run([sys.executable, '-m', 'autopep8', '--in-place', file_path, "-v", "--max-line-length", "140"], check=True)
 
 if __name__ == "__main__":
     # Get the directory of the current script
