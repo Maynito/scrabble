@@ -16,7 +16,7 @@ class History:
         undoStack is a stack that contains the history of the game.
         redoStack is a stack that contains the actions that we undoned and can be redone.
         
-        The history is a stack of tuples.
+        The history is a stack of tuples -> tuple[int, Action, list[any]]
         Each tuple contains the playerID, the action and the postActionData.
         The playerID is the ID of the player who made the action.
         The action is an Action object that contains the action type and the action data.
@@ -28,10 +28,16 @@ class History:
         """
         assert(isinstance(history_dict, dict) or history_dict is None), "history_dict must be a dict or None"
 
-        self._undoStack = []
-        self._redoStack = []
+        self._undoStack : list[tuple[int, Action, list[any]]] = []
+        self._redoStack : list[tuple[int, Action, list[any], int]] = []
         if history_dict is not None:
             self._history_from_dict(history_dict)
+
+
+        #TODO : store the score and end type to undo and redo a ended game
+        #TODO : so for all the actions, we need to check if the game is ended or not
+        #TODO : and store the end type and the score of the player
+        #TODO : OR always do the store and the set of the score for any action ??
 
 
     def isEmptyUndo(self) -> bool:
@@ -50,11 +56,11 @@ class History:
         """
         return len(self._redoStack) == 0
 
-    def _get_last_action(self) -> tuple[int, Action, any]:
+    def _get_last_action(self) -> tuple[int, Action, list[any]]:
         """This method returns the last action from the history.
         
         :return: the last action from the history
-        :rtype: tuple[int, Action, any]
+        :rtype: tuple[int, Action, list[any]]
         """
         if self.isEmptyUndo():
             return None
@@ -740,7 +746,58 @@ class History:
         player.set_surrendered(True)
 
     def __str__(self):
-        return "History(" + str(self._undoStack) + ")"
+        msg = "History(" + "\n"
+        msg += "  undoStack=\n"
+        str_undostack = []
+        for id, action, postActionData in self._undoStack:
+            sub_str = '('
+            sub_str += str(id) + ', '
+            sub_str += str(action) + ', '
+
+            str_postActionData = []
+            for x in postActionData:
+                if isinstance(x, list):
+                    sub_sub_str = '[' + ", ".join(str(y) for y in x) + ']'
+                else:
+                    sub_sub_str = str(x)
+                str_postActionData.append(sub_sub_str)
+
+
+            sub_str += '[' + ", ".join(str_postActionData) + ']'
+            str_undostack.append(sub_str)
+
+        msg += str(str_undostack) + "\n"
+
+        msg += "  redoStack=\n"
+        str_redostack = []
+        for id, action, postActionData, next_id in self._redoStack:
+            sub_str = '('
+            sub_str += str(id) + ', '
+            sub_str += str(action) + ', '
+
+            str_postActionData = []
+            for x in postActionData:
+                if isinstance(x, list):
+                    sub_sub_str = '[' + ", ".join(str(y) for y in x) + ']'
+                else:
+                    sub_sub_str = str(x)
+                str_postActionData.append(sub_sub_str)
+
+
+            sub_str += '[' + ", ".join(str_postActionData) + ']'
+
+            sub_str += ', '
+
+            sub_str += str(next_id) + ')'
+            str_redostack.append(sub_str)
+
+
+        msg += str(str_redostack) + "\n"
+        msg += ")"
+        return msg
+
+
+
 
     def __eq__(self, other):
         if isinstance(other, History):
