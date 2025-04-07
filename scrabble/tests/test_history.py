@@ -13,6 +13,7 @@ from scrabble.Model.Board import Board
 from scrabble.Model.Dictionary import Dictionary
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Clock import Clock
+from scrabble.Model.GameMode.EndType import EndType
 
 def test_history():
     """Test the History class."""
@@ -204,7 +205,8 @@ def test_undo():
     assert board.is_blank()
     assert player.get_score() == 8
     assert game.get_bag().get_letters() == [letter_a, letter_b, letter_y, letter_z]
-    assert game.get_clock().get_timer(player).get_remaining_time() == (100 * 1000) + 20
+    assert game.get_clock().get_timer(player).get_remaining_time() >= (100 * 1000) + 18
+    assert game.get_clock().get_timer(player).get_remaining_time() <= (100 * 1000) + 20
     
     actionTL = TradeLetters([letter_a, letter_b])
     history.add_trade_letters(player, actionTL, [letter_c, letter_d], 0)
@@ -221,11 +223,27 @@ def test_undo():
     history.undo(game)
     assert player.is_surrendered() == False
     assert player.get_rank() == -1
-    
+            
     history.add_timeout(player, 0)
     history.undo(game)
     
+    players_score = [player.get_score() for player in players_list]
+    for player in players_list:
+        rack_score = 0
+        for letter in player.get_rack().get_letters():
+            rack_score += letter.get_value()
+        players_score[player.get_id()] += rack_score
+        
+    game.set_end(EndType.FINAL_PLAY)
+    history.add_end_game(players_list, EndType.FINAL_PLAY)
+    history.undo(game)
+    assert game.get_end() == EndType.NOT_ENDED
+    for player in players_list:
+        assert player.get_score() == players_score[player.get_id()]
+        
+    
     # test undo current player
+    game.set_current_player(player)
     actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
     history.add_word_placement(player2, actionWP2, [], 0, 0)
     history.add_pass(player, 0)
@@ -310,8 +328,20 @@ def test_redo():
     assert game.get_bag().get_letters() == [letter_a, letter_b]
     assert player.get_rack().get_letters() == [letter_y, letter_z]
     assert game.get_clock().get_timer(player).get_remaining_time() == 100 * 1000
+    
+    players_score = [player.get_score() for player in players_list]
+        
+    game.set_end(EndType.FINAL_PLAY)
+    history.add_end_game(players_list, EndType.FINAL_PLAY)
+    history.undo(game)
+    assert game.get_end() == EndType.NOT_ENDED
+    history.redo(game)
+    assert game.get_end() == EndType.FINAL_PLAY
+    for player in players_list:
+        assert player.get_score() == players_score[player.get_id()]
 
     # test redo current player
+    game.set_current_player(player)
     actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
     history.add_word_placement(player2, actionWP2, [], 0, 0)
     

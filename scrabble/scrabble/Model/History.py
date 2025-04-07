@@ -6,6 +6,7 @@ from scrabble.Model.Letter import Letter
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.Action import Action
+from scrabble.Model.GameMode.EndType import EndType
 
 class History:
     """This class represents the game history.
@@ -32,13 +33,6 @@ class History:
         self._redoStack : list[tuple[int, Action, list[any], int]] = []
         if history_dict is not None:
             self._history_from_dict(history_dict)
-
-
-        #TODO : store the score and end type to undo and redo a ended game
-        #TODO : so for all the actions, we need to check if the game is ended or not
-        #TODO : and store the end type and the score of the player
-        #TODO : OR always do the store and the set of the score for any action ??
-
 
     def isEmptyUndo(self) -> bool:
         """This method checks if the history is empty.
@@ -152,7 +146,7 @@ class History:
         self._redoStack.clear()
 
         playerID = player.get_id()
-
+        
         action = Action(ActionType.PASS)
 
         postActionData = [elapsed_time]
@@ -210,6 +204,29 @@ class History:
         tuple = (playerID, action, postActionData)
 
         self._undoStack.append(tuple)
+        
+    def add_end_game(self, players : list[Player], endType : EndType ) -> None:
+        """This method adds an end game to the history.
+        
+        :param players: the players of the game
+        :type players: list[Player]
+        :param endType: the type of end game
+        :type endType: EndType
+        :return: None
+        """
+        assert isinstance(players, list), "players must be a list"
+        assert all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
+        assert isinstance(endType, EndType), "endType must be an EndType object"
+        assert endType != EndType.NOT_ENDED, "the game must be ended"
+
+        self._redoStack.clear()
+
+        action = Action(ActionType.END_GAME, None)
+            
+        postActionData = [endType]
+        
+        tuple = (-1, action, postActionData)
+        self._undoStack.append(tuple)
 
     def to_dict(self) -> dict:
         """This method returns the history as a dictionary.
@@ -220,7 +237,7 @@ class History:
         Structure of the returned dictionary:
 
         {
-            "history_stack": {
+            "undo_stack": {
                 "index": {
                     "playerID": int,
                     "action": {
@@ -284,11 +301,16 @@ class History:
             - `post_action_data`: {
                 "elapsed_time": int
               }
-
+              
+        - `END_GAME`:
+            - No specific `action_data`.
+            - `post_action_data`: {
+                "endType": str
+                }
         """
 
         dict = {}
-        dict["history_stack"] = {}
+        dict["undo_stack"] = {}
         dict["redo_stack"] = {}
 
         for i in range(len(self._undoStack)):
@@ -298,30 +320,34 @@ class History:
             actionData = action.get_action_data()
             postActionData = self._undoStack[i][2]
 
-            dict["history_stack"][i] = {}
-            dict["history_stack"][i]["playerID"] = self._undoStack[i][0]
-            dict["history_stack"][i]["action"] = {}
-            dict["history_stack"][i]["action"]["action_type"]= actionType.name
-            dict["history_stack"][i]["action"]["action_data"] = {}
-            dict["history_stack"][i]["post_action_data"] = {}
-            dict["history_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
+            dict["undo_stack"][i] = {}
+            dict["undo_stack"][i]["playerID"] = self._undoStack[i][0]
+            dict["undo_stack"][i]["action"] = {}
+            dict["undo_stack"][i]["action"]["action_type"]= actionType.name
+            dict["undo_stack"][i]["action"]["action_data"] = {}
+            dict["undo_stack"][i]["post_action_data"] = {}
+            dict["undo_stack"][i]["post_action_data"]["elapsed_time"] = postActionData[0]
 
             if actionType == ActionType.WORD_PLACEMENT:
-                dict["history_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
-                dict["history_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_player_letters_index()
-                dict["history_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
-                dict["history_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
-                dict["history_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction().name
-                dict["history_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[1])
-                dict["history_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
+                dict["undo_stack"][i]["action"]["action_data"]["word"] = self._list_letter_to_dict(actionData.get_word())
+                dict["undo_stack"][i]["action"]["action_data"]["letter_index"] = actionData.get_player_letters_index()
+                dict["undo_stack"][i]["action"]["action_data"]["x"] = actionData.get_x()
+                dict["undo_stack"][i]["action"]["action_data"]["y"] = actionData.get_y()
+                dict["undo_stack"][i]["action"]["action_data"]["direction"] = actionData.get_direction().name
+                dict["undo_stack"][i]["post_action_data"]["drawn_letters"] = self._list_letter_to_dict(postActionData[1])
+                dict["undo_stack"][i]["post_action_data"]["word_score"] = postActionData[2]
+                dict
 
             elif actionType == ActionType.TRADE_LETTERS:
-                dict["history_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_letters())
-                dict["history_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[1])
+                dict["undo_stack"][i]["action"]["action_data"]["initial_letters"] = self._list_letter_to_dict(actionData.get_letters())
+                dict["undo_stack"][i]["post_action_data"]["new_letters"] = self._list_letter_to_dict(postActionData[1])
 
             elif actionType == ActionType.SURRENDER:
-                dict["history_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
+                dict["undo_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
 
+            elif actionType == ActionType.END_GAME:
+                pass # No action data for END_GAME in undo stack
+            
         for i in range (len(self._redoStack)):
 
             action = self._redoStack[i][1]
@@ -352,6 +378,9 @@ class History:
 
             elif actionType == ActionType.SURRENDER:
                 dict["redo_stack"][i]["post_action_data"]["player_rank"] = postActionData[1]
+                
+            elif actionType == ActionType.END_GAME:
+                dict["redo_stack"][i]["post_action_data"]["endType"] = postActionData[0].name
 
         return dict
 
@@ -400,7 +429,7 @@ class History:
         """
         assert isinstance(dic, dict), "dict must be a dict"
 
-        dicts = ["history_stack", "redo_stack"]
+        dicts = ["undo_stack", "redo_stack"]
 
         for d in dicts:
             for key in dic[d]:
@@ -439,6 +468,10 @@ class History:
                     elapsed_time = postActionData["elapsed_time"]
                     action = Action(ActionType.SURRENDER)
                     postActionData = [elapsed_time, player_rank]
+                
+                elif actionType == ActionType.END_GAME.name:
+                    action = Action(ActionType.END_GAME, None)
+                    postActionData = [EndType[actionData["endType"]]]
 
                 else:
                     action = Action(ActionType[actionType])
@@ -474,15 +507,15 @@ class History:
 
         self._redoStack.append((playerID, action, postActionData, current_playerID))
 
-        player = game.get_player_by_id(playerID)
-
-        game.set_current_player(player)
-
-        elapsed_time = postActionData[0]
-        if game.is_blitz():
-            clock = game.get_clock()
-            player_clock = clock.get_timer(player)
-            player_clock.add(elapsed_time)
+        if playerID != -1:
+            player = game.get_player_by_id(playerID)
+            game.set_current_player(player)
+            
+            elapsed_time = postActionData[0]
+            if game.is_blitz():
+                clock = game.get_clock()
+                player_clock = clock.get_timer(player)
+                player_clock.add(elapsed_time)
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
             word_placement = action.get_action_data()
@@ -504,8 +537,14 @@ class History:
         elif action.get_action_type() == ActionType.SURRENDER:
             self._undo_surrender(player)
             return
+        
+        elif action.get_action_type() == ActionType.END_GAME:
+            players = game.get_players()
+            endType = postActionData[0]
+            self._undo_end_game(game, players, endType)
+            return
 
-    def _undo_word_placement(self, game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
+    def _undo_word_placement(self, game : 'Game', player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
         """This method undoes a word placement.
         
         :param game: the game to update
@@ -549,7 +588,7 @@ class History:
         player.set_score(player.get_score() - word_score)
 
 
-    def _undo_trade_letters(self, game, player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
+    def _undo_trade_letters(self, game : 'Game', player : Player, trade_letters : TradeLetters, new_letters : list[Letter]) -> None:
         """This method undoes a trade letters.
         
         :param game: the game to update
@@ -598,6 +637,30 @@ class History:
         assert isinstance(player, Player), "player must be a Player object"
         player.set_rank(-1)
         player.set_surrendered(False)
+        
+    def _undo_end_game(self, game : 'Game', players : list[Player], endType : EndType) -> None:
+        """This method undoes an end game.
+        
+        :param players: the players of the game
+        :type players: list[Player]
+        :param endType: the type of end game
+        :type endType: EndType
+        :return: None
+        """
+        assert isinstance(players, list), "players must be a list"
+        assert all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
+        assert isinstance(endType, EndType), "endType must be an EndType object"
+        assert endType != EndType.NOT_ENDED, "the game must be ended"
+        
+        for player in players:
+            rack = player.get_rack()
+            score = player.get_score()
+            for letter in rack.get_letters():
+                score += letter.get_value()
+            player.set_score(score)
+        
+        game.set_end(EndType.NOT_ENDED)
+            
 
     def redo(self, game : 'Game') -> None:
         """This method redoes the last action.
@@ -616,15 +679,16 @@ class History:
 
         self._undoStack.append((playerID, action, postActionData))
 
-        player = game.get_player_by_id(playerID)
+        if playerID != -1:
+            player = game.get_player_by_id(playerID)
 
-        game.set_current_player_by_id(next_playerID)
+            game.set_current_player_by_id(next_playerID)
 
-        elapsed_time = postActionData[0]
-        if game.is_blitz():
-            clock = game.get_clock()
-            player_clock = clock.get_timer(player)
-            player_clock.reduce(elapsed_time)
+            elapsed_time = postActionData[0]
+            if game.is_blitz():
+                clock = game.get_clock()
+                player_clock = clock.get_timer(player)
+                player_clock.reduce(elapsed_time)
 
         if (action.get_action_type() == ActionType.WORD_PLACEMENT):
             word_placement = action.get_action_data()
@@ -646,6 +710,12 @@ class History:
         elif (action.get_action_type() == ActionType.SURRENDER):
             rank = postActionData[1]
             self._redo_surrender(player, rank)
+            return
+        
+        elif (action.get_action_type() == ActionType.END_GAME):
+            players = game.get_players()
+            endType = postActionData[0]
+            self._redo_end_game(game, players, endType)
             return
 
     def _redo_word_placement(self, game, player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
@@ -744,6 +814,28 @@ class History:
 
         player.set_rank(rank)
         player.set_surrendered(True)
+        
+    def _redo_end_game(self, game : 'Game', players : list[Player], endType : EndType) -> None:
+        """This method redoes an end game.
+        
+        :param players: the players of the game
+        :type players: list[Player]
+        :param endType: the type of end game
+        :type endType: EndType
+        :return: None
+        """
+        assert isinstance(players, list), "players must be a list"
+        assert all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
+        assert isinstance(endType, EndType), "endType must be an EndType object"
+        assert endType != EndType.NOT_ENDED, "the game must be ended"
+
+        for player in players:
+            rack = player.get_rack()
+            score = player.get_score()
+            for letter in rack.get_letters():
+                score -= letter.get_value()
+            player.set_score(score)
+        game.set_end(endType)
 
     def __str__(self):
         msg = "History(" + "\n"

@@ -6,4 +6,5 @@ class ActionType(Enum):
     PASS = 3
     SURRENDER = 4
     TIMEOUT = 5
+    END_GAME = 6
 
