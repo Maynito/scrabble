@@ -2,8 +2,6 @@ import os
 from threading import Thread
 from time import sleep
 
-from docutils.utils.math.latex2mathml import letters
-
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
 from scrabble.Communication.Request.StartGame import StartGame
@@ -12,6 +10,7 @@ from scrabble.Controller.Controller import Controller
 from scrabble.Communication.Request.ChangeName import ChangeName
 from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Response.ControllerException import ControllerException
+from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.Game import Game, GameObject
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Tile import Tile
@@ -336,7 +335,25 @@ def test_request_change_name():
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
     assert response.get_response().get_exception_code() == ExceptionCode.NAME_TOO_LONG
-    
+
+    # Test on AI
+
+    request = Request(RequestType.START_GAME, StartGame(nb_players=3, player_ai=[1], ai_modes=[(AiType.RANDOM, {})], blitz=True))
+    communication.send_request(request)
+
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+
+    request = ChangeName(0, "DavidAI")
+    communication.send_request(Request(RequestType.CHANGE_NAME, request))
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
+    assert isinstance(response.get_response(), ControllerException)
+    assert response.get_response().get_exception_code() == ExceptionCode.AI_CHANGE_NAME_NOT_POSSIBLE
+
+    return
+
+
 def test_blitz():
     # Test blitz mode
     global_settings = GlobalSettings()
@@ -450,8 +467,6 @@ def test_blitz():
     assert clock_player3.get_remaining_time() >= 5 * 1000 - 2000
 
     return
-
-
 
 
 
