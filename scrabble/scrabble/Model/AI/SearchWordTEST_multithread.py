@@ -144,6 +144,10 @@ class SearchWord:
 
     def _run_gen_rec(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate], left_anchors: list[Coordinate]):
 
+
+
+
+
         jobs = [(anchor, Direction.VERTICAL) for anchor in top_anchors]
         jobs += [(anchor, Direction.HORIZONTAL) for anchor in left_anchors]
 
@@ -159,14 +163,21 @@ class SearchWord:
         # create the result set
         result = set()
 
-        with multiprocessing.Pool(nb_cpu) as pool:
-            results_iterator = pool.imap_unordered(_starmap_adapter, tasks_args, chunksize=1)
-            # Collect results as they become available
-            results = [res for res in results_iterator if res]  # Collect non-empty results
+        pool = multiprocessing.Pool(nb_cpu)
 
-            # flatten the result
-            for res in results:
-                result.update(res)
+        def _handle_sigterm(signum, frame):
+            pool.terminate()
+            exit(0)
+
+        signal.signal(signal.SIGTERM, _handle_sigterm)
+
+        results_iterator = pool.imap_unordered(_starmap_adapter, tasks_args, chunksize=1)
+        # Collect results as they become available
+        results = [res for res in results_iterator if res]  # Collect non-empty results
+
+        # flatten the result
+        for res in results:
+            result.update(res)
 
         return result
 
@@ -228,9 +239,10 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
         :rtype: set[WordPlacement]
     """
 
+    def _handle_sigterm(signum, frame):
+        exit(0)
 
-    #set ignore broken pipe error
-    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    signal.signal(signal.SIGTERM, _handle_sigterm)
 
 
     result = set()
@@ -248,8 +260,6 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
             start_word = Coordinate(anchor.x + 1, anchor.y)
             current_prefix = _get_suffix_from_coord(gi.board, start_word, Direction.HORIZONTAL)
 
-        # call the _gen_rec function with the given parameters
-        print("## DEBUG start _gen_rec on prefix : ", _get_str_letters(current_prefix), "start_word : ", start_word.x, start_word.y, "direction : ", direction)
         _gen_rec(gi, start_word, direction, current_prefix, rack, [])
 
     return result
@@ -258,8 +268,6 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
 # function iterate all the possible starting words from a coord with the rack
 def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: Direction,
              current_prefix: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
-
-    print("DEBUG _gen_rec on prefix : ", _get_str_letters(current_prefix), "start_word : ", current_start_word.x, current_start_word.y, "direction : ", direction)
 
     word_str = _get_str_letters(current_prefix)
 
