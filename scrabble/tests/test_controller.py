@@ -12,7 +12,7 @@ from scrabble.Controller.Controller import Controller
 from scrabble.Communication.Request.ChangeName import ChangeName
 from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Response.ControllerException import ControllerException
-from scrabble.Model.Game import Game
+from scrabble.Model.Game import Game, GameObject
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Action.Action import Action
@@ -457,31 +457,37 @@ def test_blitz():
 
 
     
-def test_undo():
-    
-    # undo word placement
+def test_undo_redo():
+
     global_settings = GlobalSettings()
     communication = Communication(Logger(global_settings))
     controller = Controller(communication, Logger(global_settings))
     controller_thread = Thread(target=controller.start, daemon=True)
     controller_thread.start()
 
-    request = Request(RequestType.START_GAME,
-                      StartGame(nb_players=1, dictionary_path=os.path.join(RESOURCES_DIR, "dictionaries", "testCWP.txt")))
+    ### assume all apply action are valid ###
+
+
+    ### undo redo word placement ###
+
+    request = Request(RequestType.START_GAME, StartGame(nb_players=2, dictionary_path=os.path.join(RESOURCES_DIR, "dictionaries", "testCWP.txt")))
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
+
+    save_game_turn_0 = game.get_copy()
     
-    rack_copy = game.get_current_player().get_rack()
-    bag_copy = game.get_bag()
-    board_copy = game.get_board()
-    
-    x = 7
-    y = 7
-    direction = Direction.HORIZONTAL
-    word = [game.get_current_player().get_rack().get_letters()[-1]]
-    action = Action(ActionType.WORD_PLACEMENT, WordPlacement(word, [0], x, y, direction))
+
+    # find a letter which is not a blank letter (joker)
+    letters = game.get_current_player().get_rack().get_letters()
+    word = []
+    for letter in letters:
+        if not letter.is_blank():
+            word.append(letter)
+            break
+
+    action = Action(ActionType.WORD_PLACEMENT, WordPlacement(word, [0], 7, 7, Direction.HORIZONTAL))
     
     request = Request(RequestType.ACTION, action)
     communication.send_request(request)
@@ -490,224 +496,170 @@ def test_undo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
     
+    save_game_turn_1 = game.get_copy()
+    assert not save_game_turn_1.get_history().isEmptyUndo()
+    assert save_game_turn_1.get_history().isEmptyRedo()
+    
     request = Request(RequestType.UNDO, None)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
-    assert game.get_bag() == bag_copy
-    assert game.get_current_player().get_rack() == rack_copy
-    assert game.get_board() == board_copy
-    
-    # undo trade letters
-    letters_to_trade = game.get_current_player().get_rack().get_letters()
-    bag_copy = game.get_bag()
-    rack_copy = game.get_current_player().get_rack()
 
-    action = Action(ActionType.TRADE_LETTERS, TradeLetters(letters_to_trade))
+
+    assert game.is_equal(save_game_turn_0, except_attributes=[GameObject.HISTORY])
+    assert game.get_history().isEmptyUndo()
+    assert not game.get_history().isEmptyRedo()
+    
+    request = Request(RequestType.REDO, None)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+    game = response.get_response()
+
+    assert game.is_equal(save_game_turn_1, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyUndo()
+    assert game.get_history().isEmptyRedo()
+    
+    ### undo redo trade letters ###
+
+    trade_letter = TradeLetters(game.get_current_player().get_rack().get_letters())
+    action = Action(ActionType.TRADE_LETTERS, trade_letter)
+    request = Request(RequestType.ACTION, action)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+
+    game = response.get_response()
+
+    save_game_turn_2 = game.get_copy()
+
+    request = Request(RequestType.UNDO, None)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+    game = response.get_response()
+
+    assert game.is_equal(save_game_turn_1, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyRedo()
+    assert not game.get_history().isEmptyUndo()
+
+    request = Request(RequestType.REDO, None)
+    communication.send_request(request)
+    response = communication.receive_response()
+    assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
+    game = response.get_response()
+
+    assert game.is_equal(save_game_turn_2, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyUndo()
+
+
+    ### undo redo pass ###
+
+    action = Action(ActionType.PASS)
     request = Request(RequestType.ACTION, action)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
+
+    save_game_turn_3 = game.get_copy()
+
     request = Request(RequestType.UNDO, None)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-        
-    assert bag_copy == game.get_bag() 
-    assert rack_copy == game.get_current_player().get_rack()
 
-    # undo pass
-    assert game.get_current_player().get_nb_skips() == 0
-    
-    actionPass = Action(ActionType.PASS)
-    request = Request(RequestType.ACTION, actionPass)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    assert game.get_current_player().get_nb_skips() == 1
-    
-    request = Request(RequestType.UNDO,None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    assert game.get_current_player().get_nb_skips() == 0
-    
-    # undo surrender
-    
-    request = Request(RequestType.START_GAME, StartGame(nb_players=2))
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    assert game.get_current_player().is_surrendered() == False
-    
-    actionSurrender = Action(ActionType.SURRENDER)
-    request = Request(RequestType.ACTION, actionSurrender)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    assert game.get_current_player().is_surrendered() == True
-    
-    request = Request(RequestType.UNDO, None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    assert game.get_current_player().is_surrendered() == False   
-    
-def test_redo():
-    
-    # redo word placement
-    global_settings = GlobalSettings()
-    communication = Communication(Logger(global_settings))
-    controller = Controller(communication, Logger(global_settings))
-    controller_thread = Thread(target=controller.start, daemon=True)
-    controller_thread.start()
+    assert game.is_equal(save_game_turn_2, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyRedo()
+    assert not game.get_history().isEmptyUndo()
 
-    request = Request(RequestType.START_GAME,
-                      StartGame(nb_players=1, dictionary_path=os.path.join(RESOURCES_DIR, "dictionaries", "testCWP.txt")))
+    request = Request(RequestType.REDO, None)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
+    assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
-    word = [game.get_current_player().get_rack().get_letters()[-1]]
-    x = 7
-    y = 7
-    direction = Direction.HORIZONTAL
-    action = Action(ActionType.WORD_PLACEMENT, WordPlacement(word, [0], x, y, direction))
-    
+
+    assert game.is_equal(save_game_turn_3, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyUndo()
+
+    ### undo redo surrender ###
+
+    action = Action(ActionType.SURRENDER)
     request = Request(RequestType.ACTION, action)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
-    bagWP = game.get_bag()
-    rackWP = game.get_current_player().get_rack()
-    boardWP = game.get_board()
-    
-    request = Request(RequestType.UNDO, None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    assert isinstance(response.get_response(), Game)
-    game = response.get_response()
-    
-    request = Request(RequestType.REDO, None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    assert isinstance(response.get_response(), Game)
-    game = response.get_response()
-    
-    assert bagWP == game.get_bag()
-    assert rackWP == game.get_current_player().get_rack()
-    assert boardWP == game.get_board()
-    
-    # redo trade letters
-    
-    initial_rack = game.get_current_player().get_rack()
-    letters_to_trade = initial_rack.get_letters()
 
-    action = Action(ActionType.TRADE_LETTERS, TradeLetters(letters_to_trade))
-    request = Request(RequestType.ACTION, action)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    assert isinstance(response.get_response(), Game)
-    game = response.get_response()
-    
-    bagTL = game.get_bag()
-    rackTL = game.get_current_player().get_rack()
-    
+    save_game_turn_4 = game.get_copy()
+
     request = Request(RequestType.UNDO, None)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
+
+
+    assert game.is_equal(save_game_turn_3, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyRedo()
+    assert not game.get_history().isEmptyUndo()
+
     request = Request(RequestType.REDO, None)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
-    assert bagTL == game.get_bag()
-    assert rackTL == game.get_current_player().get_rack()
-    
-    #redo pass
-    actionPass = Action(ActionType.PASS)
-    request = Request(RequestType.ACTION, actionPass)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    game_copy = game.get_copy()
-    
-    request = Request(RequestType.UNDO, None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    request = Request(RequestType.REDO, None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    assert game == game_copy
-    
-    # redo surrender
-    request = Request(RequestType.START_GAME, StartGame(nb_players=2))
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    actionSurrender = Action(ActionType.SURRENDER)
-    request = Request(RequestType.ACTION, actionSurrender)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    game_copy = game.get_copy()
-    
-    request = Request(RequestType.UNDO, None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    request = Request(RequestType.REDO, None)
-    communication.send_request(request)
-    response = communication.receive_response()
-    assert response.get_type() == ResponseType.GAME
-    game = response.get_response()
-    
-    assert game == game_copy
+
+    assert game.is_equal(save_game_turn_4, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyUndo()
+
+    ### undo ALL ###
+
+    for i in range(4):
+        request = Request(RequestType.UNDO, None)
+        communication.send_request(request)
+        response = communication.receive_response()
+        assert response.get_type() == ResponseType.GAME
+        assert isinstance(response.get_response(), Game)
+        game = response.get_response()
+
+    assert game.is_equal(save_game_turn_0, except_attributes=[GameObject.HISTORY])
+    assert game.get_history().isEmptyUndo()
+    assert not game.get_history().isEmptyRedo()
+
+
+    ### redo ALL ###
+
+    for i in range(4):
+        request = Request(RequestType.REDO, None)
+        communication.send_request(request)
+        response = communication.receive_response()
+        assert response.get_type() == ResponseType.GAME
+        assert isinstance(response.get_response(), Game)
+        game = response.get_response()
+
+    assert game.is_equal(save_game_turn_4, except_attributes=[GameObject.HISTORY])
+    assert not game.get_history().isEmptyUndo()
+    assert game.get_history().isEmptyRedo()
+
+
+    return
+
+
+
 
 def test_request_trade_letters():
 
