@@ -18,7 +18,7 @@ class Coordinate(object):
 
 
 class GlobalInformation:
-    def __init__(self, result: set[WordPlacement], gaddag, words: dict, alphabet: list[str], board: Board):
+    def __init__(self, result: set[WordPlacement], gaddag : GADDAG, words: dict, alphabet: list[str], board: Board):
         self.result = result
         self.gaddag = gaddag
         self.words = words
@@ -148,6 +148,7 @@ class SearchWord:
         jobs += [(anchor, Direction.HORIZONTAL) for anchor in left_anchors]
 
         nb_cpu = min(os.cpu_count(), len(jobs))
+        nb_cpu = 1
 
         # create the tasks (one task for each process)
         tasks_args = [
@@ -242,12 +243,13 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
 
         if direction == Direction.VERTICAL:
             start_word = Coordinate(anchor.x, anchor.y + 1)
-            current_prefix = _get_suffixe_from_coord(gi.board, start_word, Direction.VERTICAL)
+            current_prefix = _get_suffix_from_coord(gi.board, start_word, Direction.VERTICAL)
         else:
             start_word = Coordinate(anchor.x + 1, anchor.y)
-            current_prefix = _get_suffixe_from_coord(gi.board, start_word, Direction.HORIZONTAL)
+            current_prefix = _get_suffix_from_coord(gi.board, start_word, Direction.HORIZONTAL)
 
         # call the _gen_rec function with the given parameters
+        print("## DEBUG start _gen_rec on prefix : ", _get_str_letters(current_prefix), "start_word : ", start_word.x, start_word.y, "direction : ", direction)
         _gen_rec(gi, start_word, direction, current_prefix, rack, [])
 
     return result
@@ -255,19 +257,22 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
 
 # function iterate all the possible starting words from a coord with the rack
 def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: Direction,
-             current_prefixe: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
-    # IF it's a good prefixe, we need to call _rec, for extend the word and find all word_placements
-    if len(gi.gaddag.starts_with(_get_str_letters(current_prefixe))) != 0:
-        _rec(gi, current_start_word, direction, current_prefixe, current_rack, current_rack_used_index,
-             len(current_prefixe) - 1)
+             current_prefix: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
 
-    # check if we can extend the prefixe, because even if this prefixe is not a good prefixe, extend it, can be a good prefixe
+    print("DEBUG _gen_rec on prefix : ", _get_str_letters(current_prefix), "start_word : ", current_start_word.x, current_start_word.y, "direction : ", direction)
 
-    if len(gi.gaddag.contains(_get_str_letters(current_prefixe))) == 0:
-        # any word can be formed with this prefixe, so it's useless to extend it
+    word_str = _get_str_letters(current_prefix)
+
+    # check the prefix
+    _rec(gi, current_start_word, direction, current_prefix, current_rack, current_rack_used_index, len(current_prefix) - 1)
+
+    # check if we can extend the prefix, because even if this prefix is not a good prefix, extend it, can be a good prefix
+
+    if len(word_str) > 1 and len(gi.gaddag.contains(word_str)) == 0:
+        # any word can be formed with this prefix, so it's useless to extend it
         return
 
-    # extend the prefixe, calculate the new prefixe, new current_start_word, new current_rack and new current_rack_used_index
+    # extend the prefix, calculate the new prefix, new current_start_word, new current_rack and new current_rack_used_index
 
     x = current_start_word.x
     y = current_start_word.y
@@ -282,9 +287,9 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
         return  # out of border we can't extend the word
 
     # calculate the next empty tile coord
-    # calculate the prefixe before the letter we will put
+    # calculate the prefix before the letter we will put
     # so calculate the shift_counter for update all the index in current_rack_used_index
-    prefixe = []
+    prefix = []
     shift_counter = 0
 
     if direction == Direction.HORIZONTAL:
@@ -294,7 +299,7 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
 
     while gi.board.is_valid_coordinate(x, y) and not gi.board.get_tile(x, y).is_empty():
 
-        prefixe.insert(0, gi.board.get_tile(x, y).get_letter())
+        prefix.insert(0, gi.board.get_tile(x, y).get_letter())
         shift_counter += 1
 
         if direction == Direction.HORIZONTAL:
@@ -323,19 +328,19 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
             for str_letter in gi.alphabet:
                 _letter = Letter(str_letter, letter.get_value(), True)
 
-                new_current_prefixe = prefixe + [_letter] + current_prefixe
+                new_current_prefix = prefix + [_letter] + current_prefix
 
-                _gen_rec(gi, new_current_start_word, direction, new_current_prefixe, current_rack,
+                _gen_rec(gi, new_current_start_word, direction, new_current_prefix, current_rack,
                          new_current_rack_used_index)
 
             # not in loop
             current_rack.append(letter)
 
         else:
-            new_current_prefixe = prefixe + [letter] + current_prefixe
+            new_current_prefix = prefix + [letter] + current_prefix
 
             current_rack.remove(letter)
-            _gen_rec(gi, new_current_start_word, direction, new_current_prefixe, current_rack,
+            _gen_rec(gi, new_current_start_word, direction, new_current_prefix, current_rack,
                      new_current_rack_used_index)
             current_rack.append(letter)
 
@@ -346,17 +351,19 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
 # and after the end of this word placeable must be empty or out of border
 def _rec(gi: GlobalInformation, start_wp_coord: Coordinate, direction: Direction, current_word: list[Letter],
          current_rack: list[Letter], rack_used_index: list[int], last_index: int):
-    if gi.words.get(_get_str_letters(current_word)):
+
+    word_str = _get_str_letters(current_word)
+
+    if gi.words.get(word_str):
         wp = WordPlacement(current_word, rack_used_index, start_wp_coord.x, start_wp_coord.y, direction)
         gi.result.add(wp)
 
     if len(current_rack) == 0:
         return
 
-    # _gen_rec already check if the prefixe is a good prefixe
-    # if len(self._gaddag.starts_with(_get_str_letters(current_word))) == 0:
-    #     # any word can be formed with this prefixe, so it's useless to extend it
-    #     return
+    # check if we can extend the prefix
+    if len(word_str) > 1 and len(gi.gaddag.starts_with(word_str)) == 0:
+        return
 
     ### enlarge the word ###
 
@@ -423,9 +430,9 @@ def _rec(gi: GlobalInformation, start_wp_coord: Coordinate, direction: Direction
             current_rack.append(letter)
 
 
-def _get_suffixe_from_coord(board: Board, coord: Coordinate, direction: Direction) -> list[Letter]:
+def _get_suffix_from_coord(board: Board, coord: Coordinate, direction: Direction) -> list[Letter]:
     """
-    This method get the suffixe from the coordinate, if across a empty tile, it will fill the tile with the letter in fill_letter, in order
+    This method get the suffix from the coordinate, if across a empty tile, it will fill the tile with the letter in fill_letter, in order
 
     :param board: The game board
     :type board: Board
@@ -433,27 +440,27 @@ def _get_suffixe_from_coord(board: Board, coord: Coordinate, direction: Directio
     :type coord: Coordinate
     :param direction: The direction
     :type direction: Direction
-    :return: The suffixe of the word
+    :return: The suffix of the word
     """
 
     assert isinstance(board, Board), "board must be a Board object"
     assert isinstance(coord, Coordinate), "coord must be a Coordinate object"
     assert isinstance(direction, Direction), "direction must be a DIRECTION object"
 
-    suffixe = []
+    suffix = []
     if direction == Direction.HORIZONTAL:
         for x in range(coord.x, board.get_width()):
             tile = board.get_tile(x, coord.y)
             if tile.is_empty():
                 break
             else:
-                suffixe.append(tile.get_letter())
+                suffix.append(tile.get_letter())
     else:
         for y in range(coord.y, board.get_height()):
             tile = board.get_tile(coord.x, y)
             if tile.is_empty():
                 break
             else:
-                suffixe.append(tile.get_letter())
+                suffix.append(tile.get_letter())
 
-    return suffixe
+    return suffix
