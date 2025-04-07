@@ -106,20 +106,8 @@ class TacticalAI(Ai):
             self._searchWord = SearchWord(game.get_dictionary().get_dict()) #.get_dict() for the normal searchword import
 
 
-        start_time = time.time_ns() # User timing start
-
         possible_word_placement = self._searchWord.find_possible_words(game.get_current_player().get_rack(), game.get_board())
         possible_word_placement = list(possible_word_placement)
-
-        print("DEBUG AI: find time : ", (time.time_ns() - start_time) // 1000000, "ms") # User timing print
-
-        if not possible_word_placement: # Handle empty list before processing
-             print("DEBUG AI: possible word placement: 0")
-             return Action(ActionType.PASS)
-
-        print("DEBUG AI: possible word placement: ", len(possible_word_placement))
-
-        start_proc_time = time.time_ns() # User timing start
 
         true_word_placement = []
         for word_placement in possible_word_placement:
@@ -127,17 +115,11 @@ class TacticalAI(Ai):
             if is_valid:
                 true_word_placement.append((word_placement, score))
 
-
-        print("DEBUG AI: proc time : ", (time.time_ns() - start_proc_time) // 1000000, "ms")
-
-        print("DEBUG AI: true word placement: ", len(true_word_placement))
-
-
         true_word_placement.sort(key=lambda x: x[1], reverse=True)
 
         # if no word placement is possible, return a pass action
         if len(true_word_placement) == 0:
-            if len(game.get_bag().get_letters()) < 7:
+            if len(game.get_bag()) < 7:
                 return Action(ActionType.PASS)
             trade_letters = TradeLetters(game.get_current_player().get_rack().get_letters())
             return Action(ActionType.TRADE_LETTERS, trade_letters)

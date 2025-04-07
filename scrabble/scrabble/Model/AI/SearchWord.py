@@ -51,17 +51,18 @@ class SearchWord:
 
         assert isinstance(words, dict), "dictionary must be a Dictionary"
 
-        # self._gaddag = GADDAG(dictionary.get_dict())
         self._words = words
-        #self._alphabet = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
 
-        self._alphabet = ['E', 'A', 'I', 'N', 'O', 'R', 'T', 'L', 'S', 'U' ] # only letter value 1
+        #self._blank_letter_alphabet = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+        self._blank_letter_alphabet = ['E', 'A', 'I', 'N', 'O', 'R', 'T', 'L', 'S', 'U'] # only letter value 1
 
 
     def find_possible_words(self, rack: Rack, board: Board) -> set[WordPlacement]:
         """
             This method finds all potentially words that can be formed with the letters in the rack and the letters on the board.
             It returns a set of WordPlacement objects that represent the potentially words that can be placed on the board.
+            Specifically, for the first turn, it will only search all the words can be formed with the letters in the rack
+            and place them horizontally starting from the center of the board.
 
 
             :param rack: The rack of the player
@@ -75,14 +76,14 @@ class SearchWord:
         assert isinstance(rack, Rack), "rack must be a Rack object"
         assert isinstance(board, Board), "board must be a Board object"
 
+        multiprocessing.set_start_method("spawn", force=True)
+
         word_placements_found = set()
 
         top_anchors, left_anchors = self._get_anchors(board)
 
         # if first turn, board is blank
         if board.is_blank():
-
-            #only search word we can place in the center of the board, with rack
 
             _gaddag = GADDAG(self._words)
 
@@ -91,6 +92,7 @@ class SearchWord:
 
             direction = Direction.HORIZONTAL
 
+            # all the words that can be formed with the letters in the rack
             def _all_words(current_word : list[Letter], current_rack : list[Letter], current_rack_used_index : list[int]):
 
                 word_str = _get_str_letters(current_word)
@@ -116,7 +118,7 @@ class SearchWord:
                     # blank letter, need to check for all possible letters
                     if letter.is_blank():
                         current_rack.remove(letter)
-                        for str_letter in self._alphabet:
+                        for str_letter in self._blank_letter_alphabet:
                             _letter = Letter(str_letter, letter.get_value(), True)
 
                             new_current_word = current_word + [_letter]
@@ -137,26 +139,38 @@ class SearchWord:
             _all_words([], rack.get_letters(), [])
 
         else:
-            res = self._run_gen_rec(board, rack.get_letters(), top_anchors, left_anchors)
+            res = self._run_processes(board, rack.get_letters(), top_anchors, left_anchors)
             word_placements_found.update(res)
 
         return word_placements_found
 
-    def _run_gen_rec(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate], left_anchors: list[Coordinate]):
+    def _run_processes(self, board: Board, rack: list[Letter], top_anchors: list[Coordinate], left_anchors: list[Coordinate]):
+        """
+        This method runs the processes to find all the words that can be formed with the letters in the rack and the letters on the board.
 
+        :param board: The game board
+        :type board: Board
+        :param rack: The rack of the player
+        :type rack: list[Letter]
+        :param top_anchors: The list of anchors from the top
+        :type top_anchors: list[Coordinate]
+        :param left_anchors: The list of anchors from the left
+        :type left_anchors: list[Coordinate]
 
+        :return: A set of WordPlacement found
+        :rtype: set[WordPlacement]
 
+        """
 
 
         jobs = [(anchor, Direction.VERTICAL) for anchor in top_anchors]
         jobs += [(anchor, Direction.HORIZONTAL) for anchor in left_anchors]
 
-        nb_cpu = min(os.cpu_count(), len(jobs))
-        nb_cpu = 1
+        nb_cpu = min(os.cpu_count() // 2, len(jobs))
 
         # create the tasks (one task for each process)
         tasks_args = [
-            (self._words, self._alphabet, board, jobs[i::nb_cpu], rack)
+            (self._words, self._blank_letter_alphabet, board, jobs[i::nb_cpu], rack)
             for i in range(nb_cpu)
         ]
 
@@ -262,19 +276,39 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
             start_word = Coordinate(anchor.x + 1, anchor.y)
             current_prefix = _get_suffix_from_coord(gi.board, start_word, Direction.HORIZONTAL)
 
-        _gen_rec(gi, start_word, direction, current_prefix, rack, [])
+        _gen_prefix(gi, start_word, direction, current_prefix, rack, [])
 
     return result
 
 
-# function iterate all the possible starting words from a coord with the rack
-def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: Direction,
-             current_prefix: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
+def _gen_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: Direction,
+                current_prefix: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
+
+    """
+    This method generates all the possible prefixes from a coordinate with the rack.
+    It will call the _extend_prefix function to extend the prefix and check if the word is valid.
+
+    :param gi: The global information
+    :type gi: GlobalInformation
+    :param start_word_coord: The current starting word
+    :type start_word_coord: Coordinate
+    :param direction: The direction
+    :type direction: Direction
+    :param current_prefix: The current prefix
+    :type current_prefix: list[Letter]
+    :param current_rack: The current rack
+    :type current_rack: list[Letter]
+    :param current_rack_used_index: The current rack used index
+    :type current_rack_used_index: list[int]
+    :return: None
+
+    """
+
 
     word_str = _get_str_letters(current_prefix)
 
     # check the prefix
-    _rec(gi, current_start_word, direction, current_prefix, current_rack, current_rack_used_index, len(current_prefix) - 1)
+    _extend_prefix(gi, start_word_coord, direction, current_prefix, current_rack, current_rack_used_index, len(current_prefix) - 1)
 
     # check if we can extend the prefix, because even if this prefix is not a good prefix, extend it, can be a good prefix
 
@@ -284,8 +318,8 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
 
     # extend the prefix, calculate the new prefix, new current_start_word, new current_rack and new current_rack_used_index
 
-    x = current_start_word.x
-    y = current_start_word.y
+    x = start_word_coord.x
+    y = start_word_coord.y
 
     if direction == Direction.HORIZONTAL:
         x -= 1
@@ -319,9 +353,9 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
 
     # update the current_start_word
     if direction == Direction.HORIZONTAL:
-        new_current_start_word = Coordinate(x + 1, y)  # +1 because x,y is empty or out of border
+        new_start_word_coord = Coordinate(x + 1, y)  # +1 because x,y is empty or out of border
     else:
-        new_current_start_word = Coordinate(x, y + 1)  # +1 because x,y is empty or out of border
+        new_start_word_coord = Coordinate(x, y + 1)  # +1 because x,y is empty or out of border
 
     # update the current_rack_used_index
     new_current_rack_used_index = [shift_counter]  # index of the letter we will put
@@ -340,8 +374,8 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
 
                 new_current_prefix = prefix + [_letter] + current_prefix
 
-                _gen_rec(gi, new_current_start_word, direction, new_current_prefix, current_rack,
-                         new_current_rack_used_index)
+                _gen_prefix(gi, new_start_word_coord, direction, new_current_prefix, current_rack,
+                            new_current_rack_used_index)
 
             # not in loop
             current_rack.append(letter)
@@ -350,22 +384,40 @@ def _gen_rec(gi: GlobalInformation, current_start_word: Coordinate, direction: D
             new_current_prefix = prefix + [letter] + current_prefix
 
             current_rack.remove(letter)
-            _gen_rec(gi, new_current_start_word, direction, new_current_prefix, current_rack,
-                     new_current_rack_used_index)
+            _gen_prefix(gi, new_start_word_coord, direction, new_current_prefix, current_rack,
+                        new_current_rack_used_index)
             current_rack.append(letter)
 
 
-# function to find all the words starting from a sub_word with the board and the rack
-# distance must be len(current_word) - 1
-# the current_word must be placeable from start_wp_coord
-# and after the end of this word placeable must be empty or out of border
-def _rec(gi: GlobalInformation, start_wp_coord: Coordinate, direction: Direction, current_word: list[Letter],
-         current_rack: list[Letter], rack_used_index: list[int], last_index: int):
+def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: Direction, current_word: list[Letter],
+                   current_rack: list[Letter], rack_used_index: list[int], last_index: int):
+
+    """
+    This method extends the prefix of the word with the letters in the rack.
+    It will check if the word is valid and if it can be placed on the board.
+    Add the word found in gi.result
+
+    :param gi: The global information
+    :type gi: GlobalInformation
+    :param start_word_coord: The current starting word
+    :type start_word_coord: Coordinate
+    :param direction: The direction
+    :type direction: Direction
+    :param current_word: The current word
+    :type current_word: list[Letter]
+    :param current_rack: The current rack
+    :type current_rack: list[Letter]
+    :param rack_used_index: The current rack used index
+    :type rack_used_index: list[int]
+    :param last_index: The last index of the letter we will put
+    :type last_index: int
+    :return: None
+    """
 
     word_str = _get_str_letters(current_word)
 
     if gi.words.get(word_str):
-        wp = WordPlacement(current_word, rack_used_index, start_wp_coord.x, start_wp_coord.y, direction)
+        wp = WordPlacement(current_word, rack_used_index, start_word_coord.x, start_word_coord.y, direction)
         gi.result.add(wp)
 
     if len(current_rack) == 0:
@@ -377,8 +429,8 @@ def _rec(gi: GlobalInformation, start_wp_coord: Coordinate, direction: Direction
 
     ### enlarge the word ###
 
-    x = start_wp_coord.x
-    y = start_wp_coord.y
+    x = start_word_coord.x
+    y = start_word_coord.y
 
     last_index += 1
 
@@ -426,8 +478,8 @@ def _rec(gi: GlobalInformation, start_wp_coord: Coordinate, direction: Direction
 
                 new_current_word = current_word + [_letter] + suffix
 
-                _rec(gi, start_wp_coord, direction, new_current_word, current_rack, new_rack_used_index,
-                     last_index)
+                _extend_prefix(gi, start_word_coord, direction, new_current_word, current_rack, new_rack_used_index,
+                               last_index)
 
             # not in loop
             current_rack.append(letter)
@@ -436,7 +488,7 @@ def _rec(gi: GlobalInformation, start_wp_coord: Coordinate, direction: Direction
             new_current_word = current_word + [letter] + suffix
 
             current_rack.remove(letter)
-            _rec(gi, start_wp_coord, direction, new_current_word, current_rack, new_rack_used_index, last_index)
+            _extend_prefix(gi, start_word_coord, direction, new_current_word, current_rack, new_rack_used_index, last_index)
             current_rack.append(letter)
 
 
