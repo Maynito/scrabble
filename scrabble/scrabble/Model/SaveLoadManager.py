@@ -207,11 +207,12 @@ class SaveLoadManager:
         
         game = Game(board, players, bag, dictionary, history, clock)
 
-        game.set_current_player(current_player)
+        for player in players:
+            if player == current_player:
+                game.set_current_player(player)
+                return game
 
-        return game
-
-
+        assert False, "Current player not found in players list"
 
 
 
