@@ -236,7 +236,21 @@ class Game:
         :rtype: Game
         """
 
-        return deepcopy(self)
+        ### copy all except the dictionary (too long to copy)
+        copy_game = Game(
+            deepcopy(self._board),
+            deepcopy(self._players),
+            deepcopy(self._bag),
+            self._dictionary,
+            deepcopy(self._history),
+            deepcopy(self._clock)
+        )
+
+        copy_game._end = self._end
+        copy_game._current_player = self._current_player
+
+        return copy_game
+
 
 
     def __str__(self):
