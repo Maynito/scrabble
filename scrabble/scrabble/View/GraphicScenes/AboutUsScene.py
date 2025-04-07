@@ -5,7 +5,6 @@ import random
 import gi
 import cairo
 gi.require_version("Gdk", "3.0")
-gi.require_version("Gtk", "3.0")
 
 
 def about_us_scene(on_button_clicked: callable) -> Gtk.Box:

@@ -3,9 +3,9 @@ from scrabble.View.GraphicViewConst import *
 from scrabble.View.i18n import _
 import time
 import os
-from gi.repository import Gtk
 import gi
 gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
 
 
 class LoadGameScene(Gtk.Box):
