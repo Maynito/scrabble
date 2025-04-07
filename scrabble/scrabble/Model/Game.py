@@ -247,7 +247,7 @@ class Game:
         )
 
         copy_game._end = self._end
-        copy_game._current_player = deepcopy(self._current_player)
+        copy_game._current_player = copy_game.get_player_by_id(self._current_player.get_id())
 
         return copy_game
 
