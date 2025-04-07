@@ -14,13 +14,13 @@ class GlobalSettings:
         self._verbose = verbose
         self._debug = debug
 
-    def get_verbose(self) -> bool:
+    def is_verbose(self) -> bool:
         """This method returns the verbose setting.
         :return: The verbose setting
         :rtype: bool"""
         return self._verbose
 
-    def get_debug(self) -> bool:
+    def is_debug(self) -> bool:
         """This method returns the debug setting.
         :return: The debug setting
         :rtype: bool"""

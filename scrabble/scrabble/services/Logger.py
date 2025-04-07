@@ -47,7 +47,7 @@ class Logger:
         """
         assert isinstance(message, str), "message must be a string"
 
-        if self._settings.get_debug():
+        if self._settings.is_debug():
             self.log("debug", message)
 
     def verbose(self, message: str):
@@ -58,5 +58,5 @@ class Logger:
         """
         assert isinstance(message, str), "message must be a string"
 
-        if self._settings.get_verbose():
+        if self._settings.is_verbose():
             self.log("verbose", message)
