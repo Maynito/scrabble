@@ -40,6 +40,7 @@ addopts = [ # Add options for pytest
   "--cov-report=html",
   "--cov-report=term",
   "--cov-branch",
+  "--cov-config=.coveragerc",
 ]
 
 [tool.setuptools.packages.find]

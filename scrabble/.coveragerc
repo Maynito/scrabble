@@ -1,0 +1,6 @@
+[run]
+omit =
+    scrabble/View/*
+    scrabble/main.py
+    scrabble/services/TilesColorFunctions.py
+
