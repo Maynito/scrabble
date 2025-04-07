@@ -1,5 +1,11 @@
 import os
-from scrabble.services.options_parser import get_default
+from unittest.mock import patch
+
+from scrabble.Communication.Request.StartGame import StartGame
+from scrabble.Model.AI.AiType import AiType
+from scrabble.Model.GameMode.GameModeType import GameModeType
+from scrabble.services.GlobalSettings import GlobalSettings
+from scrabble.services.options_parser import get_default, parse_and_get_gs_sg
 
 
 def test_get_default():
@@ -53,6 +59,52 @@ def test_get_default():
         assert False
     except:
         pass
+
+    try:
+        get_default(os.path.join(CONFIGS_DIR, '.sdfgsdfg'))
+        assert False
+    except:
+        pass
+
+
+def test_parser():
+
+    with patch("sys.argv", ["main.py",
+                       "path/to/filename.txt",
+                       "--debug",
+                       "--language", "fr",
+                       "--blitz",
+                       "--blitz-time", "42", "69", "666",
+                       "--players", "3",
+                       "--players-names", "Alice", "Bob", "Charlie",
+                       "--game-mode", "super",
+                       "--dictionary", "path/to/dictionary.txt",
+                       "--ai", "2",
+                       "--ai-modes", "random", "{}",
+                       ]):
+
+
+        global_settings, start_game = parse_and_get_gs_sg()
+        global_settings : GlobalSettings = global_settings
+        start_game : StartGame = start_game
+
+        assert global_settings.is_debug()
+        assert not global_settings.is_verbose()
+
+        assert start_game.get_game_path() == "path/to/filename.txt"
+        assert start_game.get_game_language() == "fr"
+        assert start_game.is_blitz()
+        assert start_game.get_blitz_time() == [42, 69, 666]
+        assert start_game.get_nb_players() == 3
+        assert start_game.get_player_names() == ["Alice", "Bob", "Charlie"]
+        assert start_game.get_game_mode() == GameModeType.SUPER
+        assert start_game.get_dictionary_path() == "path/to/dictionary.txt"
+        assert start_game.get_player_ai() == [2]
+        assert start_game.get_ai_modes() == [(AiType.RANDOM, {})]
+
+
+
+
 
 
 
