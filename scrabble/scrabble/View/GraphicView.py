@@ -2,6 +2,8 @@ import threading
 import time
 
 import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
 from gi.repository import GLib
 from gi.repository import Gdk
 from gi.repository import Gtk
@@ -28,7 +30,6 @@ from scrabble.View.View import View
 from scrabble.View.i18n import _
 from scrabble.services.Logger import Logger
 
-gi.require_version("Gtk", "3.0")
 
 
 class GraphicView(View):
