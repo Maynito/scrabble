@@ -20,7 +20,7 @@ def get_default(path: str = None) -> dict[str, any]:
     :return: The default options for the game
     :rtype: dict[str, any]
     """
-    if path is None :
+    if path is None:
         SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
         SCRABBLE_DIR = os.path.dirname(SCRIPT_DIR)
         DEFAULT_CONFIG_FILE = os.path.join(SCRABBLE_DIR, '.default_config')
@@ -39,21 +39,20 @@ def get_default(path: str = None) -> dict[str, any]:
 
     try:
         assert (
-                "game_language" in default_config and
-                "game_path" in default_config and
-                "game_mode" in default_config and
-                "dictionary_path" in default_config and
-                "nb_player" in default_config and
-                "player_names" in default_config and
-                "blitz" in default_config and
-                "blitz_time" in default_config and
-                "player_ai" in default_config and
-                "ai_modes" in default_config
+            "game_language" in default_config and
+            "game_path" in default_config and
+            "game_mode" in default_config and
+            "dictionary_path" in default_config and
+            "nb_player" in default_config and
+            "player_names" in default_config and
+            "blitz" in default_config and
+            "blitz_time" in default_config and
+            "player_ai" in default_config and
+            "ai_modes" in default_config
         )
     except:
         print("Error: Invalid default configuration file.", file=sys.stderr)
         exit(1)
-
 
     if not default_config["nb_player"] in [1, 2, 3, 4]:
         print("Error: Invalid default config number of players.", file=sys.stderr)
@@ -64,7 +63,6 @@ def get_default(path: str = None) -> dict[str, any]:
     if not default_config["game_language"] in i18n.LANGUAGES:
         print("Error: Invalid default config game language.", file=sys.stderr)
         sys.exit(1)
-
 
     return default_config
 
@@ -190,7 +188,8 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
 
             # add double quotes to the keys, if there are ':' in the value
             if ":" in ai_modes[i + 1]:
-                ai_modes[i + 1] = ai_modes[i + 1].replace("{", "{\"").replace(":", "\":").replace(",", ",\"")
+                ai_modes[i + 1] = ai_modes[i +
+                                           1].replace("{", "{\"").replace(":", "\":").replace(",", ",\"")
                 # remove all the spaces at the beginning of the keys
                 ai_modes[i + 1] = " ".join(ai_modes[i + 1].split())
                 ai_modes[i + 1] = ai_modes[i + 1].replace("\" ", "\"")
@@ -209,7 +208,7 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     args = parser.parse_args()
 
     if args.debug:
-        print('[debug]',args)
+        print('[debug]', args)
 
     global_settings = GlobalSettings(args.verbose, args.debug)
 
@@ -243,7 +242,8 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
 
     player_ai = []
     if args.ai:
-        player_ai = [int(a) for a in args.ai] if 'A' not in args.ai else [1, 2, 3, 4]
+        player_ai = [int(a)
+                     for a in args.ai] if 'A' not in args.ai else [1, 2, 3, 4]
     else:
         player_ai = None
 
@@ -263,10 +263,9 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         print("Invalid number of players (1-4)", file=sys.stderr)
         sys.exit(1)
 
-
     default = get_default()
 
-    game_language= args.language or default['game_language']
+    game_language = args.language or default['game_language']
     game_path = args.filename or default['game_path']
     game_mode = game_mode_map[args.game_mode] if args.game_mode else game_mode_map[default['game_mode']]
     dictionary_path = args.dictionary or default['dictionary_path']
@@ -303,7 +302,6 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         else:
             print("Error: Invalid mode", file=sys.stderr)
             sys.exit(1)
-
 
     start_game = StartGame(
         game_language=game_language,

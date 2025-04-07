@@ -20,6 +20,7 @@ from scrabble.Model.Clock import Clock
 from scrabble.Model.Letter import Letter
 import scrabble.services.scrabble_pattern_infinite_extended as spie
 
+
 class SuperGameMode(GameMode):
     """This interface represents a game mode. By default, the game mode is the classic mode."""
 
@@ -35,7 +36,6 @@ class SuperGameMode(GameMode):
         :rtype: GameModeType
         """
         return GameModeType.SUPER
-
 
     def _get_bag_letters_from_lang(self, lang: str) -> list[Letter]:
         """This method returns the letters to draw.
@@ -78,12 +78,11 @@ class SuperGameMode(GameMode):
         :return: The game or a ControllerException if the game cannot be initialized
         :rtype: Game | ControllerException
         """
-        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
+        assert isinstance(
+            start_game, StartGame), "start_game must be a StartGame object"
 
         # Generate the board
         board = self._get_board_classic_extended(21)
-
-
 
         # Generate the bag of letters
         lang = start_game.get_game_language()
@@ -94,7 +93,6 @@ class SuperGameMode(GameMode):
 
         # Generate the bag of letters
         bag = BagOfLetters(letters)
-
 
         # Generate the players
         players = self._ask_default_init(start_game, GameObject.PLAYERS)
@@ -120,18 +118,10 @@ class SuperGameMode(GameMode):
         for player in players:
             player.get_rack().add_multiple(bag.draw(7))
 
-        game = Game(board=board, players=players, bag=bag, dictionary=dictionary, history=history, clock=clock)
+        game = Game(board=board, players=players, bag=bag,
+                    dictionary=dictionary, history=history, clock=clock)
 
         return game
 
     def __str__(self):
         return "SuperGameMode"
-
-
-
-
-
-
-
-
-

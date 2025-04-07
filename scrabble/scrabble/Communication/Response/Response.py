@@ -15,21 +15,24 @@ class Response:
     """
 
     def __init__(self, response_type: ResponseType, response: Game | ControllerException | ControllerSuccess | None):
-        assert isinstance(response_type, ResponseType), "response_type must be a ResponseType"
+        assert isinstance(
+            response_type, ResponseType), "response_type must be a ResponseType"
 
         if response_type == ResponseType.GAME:
-            assert isinstance(response, Game), "response must be a Game, for " + str(response_type.name)
+            assert isinstance(
+                response, Game), "response must be a Game, for " + str(response_type.name)
         elif response_type == ResponseType.CONTROLLER_EXCEPTION:
-            assert isinstance(response, ControllerException), "response must be a ControllerException, for " + str(response_type.name)
+            assert isinstance(
+                response, ControllerException), "response must be a ControllerException, for " + str(response_type.name)
         elif response_type == ResponseType.CONTROLLER_SUCCESS:
-            assert isinstance(response, ControllerSuccess), "response must be a ControllerSuccess, for " + str(response_type.name)
+            assert isinstance(
+                response, ControllerSuccess), "response must be a ControllerSuccess, for " + str(response_type.name)
         else:
-            assert response is None, "response must be None, for " + str(response_type.name)
-
+            assert response is None, "response must be None, for " + \
+                str(response_type.name)
 
         self._response_type = response_type
         self._response = response
-
 
     def get_type(self) -> ResponseType:
         """This method returns the type of the response.

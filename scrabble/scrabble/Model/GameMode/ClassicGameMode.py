@@ -19,13 +19,3 @@ class ClassicGameMode(GameMode):
 
     def __str__(self):
         return "ClassicGameMode"
-
-
-
-
-
-
-
-
-
-

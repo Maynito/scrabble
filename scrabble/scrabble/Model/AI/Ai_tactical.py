@@ -10,8 +10,8 @@ from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Action.TradeLetters import TradeLetters
 from scrabble.Model.Action.WordPlacement import WordPlacement
 from scrabble.Model.Game import Game
-#from scrabble.Model.AI.SearchWord import SearchWord
-#from scrabble.Model.AI.SearchWordTEST import SearchWord
+# from scrabble.Model.AI.SearchWord import SearchWord
+# from scrabble.Model.AI.SearchWordTEST import SearchWord
 from scrabble.Model.AI.SearchWord import SearchWord
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.AI.AiType import AiType
@@ -30,7 +30,7 @@ class TacticalAI(Ai):
 
     """
 
-    def __init__(self, ai_options: dict[str, any], game_mode : 'GameMode'):
+    def __init__(self, ai_options: dict[str, any], game_mode: 'GameMode'):
         self._searchWord = None
         self._game_mode = game_mode
         self._options = ai_options
@@ -54,7 +54,6 @@ class TacticalAI(Ai):
 
         self.difficulty = self._options["difficulty"]
 
-
     def get_options(self) -> dict[str, any]:
         """
         Returns the options of the AI.
@@ -64,7 +63,6 @@ class TacticalAI(Ai):
         """
         return self._options
 
-
     def get_type(self) -> AiType:
         """
         Returns the type of the AI.
@@ -73,7 +71,6 @@ class TacticalAI(Ai):
         :rtype: str
         """
         return AiType.TACTICAL
-
 
     def get_name(self) -> str:
         """
@@ -90,9 +87,6 @@ class TacticalAI(Ai):
 
         assert False, "difficulty must be between 0 and 2"
 
-
-
-
     def get_action(self, game: Game) -> Action:
         """
         Returns the AI action.
@@ -103,15 +97,17 @@ class TacticalAI(Ai):
         :rtype: Action
         """
         if self._searchWord is None:
-            self._searchWord = SearchWord(game.get_dictionary().get_dict()) #.get_dict() for the normal searchword import
+            # .get_dict() for the normal searchword import
+            self._searchWord = SearchWord(game.get_dictionary().get_dict())
 
-
-        possible_word_placement = self._searchWord.find_possible_words(game.get_current_player().get_rack(), game.get_board())
+        possible_word_placement = self._searchWord.find_possible_words(
+            game.get_current_player().get_rack(), game.get_board())
         possible_word_placement = list(possible_word_placement)
 
         true_word_placement = []
         for word_placement in possible_word_placement:
-            is_valid, score = self._game_mode.get_score(game, Action(ActionType.WORD_PLACEMENT, word_placement))
+            is_valid, score = self._game_mode.get_score(
+                game, Action(ActionType.WORD_PLACEMENT, word_placement))
             if is_valid:
                 true_word_placement.append((word_placement, score))
 
@@ -121,16 +117,15 @@ class TacticalAI(Ai):
         if len(true_word_placement) == 0:
             if len(game.get_bag()) < 7:
                 return Action(ActionType.PASS)
-            trade_letters = TradeLetters(game.get_current_player().get_rack().get_letters())
+            trade_letters = TradeLetters(
+                game.get_current_player().get_rack().get_letters())
             return Action(ActionType.TRADE_LETTERS, trade_letters)
-
 
         # dummy AI
         if self.difficulty == 0:
             worst_percent = max(1, len(true_word_placement) // 3)
             random_choice = random.choice(true_word_placement[-worst_percent:])
             return Action(ActionType.WORD_PLACEMENT, random_choice[0])
-
 
         # like a human player
         if self.difficulty == 1:
@@ -147,7 +142,7 @@ class TacticalAI(Ai):
 
             """if median_score >= (max_score + min_score) // 1.5: # if the median is too low, we chose the third quartile
                 choice = true_word_placement[q3_index][0]"""
-            if median_score <= (max_score + min_score) // 3: # if the median is too low, we chose the first quartile
+            if median_score <= (max_score + min_score) // 3:  # if the median is too low, we chose the first quartile
                 choice = true_word_placement[q1_index][0]
                 assert true_word_placement[q1_index][1] >= true_word_placement[median_index][1]
             else:
@@ -155,7 +150,6 @@ class TacticalAI(Ai):
                 choice = true_word_placement[median_index][0]
 
             return Action(ActionType.WORD_PLACEMENT, choice)
-
 
         # strong AI
         if self.difficulty == 2:

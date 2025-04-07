@@ -10,6 +10,7 @@ from scrabble.services.GlobalSettings import GlobalSettings
 from scrabble.services.Logger import Logger
 from scrabble.services.options_parser import parse_and_get_gs_sg
 
+
 def main():
 
     multiprocessing.set_start_method("spawn")
@@ -32,14 +33,7 @@ def main():
         from scrabble.View.GraphicView import GraphicView
         view = GraphicView(communication, logger)
 
-
     view.run()
-
-
-
-
-
-
 
 
 if __name__ == "__main__":

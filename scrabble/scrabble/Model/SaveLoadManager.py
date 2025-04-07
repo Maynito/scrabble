@@ -23,13 +23,14 @@ from scrabble.Model.AI.Ai_random import RandomAI
 from scrabble.Model.AI.Ai_tactical import TacticalAI
 from scrabble.Model.AI.AiType import AiType
 
+
 class SaveLoadManager:
     """This class represents the 
     """
-    
+
     def save(self, model: Model, path: str = None) -> bool:
         """This method saves the model to a file.
-        
+
         :param model: The model to save
         :type model: Model
         :param path: The filename to save the model to
@@ -51,14 +52,14 @@ class SaveLoadManager:
 
         if path is None:
             path = os.path.join(SAVE_PATH, _get_default_filename())
-        else :
+        else:
             filename, ext = os.path.splitext(path)
             if os.path.isdir(path):
                 path = os.path.join(path, _get_default_filename())
-            elif not ext == ".txt" :
+            elif not ext == ".txt":
                 path += ".txt"
 
-        if os.path.exists(path) :
+        if os.path.exists(path):
             path = self._get_unique_filename(path)
 
         try:
@@ -82,13 +83,10 @@ class SaveLoadManager:
         file.close()
 
         return True
-        
-
-
 
     def load(self, path: str) -> Model | None:
         """This method loads a model from a file.
-        
+
         :param path: The filename to load the model from
         :type path: str
         :return: The loaded model
@@ -119,15 +117,13 @@ class SaveLoadManager:
                         model.set_game(game)
         file.close()
 
-
         return model
 
 ####################################################################
 ######################## Annexe Functions ##########################
-####################################################################  
+####################################################################
 
-
-    def _get_unique_filename(self, path : str):
+    def _get_unique_filename(self, path: str):
         """This method build a unique name for a file
 
         :param path: The path of the file we want to make unique
@@ -151,8 +147,7 @@ class SaveLoadManager:
 
 ####################################################################
 ########################## Load Functions ##########################
-#################################################################### 
-
+####################################################################
 
     def _load_game(self, file) -> Game:
         """This method loads a game from a file
@@ -198,13 +193,11 @@ class SaveLoadManager:
                     case "RedoStack":
                         redo_stack = self._load_history(file, True)
 
-
-        
-        history_dict = {"history_stack": history_stack, "redo_stack": redo_stack}
-
+        history_dict = {"history_stack": history_stack,
+                        "redo_stack": redo_stack}
 
         history = History(history_dict)
-        
+
         game = Game(board, players, bag, dictionary, history, clock)
 
         for player in players:
@@ -213,8 +206,6 @@ class SaveLoadManager:
                 return game
 
         assert False, "Current player not found in players list"
-
-
 
     def _load_player(self, file) -> Player:
         """This method loads a player from a file
@@ -249,9 +240,7 @@ class SaveLoadManager:
         if rank != -1:
             player.set_rank(rank)
 
-
         return player
-
 
     def _load_rack(self, file) -> Rack:
         """This method loads a rack from a file
@@ -268,7 +257,6 @@ class SaveLoadManager:
 
         letters = []
 
-
         for letter in objects:
             if letter == "\n":
                 continue
@@ -279,11 +267,7 @@ class SaveLoadManager:
                 is_blank = False
             letters.append(Letter(letter[0], int(letter[1]), is_blank))
 
-
         return Rack(letters)
-
-
-
 
     def _load_board(self, file) -> Board:
         """This method loads a board from a file
@@ -310,9 +294,6 @@ class SaveLoadManager:
 
         return board
 
-
-
-
     def _load_tile(self, file) -> Tile:
         """This method loads a tile from a file
 
@@ -338,9 +319,6 @@ class SaveLoadManager:
             is_blank = False
         return Tile(Letter(letter[0], int(letter[1]), is_blank), word_multiplier, letter_multiplier)
 
-
-
-
     def _load_bag_of_letters(self, file) -> BagOfLetters:
         """This method loads a bag of letters from a file
 
@@ -364,12 +342,9 @@ class SaveLoadManager:
                 is_blank = True
             else:
                 is_blank = False
-            letters.append(Letter(letter[0], int(letter[1]), is_blank)) 
+            letters.append(Letter(letter[0], int(letter[1]), is_blank))
 
         return BagOfLetters(letters)
-
-
-
 
     def _load_dictionary(self, file) -> Dictionary:
         """This method loads a dictionary from a file
@@ -408,22 +383,18 @@ class SaveLoadManager:
         timers = []
         times_ms = []
 
-
-
-
         for i in range(len(players)):
-            
-            
+
             init_time = int(objects[1])
-            
+
             if init_time == 0:
                 init_time = 1
-                  
+
             timers.append(init_time)
-            
+
             time_ms = int(objects[3])
             times_ms.append(time_ms)
-            
+
             if i != len(players) - 1:
                 objects = file.readline().split(" ")
 
@@ -437,10 +408,9 @@ class SaveLoadManager:
                 if tmp < 0:
                     timer.add(-tmp)
                 else:
-                    timer.reduce(tmp) 
-        
-        return clock
+                    timer.reduce(tmp)
 
+        return clock
 
     def _load_history(self, file, redo=False) -> dict:
         """This method loads a history from a file
@@ -486,45 +456,47 @@ class SaveLoadManager:
                     post_data = file.readline().split(" ")
                     post_action_data = {}
                     post_action_data["elapsed_time"] = int(post_data[1])
-                    post_action_data["drawn_letters"] = self._get_dict_of_letters(post_data[2])
+                    post_action_data["drawn_letters"] = self._get_dict_of_letters(
+                        post_data[2])
                     post_action_data["word_score"] = int(post_data[3])
 
                 case "TRADE_LETTERS":
 
                     letter_traded = self._get_dict_of_letters(objects[2])
-                    
+
                     action_data = {}
                     action_data["initial_letters"] = letter_traded
 
                     post_data = file.readline().split(" ")
                     post_action_data = {}
                     post_action_data["elapsed_time"] = int(post_data[1])
-                    post_action_data["new_letters"] = self._get_dict_of_letters(post_data[2])
+                    post_action_data["new_letters"] = self._get_dict_of_letters(
+                        post_data[2])
 
                 case "PASS" | "TIMEOUT":
                     action_data = {}
-                    
+
                     post_data = file.readline().split(" ")
                     post_action_data = {}
                     post_action_data["elapsed_time"] = int(post_data[1])
 
                 case "SURRENDER":
                     action_data = {}
-                    
+
                     post_data = file.readline().split(" ")
                     post_action_data = {}
                     post_action_data["elapsed_time"] = int(post_data[1])
                     post_action_data["player_rank"] = int(post_data[2])
-            
-            history[cpt_index] = {"playerID": playerID,"action": {"action_type": objects[0],  "action_data" : action_data}, "post_action_data": post_action_data}
+
+            history[cpt_index] = {"playerID": playerID, "action": {
+                "action_type": objects[0],  "action_data": action_data}, "post_action_data": post_action_data}
 
             if redo:
                 next_playerID = file.readline().split(" ")[1]
                 history[cpt_index]["next_playerID"] = int(next_playerID)
-            
+
             cpt_index += 1
         return history
-
 
     def _get_dict_of_letters(self, objects):
         """This method loads a dictionary of letters from a file
@@ -550,18 +522,16 @@ class SaveLoadManager:
                 is_blank = True
             else:
                 is_blank = False
-            letters[cpt_index] = {"letter" : letter[0], "value": int(letter[1]), "blank": is_blank}
+            letters[cpt_index] = {"letter": letter[0],
+                                  "value": int(letter[1]), "blank": is_blank}
             cpt_index += 1
 
         return letters
 
-        
-
-
 
 ####################################################################
 ########################## Save Functions ##########################
-#################################################################### 
+####################################################################
 
 
     def _save_game(self, file, game: Game):
@@ -605,18 +575,17 @@ class SaveLoadManager:
 
         file.write("# HistoryStack \n")
 
-        self._save_history(file, game.get_history().to_dict()["history_stack"], False)
-        
+        self._save_history(file, game.get_history().to_dict()[
+                           "history_stack"], False)
+
         file.write("# RedoStack \n")
-        
-        self._save_history(file, game.get_history().to_dict()["redo_stack"], True)
 
-
-
+        self._save_history(file, game.get_history().to_dict()[
+                           "redo_stack"], True)
 
     def _save_player(self, file, player: Player):
         """This method saves a player to a file
-        
+
         :param file: The file to write to
         :type file: file
         :param player: The player to save
@@ -625,7 +594,7 @@ class SaveLoadManager:
         """
 
         assert isinstance(player, Player)
-        
+
         id = player.get_id()
         name = player.get_name().replace(" ", "_")
         score = player.get_score()
@@ -646,9 +615,9 @@ class SaveLoadManager:
                 file.write(f"{ai_type} {difficulty} ")
 
             elif ai_type == AiType.RANDOM:
-                ai_type = "RANDOM"    
+                ai_type = "RANDOM"
                 file.write(f"{ai_type} ")
-        
+
         file.write("\n")
 
         rack = player.get_rack()
@@ -657,14 +626,10 @@ class SaveLoadManager:
         str_rack = ""
 
         for letter in rack_letters:
-            str_rack += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + " "
-
-
+            str_rack += letter.get_letter() + "," + str(letter.get_value()) + \
+                "," + str(letter.is_blank()) + " "
 
         file.write(f"{str_rack}\n")
-
-
-
 
     def _save_board(self, file, board: Board):
         """This method saves a board to a file
@@ -675,7 +640,7 @@ class SaveLoadManager:
         :type board: Board
         :return: None
         """
-        
+
         assert isinstance(board, Board)
 
         height = board.get_height()
@@ -688,17 +653,16 @@ class SaveLoadManager:
                 tile = board.get_tile(i, j)
 
                 if tile.is_empty():
-                    letter = "None"    
+                    letter = "None"
                 else:
                     board_letter = tile.get_letter()
-                    letter = board_letter.get_letter() + "," + str(board_letter.get_value()) + "," + str(board_letter.is_blank())
+                    letter = board_letter.get_letter() + "," + str(board_letter.get_value()) + \
+                        "," + str(board_letter.is_blank())
 
-                file.write(f"{letter};{tile.get_word_multiplier()};{tile.get_letter_multiplier()} ")
+                file.write(
+                    f"{letter};{tile.get_word_multiplier()};{tile.get_letter_multiplier()} ")
 
             file.write("\n")
-
-
-
 
     def _save_bag_of_letters(self, file, bag_of_letters: BagOfLetters):
         """This method saves a bag of letters to a file
@@ -708,7 +672,7 @@ class SaveLoadManager:
         :param bag_of_letters: The bag of letters to save
         :type bag_of_letters: BagOfLetters
         :return: None
-        """ 
+        """
 
         assert isinstance(bag_of_letters, BagOfLetters)
 
@@ -717,12 +681,10 @@ class SaveLoadManager:
         str_letters = ""
 
         for letter in letters:
-            str_letters += letter.get_letter() + "," + str(letter.get_value()) + "," + str(letter.is_blank()) + " "
+            str_letters += letter.get_letter() + "," + str(letter.get_value()) + \
+                "," + str(letter.is_blank()) + " "
 
         file.write(f"{str_letters}\n")
-
-
-
 
     def _save_dictionary(self, file, dictionary: Dictionary):
         """This method saves a dictionary to a file
@@ -733,16 +695,13 @@ class SaveLoadManager:
         :type dictionary: Dictionary
         :return: None
         """
-        
+
         assert isinstance(dictionary, Dictionary)
 
         get_path = dictionary.get_path()
         get_lang = dictionary.get_lang()
 
         file.write(f"{get_path} {get_lang} \n")
-        
-
-
 
     def _save_history(self, file, histo, redo):
         """This method saves a history to a file
@@ -755,8 +714,8 @@ class SaveLoadManager:
         :type redo: bool
         :return: None
         """
-        
-        #assert isinstance(history, History)
+
+        # assert isinstance(history, History)
 
         file.write(f"{len(histo)} \n")
 
@@ -767,18 +726,25 @@ class SaveLoadManager:
                 case "TRADE_LETTERS":
                     self._save_trade_letters(file, histo[action])
                 case "PASS":
-                    file.write("PASS " + str(histo[action]["playerID"]) + " \n")
-                    file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
+                    file.write(
+                        "PASS " + str(histo[action]["playerID"]) + " \n")
+                    file.write(
+                        "POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
                 case "SURRENDER":
-                    file.write("SURRENDER " + str(histo[action]["playerID"]) + " \n")
-                    file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(histo[action]["post_action_data"]["player_rank"]) + " \n")
+                    file.write("SURRENDER " +
+                               str(histo[action]["playerID"]) + " \n")
+                    file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " " + str(
+                        histo[action]["post_action_data"]["player_rank"]) + " \n")
                 case "TIMEOUT":
-                    file.write("TIMEOUT " + str(histo[action]["playerID"]) + " \n")
-                    file.write("POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
+                    file.write(
+                        "TIMEOUT " + str(histo[action]["playerID"]) + " \n")
+                    file.write(
+                        "POST_ACTION_DATA " + str(histo[action]["post_action_data"]["elapsed_time"]) + " \n")
 
             if redo:
-                file.write("NEXT_PLAYERID " + str(histo[action]["next_playerID"]) + " \n")
-        
+                file.write("NEXT_PLAYERID " +
+                           str(histo[action]["next_playerID"]) + " \n")
+
     def _save_word_placement(self, file, action):
         """This method saves a word placement to a file
 
@@ -797,25 +763,28 @@ class SaveLoadManager:
         word = action["action"]["action_data"]["word"]
         str_word = ""
         for letter in word:
-            str_word += word[letter]["letter"] + "," + str(word[letter]["value"]) + "," + str(word[letter]["blank"]) + ";"
+            str_word += word[letter]["letter"] + "," + \
+                str(word[letter]["value"]) + "," + \
+                str(word[letter]["blank"]) + ";"
 
         index = action["action"]["action_data"]["letter_index"]
         str_index = ""
         for i in index:
             str_index += str(i) + ";"
-        
 
-        file.write("WORD_PLACEMENT " + str(action["playerID"]) + " " + str_word + " " + str_index + " " + str(action["action"]["action_data"]["x"]) + " " + str(action["action"]["action_data"]["y"]) + " " + action["action"]["action_data"]["direction"] + " \n")
-        
+        file.write("WORD_PLACEMENT " + str(action["playerID"]) + " " + str_word + " " + str_index + " " + str(
+            action["action"]["action_data"]["x"]) + " " + str(action["action"]["action_data"]["y"]) + " " + action["action"]["action_data"]["direction"] + " \n")
+
         drawnletters = action["post_action_data"]["drawn_letters"]
         str_drawnletters = ""
 
         for letter in drawnletters:
-            str_drawnletters += drawnletters[letter]["letter"] + "," + str(drawnletters[letter]["value"]) + "," + str(drawnletters[letter]["blank"]) + ";"
+            str_drawnletters += drawnletters[letter]["letter"] + "," + str(
+                drawnletters[letter]["value"]) + "," + str(drawnletters[letter]["blank"]) + ";"
 
-        file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_drawnletters + " " + str(action["post_action_data"]["word_score"]) + " \n")
+        file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) +
+                   " " + str_drawnletters + " " + str(action["post_action_data"]["word_score"]) + " \n")
 
-    
     def _save_trade_letters(self, file, action):
         """This method saves a trade letters to a file
 
@@ -828,26 +797,26 @@ class SaveLoadManager:
 
         # assert isinstance(action, dict)
 
-        # TRADE_LETTERS 0 L,-3,False;J,15,False;Q,7,False 
+        # TRADE_LETTERS 0 L,-3,False;J,15,False;Q,7,False
         # POST_ACTION_DATA 424242 Z,-10,False;W,4,False;K,5,False
 
         letters_to_give = action["action"]["action_data"]["initial_letters"]
         str_letters_to_give = ""
         for letter in letters_to_give:
-            str_letters_to_give += letters_to_give[letter]["letter"] + "," + str(letters_to_give[letter]["value"]) + "," + str(letters_to_give[letter]["blank"]) + ";"
+            str_letters_to_give += letters_to_give[letter]["letter"] + "," + str(
+                letters_to_give[letter]["value"]) + "," + str(letters_to_give[letter]["blank"]) + ";"
 
-        
-
-        file.write("TRADE_LETTERS " + str(action["playerID"]) + " " + str_letters_to_give + " \n")
-
-
+        file.write("TRADE_LETTERS " +
+                   str(action["playerID"]) + " " + str_letters_to_give + " \n")
 
         letters_to_receive = action["post_action_data"]["new_letters"]
         str_letters_to_receive = ""
         for letter in letters_to_receive:
-            str_letters_to_receive += letters_to_receive[letter]["letter"] + "," + str(letters_to_receive[letter]["value"]) + "," + str(letters_to_receive[letter]["blank"]) + ";"
+            str_letters_to_receive += letters_to_receive[letter]["letter"] + "," + str(
+                letters_to_receive[letter]["value"]) + "," + str(letters_to_receive[letter]["blank"]) + ";"
 
-        file.write("POST_ACTION_DATA " + str(action["post_action_data"]["elapsed_time"]) + " " + str_letters_to_receive + " \n")
+        file.write("POST_ACTION_DATA " + str(
+            action["post_action_data"]["elapsed_time"]) + " " + str_letters_to_receive + " \n")
 
     def _save_clock(self, file, clock, players):
         """This method saves a clock to a file
@@ -860,8 +829,6 @@ class SaveLoadManager:
         """
 
         # assert isinstance(clock, Clock)
-        
-
 
         if clock is None:
             file.write("None \n")
@@ -869,10 +836,6 @@ class SaveLoadManager:
 
         for player in players:
             timer = clock.get_timer(player)
-            
-
-
-
 
             file.write(str(player.get_id()) + " ")
             file.write(str(timer.get_initial_time() // 1000) + " ")
@@ -880,4 +843,3 @@ class SaveLoadManager:
             file.write(str(timer.get_remaining_time()) + " ")
             file.write(str(timer.is_running()) + " ")
             file.write("\n")
-            

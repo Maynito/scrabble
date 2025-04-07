@@ -54,19 +54,23 @@ def test_search_word():
                  Letter("O", 1),
                  Letter("?", 0, True), ])
 
+    wp_sorry_77h_r1 = WordPlacement([Letter("S", 1), Letter("O", 1), Letter("R", blank=True), Letter(
+        "R", 1), Letter("Y", 20)], [0, 1, 2, 3, 4], 7, 7, Direction.HORIZONTAL)
+    wp_sorry_77h_r2 = WordPlacement([Letter("S", 1), Letter("O", 1), Letter("R", 1), Letter(
+        "R", blank=True), Letter("Y", 20)], [0, 1, 2, 3, 4], 7, 7, Direction.HORIZONTAL)
 
-    wp_sorry_77h_r1 = WordPlacement([Letter("S", 1), Letter("O", 1), Letter("R", blank=True), Letter("R", 1), Letter("Y", 20)], [0, 1, 2, 3, 4], 7, 7, Direction.HORIZONTAL)
-    wp_sorry_77h_r2 = WordPlacement([Letter("S", 1), Letter("O", 1), Letter("R", 1), Letter("R", blank=True), Letter("Y", 20)], [0, 1, 2, 3, 4], 7, 7, Direction.HORIZONTAL)
-
-
-    wp_or_77h = WordPlacement([Letter("O", 1), Letter("R", 1)], [0, 1], 7, 7, Direction.HORIZONTAL)
-    wp_or_77h_with_blank1 = WordPlacement([Letter("O", blank=True), Letter("R", 1)], [0, 1], 7, 7, Direction.HORIZONTAL)
-    wp_or_77h_with_blank2 = WordPlacement([Letter("O", 1), Letter("R", blank=True)], [0, 1], 7, 7, Direction.HORIZONTAL)
+    wp_or_77h = WordPlacement([Letter("O", 1), Letter("R", 1)], [
+                              0, 1], 7, 7, Direction.HORIZONTAL)
+    wp_or_77h_with_blank1 = WordPlacement([Letter("O", blank=True), Letter("R", 1)], [
+                                          0, 1], 7, 7, Direction.HORIZONTAL)
+    wp_or_77h_with_blank2 = WordPlacement([Letter("O", 1), Letter("R", blank=True)], [
+                                          0, 1], 7, 7, Direction.HORIZONTAL)
 
     find_words = search_word.find_possible_words(rack, board)
 
     expected_set = set()
-    expected_set.update({wp_sorry_77h_r1, wp_sorry_77h_r2, wp_or_77h, wp_or_77h_with_blank1, wp_or_77h_with_blank2})
+    expected_set.update({wp_sorry_77h_r1, wp_sorry_77h_r2,
+                        wp_or_77h, wp_or_77h_with_blank1, wp_or_77h_with_blank2})
 
     assert find_words == expected_set
 
@@ -121,21 +125,34 @@ def test_search_word():
                  Letter("T", 1),
                  Letter("I", 1)])
 
-    wp_rackhell_71v = WordPlacement([Letter("R", 1, False), Letter("A", 1, True), Letter("C", 1, False), Letter("K", 10, False), Letter("H", 1, False), Letter("E", 1, False), Letter("L", 1, False), Letter("L", 1, False)], [0, 1, 2, 3], 7, 1, Direction.VERTICAL)
-    wp_rocketchat_05h = WordPlacement([Letter("R", 1, False), Letter("O", 1, True), Letter("C", 1, False), Letter("K", 10, False), Letter("E", 1, False), Letter("T", 1, False), Letter("C", 1, False), Letter("H", 1, False), Letter("A", 1, False), Letter("T", 1, False)], [0, 1, 2, 3, 4, 5], 0, 5, Direction.HORIZONTAL)
-    wp_el_68h = WordPlacement([Letter("E", 1, True), Letter("L", 1, False)], [0], 6, 8, Direction.HORIZONTAL)
-    wp_shell_74v = WordPlacement([Letter("S", 1, True), Letter("H", 1, False), Letter("E", 1, False), Letter("L", 1, False), Letter("L", 1, False)], [0], 7, 4, Direction.VERTICAL)
-    wp_le_66h = WordPlacement([Letter("L", 1, True), Letter("E", 1, False)], [0], 6, 6, Direction.HORIZONTAL)
-    wp_el_67h = WordPlacement([Letter("E", 1, False), Letter("L", 1, False)], [0], 6, 7, Direction.HORIZONTAL)
-    wp_hells_75v = WordPlacement([Letter("H", 1, False), Letter("E", 1, False), Letter("L", 1, False), Letter("L", 1, False), Letter("S", 1, True)], [4], 7, 5, Direction.VERTICAL)
-    wp_laxi_77h = WordPlacement([Letter("L", 1, False), Letter("A", 1, True), Letter("X", 30, False), Letter("I", 1, False)], [1, 3], 7, 7, Direction.HORIZONTAL)
-    wp_lei_78h = WordPlacement([Letter("L", 1, False), Letter("E", 1, True), Letter("I", 1, False)], [1], 7, 8, Direction.HORIZONTAL)
-    wp_el_68h_1 = WordPlacement([Letter("E", 1, False), Letter("L", 1, False)], [0], 6, 8, Direction.HORIZONTAL)
-    wp_loiter_78h = WordPlacement([Letter("L", 1, False), Letter("O", 1, True), Letter("I", 1, False), Letter("T", 1, False), Letter("E", 1, False), Letter("R", 1, False)], [1, 3, 4, 5], 7, 8, Direction.HORIZONTAL)
-    wp_lei_78h_1 = WordPlacement([Letter("L", 1, False), Letter("E", 1, False), Letter("I", 1, False)], [1], 7, 8, Direction.HORIZONTAL)
-    wp_el_67h_1 = WordPlacement([Letter("E", 1, True), Letter("L", 1, False)], [0], 6, 7, Direction.HORIZONTAL)
-    wp_hello_75v = WordPlacement([Letter("H", 1, False), Letter("E", 1, False), Letter("L", 1, False), Letter("L", 1, False), Letter("O", 1, True)], [4], 7, 5, Direction.VERTICAL)
-
+    wp_rackhell_71v = WordPlacement([Letter("R", 1, False), Letter("A", 1, True), Letter("C", 1, False), Letter("K", 10, False), Letter(
+        "H", 1, False), Letter("E", 1, False), Letter("L", 1, False), Letter("L", 1, False)], [0, 1, 2, 3], 7, 1, Direction.VERTICAL)
+    wp_rocketchat_05h = WordPlacement([Letter("R", 1, False), Letter("O", 1, True), Letter("C", 1, False), Letter("K", 10, False), Letter("E", 1, False), Letter(
+        "T", 1, False), Letter("C", 1, False), Letter("H", 1, False), Letter("A", 1, False), Letter("T", 1, False)], [0, 1, 2, 3, 4, 5], 0, 5, Direction.HORIZONTAL)
+    wp_el_68h = WordPlacement([Letter("E", 1, True), Letter("L", 1, False)], [
+                              0], 6, 8, Direction.HORIZONTAL)
+    wp_shell_74v = WordPlacement([Letter("S", 1, True), Letter("H", 1, False), Letter(
+        "E", 1, False), Letter("L", 1, False), Letter("L", 1, False)], [0], 7, 4, Direction.VERTICAL)
+    wp_le_66h = WordPlacement([Letter("L", 1, True), Letter("E", 1, False)], [
+                              0], 6, 6, Direction.HORIZONTAL)
+    wp_el_67h = WordPlacement([Letter("E", 1, False), Letter("L", 1, False)], [
+                              0], 6, 7, Direction.HORIZONTAL)
+    wp_hells_75v = WordPlacement([Letter("H", 1, False), Letter("E", 1, False), Letter(
+        "L", 1, False), Letter("L", 1, False), Letter("S", 1, True)], [4], 7, 5, Direction.VERTICAL)
+    wp_laxi_77h = WordPlacement([Letter("L", 1, False), Letter("A", 1, True), Letter(
+        "X", 30, False), Letter("I", 1, False)], [1, 3], 7, 7, Direction.HORIZONTAL)
+    wp_lei_78h = WordPlacement([Letter("L", 1, False), Letter(
+        "E", 1, True), Letter("I", 1, False)], [1], 7, 8, Direction.HORIZONTAL)
+    wp_el_68h_1 = WordPlacement([Letter("E", 1, False), Letter("L", 1, False)], [
+                                0], 6, 8, Direction.HORIZONTAL)
+    wp_loiter_78h = WordPlacement([Letter("L", 1, False), Letter("O", 1, True), Letter("I", 1, False), Letter(
+        "T", 1, False), Letter("E", 1, False), Letter("R", 1, False)], [1, 3, 4, 5], 7, 8, Direction.HORIZONTAL)
+    wp_lei_78h_1 = WordPlacement([Letter("L", 1, False), Letter(
+        "E", 1, False), Letter("I", 1, False)], [1], 7, 8, Direction.HORIZONTAL)
+    wp_el_67h_1 = WordPlacement([Letter("E", 1, True), Letter("L", 1, False)], [
+                                0], 6, 7, Direction.HORIZONTAL)
+    wp_hello_75v = WordPlacement([Letter("H", 1, False), Letter("E", 1, False), Letter(
+        "L", 1, False), Letter("L", 1, False), Letter("O", 1, True)], [4], 7, 5, Direction.VERTICAL)
 
     find_words = search_word.find_possible_words(rack, board)
 

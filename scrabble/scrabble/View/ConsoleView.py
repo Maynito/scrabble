@@ -41,7 +41,8 @@ class ConsoleView(View):
 
     def __init__(self, communication: Communication, logger: Logger):
         """Constructor method"""
-        assert isinstance(communication, Communication), "communication must be a Communication object"
+        assert isinstance(
+            communication, Communication), "communication must be a Communication object"
         assert isinstance(logger, Logger), "logger must be a Logger object"
         super().__init__(communication, logger)
         self._request_time: int = 0
@@ -61,7 +62,7 @@ class ConsoleView(View):
 
             if self._game.get_current_player().is_ai():
                 self._wait_for_response()
-            else :
+            else:
                 print(_("\nPlease enter a command:"))
                 command = input(">")
                 request = self._handle_command(command)
@@ -220,10 +221,12 @@ class ConsoleView(View):
         # special check for the first word
         if self._game.get_board().is_blank():
             if x < int(self._game.get_board().get_width() / 2) < x + len(word) and direction == Direction.VERTICAL:
-                print(_("The first word must go through the center of the board marked by #"))
+                print(
+                    _("The first word must go through the center of the board marked by #"))
                 return None
             if y < int(self._game.get_board().get_height() / 2) < y + len(word) and direction == Direction.HORIZONTAL:
-                print(_("The first word must go through the center of the board marked by #"))
+                print(
+                    _("The first word must go through the center of the board marked by #"))
                 return None
 
         if len(word) == 0:
@@ -232,7 +235,7 @@ class ConsoleView(View):
 
         # check if the current player has the letters, and get them (currently by left to right, not the best combination)
         word_letters = []
-        letter_index = [] 
+        letter_index = []
 
         current_player = self._game.get_current_player()
 
@@ -269,7 +272,8 @@ class ConsoleView(View):
                         copy_blank.set_blank_letter(w)
                         word_letters.append(copy_blank)
                     else:
-                        print(_("You don't have the letter (or not enough)"), "<"+w+">")
+                        print(
+                            _("You don't have the letter (or not enough)"), "<"+w+">")
                         return None
             else:
                 letter_in_board = self._game.get_board().get_tile(x_i, y_i).get_letter()
@@ -278,7 +282,8 @@ class ConsoleView(View):
                     return None
                 word_letters.append(letter_in_board)
 
-        word_placement = WordPlacement(word_letters, letter_index, x, y, direction)
+        word_placement = WordPlacement(
+            word_letters, letter_index, x, y, direction)
         return Request(RequestType.ACTION, Action(ActionType.WORD_PLACEMENT, word_placement))
 
     def _handle_command_trade(self, command: str) -> Request | None:
@@ -316,7 +321,7 @@ class ConsoleView(View):
                 if rack_letter.get_letter() == letter:
                     return rack_letter
             return None
-        
+
         def get_blank(rack_letters: list[Letter]) -> Letter | None:
             for rack_letter in rack_letters:
                 if rack_letter.is_blank():
@@ -340,7 +345,8 @@ class ConsoleView(View):
                     letters_to_trade.append(letter_in_rack)
                     rack_letters.remove(letter_in_rack)
                 else:
-                    print(_("You don't have the letter (or not enough)"), "<"+letter+">")
+                    print(_("You don't have the letter (or not enough)"),
+                          "<"+letter+">")
                     return None
 
         trade_letters = TradeLetters(letters_to_trade)
@@ -359,9 +365,10 @@ class ConsoleView(View):
 
         print("")
 
-        ## show current player
+        # show current player
         current_player = self._game.get_current_player()
-        print("###", _("turn of"), "(" + str(current_player.get_id()) + ")", current_player.get_name(), "###")
+        print("###", _("turn of"), "(" + str(current_player.get_id()) + ")",
+              current_player.get_name(), "###")
         print(_("rack") + ":", end=" ")
 
         letters = current_player.get_rack().get_letters()
@@ -395,7 +402,6 @@ class ConsoleView(View):
 
         save = Save(commands[1])
         return Request(RequestType.SAVE, save)
-
 
     def _handle_command_load(self, command: str) -> Request | None:
         """This method handles the load command.
@@ -485,7 +491,8 @@ class ConsoleView(View):
         :param response: The response to handle
         :type response: Response
         """
-        assert isinstance(response, Response), "response must be a Response object"
+        assert isinstance(
+            response, Response), "response must be a Response object"
 
         self._logger.debug("Response handling: " + str(response))
 
@@ -587,14 +594,15 @@ class ConsoleView(View):
 
         print("")
 
-        ## show players
+        # show players
 
         print("###", _("Players"), "###\n")
 
         players = self._game.get_players()
         print("| ", end="")
         for player in players:
-            msg = "(" + str(player.get_id()) + ") " + player.get_name() + " [ " + str(player.get_score()) + " ]"
+            msg = "(" + str(player.get_id()) + ") " + \
+                player.get_name() + " [ " + str(player.get_score()) + " ]"
 
             if self._game.is_blitz():
                 player_timer = self._game.get_clock().get_timer(player)
@@ -607,16 +615,14 @@ class ConsoleView(View):
 
             print(msg, end=" | ")
 
-
         print("")
         print("\n###", _("Board"), "###\n")
 
-        ## show board
+        # show board
         board = self._game.get_board()
         print("  ", end="")
         for y in range(int(board.get_width() / 10)):
             print(" " * 18 + str((y + 1) * 10), end="")
-
 
         print("\n  ", end="")
         for y in range(1, board.get_width() + 1):
@@ -638,22 +644,25 @@ class ConsoleView(View):
 
         print("")
 
-        ## show remaining letters in bag
-        print(_("Remaining letters in the bag") + ":", len(self._game.get_bag()))
+        # show remaining letters in bag
+        print(_("Remaining letters in the bag") +
+              ":", len(self._game.get_bag()))
 
         print("")
 
-        ## show current player
+        # show current player
         current_player = self._game.get_current_player()
 
         if current_player.is_ai():
             print("###", _("turn of the AI"), current_player.get_name(), "###")
         else:
-            print("###", _("turn of"), "(" + str(current_player.get_id()) + ")", current_player.get_name(), "###")
+            print("###", _("turn of"), "(" + str(current_player.get_id()
+                                                 ) + ")", current_player.get_name(), "###")
 
             if self._game.is_blitz():
                 player_timer = self._game.get_clock().get_timer(current_player)
-                print(_("Time remaining") + ":", self._get_human_readable_time(player_timer.get_remaining_time()))
+                print(_("Time remaining") + ":",
+                      self._get_human_readable_time(player_timer.get_remaining_time()))
 
             print(_("rack") + ":", end=" ")
             for letter in current_player.get_rack():
@@ -664,7 +673,6 @@ class ConsoleView(View):
 
         print("")
         print("")
-
 
     def _print_scoreboard(self):
         """This method prints the scoreboard.
@@ -679,16 +687,17 @@ class ConsoleView(View):
         players.sort(key=lambda x: x.get_rank())
 
         for player in players:
-            print(_("Rank:"), player.get_rank(), _("Player") + ":", player.get_name(), _("Score") + ":", player.get_score(), "(surrendered)" if player.is_surrendered() else "")
+            print(_("Rank:"), player.get_rank(), _("Player") + ":", player.get_name(), _("Score") +
+                  ":", player.get_score(), "(surrendered)" if player.is_surrendered() else "")
 
         print("")
 
         end_dict = {
-            EndType.FINAL_PLAY : _("by Final play"),
-            EndType.FORFEIT : _("by Forfeit"),
-            EndType.BLOCKING : _("by Blocking"),
-            EndType.REFUSAL_TO_PLAY : _("by Refusal to play"),
-            EndType.NO_MORE_TIME : _("by No more time"),
+            EndType.FINAL_PLAY: _("by Final play"),
+            EndType.FORFEIT: _("by Forfeit"),
+            EndType.BLOCKING: _("by Blocking"),
+            EndType.REFUSAL_TO_PLAY: _("by Refusal to play"),
+            EndType.NO_MORE_TIME: _("by No more time"),
         }
 
         print(_("Game is over"), end_dict[self._game.get_end()])

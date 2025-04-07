@@ -17,21 +17,23 @@ class Request:
     """
 
     def __init__(self, request_type: RequestType, request: Action | StartGame | Save | Load | ChangeName | None):
-        assert isinstance(request_type, RequestType), "request_type must be a RequestType"
+        assert isinstance(
+            request_type, RequestType), "request_type must be a RequestType"
 
         if request_type == RequestType.ACTION:
             assert isinstance(request, Action), "request must be an Action"
         elif request_type == RequestType.START_GAME:
-            assert isinstance(request, StartGame), "request must be a StartGame"
+            assert isinstance(
+                request, StartGame), "request must be a StartGame"
         elif request_type == RequestType.SAVE:
             assert isinstance(request, Save), "request must be a Save"
         elif request_type == RequestType.LOAD:
             assert isinstance(request, Load), "request must be a Load"
         elif request_type == RequestType.CHANGE_NAME:
-            assert isinstance(request, ChangeName), "request must be a ChangeName"
+            assert isinstance(
+                request, ChangeName), "request must be a ChangeName"
         else:
             assert request is None, "request must be None"
-
 
         self._request_type = request_type
         self._request = request

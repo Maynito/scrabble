@@ -45,23 +45,32 @@ class StartGame:
         player_ai = player_ai or []
         ai_modes = ai_modes or []
 
-        assert game_path is None or isinstance(game_path, str), "game_path must be a str"
+        assert game_path is None or isinstance(
+            game_path, str), "game_path must be a str"
         assert isinstance(game_language, str), "game_language must be a str"
         assert isinstance(nb_players, int), "nb_players must be a int"
         assert nb_players > 0, "nb_players must be a positive integer"
-        assert isinstance(player_names, list) and all(isinstance(x, str) for x in player_names), "player_names must be a list[str]"
+        assert isinstance(player_names, list) and all(isinstance(x, str)
+                                                      for x in player_names), "player_names must be a list[str]"
         assert isinstance(blitz, bool), "blitz must be a int"
-        assert isinstance(blitz_time, list) and all(isinstance(x, int) for x in blitz_time), "blitz_time must be a list[int]"
-        assert all(x > 0 for x in blitz_time), "blitz_time must be a list of positive integers"
-        assert isinstance(game_mode, GameModeType), "game_mode must be a GameModeType"
-        assert isinstance(game_mode_options, dict), "game_mode_options must be a dict[str, any]"
-        assert dictionary_path is None or isinstance(dictionary_path, str), "dictionary_path must be a str"
-        assert isinstance(player_ai, list) and all(isinstance(x, int) for x in player_ai), "player_ai must be a list[int]"
-        assert all(x > 0 for x in player_ai), "player_ai must be a list of positive integers (player numbers, not index)"
+        assert isinstance(blitz_time, list) and all(isinstance(x, int)
+                                                    for x in blitz_time), "blitz_time must be a list[int]"
+        assert all(
+            x > 0 for x in blitz_time), "blitz_time must be a list of positive integers"
+        assert isinstance(
+            game_mode, GameModeType), "game_mode must be a GameModeType"
+        assert isinstance(game_mode_options,
+                          dict), "game_mode_options must be a dict[str, any]"
+        assert dictionary_path is None or isinstance(
+            dictionary_path, str), "dictionary_path must be a str"
+        assert isinstance(player_ai, list) and all(isinstance(x, int)
+                                                   for x in player_ai), "player_ai must be a list[int]"
+        assert all(
+            x > 0 for x in player_ai), "player_ai must be a list of positive integers (player numbers, not index)"
         assert isinstance(ai_modes, list) and (ai_modes == [] or all(isinstance(x, tuple) and len(x) == 2
-               and isinstance(x[0], AiType) and isinstance(x[1], dict) for x in ai_modes)), "ai_modes must be a list[tuple[AiType, dict[str, any]]]"
-        assert len(player_ai) == len(ai_modes), "player_ai and ai_modes must have the same length"
-
+                                                                     and isinstance(x[0], AiType) and isinstance(x[1], dict) for x in ai_modes)), "ai_modes must be a list[tuple[AiType, dict[str, any]]]"
+        assert len(player_ai) == len(
+            ai_modes), "player_ai and ai_modes must have the same length"
 
         self._game_path = game_path
         self._game_language = game_language

@@ -69,7 +69,7 @@ def test_game():
     game = Game(board, [player, player2], bag, dictionary)
     game2 = game.get_copy()
     assert game == game2
-    
+
     assert game.get_nb_players() == 2
     game2 = Game(board, [player, player2, player3], bag, dictionary)
     assert game2.get_nb_players() == 3
@@ -109,6 +109,5 @@ def test_game():
     # Test set_current_player_by_id
     game.set_current_player_by_id(0)
     assert game.get_current_player() == player
-
 
     assert game != "not a game"

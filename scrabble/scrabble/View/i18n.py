@@ -10,6 +10,7 @@ _ = None
 # List of supported languages
 LANGUAGES = ['en', 'fr', 'es']
 
+
 def change_language(language: str = 'en'):
     """
     Set up the translations for the given language.
@@ -31,6 +32,7 @@ def change_language(language: str = 'en'):
     LOCALES_DIR = os.path.join(os.path.dirname(FILE_DIR), 'locales')
     gettext.bindtextdomain('scrabble', LOCALES_DIR)
     _ = gettext.gettext
+
 
 # Default setup for English
 if _ is None:

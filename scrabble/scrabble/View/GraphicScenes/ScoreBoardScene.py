@@ -1,40 +1,36 @@
+from scrabble.services.Logger import Logger
+from scrabble.View.GraphicViewConst import *
+from scrabble.View.i18n import _, LANGUAGES
+from scrabble.Model.Game import Game
+from scrabble.Model.Game import EndType
+import os
+from time import sleep
+from random import shuffle
+from gi.repository import GLib
+from gi.repository import Gdk
+from gi.repository import Gtk
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
-from gi.repository import Gdk
-from gi.repository import GLib
-from random import shuffle
-from time import sleep
-import os
-
-from scrabble.Model.Game import EndType
-from scrabble.Model.Game import Game
-
-from scrabble.View.i18n import _, LANGUAGES
-from scrabble.View.GraphicViewConst import *
-
-from scrabble.services.Logger import Logger
 
 
 class ScoreBoardScene:
-    
-    def __init__(self, on_button_clicked: callable, logger: Logger, game : Game, screen : Gtk.Window):
+
+    def __init__(self, on_button_clicked: callable, logger: Logger, game: Game, screen: Gtk.Window):
         """Constructor method"""
-        
+
         self._logger = logger
         self._on_button_clicked = on_button_clicked
         self._game = game
         self._screen = screen
-        
+
         self._logger.debug("ScoreBoardScene created")
-        
-        
+
     def display(self):
         """This method displays the score board scene."""
-        
+
         self._logger.debug("Displaying the score board scene")
-        
+
         window = Gtk.Grid()
         window.set_valign(Gtk.Align.CENTER)
         window.set_halign(Gtk.Align.CENTER)
@@ -42,14 +38,14 @@ class ScoreBoardScene:
         window.set_vexpand(True)
         window.set_name("score_board")
         self._screen.add(window)
-        
+
         button = Gtk.Button(label=_("Back"))
         button.set_valign(Gtk.Align.START)
         button.set_halign(Gtk.Align.START)
         button.connect("clicked", self._on_button_clicked, "menu")
         button.get_style_context().add_class("buttons")
         window.attach(button, 0, 0, 1, 1)
-            
+
         label = Gtk.Label(label=_("Score Board"))
         label.set_name("score_board_label")
         label.set_valign(Gtk.Align.CENTER)
@@ -60,7 +56,7 @@ class ScoreBoardScene:
         match self._game.get_end():
             case EndType.FINAL_PLAY:
                 end_txt += _("Final Play")
-            case EndType.REFUSAL_TO_PLAY:    
+            case EndType.REFUSAL_TO_PLAY:
                 end_txt += _("Refusal to Play")
             case EndType.BLOCKING:
                 end_txt += _("Blocking")
@@ -73,7 +69,7 @@ class ScoreBoardScene:
         end.set_valign(Gtk.Align.CENTER)
         end.set_halign(Gtk.Align.CENTER)
         window.attach(end, 1, 1, 1, 1)
-        
+
         score_board = Gtk.Grid()
         score_board.set_name("score_board_grid")
         score_board.set_size_request(600, 400)
@@ -103,10 +99,9 @@ class ScoreBoardScene:
             label = Gtk.Label(label=_("Time"))
             score_board.attach(label, 4, 0, 1, 1)
 
-
         players = self._game.get_players()
         players.sort(key=lambda x: x.get_rank())
-        
+
         for i, player in enumerate(players):
             label = Gtk.Label(label=str(player.get_rank()))
             score_board.attach(label, 0, i + 2, 1, 1)
@@ -118,13 +113,12 @@ class ScoreBoardScene:
                 label = Gtk.Label(label=str(player.is_surrendered()))
                 score_board.attach(label, 3, i + 2, 1, 1)
             if self._game.is_blitz():
-                label = Gtk.Label(label=str(self._format_time(self._game.get_clock().get_timer(player).get_remaining_time())))
+                label = Gtk.Label(label=str(self._format_time(
+                    self._game.get_clock().get_timer(player).get_remaining_time())))
                 score_board.attach(label, 4, i + 2, 1, 1)
-            
+
         self._screen.show_all()
-        
-        
-        
+
     def _format_time(self, ms: int) -> str:
         """This method formats the time
 
@@ -135,13 +129,13 @@ class ScoreBoardScene:
         """
 
         assert isinstance(ms, int), "time must be an int"
-        
+
         total_seconds = ms // 1000
         milliseconds = ms % 1000
         hours = total_seconds // 3600
         minutes = (total_seconds % 3600) // 60
         seconds = total_seconds % 60
-        
+
         # self._logger.debug(f"Time formatted : {hours:02}:{minutes:02}:{seconds:02}.{milliseconds:03}")
 
         if hours >= 1:

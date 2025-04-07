@@ -10,7 +10,8 @@ class TradeLetters:
 
     def __init__(self, letters: list[Letter]):
         assert len(letters) > 0, "The list of letters to trade must not be empty"
-        assert all(isinstance(letter, Letter) for letter in letters), "All elements in the list must be of type Letter"
+        assert all(isinstance(letter, Letter)
+                   for letter in letters), "All elements in the list must be of type Letter"
         self._letters = letters
 
     def get_letters(self) -> list[Letter]:
@@ -23,7 +24,7 @@ class TradeLetters:
 
     def __str__(self):
         return "TradeLetters(" + '[' + ', '.join([str(letter) for letter in self._letters]) + '])'
-    
+
     def __eq__(self, other) -> bool:
         if not isinstance(other, TradeLetters):
             return False
@@ -33,7 +34,7 @@ class TradeLetters:
                 return False
 
         return True
-    
+
     def __ne__(self, other) -> bool:
         return not self.__eq__(other)
 

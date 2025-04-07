@@ -271,7 +271,8 @@ def _mirror_vertical(table: List[List[str]]) -> List[List[str]]:
         "table must be a 2D list"
     assert len(table) > 0, "table cannot be empty"
     width = len(table[0])
-    assert all(len(row) == width for row in table), "All rows must have equal length"
+    assert all(
+        len(row) == width for row in table), "All rows must have equal length"
 
     return [row + row[-2::-1] for row in table]
 
@@ -288,7 +289,8 @@ def _mirror_horizontal(table: List[List[str]]) -> List[List[str]]:
         "table must be a 2D list"
     assert len(table) > 0, "table cannot be empty"
     width = len(table[0])
-    assert all(len(row) == width for row in table), "All rows must have equal length"
+    assert all(
+        len(row) == width for row in table), "All rows must have equal length"
 
     return table + table[-2::-1]
 

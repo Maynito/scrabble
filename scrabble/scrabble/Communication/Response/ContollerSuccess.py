@@ -18,13 +18,12 @@ class ControllerSuccess:
     all other success codes -> None
     """
 
-    def __init__(self, success_code : SuccessCode, data: any = None):
+    def __init__(self, success_code: SuccessCode, data: any = None):
         self._success_code = success_code
         self._data = data
 
-        #for now, only quit or save
+        # for now, only quit or save
         assert data is None, "data must be None, for " + str(success_code.name)
-
 
     def get_success_code(self) -> SuccessCode:
         """This method returns the success code of the response.
@@ -41,7 +40,6 @@ class ControllerSuccess:
         :rtype: any
         """
         return self._data
-
 
     def __str__(self):
         return "ControllerSuccess(" + str(self._success_code) + ", " + str(self._data) + ")"

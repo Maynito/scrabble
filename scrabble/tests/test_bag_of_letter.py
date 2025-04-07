@@ -1,6 +1,7 @@
 from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Letter import Letter
 
+
 def test_bag_of_letters():
     # Initialize test cases
     letter_a = Letter("A", 1)
@@ -11,7 +12,8 @@ def test_bag_of_letters():
 
     # Test str
     assert str(empty_bag) == "BagOfLetters([])"
-    assert str(bag) == "BagOfLetters([Letter(A, 1, False), Letter(B, 2, False), Letter(C, 1, False)])"
+    assert str(
+        bag) == "BagOfLetters([Letter(A, 1, False), Letter(B, 2, False), Letter(C, 1, False)])"
 
     # Test equality
     bag_bis = BagOfLetters([letter_a])

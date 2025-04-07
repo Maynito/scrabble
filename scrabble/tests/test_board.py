@@ -58,9 +58,9 @@ def test_board():
 
     # Test __str__
     assert str(board3) == "Board(2, 2\n" \
-                         "  Tile(Letter(C, 2, False), 0, 0)  Tile(None, 1, 0)\n" \
-                         "  Tile(None, 0, 1)  Tile(None, 1, 1)\n" \
-                         ")"
+        "  Tile(Letter(C, 2, False), 0, 0)  Tile(None, 1, 0)\n" \
+        "  Tile(None, 0, 1)  Tile(None, 1, 1)\n" \
+        ")"
 
     # Test is_init
     board4 = Board(2, 2)

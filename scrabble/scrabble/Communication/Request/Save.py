@@ -11,7 +11,6 @@ class Save:
         assert isinstance(path, str | None), "path must be a str"
         self._path = path
 
-
     def get_path(self) -> str:
         """This method returns the path where to save the game.
 

@@ -17,7 +17,7 @@ class RandomAI(Ai):
     Random AI class that randomly selects a move from the available moves.
     """
 
-    def __init__(self, ai_options: dict[str, any], game_mode : 'GameMode'):
+    def __init__(self, ai_options: dict[str, any], game_mode: 'GameMode'):
         self._searchWord = None
         self._gameMode = game_mode
         self._options = {}
@@ -28,13 +28,11 @@ class RandomAI(Ai):
         if not isinstance(ai_options, dict):
             raise ValueError("ai_options must be a dict")
 
-
     def get_name(self) -> str:
         """
         Returns the name of the AI.
         """
         return "RandomAI"
-
 
     def get_options(self) -> dict[str, any]:
         """
@@ -42,13 +40,11 @@ class RandomAI(Ai):
         """
         return self._options
 
-
     def get_type(self) -> AiType:
         """
         Returns the type of the AI.
         """
         return AiType.RANDOM
-
 
     def get_action(self, game: Game) -> Action:
         """
@@ -77,7 +73,8 @@ class RandomAI(Ai):
         if len(true_word_placement) == 0:
             if len(game.get_bag().get_letters()) < 7:
                 return Action(ActionType.PASS)
-            trade_letters = TradeLetters(game.get_current_player().get_rack().get_letters())
+            trade_letters = TradeLetters(
+                game.get_current_player().get_rack().get_letters())
             return Action(ActionType.TRADE_LETTERS, trade_letters)
 
         random_choice = random.choice(true_word_placement)[0]

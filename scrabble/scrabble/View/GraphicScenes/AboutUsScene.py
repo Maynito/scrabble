@@ -1,24 +1,24 @@
+from scrabble import __version__
+from scrabble.View.i18n import _
+from gi.repository import Gtk, GdkPixbuf, Gdk
 import random
-import gi, cairo
+import gi
+import cairo
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, GdkPixbuf, Gdk
 
-from scrabble.View.i18n import _
-from scrabble import __version__
 
-def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
+def about_us_scene(on_button_clicked: callable) -> Gtk.Box:
     """ This method displays the about us screen.
-        
+
     :param on_button_clicked: The function to call when a button is clicked
     :type on_button_clicked: callable
     """
-        
+
     box = Gtk.Grid()
     box.set_row_homogeneous(True)
     box.set_column_homogeneous(True)
     box.set_name("about-us")
-        
 
     main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
 
@@ -28,20 +28,25 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
     back_button = Gtk.Button(label=_("Back"))
     back_button.connect("clicked", on_button_clicked, "menu")
     back_button.get_style_context().add_class("buttons")
-    back_button.set_size_request(-1, -1) 
+    back_button.set_size_request(-1, -1)
     header_box.pack_start(back_button, False, False, 0)
 
     members = [
-        {"name": "Theo Grandsart", "description": "Full Stack Chef", "photo": "scrabble/resources/images/théo.png"},
-        {"name": "Romain Wach", "description": "Dictionary Writer", "photo": "scrabble/resources/images/romain.png"},
-        {"name": "Maxime Terrien", "description": "External File Commander", "photo": "scrabble/resources/images/maxime.png"},
-        {"name": "Kenzo Farrugia", "description": "IA Master", "photo": "scrabble/resources/images/kenzo.png"},
-        {"name": "Bastien Prevot", "description": "Frontend Artist", "photo": "scrabble/resources/images/bastien.png"},
-        {"name": "Lucas Autret", "description": "Initializer Supervisor", "photo": "scrabble/resources/images/lucas.png"},
+        {"name": "Theo Grandsart", "description": "Full Stack Chef",
+            "photo": "scrabble/resources/images/théo.png"},
+        {"name": "Romain Wach", "description": "Dictionary Writer",
+            "photo": "scrabble/resources/images/romain.png"},
+        {"name": "Maxime Terrien", "description": "External File Commander",
+            "photo": "scrabble/resources/images/maxime.png"},
+        {"name": "Kenzo Farrugia", "description": "IA Master",
+            "photo": "scrabble/resources/images/kenzo.png"},
+        {"name": "Bastien Prevot", "description": "Frontend Artist",
+            "photo": "scrabble/resources/images/bastien.png"},
+        {"name": "Lucas Autret", "description": "Initializer Supervisor",
+            "photo": "scrabble/resources/images/lucas.png"},
     ]
 
     random.shuffle(members)
-
 
     for i, member in enumerate(members, start=0):
 
@@ -54,11 +59,13 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
         member_box.set_margin_bottom(10)
 
         try:
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(member["photo"], 120, 120, preserve_aspect_ratio=True)
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                member["photo"], 120, 120, preserve_aspect_ratio=True)
             photo = CircularImage(pixbuf)
             photo.set_size_request(80, 80)
         except:
-            photo = Gtk.Image.new_from_icon_name("image-missing", Gtk.IconSize.DIALOG)
+            photo = Gtk.Image.new_from_icon_name(
+                "image-missing", Gtk.IconSize.DIALOG)
 
         photo.set_name("member-photo")
         member_box.pack_start(photo, False, False, 0)
@@ -70,9 +77,7 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
         title.set_halign(0)
         title.set_valign(0)
 
-
         text_box.pack_start(title, False, False, 0)
-
 
         description = Gtk.Label(label=member["description"])
         description.set_name("member-description")
@@ -80,7 +85,6 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
         description.set_valign(0)
 
         text_box.pack_start(description, False, False, 0)
-
 
         member_box.pack_start(text_box, True, True, 0)
         box.attach(member_box, column, row, 1, 1)
@@ -90,8 +94,9 @@ def about_us_scene(on_button_clicked : callable) -> Gtk.Box:
     main_box.pack_start(header_box, False, False, 0)
     main_box.pack_start(box, True, True, 0)
     main_box.pack_start(game_version, False, False, 0)
-        
+
     return main_box
+
 
 class CircularImage(Gtk.DrawingArea):
     def __init__(self, pixbuf):
@@ -106,7 +111,7 @@ class CircularImage(Gtk.DrawingArea):
 
         width = self.pixbuf.get_width()
         height = self.pixbuf.get_height()
-        radius = min(widget_width, widget_height) / 2 
+        radius = min(widget_width, widget_height) / 2
 
         center_x = widget_width / 2
         center_y = widget_height / 2
@@ -118,5 +123,6 @@ class CircularImage(Gtk.DrawingArea):
             int(radius * 2), int(radius * 2), GdkPixbuf.InterpType.BILINEAR
         )
 
-        Gdk.cairo_set_source_pixbuf(cr, scaled_pixbuf, center_x - radius, center_y - radius)
+        Gdk.cairo_set_source_pixbuf(
+            cr, scaled_pixbuf, center_x - radius, center_y - radius)
         cr.paint()

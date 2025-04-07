@@ -1,6 +1,7 @@
 from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Letter import Letter
 
+
 class WordPlacement:
 
     """This class represents a word placement on the board.
@@ -18,21 +19,23 @@ class WordPlacement:
     :type direction: Direction
     """
 
-    def __init__(self, word: list[Letter], player_letters_index : list[int], x: int, y: int, direction: Direction):
+    def __init__(self, word: list[Letter], player_letters_index: list[int], x: int, y: int, direction: Direction):
         """Constructor method"""
 
-        assert isinstance(word, list) and all(isinstance(x, Letter) for x in word), "word must be a list of Letter"
-        assert isinstance(player_letters_index, list) and all(isinstance(x, int) for x in player_letters_index), "letter_index must be a list of int"
+        assert isinstance(word, list) and all(isinstance(x, Letter)
+                                              for x in word), "word must be a list of Letter"
+        assert isinstance(player_letters_index, list) and all(isinstance(
+            x, int) for x in player_letters_index), "letter_index must be a list of int"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
-        assert isinstance(direction, Direction), "direction must be a Direction"
+        assert isinstance(
+            direction, Direction), "direction must be a Direction"
 
         self._word = word
         self._player_letters_index = player_letters_index
         self._x = x
         self._y = y
         self._direction = direction
-
 
     def get_word(self) -> list[Letter]:
         """This method returns the word to place.
@@ -50,7 +53,7 @@ class WordPlacement:
         """
         word = ""
 
-        for letter in self._word :
+        for letter in self._word:
             word += letter.get_letter()
 
         return word
@@ -70,7 +73,6 @@ class WordPlacement:
         :rtype: int
         """
         return len(self._word)
-
 
     def get_x(self) -> int:
         """This method returns the x position of the start of the word.
@@ -103,22 +105,20 @@ class WordPlacement:
 
         to_str += ", "
 
-        to_str += '[' + ", ".join([str(letter) for letter in self._player_letters_index]) + ']'
+        to_str += '[' + ", ".join([str(letter)
+                                  for letter in self._player_letters_index]) + ']'
 
-        to_str += ", " + str(self._x) + ", " + str(self._y) + ", " + str(self._direction) + ")"
+        to_str += ", " + str(self._x) + ", " + str(self._y) + \
+            ", " + str(self._direction) + ")"
         return to_str
-    
+
     def __eq__(self, value):
         if not isinstance(value, WordPlacement):
             return False
         return self._word == value.get_word() and self._x == value.get_x() and self._y == value.get_y() and self._direction == value.get_direction()
-    
+
     def __ne__(self, value):
         return not self.__eq__(value)
 
     def __hash__(self) -> int:
         return hash((tuple(self._word), self._x, self._y, self._direction))
-
-
-
-

@@ -31,7 +31,8 @@ def test_ai_tactical():
 
     game_mode = ClassicGameMode()
     # dictionary_path=os.path.join(DICT_PATH, "test1.txt")
-    start_game = StartGame(dictionary_path=os.path.join(DICT_PATH, "test3.txt"))
+    start_game = StartGame(
+        dictionary_path=os.path.join(DICT_PATH, "test3.txt"))
     game = game_mode.init_game(start_game)
 
     tactical_ai_normal = TacticalAI({}, game_mode)
@@ -42,7 +43,6 @@ def test_ai_tactical():
 
     tactical_ai_hard = TacticalAI({"difficulty": 2}, game_mode)
     assert tactical_ai_hard.get_name() == "TacticalAI (hard)"
-
 
     easy_action = tactical_ai_easy.get_action(game)
     normal_action = tactical_ai_normal.get_action(game)

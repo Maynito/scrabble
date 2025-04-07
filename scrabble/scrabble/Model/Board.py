@@ -13,12 +13,14 @@ class Board:
 
     def __init__(self, width: int, height: int):
         """Constructor method"""
-        assert isinstance(width, int) and isinstance(height, int), "width and height must be integers"
+        assert isinstance(width, int) and isinstance(
+            height, int), "width and height must be integers"
         assert width > 0, "The width must be greater than 0"
         assert height > 0, "The height must be greater than 0"
         self._width = width
         self._height = height
-        self._tiles: list[list[Tile | None]] = [[None for _ in range(width)] for _ in range(height)]
+        self._tiles: list[list[Tile | None]] = [
+            [None for _ in range(width)] for _ in range(height)]
 
     def is_init(self) -> bool:
         """This method checks if the board is initialized.
@@ -48,7 +50,7 @@ class Board:
                     return False
         return True
 
-    def is_valid_coordinate(self, x : int, y : int):
+    def is_valid_coordinate(self, x: int, y: int):
         return 0 <= x < self.get_width() and 0 <= y < self.get_height()
 
     def set_tile(self, x: int, y: int, tile: Tile) -> None:
@@ -62,7 +64,8 @@ class Board:
         :type tile: Tile
         :return: None
         """
-        assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
+        assert isinstance(x, int) and isinstance(
+            y, int), "x and y must be integers"
         assert isinstance(tile, Tile), "tile must be a Tile object"
         self._tiles[y][x] = tile
 
@@ -77,8 +80,10 @@ class Board:
         :type letter: Letter | None
         :return: None
         """
-        assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
-        assert isinstance(letter, Letter) or (letter is None), "letter must be a Letter object or None"
+        assert isinstance(x, int) and isinstance(
+            y, int), "x and y must be integers"
+        assert isinstance(letter, Letter) or (
+            letter is None), "letter must be a Letter object or None"
         self._tiles[y][x].set_letter(letter)
 
     def get_width(self) -> int:
@@ -107,7 +112,8 @@ class Board:
         :return: The tile at the given position, or None if the position is empty
         :rtype: Tile
         """
-        assert isinstance(x, int) and isinstance(y, int), "x and y must be integers"
+        assert isinstance(x, int) and isinstance(
+            y, int), "x and y must be integers"
         return self._tiles[y][x]
 
     def __str__(self):

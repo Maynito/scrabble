@@ -18,7 +18,7 @@ class Coordinate(object):
 
 
 class GlobalInformation:
-    def __init__(self, result: set[WordPlacement], gaddag : GADDAG, words: dict, alphabet: list[str], board: Board):
+    def __init__(self, result: set[WordPlacement], gaddag: GADDAG, words: dict, alphabet: list[str], board: Board):
         self.result = result
         self.gaddag = gaddag
         self.words = words
@@ -53,9 +53,9 @@ class SearchWord:
 
         self._words = words
 
-        #self._blank_letter_alphabet = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
-        self._blank_letter_alphabet = ['E', 'A', 'I', 'N', 'O', 'R', 'T', 'L', 'S', 'U'] # only letter value 1
-
+        # self._blank_letter_alphabet = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+        self._blank_letter_alphabet = [
+            'E', 'A', 'I', 'N', 'O', 'R', 'T', 'L', 'S', 'U']  # only letter value 1
 
     def find_possible_words(self, rack: Rack, board: Board) -> set[WordPlacement]:
         """
@@ -93,15 +93,15 @@ class SearchWord:
             direction = Direction.HORIZONTAL
 
             # all the words that can be formed with the letters in the rack
-            def _all_words(current_word : list[Letter], current_rack : list[Letter], current_rack_used_index : list[int]):
+            def _all_words(current_word: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
 
                 word_str = _get_str_letters(current_word)
 
                 if len(current_word) != 0:
                     if self._words.get(word_str):
-                        wp = WordPlacement(current_word, current_rack_used_index, x_center, y_center, direction)
+                        wp = WordPlacement(
+                            current_word, current_rack_used_index, x_center, y_center, direction)
                         word_placements_found.add(wp)
-
 
                 if len(current_rack) == 0:
                     return
@@ -109,7 +109,8 @@ class SearchWord:
                 if len(current_word) != 0 and len(_gaddag.starts_with(word_str)) == 0:
                     return
 
-                new_current_rack_used_index = current_rack_used_index + [len(current_word)]
+                new_current_rack_used_index = current_rack_used_index + \
+                    [len(current_word)]
 
                 # extend the word
                 _current_rack = current_rack.copy()  # copy for the loop
@@ -119,11 +120,13 @@ class SearchWord:
                     if letter.is_blank():
                         current_rack.remove(letter)
                         for str_letter in self._blank_letter_alphabet:
-                            _letter = Letter(str_letter, letter.get_value(), True)
+                            _letter = Letter(
+                                str_letter, letter.get_value(), True)
 
                             new_current_word = current_word + [_letter]
 
-                            _all_words(new_current_word, current_rack, new_current_rack_used_index)
+                            _all_words(new_current_word, current_rack,
+                                       new_current_rack_used_index)
 
                         # not in loop
                         current_rack.append(letter)
@@ -132,14 +135,15 @@ class SearchWord:
                         new_current_word = current_word + [letter]
 
                         current_rack.remove(letter)
-                        _all_words(new_current_word, current_rack, new_current_rack_used_index)
+                        _all_words(new_current_word, current_rack,
+                                   new_current_rack_used_index)
                         current_rack.append(letter)
-
 
             _all_words([], rack.get_letters(), [])
 
         else:
-            res = self._run_processes(board, rack.get_letters(), top_anchors, left_anchors)
+            res = self._run_processes(
+                board, rack.get_letters(), top_anchors, left_anchors)
             word_placements_found.update(res)
 
         return word_placements_found
@@ -162,7 +166,6 @@ class SearchWord:
 
         """
 
-
         jobs = [(anchor, Direction.VERTICAL) for anchor in top_anchors]
         jobs += [(anchor, Direction.HORIZONTAL) for anchor in left_anchors]
 
@@ -170,7 +173,8 @@ class SearchWord:
 
         # create the tasks (one task for each process)
         tasks_args = [
-            (self._words, self._blank_letter_alphabet, board, jobs[i::nb_cpu], rack)
+            (self._words, self._blank_letter_alphabet,
+             board, jobs[i::nb_cpu], rack)
             for i in range(nb_cpu)
         ]
 
@@ -185,9 +189,11 @@ class SearchWord:
 
         signal.signal(signal.SIGTERM, _handle_sigterm)
 
-        results_iterator = pool.imap_unordered(_starmap_adapter, tasks_args, chunksize=1)
+        results_iterator = pool.imap_unordered(
+            _starmap_adapter, tasks_args, chunksize=1)
         # Collect results as they become available
-        results = [res for res in results_iterator if res]  # Collect non-empty results
+        # Collect non-empty results
+        results = [res for res in results_iterator if res]
 
         pool.close()
 
@@ -260,7 +266,6 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
 
     signal.signal(signal.SIGTERM, _handle_sigterm)
 
-
     result = set()
 
     gi = GlobalInformation(result, GADDAG(words), words, alphabet, board)
@@ -271,10 +276,12 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
 
         if direction == Direction.VERTICAL:
             start_word = Coordinate(anchor.x, anchor.y + 1)
-            current_prefix = _get_suffix_from_coord(gi.board, start_word, Direction.VERTICAL)
+            current_prefix = _get_suffix_from_coord(
+                gi.board, start_word, Direction.VERTICAL)
         else:
             start_word = Coordinate(anchor.x + 1, anchor.y)
-            current_prefix = _get_suffix_from_coord(gi.board, start_word, Direction.HORIZONTAL)
+            current_prefix = _get_suffix_from_coord(
+                gi.board, start_word, Direction.HORIZONTAL)
 
         _gen_prefix(gi, start_word, direction, current_prefix, rack, [])
 
@@ -283,7 +290,6 @@ def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[
 
 def _gen_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: Direction,
                 current_prefix: list[Letter], current_rack: list[Letter], current_rack_used_index: list[int]):
-
     """
     This method generates all the possible prefixes from a coordinate with the rack.
     It will call the _extend_prefix function to extend the prefix and check if the word is valid.
@@ -304,11 +310,11 @@ def _gen_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: 
 
     """
 
-
     word_str = _get_str_letters(current_prefix)
 
     # check the prefix
-    _extend_prefix(gi, start_word_coord, direction, current_prefix, current_rack, current_rack_used_index, len(current_prefix) - 1)
+    _extend_prefix(gi, start_word_coord, direction, current_prefix,
+                   current_rack, current_rack_used_index, len(current_prefix) - 1)
 
     # check if we can extend the prefix, because even if this prefix is not a good prefix, extend it, can be a good prefix
 
@@ -353,12 +359,15 @@ def _gen_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: 
 
     # update the current_start_word
     if direction == Direction.HORIZONTAL:
-        new_start_word_coord = Coordinate(x + 1, y)  # +1 because x,y is empty or out of border
+        # +1 because x,y is empty or out of border
+        new_start_word_coord = Coordinate(x + 1, y)
     else:
-        new_start_word_coord = Coordinate(x, y + 1)  # +1 because x,y is empty or out of border
+        # +1 because x,y is empty or out of border
+        new_start_word_coord = Coordinate(x, y + 1)
 
     # update the current_rack_used_index
-    new_current_rack_used_index = [shift_counter]  # index of the letter we will put
+    # index of the letter we will put
+    new_current_rack_used_index = [shift_counter]
     for index in current_rack_used_index:
         new_current_rack_used_index.append(
             index + shift_counter + 1)  # +1 because shift_counter is the number of letters before the letter we will put
@@ -391,7 +400,6 @@ def _gen_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: 
 
 def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, direction: Direction, current_word: list[Letter],
                    current_rack: list[Letter], rack_used_index: list[int], last_index: int):
-
     """
     This method extends the prefix of the word with the letters in the rack.
     It will check if the word is valid and if it can be placed on the board.
@@ -417,7 +425,8 @@ def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, directio
     word_str = _get_str_letters(current_word)
 
     if gi.words.get(word_str):
-        wp = WordPlacement(current_word, rack_used_index, start_word_coord.x, start_word_coord.y, direction)
+        wp = WordPlacement(current_word, rack_used_index,
+                           start_word_coord.x, start_word_coord.y, direction)
         gi.result.add(wp)
 
     if len(current_rack) == 0:
@@ -488,7 +497,8 @@ def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, directio
             new_current_word = current_word + [letter] + suffix
 
             current_rack.remove(letter)
-            _extend_prefix(gi, start_word_coord, direction, new_current_word, current_rack, new_rack_used_index, last_index)
+            _extend_prefix(gi, start_word_coord, direction, new_current_word,
+                           current_rack, new_rack_used_index, last_index)
             current_rack.append(letter)
 
 
@@ -507,7 +517,8 @@ def _get_suffix_from_coord(board: Board, coord: Coordinate, direction: Direction
 
     assert isinstance(board, Board), "board must be a Board object"
     assert isinstance(coord, Coordinate), "coord must be a Coordinate object"
-    assert isinstance(direction, Direction), "direction must be a DIRECTION object"
+    assert isinstance(
+        direction, Direction), "direction must be a DIRECTION object"
 
     suffix = []
     if direction == Direction.HORIZONTAL:

@@ -19,7 +19,6 @@ class GameObject(Enum):
     CLOCK = 5
 
 
-
 class Game:
     """This class represents the game.
 
@@ -35,25 +34,29 @@ class Game:
     :type history: History
     """
 
-    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary : Dictionary, history : History = None, clock: Clock = None):
+    def __init__(self, board: Board, players: list[Player], bag: BagOfLetters, dictionary: Dictionary, history: History = None, clock: Clock = None):
         """Constructor method"""
         assert isinstance(board, Board), "board must be a Board object"
-        assert isinstance(players, list) and all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
-        assert isinstance(bag, BagOfLetters), "bag must be a BagOfLetters object"
-        assert isinstance(dictionary, Dictionary), "dictionary must be a Dictionary object"
-        assert history is None or isinstance(history, History), "history must be a History object"
-        assert clock is None or isinstance(clock, Clock), "clock must be a Clock object"
+        assert isinstance(players, list) and all(isinstance(player, Player)
+                                                 for player in players), "players must be a list of Player objects"
+        assert isinstance(
+            bag, BagOfLetters), "bag must be a BagOfLetters object"
+        assert isinstance(
+            dictionary, Dictionary), "dictionary must be a Dictionary object"
+        assert history is None or isinstance(
+            history, History), "history must be a History object"
+        assert clock is None or isinstance(
+            clock, Clock), "clock must be a Clock object"
 
         self._board = board
         self._players = players
         self._nb_players = len(players)
         self._bag = bag
-        self._current_player : Player = players[0]
+        self._current_player: Player = players[0]
         self._dictionary = dictionary
         self._history = history or History()
         self._clock = clock
         self._end = EndType.NOT_ENDED
-
 
     def get_nb_players(self) -> int:
         """This method returns the number of players.
@@ -86,7 +89,7 @@ class Game:
         :rtype: BagOfLetters
         """
         return self._bag
-    
+
     def get_dictionary(self) -> Dictionary:
         """This method returns the game dictionary.
 
@@ -161,7 +164,7 @@ class Game:
         assert isinstance(end, EndType), "end must be an EndType object"
         self._end = end
 
-    def set_current_player(self, player: Player, handle_clock : bool = False) -> None:
+    def set_current_player(self, player: Player, handle_clock: bool = False) -> None:
         """This method sets the current player, if handle_clock is True, it will stop the
         current player clock and start the new player clock.
 
@@ -181,9 +184,7 @@ class Game:
 
         self._current_player = player
 
-
-
-    def set_current_player_by_id(self, id: int, handle_clock : bool = False) -> None:
+    def set_current_player_by_id(self, id: int, handle_clock: bool = False) -> None:
         """This method sets the current player by id, if handle_clock is True, it will stop the
         current player clock and start the new player clock.
 
@@ -197,7 +198,6 @@ class Game:
         """
         assert isinstance(id, int), "id must be an int"
         self.set_current_player(self.get_player_by_id(id), handle_clock)
-
 
     def undo(self) -> bool:
         """This method undoes the last action of the current player.
@@ -236,7 +236,7 @@ class Game:
         :rtype: Game
         """
 
-        ### copy all except the dictionary (too long to copy)
+        # copy all except the dictionary (too long to copy)
         copy_game = Game(
             deepcopy(self._board),
             deepcopy(self._players),
@@ -247,10 +247,10 @@ class Game:
         )
 
         copy_game._end = self._end
-        copy_game._current_player = copy_game.get_player_by_id(self._current_player.get_id())
+        copy_game._current_player = copy_game.get_player_by_id(
+            self._current_player.get_id())
 
         return copy_game
-
 
     def is_equal(self, other: 'Game', except_attributes: list[GameObject] = None) -> bool:
         """This method checks if the game is equal to another game, except for the given attributes.
@@ -263,7 +263,8 @@ class Game:
         :rtype: bool
         """
         assert isinstance(other, Game), "other must be a Game object"
-        assert except_attributes is None or isinstance(except_attributes, list) and all(isinstance(attr, GameObject) for attr in except_attributes), "except_attributes must be a list of GameObject objects"
+        assert except_attributes is None or isinstance(except_attributes, list) and all(isinstance(
+            attr, GameObject) for attr in except_attributes), "except_attributes must be a list of GameObject objects"
 
         if except_attributes is None:
             except_attributes = []
@@ -289,8 +290,6 @@ class Game:
 
         return ret
 
-
-
     def __str__(self):
         msg = "Game(\n"
         msg += "  board=\n"
@@ -311,7 +310,7 @@ class Game:
         return msg
 
     def __eq__(self, other):
-        if isinstance(other, Game) :
+        if isinstance(other, Game):
             return self._board == other.get_board() and self._nb_players == other.get_nb_players() \
                 and self._players == other.get_players() and self._bag == other.get_bag()  \
                 and self._current_player == other.get_current_player() and self._dictionary == other.get_dictionary() \

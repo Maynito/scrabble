@@ -1,5 +1,6 @@
 from scrabble.Model.Letter import Letter
 
+
 def test_letter():
     a = Letter("A", 1)
     a_bis = Letter("A", 1)
