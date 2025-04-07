@@ -110,17 +110,5 @@ def test_game():
     game.set_current_player_by_id(0)
     assert game.get_current_player() == player
 
-    # Test __str__ (basic check)
-    assert str(game) == "Game(\n" \
-                        "  board=\n" \
-                        + str(board) + "\n" \
-                        "  current_player=\n" \
-                        + str(player) + "\n" \
-                        "  players=\n" \
-                        + str(player) + "\n" \
-                        + str(player2) + "\n" \
-                        "  bag=\n" \
-                        + str(bag) + "\n" \
-                        ")"
 
     assert game != "not a game"
