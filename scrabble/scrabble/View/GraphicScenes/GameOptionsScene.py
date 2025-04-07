@@ -167,7 +167,10 @@ class GameOptions:
         lang_selector = Gtk.ComboBoxText()
         lang_selector.append_text(_("English"))
         lang_selector.append_text(_("French"))
-        lang_selector.set_active(0)
+        if self._lang == "en":
+            lang_selector.set_active(0)
+        else:
+            lang_selector.set_active(1)
         lang_selector.connect("changed", self._modify_lang)
         lang_selector.set_name("lang")
         lang_selector.set_halign(Gtk.Align.START)
@@ -176,7 +179,10 @@ class GameOptions:
         gamemode_selector = Gtk.ComboBoxText()
         gamemode_selector.append_text(_("Classic"))
         gamemode_selector.append_text(_("Super Scrabble"))
-        gamemode_selector.set_active(0)
+        if self._gamemode == GameModeType.CLASSIC:
+            gamemode_selector.set_active(0)
+        else:
+            gamemode_selector.set_active(1)
         gamemode_selector.connect("changed", self._modify_gamemode)
         gamemode_selector.set_name("gamemode")
         gamemode_selector.set_halign(Gtk.Align.START)

@@ -254,7 +254,9 @@ class PlayScene:
                 name_btn.get_style_context().add_class("player-class-grid")
                 name_btn.get_style_context().add_class(class_font)
                 name_btn.set_hexpand(True)
-                name_btn.connect("clicked", self._on_change_name, i)
+                name_btn.get_style_context().add_class("btn-on")
+                if not game.get_players()[i].is_ai() :
+                    name_btn.connect("clicked", self._on_change_name, i)
                 
                 player_name = Gtk.Label(label=game.get_players()[i].get_name())
                 name_btn.add(player_name)
