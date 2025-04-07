@@ -30,6 +30,7 @@ dependencies = [
   "pycairo", # Cairo bindings
   "PyGObject==3.40.1", # GObject bindings
   "autopep8", # Code formatter
+  "pylint", # Linter
 ]
 
 [tool.setuptools.dynamic]
