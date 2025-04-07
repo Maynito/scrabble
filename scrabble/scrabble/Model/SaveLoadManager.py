@@ -17,7 +17,7 @@ from scrabble.Model.History import History
 
 from scrabble.Model.GameMode.GameMode import GameMode
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
-
+from scrabble.Model.GameMode.SuperGameMode import SuperGameMode
 from scrabble.Model.AI.Ai import Ai
 from scrabble.Model.AI.Ai_random import RandomAI
 from scrabble.Model.AI.Ai_tactical import TacticalAI
@@ -48,8 +48,6 @@ class SaveLoadManager:
         def _get_default_filename():
             date_time = time.strftime("%Y%m%d-%H%M%S")
             return f"ScrabbleSave_{date_time}.txt"
-
-        # TODO : add a bool o overwrite the file if it already exists
 
         if path is None:
             path = os.path.join(SAVE_PATH, _get_default_filename())
@@ -113,6 +111,8 @@ class SaveLoadManager:
                         line = file.readline().split(" ")[0]
                         if line == "ClassicGameMode":
                             self._game_mode = ClassicGameMode()
+                        elif line == "SuperGameMode":
+                            self._game_mode = SuperGameMode()
                         model = Model(self._game_mode)
                     case "Game":
                         game = self._load_game(file)

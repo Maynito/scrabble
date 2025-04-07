@@ -124,6 +124,9 @@ class SuperGameMode(GameMode):
 
         return game
 
+    def __str__(self):
+        return "SuperGameMode"
+
 
 
 
