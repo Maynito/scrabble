@@ -417,11 +417,17 @@ class PlayScene:
         
         game_histo = self._game.get_history().to_dict()["history_stack"]
         
-        histo_list = [action for action in game_histo][-10:]   
+        if self._game_mode == GameModeType.SUPER:
+            size = 15
+        else:
+            size = 10
+            
+        histo_list = [action for action in game_histo][-size:]   
         histo_view = []
-        for i in range(10):
+            
+        for i in range(size):
             try:
-                histo_view.append(histo_list[10-i-1])
+                histo_view.append(histo_list[size-i-1])
             except IndexError:
                 histo_view.append("None")
                 
