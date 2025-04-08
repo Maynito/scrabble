@@ -35,7 +35,7 @@ def about_us_scene(on_button_clicked: callable) -> Gtk.Box:
     members = [
         {"name": "Theo Grandsart", "description": "Full Stack Chef",
          "photo": "scrabble/resources/images/théo.png"},
-        {"name": "Romain Wach", "description": "Dictionary Writer",
+        {"name": "Romain Wach", "description": "History Manager",
          "photo": "scrabble/resources/images/romain.png"},
         {"name": "Maxime Terrien", "description": "External File Commander",
          "photo": "scrabble/resources/images/maxime.png"},
