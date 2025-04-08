@@ -206,17 +206,10 @@ def test_undo():
     assert player.get_rack().get_letters() == [letter_c, letter_d]
     assert board.is_blank()
     assert player.get_score() == 8
-<<<<<<< HEAD
     assert game.get_bag().get_letters() == [letter_a, letter_b, letter_y, letter_z]
     assert game.get_clock().get_timer(player).get_remaining_time() >= (100 * 1000) + 18
     assert game.get_clock().get_timer(player).get_remaining_time() <= (100 * 1000) + 20
     
-=======
-    assert game.get_bag().get_letters() == [
-        letter_a, letter_b, letter_y, letter_z]
-    assert game.get_clock().get_timer(player).get_remaining_time() == (100 * 1000) + 20
-
->>>>>>> a0123ceb405763eece31851eead22e921090d67c
     actionTL = TradeLetters([letter_a, letter_b])
     history.add_trade_letters(player, actionTL, [letter_c, letter_d], 0)
 
@@ -232,7 +225,6 @@ def test_undo():
     history.undo(game)
     assert player.is_surrendered() == False
     assert player.get_rank() == -1
-<<<<<<< HEAD
             
     history.add_timeout(player, 0)
     history.undo(game)
@@ -252,12 +244,6 @@ def test_undo():
         assert player.get_score() == players_score[player.get_id()]
         
     
-=======
-
-    history.add_timeout(player, 0)
-    history.undo(game)
-
->>>>>>> a0123ceb405763eece31851eead22e921090d67c
     # test undo current player
     game.set_current_player(player)
     actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
