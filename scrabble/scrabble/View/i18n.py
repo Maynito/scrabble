@@ -1,14 +1,14 @@
-
 """ Internationalization and localization support for the game. """
 
-import os
 import gettext
+import os
 
 # Global variable to store the current translation function
 _ = None
 
 # List of supported languages
 LANGUAGES = ['en', 'fr', 'es']
+
 
 def change_language(language: str = 'en'):
     """
@@ -20,7 +20,7 @@ def change_language(language: str = 'en'):
     :param language: The language code to use for translations (default: 'en').
     :type language: str
 
-    :return: None
+    
     """
     assert type(language) == str, "The language must be a string"
     assert language in LANGUAGES, "Unsupported language"
@@ -31,6 +31,7 @@ def change_language(language: str = 'en'):
     LOCALES_DIR = os.path.join(os.path.dirname(FILE_DIR), 'locales')
     gettext.bindtextdomain('scrabble', LOCALES_DIR)
     _ = gettext.gettext
+
 
 # Default setup for English
 if _ is None:

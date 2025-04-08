@@ -1,7 +1,5 @@
-from typing import List
 
-
-def get_scrabble_board(N: int) -> List[List[str]]:
+def get_scrabble_board(N: int) -> list[list[str]]:
     """
     Generate a Scrabble board of size N x N with special multiplier squares.
 
@@ -29,7 +27,7 @@ def get_scrabble_board(N: int) -> List[List[str]]:
     return full_board
 
 
-def _initialize_main_diagonal(N: int) -> List[List[str]]:
+def _initialize_main_diagonal(N: int) -> list[list[str]]:
     """
     Create the initial quarter-board with main diagonal multipliers.
 
@@ -88,7 +86,7 @@ def _initialize_main_diagonal(N: int) -> List[List[str]]:
     return board
 
 
-def _add_letter_multipliers(quarter_board: List[List[str]], N: int) -> None:
+def _add_letter_multipliers(quarter_board: list[list[str]], N: int) -> None:
     """
     Add letter multiplier (L) diagonals to the quarter-board.
 
@@ -155,9 +153,12 @@ def _add_letter_multipliers(quarter_board: List[List[str]], N: int) -> None:
 
         while _is_inside_board(x, y, quarter_board):
             match count % 4:
-                case 0: current_coef += 1
-                case 1: current_coef += 2
-                case _: current_coef -= 1
+                case 0:
+                    current_coef += 1
+                case 1:
+                    current_coef += 2
+                case _:
+                    current_coef -= 1
 
             quarter_board[y][x] = f"{current_coef}L"
             x += dx
@@ -168,11 +169,11 @@ def _add_letter_multipliers(quarter_board: List[List[str]], N: int) -> None:
         coord = _get_first_diag_coord(i)
         size = _get_first_diag_size(i)
         start_coef = _get_starting_coefficient(i)
-        _draw_diagonal(coord, N-1, start_coef, size, True)
-        _draw_diagonal(N-1, coord, start_coef, size, False)
+        _draw_diagonal(coord, N - 1, start_coef, size, True)
+        _draw_diagonal(N - 1, coord, start_coef, size, False)
 
 
-def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
+def _add_word_multipliers(quarter_board: list[list[str]], N: int) -> None:
     """
     Add word multiplier (W) diagonals to the quarter-board.
 
@@ -222,10 +223,14 @@ def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
 
         while _is_inside_board(x, y, quarter_board):
             match count % 4:
-                case 0: current_coef += 1
-                case 1: current_coef -= 1
-                case 2: pass  # No change
-                case 3: current_coef += 1
+                case 0:
+                    current_coef += 1
+                case 1:
+                    current_coef -= 1
+                case 2:
+                    pass  # No change
+                case 3:
+                    current_coef += 1
 
             quarter_board[y][x] = f"{current_coef}W"
             x += dx
@@ -235,11 +240,11 @@ def _add_word_multipliers(quarter_board: List[List[str]], N: int) -> None:
     for i in range(num_diagonals):
         coord = _get_first_diag_coord(i)
         start_coef = _get_starting_coefficient(i)
-        _draw_diagonal(coord, N-1, start_coef)
-        _draw_diagonal(N-1, coord, start_coef)
+        _draw_diagonal(coord, N - 1, start_coef)
+        _draw_diagonal(N - 1, coord, start_coef)
 
 
-def _is_inside_board(x: int, y: int, board: List[List[str]]) -> bool:
+def _is_inside_board(x: int, y: int, board: list[list[str]]) -> bool:
     """
     Check if coordinates are within board boundaries.
 
@@ -259,7 +264,7 @@ def _is_inside_board(x: int, y: int, board: List[List[str]]) -> bool:
     return 0 <= x < len(board[0]) and 0 <= y < len(board)
 
 
-def _mirror_vertical(table: List[List[str]]) -> List[List[str]]:
+def _mirror_vertical(table: list[list[str]]) -> list[list[str]]:
     """
     Create vertical mirror image of the board.
 
@@ -271,12 +276,13 @@ def _mirror_vertical(table: List[List[str]]) -> List[List[str]]:
         "table must be a 2D list"
     assert len(table) > 0, "table cannot be empty"
     width = len(table[0])
-    assert all(len(row) == width for row in table), "All rows must have equal length"
+    assert all(
+        len(row) == width for row in table), "All rows must have equal length"
 
     return [row + row[-2::-1] for row in table]
 
 
-def _mirror_horizontal(table: List[List[str]]) -> List[List[str]]:
+def _mirror_horizontal(table: list[list[str]]) -> list[list[str]]:
     """
     Create horizontal mirror image of the board.
 
@@ -288,12 +294,13 @@ def _mirror_horizontal(table: List[List[str]]) -> List[List[str]]:
         "table must be a 2D list"
     assert len(table) > 0, "table cannot be empty"
     width = len(table[0])
-    assert all(len(row) == width for row in table), "All rows must have equal length"
+    assert all(
+        len(row) == width for row in table), "All rows must have equal length"
 
     return table + table[-2::-1]
 
 
-def print_board(board: List[List[str]]) -> None:
+def print_board(board: list[list[str]]) -> None:
     """
     Print the board to console with formatted output.
 

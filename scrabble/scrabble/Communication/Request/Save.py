@@ -1,6 +1,4 @@
-
 class Save:
-
     """This class represents a request to save the game.
 
     :param path: The path where to save the game.
@@ -10,7 +8,6 @@ class Save:
     def __init__(self, path: str = None):
         assert isinstance(path, str | None), "path must be a str"
         self._path = path
-
 
     def get_path(self) -> str:
         """This method returns the path where to save the game.

@@ -1,7 +1,4 @@
-
-
 class Load:
-
     """This class represents a request to load the game.
 
     :param path: The path where to load the game.
@@ -11,7 +8,6 @@ class Load:
     def __init__(self, path: str):
         assert isinstance(path, str), "path must be a str"
         self._path = path
-
 
     def get_path(self) -> str:
         """This method returns the path where to load the game.

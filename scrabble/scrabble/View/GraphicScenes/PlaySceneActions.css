@@ -1,22 +1,22 @@
 .btn-on {
-  background: radial-gradient(@--start-red, @--end-red);
+    background: radial-gradient(@--start-red, @--end-red);
 }
 
 .actions-font-size-big {
-  font-size: 2.8em;
+    font-size: 2.8em;
 }
 
 .actions-font-size-small {
-  font-size: 1.8em;
+    font-size: 1.8em;
 }
 
 #actions .buttons {
-  border: 1px solid @--text-color;
-  color: @--text-color;
+    border: 1px solid @--text-color;
+    color: @--text-color;
 
-  margin: 4px;
+    margin: 4px;
 }
 
 .lock-button {
-  background: radial-gradient(@--start-grey, @--end-grey);
+    background: radial-gradient(@--start-grey, @--end-grey);
 }

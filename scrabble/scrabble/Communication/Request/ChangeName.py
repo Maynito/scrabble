@@ -1,8 +1,4 @@
-
-
-
 class ChangeName:
-
     """This class represents a request to change the name of a player.
 
     :param player_id: The id of the player.
@@ -16,7 +12,6 @@ class ChangeName:
         assert isinstance(name, str), "name must be a str"
         self._player_id = player_id
         self._name = name
-
 
     def get_player_id(self) -> int:
         """This method returns the id of the player.

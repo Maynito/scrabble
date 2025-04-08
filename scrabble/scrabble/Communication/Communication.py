@@ -1,4 +1,5 @@
 from queue import Queue
+
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Response.Response import Response
 from scrabble.services.Logger import Logger

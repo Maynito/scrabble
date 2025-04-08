@@ -10,21 +10,19 @@ from scrabble.services.options_parser import get_default, parse_and_get_gs_sg
 
 def test_get_default():
 
-
     def check_all_keys(config):
         assert (
-                "game_language" in config and
-                "game_path" in config and
-                "game_mode" in config and
-                "dictionary_path" in config and
-                "nb_player" in config and
-                "player_names" in config and
-                "blitz" in config and
-                "blitz_time" in config and
-                "player_ai" in config and
-                "ai_modes" in config
+            "game_language" in config and
+            "game_path" in config and
+            "game_mode" in config and
+            "dictionary_path" in config and
+            "nb_player" in config and
+            "player_names" in config and
+            "blitz" in config and
+            "blitz_time" in config and
+            "player_ai" in config and
+            "ai_modes" in config
         )
-
 
     SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
     RESOURCES_DIR = os.path.join(SCRIPT_DIR, 'resources')
@@ -70,23 +68,22 @@ def test_get_default():
 def test_parser():
 
     with patch("sys.argv", ["main.py",
-                       "path/to/filename.txt",
-                       "--debug",
-                       "--language", "fr",
-                       "--blitz",
-                       "--blitz-time", "42", "69", "666",
-                       "--players", "3",
-                       "--players-names", "Alice", "Bob", "Charlie",
-                       "--game-mode", "super",
-                       "--dictionary", "path/to/dictionary.txt",
-                       "--ai", "2",
-                       "--ai-modes", "random", "{}",
-                       ]):
-
+                            "path/to/filename.txt",
+                            "--debug",
+                            "--language", "fr",
+                            "--blitz",
+                            "--blitz-time", "42", "69", "666",
+                            "--players", "3",
+                            "--players-names", "Alice", "Bob", "Charlie",
+                            "--game-mode", "super",
+                            "--dictionary", "path/to/dictionary.txt",
+                            "--ai", "2",
+                            "--ai-modes", "random", "{}",
+                            ]):
 
         global_settings, start_game = parse_and_get_gs_sg()
-        global_settings : GlobalSettings = global_settings
-        start_game : StartGame = start_game
+        global_settings: GlobalSettings = global_settings
+        start_game: StartGame = start_game
 
         assert global_settings.is_debug()
         assert not global_settings.is_verbose()
@@ -101,15 +98,3 @@ def test_parser():
         assert start_game.get_dictionary_path() == "path/to/dictionary.txt"
         assert start_game.get_player_ai() == [2]
         assert start_game.get_ai_modes() == [(AiType.RANDOM, {})]
-
-
-
-
-
-
-
-
-
-
-
-

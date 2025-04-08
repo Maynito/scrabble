@@ -54,7 +54,8 @@ def test_request_start_game_classic_game_mode():
     _test_nb_players(4)
 
     def _test_player_names(player_names):
-        start_game = StartGame(nb_players=len(player_names), player_names=player_names)
+        start_game = StartGame(nb_players=len(
+            player_names), player_names=player_names)
         request = Request(RequestType.START_GAME, start_game)
         communication.send_request(request)
         response = communication.receive_response()
@@ -93,7 +94,8 @@ def test_request_start_game_classic_game_mode():
     _test_blitz(False)
 
     def _test_blitz_time(blitz_time: list[int]):
-        start_game = StartGame(blitz=True, blitz_time=blitz_time, nb_players=len(blitz_time))
+        start_game = StartGame(
+            blitz=True, blitz_time=blitz_time, nb_players=len(blitz_time))
         request = Request(RequestType.START_GAME, start_game)
         communication.send_request(request)
         response = communication.receive_response()
@@ -101,7 +103,8 @@ def test_request_start_game_classic_game_mode():
         game = response.get_response()
         for i, player in enumerate(game.get_players()):
             timer = game.get_clock().get_timer(player)
-            assert timer.get_initial_time() == blitz_time[i] * 1000  # in milliseconds
+            assert timer.get_initial_time(
+            ) == blitz_time[i] * 1000  # in milliseconds
 
     _test_blitz_time([10])
     _test_blitz_time([10, 20])
@@ -116,7 +119,8 @@ def test_request_start_game_classic_game_mode():
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
-    assert game.get_dictionary().get_dict() == {'DUMMY': True, 'FRANCK': True, 'GAMBLE': True, 'SAUSAGE': True}
+    assert game.get_dictionary().get_dict() == {
+        'DUMMY': True, 'FRANCK': True, 'GAMBLE': True, 'SAUSAGE': True}
     assert game.get_dictionary().get_lang() == "custom"
     assert game.get_dictionary().is_custom()
     assert game.get_dictionary().get_path() == test1_path
@@ -216,27 +220,40 @@ def test_request_start_game_classic_game_mode():
         letter = Letter(letter_str, value, letter_str == "?")
         assert letters.count(letter) == count
 
-
-
     # Test Board
     board = game.get_board()
 
     board_str = [
-        ['3W', '--', '--', '2L', '--', '--', '--', '3W', '--', '--', '--', '2L', '--', '--', '3W'],
-        ['--', '2W', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '2W', '--'],
-        ['--', '--', '2W', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2W', '--', '--'],
-        ['2L', '--', '--', '2W', '--', '--', '--', '2L', '--', '--', '--', '2W', '--', '--', '2L'],
-        ['--', '--', '--', '--', '2W', '--', '--', '--', '--', '--', '2W', '--', '--', '--', '--'],
-        ['--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--'],
-        ['--', '--', '2L', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2L', '--', '--'],
-        ['3W', '--', '--', '2L', '--', '--', '--', '2W', '--', '--', '--', '2L', '--', '--', '3W'],
-        ['--', '--', '2L', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2L', '--', '--'],
-        ['--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '3L', '--'],
-        ['--', '--', '--', '--', '2W', '--', '--', '--', '--', '--', '2W', '--', '--', '--', '--'],
-        ['2L', '--', '--', '2W', '--', '--', '--', '2L', '--', '--', '--', '2W', '--', '--', '2L'],
-        ['--', '--', '2W', '--', '--', '--', '2L', '--', '2L', '--', '--', '--', '2W', '--', '--'],
-        ['--', '2W', '--', '--', '--', '3L', '--', '--', '--', '3L', '--', '--', '--', '2W', '--'],
-        ['3W', '--', '--', '2L', '--', '--', '--', '3W', '--', '--', '--', '2L', '--', '--', '3W'],
+        ['3W', '--', '--', '2L', '--', '--', '--', '3W',
+            '--', '--', '--', '2L', '--', '--', '3W'],
+        ['--', '2W', '--', '--', '--', '3L', '--', '--',
+            '--', '3L', '--', '--', '--', '2W', '--'],
+        ['--', '--', '2W', '--', '--', '--', '2L', '--',
+            '2L', '--', '--', '--', '2W', '--', '--'],
+        ['2L', '--', '--', '2W', '--', '--', '--', '2L',
+            '--', '--', '--', '2W', '--', '--', '2L'],
+        ['--', '--', '--', '--', '2W', '--', '--', '--',
+            '--', '--', '2W', '--', '--', '--', '--'],
+        ['--', '3L', '--', '--', '--', '3L', '--', '--',
+            '--', '3L', '--', '--', '--', '3L', '--'],
+        ['--', '--', '2L', '--', '--', '--', '2L', '--',
+            '2L', '--', '--', '--', '2L', '--', '--'],
+        ['3W', '--', '--', '2L', '--', '--', '--', '2W',
+            '--', '--', '--', '2L', '--', '--', '3W'],
+        ['--', '--', '2L', '--', '--', '--', '2L', '--',
+            '2L', '--', '--', '--', '2L', '--', '--'],
+        ['--', '3L', '--', '--', '--', '3L', '--', '--',
+            '--', '3L', '--', '--', '--', '3L', '--'],
+        ['--', '--', '--', '--', '2W', '--', '--', '--',
+            '--', '--', '2W', '--', '--', '--', '--'],
+        ['2L', '--', '--', '2W', '--', '--', '--', '2L',
+            '--', '--', '--', '2W', '--', '--', '2L'],
+        ['--', '--', '2W', '--', '--', '--', '2L', '--',
+            '2L', '--', '--', '--', '2W', '--', '--'],
+        ['--', '2W', '--', '--', '--', '3L', '--', '--',
+            '--', '3L', '--', '--', '--', '2W', '--'],
+        ['3W', '--', '--', '2L', '--', '--', '--', '3W',
+            '--', '--', '--', '2L', '--', '--', '3W'],
     ]
 
     def _get_tile_from_board_str(i, j) -> Tile:
@@ -260,14 +277,10 @@ def test_request_start_game_classic_game_mode():
         for j in range(15):
             assert board.get_tile(i, j) == _get_tile_from_board_str(i, j)
 
-
     # test history
     history = game.get_history()
     assert history.isEmptyUndo() == True
     assert history.isEmptyRedo() == True
-
-
-
 
 
 def test_request_change_name():
@@ -338,7 +351,8 @@ def test_request_change_name():
 
     # Test on AI
 
-    request = Request(RequestType.START_GAME, StartGame(nb_players=3, player_ai=[1], ai_modes=[(AiType.RANDOM, {})], blitz=True))
+    request = Request(RequestType.START_GAME, StartGame(
+        nb_players=3, player_ai=[1], ai_modes=[(AiType.RANDOM, {})], blitz=True))
     communication.send_request(request)
 
     response = communication.receive_response()
@@ -349,7 +363,8 @@ def test_request_change_name():
     response = communication.receive_response()
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
-    assert response.get_response().get_exception_code() == ExceptionCode.AI_CHANGE_NAME_NOT_POSSIBLE
+    assert response.get_response().get_exception_code(
+    ) == ExceptionCode.AI_CHANGE_NAME_NOT_POSSIBLE
 
     return
 
@@ -362,7 +377,8 @@ def test_blitz():
     controller_thread = Thread(target=controller.start, daemon=True)
     controller_thread.start()
 
-    request = Request(RequestType.START_GAME, StartGame(nb_players=3, blitz=True, blitz_time=[100, 1, 5]))
+    request = Request(RequestType.START_GAME, StartGame(
+        nb_players=3, blitz=True, blitz_time=[100, 1, 5]))
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
@@ -388,11 +404,9 @@ def test_blitz():
     assert not clock_player3.is_running()
     assert clock_player3.get_remaining_time() == clock_player3.get_initial_time()
 
-    
-    sleep(1) # player1 simulate 1 second of play
+    sleep(1)  # player1 simulate 1 second of play
 
-    assert clock_player1.get_elapsed_time() >= 1000 # 1 sec
-
+    assert clock_player1.get_elapsed_time() >= 1000  # 1 sec
 
     action = Action(ActionType.PASS)
     request = Request(RequestType.ACTION, action)
@@ -405,19 +419,19 @@ def test_blitz():
     clock_player2 = game.get_clock().get_timer(player2)
     clock_player3 = game.get_clock().get_timer(player3)
 
-
-    #check if player1's timer is stopped and if at least 1 second has passed
+    # check if player1's timer is stopped and if at least 1 second has passed
     assert not clock_player1.is_running()
-    assert clock_player1.get_remaining_time() <= 100 * 1000 - 1000 # 100sec - 1sec
-    assert clock_player1.get_remaining_time() >= 100 * 1000 - 2000 # >= 100sec - 2sec, so 1sec precision (maybe very slow computer)
+    assert clock_player1.get_remaining_time() <= 100 * 1000 - 1000  # 100sec - 1sec
+    # >= 100sec - 2sec, so 1sec precision (maybe very slow computer)
+    assert clock_player1.get_remaining_time() >= 100 * 1000 - 2000
 
     assert clock_player2.is_running()
     assert not clock_player3.is_running()
     assert clock_player3.get_remaining_time() == clock_player3.get_initial_time()
 
-    sleep(1) # simulate a timeout for player2
+    sleep(1)  # simulate a timeout for player2
 
-    assert clock_player2.get_elapsed_time() >= 1000 # 1 sec
+    assert clock_player2.get_elapsed_time() >= 1000  # 1 sec
 
     action = Action(ActionType.PASS)
     request = Request(RequestType.ACTION, action)
@@ -444,7 +458,7 @@ def test_blitz():
 
     sleep(1)
 
-    assert clock_player3.get_elapsed_time() >= 1000 # 1 sec
+    assert clock_player3.get_elapsed_time() >= 1000  # 1 sec
 
     action = Action(ActionType.PASS)
     request = Request(RequestType.ACTION, action)
@@ -469,9 +483,6 @@ def test_blitz():
     return
 
 
-
-
-    
 def test_undo_redo():
 
     global_settings = GlobalSettings()
@@ -482,17 +493,16 @@ def test_undo_redo():
 
     ### assume all apply action are valid ###
 
-
     ### undo redo word placement ###
 
-    request = Request(RequestType.START_GAME, StartGame(nb_players=2, dictionary_path=os.path.join(RESOURCES_DIR, "dictionaries", "testCWP.txt")))
+    request = Request(RequestType.START_GAME, StartGame(
+        nb_players=2, dictionary_path=os.path.join(RESOURCES_DIR, "dictionaries", "testCWP.txt")))
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
 
     save_game_turn_0 = game.get_copy()
-    
 
     # find a letter which is not a blank letter (joker)
     letters = game.get_current_player().get_rack().get_letters()
@@ -502,19 +512,20 @@ def test_undo_redo():
             word.append(letter)
             break
 
-    action = Action(ActionType.WORD_PLACEMENT, WordPlacement(word, [0], 7, 7, Direction.HORIZONTAL))
-    
+    action = Action(ActionType.WORD_PLACEMENT, WordPlacement(
+        word, [0], 7, 7, Direction.HORIZONTAL))
+
     request = Request(RequestType.ACTION, action)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
+
     save_game_turn_1 = game.get_copy()
     assert not save_game_turn_1.get_history().isEmptyUndo()
     assert save_game_turn_1.get_history().isEmptyRedo()
-    
+
     request = Request(RequestType.UNDO, None)
     communication.send_request(request)
     response = communication.receive_response()
@@ -522,11 +533,11 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-
-    assert game.is_equal(save_game_turn_0, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_0, except_attributes=[
+                         GameObject.HISTORY])
     assert game.get_history().isEmptyUndo()
     assert not game.get_history().isEmptyRedo()
-    
+
     request = Request(RequestType.REDO, None)
     communication.send_request(request)
     response = communication.receive_response()
@@ -534,13 +545,15 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-    assert game.is_equal(save_game_turn_1, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_1, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyUndo()
     assert game.get_history().isEmptyRedo()
-    
+
     ### undo redo trade letters ###
 
-    trade_letter = TradeLetters(game.get_current_player().get_rack().get_letters())
+    trade_letter = TradeLetters(
+        game.get_current_player().get_rack().get_letters())
     action = Action(ActionType.TRADE_LETTERS, trade_letter)
     request = Request(RequestType.ACTION, action)
     communication.send_request(request)
@@ -559,7 +572,8 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-    assert game.is_equal(save_game_turn_1, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_1, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyRedo()
     assert not game.get_history().isEmptyUndo()
 
@@ -570,9 +584,9 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-    assert game.is_equal(save_game_turn_2, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_2, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyUndo()
-
 
     ### undo redo pass ###
 
@@ -593,7 +607,8 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-    assert game.is_equal(save_game_turn_2, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_2, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyRedo()
     assert not game.get_history().isEmptyUndo()
 
@@ -604,7 +619,8 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-    assert game.is_equal(save_game_turn_3, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_3, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyUndo()
 
     ### undo redo surrender ###
@@ -626,8 +642,8 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-
-    assert game.is_equal(save_game_turn_3, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_3, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyRedo()
     assert not game.get_history().isEmptyUndo()
 
@@ -638,7 +654,8 @@ def test_undo_redo():
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
 
-    assert game.is_equal(save_game_turn_4, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_4, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyUndo()
 
     ### undo ALL ###
@@ -651,10 +668,10 @@ def test_undo_redo():
         assert isinstance(response.get_response(), Game)
         game = response.get_response()
 
-    assert game.is_equal(save_game_turn_0, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_0, except_attributes=[
+                         GameObject.HISTORY])
     assert game.get_history().isEmptyUndo()
     assert not game.get_history().isEmptyRedo()
-
 
     ### redo ALL ###
 
@@ -666,14 +683,12 @@ def test_undo_redo():
         assert isinstance(response.get_response(), Game)
         game = response.get_response()
 
-    assert game.is_equal(save_game_turn_4, except_attributes=[GameObject.HISTORY])
+    assert game.is_equal(save_game_turn_4, except_attributes=[
+                         GameObject.HISTORY])
     assert not game.get_history().isEmptyUndo()
     assert game.get_history().isEmptyRedo()
 
-
     return
-
-
 
 
 def test_request_trade_letters():
@@ -719,8 +734,8 @@ def test_request_trade_letters():
     # Test trade letters that are not in the rack
 
     expected_game = game.get_copy()
-    letters_to_trade = [Letter("W", 1), Letter("W", 3), Letter("W", 3), Letter("W", 3), Letter("W", 3)
-                        , Letter("W", 3), Letter("W", 3)]
+    letters_to_trade = [Letter("W", 1), Letter("W", 3), Letter("W", 3), Letter(
+        "W", 3), Letter("W", 3), Letter("W", 3), Letter("W", 3)]
 
     action = Action(ActionType.TRADE_LETTERS, TradeLetters(letters_to_trade))
     request = Request(RequestType.ACTION, action)
@@ -728,7 +743,8 @@ def test_request_trade_letters():
     response = communication.receive_response()
     assert response.get_type() == ResponseType.CONTROLLER_EXCEPTION
     assert isinstance(response.get_response(), ControllerException)
-    
+
+
 def test_request_word_placement():
     global_settings = GlobalSettings()
     communication = Communication(Logger(global_settings))
@@ -743,35 +759,34 @@ def test_request_word_placement():
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
     assert game.get_board().is_blank() == True
-    
+
     expected_game = game.get_copy()
     bag_copy = expected_game.get_bag()
     rack_copy = expected_game.get_current_player().get_rack()
     board_copy = expected_game.get_board()
-    
+
     letter_to_place = game.get_current_player().get_rack().get_letters()[-1]
     x = 7
     y = 7
     direction = Direction.HORIZONTAL
     word = [letter_to_place]
-    
-    action = Action(ActionType.WORD_PLACEMENT, WordPlacement(word, [0], x, y, direction))
+
+    action = Action(ActionType.WORD_PLACEMENT,
+                    WordPlacement(word, [0], x, y, direction))
     request = Request(RequestType.ACTION, action)
     communication.send_request(request)
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     assert isinstance(response.get_response(), Game)
     game = response.get_response()
-    
+
     received_letter = game.get_current_player().get_rack().get_letters()[-1]
-    
+
     bag_copy.remove(received_letter)
     rack_copy.add(received_letter)
     rack_copy.remove(letter_to_place)
     board_copy.set_tile(x, y, Tile(letter=letter_to_place, word_multiplier=2))
-    
-    assert game.get_bag() == bag_copy    
+
+    assert game.get_bag() == bag_copy
     assert game.get_current_player().get_rack() == rack_copy
     assert game.get_board() == board_copy
-    
-    

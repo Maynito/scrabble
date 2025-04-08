@@ -14,7 +14,8 @@ class Action:
 
     def __init__(self, action_type: ActionType, action_data: WordPlacement | TradeLetters | None = None):
 
-        assert isinstance(action_type, ActionType), "action_type must be an ActionType"
+        assert isinstance(
+            action_type, ActionType), "action_type must be an ActionType"
         assert isinstance(action_data, WordPlacement) or isinstance(action_data, TradeLetters) or action_data is None, (
             "action_data must be a WordPlacement, TradeLetters or None")
 
@@ -46,11 +47,11 @@ class Action:
 
     def __str__(self):
         return "Action(" + str(self._action_type.name) + ", " + str(self._action_data) + ")"
-    
-    def __eq__ (self, other):
+
+    def __eq__(self, other):
         if not isinstance(other, Action):
             return False
         return self._action_type == other.get_action_type() and self._action_data == other.get_action_data()
-    
+
     def __ne__(self, other):
         return not self.__eq__(other)

@@ -1,0 +1,28 @@
+[MAIN]
+recursive = yes
+
+[MESSAGES CONTROL]
+disable =
+   docstring-first-line-empty,
+   missing-module-docstring,
+   too-many-instance-attributes,
+   too-many-positional-arguments,
+   too-many-arguments,
+   too-many-locals,
+   too-many-public-methods,
+   too-many-statements,
+   too-many-branches,
+   too-complex,
+   magic-value-comparison,
+   too-many-return-statements,
+   wrong-import-position
+
+
+
+
+
+[FORMAT]
+max-line-length = 140
+
+[REPORTS]
+output-format = colorized

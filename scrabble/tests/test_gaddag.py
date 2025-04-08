@@ -5,6 +5,7 @@ from scrabble.Model.Dictionary import Dictionary
 
 from time import time
 
+
 def _performance_test():
     dictionary = Dictionary(None, "fr")
     dico_words = dictionary.get_dict()
@@ -26,9 +27,11 @@ def _performance_test():
     end = time()
     dict_time = end - start
 
+
 def test_gaddag():
     my_gaddag = GADDAG()
-    dictionary = {"WORLD", "WORDS", "WOOD", "COLD", "WORLDS", "HELLO", "HOW", "LOW"}
+    dictionary = {"WORLD", "WORDS", "WOOD",
+                  "COLD", "WORLDS", "HELLO", "HOW", "LOW"}
 
     fast_gaddag = gaddag.GADDAG(dictionary)
 
@@ -77,7 +80,7 @@ def test_gaddag():
 
     assert "hello" not in fast_gaddag_suffixes
     assert "how" not in fast_gaddag_suffixes
-    assert  "low" not in fast_gaddag_suffixes
+    assert "low" not in fast_gaddag_suffixes
 
     # Test contains_infix
     infixes = my_gaddag.contains_infix("or")

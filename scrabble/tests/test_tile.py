@@ -1,6 +1,7 @@
 from scrabble.Model.Tile import Tile
 from scrabble.Model.Letter import Letter
 
+
 def test_tile():
 
     # test __eq__ and __ne__
@@ -19,7 +20,7 @@ def test_tile():
     assert tile2 == tile3
     assert tile2 != tile4
 
-    #other tests
+    # other tests
     assert tile.is_empty() == True
     assert tile2.is_empty() == False
 
@@ -37,4 +38,3 @@ def test_tile():
     assert tile.is_empty() == False
     assert tile.get_word_multiplier() == 1
     assert tile.get_letter_multiplier() == 1
-

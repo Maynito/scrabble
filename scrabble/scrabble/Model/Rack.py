@@ -1,10 +1,7 @@
-from tokenize import String
-
 from scrabble.Model.Letter import Letter
 
 
 class Rack:
-
     """This class represents the rack of a player. It contains the letters that the player can use to form words.
 
     :param letters: A list of Letter objects
@@ -13,7 +10,8 @@ class Rack:
 
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
-        assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
+        assert isinstance(letters, list) and all(isinstance(letter, Letter)
+                                                 for letter in letters), "letters must be a list of Letter objects"
         self._letters = letters
 
     def is_empty(self) -> bool:
@@ -37,7 +35,7 @@ class Rack:
 
         :param letter: The letter to remove
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.remove(letter)
@@ -47,7 +45,7 @@ class Rack:
 
         :param letter: The letter to add
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.append(letter)
@@ -57,9 +55,10 @@ class Rack:
 
         :param letters: The letters to add
         :type letters: list[Letter]
-        :return: None
+        
         """
-        assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
+        assert isinstance(letters, list) and all(isinstance(letter, Letter)
+                                                 for letter in letters), "letters must be a list of Letter objects"
         self._letters.extend(letters)
 
     def __str__(self):

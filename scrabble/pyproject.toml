@@ -29,6 +29,8 @@ dependencies = [
   "gaddag", # GADDAG data structure
   "pycairo", # Cairo bindings
   "PyGObject==3.40.1", # GObject bindings
+  "autopep8", # Code formatter
+  "pylint", # Linter
 ]
 
 [tool.setuptools.dynamic]
@@ -47,3 +49,6 @@ addopts = [ # Add options for pytest
 where = ["."]
 include = ["scrabble*"]
 exclude = ["Scripts*"]
+
+[project.scripts]
+scrabble = "scrabble.main:main"

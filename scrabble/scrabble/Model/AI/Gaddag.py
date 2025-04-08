@@ -21,7 +21,7 @@ class GADDAG:
 
         :param word: The word to add
         :type word: str
-        :return: None
+        
         """
         word = word.lower()
         for i in range(len(word)):
@@ -36,7 +36,7 @@ class GADDAG:
 
         :param augmented_word: The augmented word to insert
         :type augmented_word: str
-        :return: None
+        
         """
         current_node = self.root
         for char in augmented_word:

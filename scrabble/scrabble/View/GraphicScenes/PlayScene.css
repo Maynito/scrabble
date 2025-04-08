@@ -1,32 +1,32 @@
 #play-screen .buttons {
-  color: @--text-color;
+    color: @--text-color;
 }
 
 #history {
-  background: linear-gradient(@--start-black, @--end-black);
-  color: #ffffff;
-  border: 1px solid @--start-blue;
-  margin: 4px;
-  margin-top: 0px;
+    background: linear-gradient(@--start-black, @--end-black);
+    color: #ffffff;
+    border: 1px solid @--start-blue;
+    margin: 4px;
+    margin-top: 0px;
 }
 
 .player-1-history {
-  color: @--start-player1;
+    color: @--start-player1;
 }
 
 .player-2-history {
-  color: @--start-player2;
+    color: @--start-player2;
 }
 
 .player-3-history {
-  color: @--start-player3;
+    color: @--start-player3;
 }
 
 .player-4-history {
-  color: @--start-player4;
+    color: @--start-player4;
 }
 
 .popover .buttons {
-  border: 1px solid @--text-color;
-  color: @--text-color;
+    border: 1px solid @--text-color;
+    color: @--text-color;
 }

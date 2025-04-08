@@ -1,10 +1,10 @@
 #Scrabble {
-  background: linear-gradient(@--start-black, @--end-black);
-  color: @--text-color;
+    background: linear-gradient(@--start-black, @--end-black);
+    color: @--text-color;
 }
 
 .buttons {
-  background: radial-gradient(@--end-blue, @--start-blue);
-  border: none;
-  font-weight: bold;
+    background: radial-gradient(@--end-blue, @--start-blue);
+    border: none;
+    font-weight: bold;
 }

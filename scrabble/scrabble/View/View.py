@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
+
 from scrabble.Communication.Communication import Communication
 from scrabble.services.Logger import Logger
-
 
 
 class View(ABC):
@@ -14,7 +14,8 @@ class View(ABC):
     """
 
     def __init__(self, communication: Communication, logger: Logger):
-        assert isinstance(communication, Communication), "communication must be a Communication object"
+        assert isinstance(
+            communication, Communication), "communication must be a Communication object"
         assert isinstance(logger, Logger), "logger must be a Logger object"
         self._communication = communication
         self._logger = logger

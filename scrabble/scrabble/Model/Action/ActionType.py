@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class ActionType(Enum):
     WORD_PLACEMENT = 1
     TRADE_LETTERS = 2

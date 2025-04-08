@@ -1,5 +1,6 @@
-from scrabble.Model.Timer import Timer
 from scrabble.Model.Player import Player
+from scrabble.Model.Timer import Timer
+
 
 class Clock:
     """This class represents a clock, it has a timer for each player.
@@ -10,18 +11,19 @@ class Clock:
     :type players: list[Player]
     """
 
-
     def __init__(self, times: list[int], players: list[Player]):
         """Constructor method"""
         assert isinstance(times, list), "times must be a list"
-        assert all(isinstance(time, int) for time in times), "times must be a list of int"
+        assert all(isinstance(time, int)
+                   for time in times), "times must be a list of int"
         assert isinstance(players, list), "players must be a list"
-        assert all(isinstance(player, Player) for player in players), "players must be a list of Player"
-        assert len(times) == len(players), "times and players must have the same length"
+        assert all(isinstance(player, Player)
+                   for player in players), "players must be a list of Player"
+        assert len(times) == len(
+            players), "times and players must have the same length"
         self._timers = {}
         for i, player in enumerate(players):
             self._timers[player.get_id()] = Timer(times[i])
-
 
     def start(self, player: Player):
         """This method starts the timer for the player.
@@ -77,5 +79,3 @@ class Clock:
                 return False
 
         return True
-
-

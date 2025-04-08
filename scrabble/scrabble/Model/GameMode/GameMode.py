@@ -1,34 +1,31 @@
-from abc import ABC, abstractmethod
 import os
+from abc import ABC, abstractmethod
+
 import scrabble.services.scrabble_pattern_infinite_extended as spie
+from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Communication.Response.ControllerException import ControllerException
 from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.AI.Ai_random import RandomAI
 from scrabble.Model.AI.Ai_tactical import TacticalAI
+from scrabble.Model.Action.Action import Action
 from scrabble.Model.Action.ActionType import ActionType
+from scrabble.Model.Action.Direction import Direction
 from scrabble.Model.Action.TradeLetters import TradeLetters
+from scrabble.Model.Action.WordPlacement import WordPlacement
+from scrabble.Model.BagOfLetters import BagOfLetters
+from scrabble.Model.Board import Board
+from scrabble.Model.Clock import Clock
+from scrabble.Model.Dictionary import Dictionary
 from scrabble.Model.Game import Game
+from scrabble.Model.Game import GameObject
+from scrabble.Model.GameMode.EndType import EndType
 from scrabble.Model.GameMode.GameModeType import GameModeType
+from scrabble.Model.History import History
 from scrabble.Model.Letter import Letter
 from scrabble.Model.Player import Player
-from scrabble.Model.GameMode.EndType import EndType
-from scrabble.Model.Board import Board
-from scrabble.Model.BagOfLetters import BagOfLetters
 from scrabble.Model.Rack import Rack
 from scrabble.Model.Tile import Tile
-from scrabble.Model.Dictionary import Dictionary
-from scrabble.Model.History import History
-
-from scrabble.Model.Action.Action import Action
-from scrabble.Model.Action.WordPlacement import WordPlacement
-from scrabble.Model.Action.Direction import Direction
-
-from scrabble.Communication.Request.StartGame import StartGame
-
-from scrabble.Model.Clock import Clock
-
-from scrabble.Model.Game import GameObject
 
 
 class GameMode(ABC):
@@ -37,7 +34,8 @@ class GameMode(ABC):
     def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
         # assert self.__class__ != GameMode, "You cannot create an instance of GameMode"
-        assert options is None or isinstance(options, dict), "options must be a dictionary"
+        assert options is None or isinstance(
+            options, dict), "options must be a dictionary"
         self._options = options
 
     @abstractmethod
@@ -48,7 +46,6 @@ class GameMode(ABC):
         :rtype: GameModeType
         """
         assert False, "Abstract method, you need to implement it in the child class"
-
 
     def _get_board_classic_extended(self, size: int) -> Board:
         """
@@ -123,10 +120,8 @@ class GameMode(ABC):
 
         return letters
 
-
-
-
-    def _ask_default_init(self, start_game : StartGame, game_object: GameObject) -> Board | list[Player] | BagOfLetters | Dictionary | History | Clock | ControllerException:
+    def _ask_default_init(self, start_game: StartGame, game_object: GameObject) -> Board | list[
+            Player] | BagOfLetters | Dictionary | History | Clock | ControllerException:
         """This method asks a specific classic initialization of the game object.
 
         :param start_game: The start game request
@@ -143,9 +138,10 @@ class GameMode(ABC):
             GameObject.CLOCK -> return a clock with the "given" players from the start_game
 
         """
-        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
-        assert isinstance(game_object, GameObject), "game_object must be a GameObject object"
-
+        assert isinstance(
+            start_game, StartGame), "start_game must be a StartGame object"
+        assert isinstance(
+            game_object, GameObject), "game_object must be a GameObject object"
 
         if game_object == GameObject.BOARD:
             board = self._get_board_classic_extended(15)
@@ -198,7 +194,8 @@ class GameMode(ABC):
 
                 times = start_game.get_blitz_time()
 
-                need_to_fill = len(players) - len(times)  # fill default time 1800
+                # fill default time 1800
+                need_to_fill = len(players) - len(times)
                 if need_to_fill > 0:
                     times += [1800] * need_to_fill
                 if need_to_fill < 0:
@@ -212,8 +209,7 @@ class GameMode(ABC):
             history = History()
             return history
 
-
-        ### bag or dictionary
+        # bag or dictionary
 
         # Get the language of the game
         lang = start_game.get_game_language()
@@ -232,13 +228,12 @@ class GameMode(ABC):
 
         if game_object == GameObject.DICTIONARY:
             try:
-                dictionary = Dictionary(lang=lang, path=start_game.get_dictionary_path())
+                dictionary = Dictionary(
+                    lang=lang, path=start_game.get_dictionary_path())
             except:
                 return ControllerException(ExceptionCode.DICTIONARY_NOT_FOUND, None)
 
             return dictionary
-
-
 
     def init_game(self, start_game: StartGame) -> Game | ControllerException:
         """This method initializes the game.
@@ -249,8 +244,8 @@ class GameMode(ABC):
         :rtype: Game | ControllerException
         """
 
-        assert isinstance(start_game, StartGame), "start_game must be a StartGame object"
-
+        assert isinstance(
+            start_game, StartGame), "start_game must be a StartGame object"
 
         # Generate the board
         board = self._ask_default_init(start_game, GameObject.BOARD)
@@ -286,11 +281,10 @@ class GameMode(ABC):
         for player in players:
             player.get_rack().add_multiple(bag.draw(7))
 
-        game = Game(board=board, players=players, bag=bag, dictionary=dictionary, history=history, clock=clock)
+        game = Game(board=board, players=players, bag=bag,
+                    dictionary=dictionary, history=history, clock=clock)
 
         return game
-
-
 
     def is_action_valid(self, action: Action, game: Game) -> bool | ControllerException:
         """This method checks if an action is valid. Otherwise, it returns a ControllerException.
@@ -305,10 +299,12 @@ class GameMode(ABC):
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
-        assert game.get_current_player().is_surrendered() == False, "Current player is surrendered ???"
+        assert game.get_current_player().is_surrendered(
+        ) == False, "Current player is surrendered ???"
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
-            result = self._is_word_placement_valid_with_score(action.get_action_data(), game)
+            result = self._is_word_placement_valid_with_score(
+                action.get_action_data(), game)
             if isinstance(result, ControllerException):
                 return result
             return True
@@ -330,17 +326,19 @@ class GameMode(ABC):
         :type game: Game
         :param elapsed_time: The elapsed time in milliseconds (default: 0)
         :type elapsed_time: int
-        :return: None
+        
         """
 
         assert isinstance(action, Action), "action must be an Action object"
         assert isinstance(game, Game), "game must be a Game object"
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
-            self._apply_word_placement(action.get_action_data(), game, elapsed_time=elapsed_time)
+            self._apply_word_placement(
+                action.get_action_data(), game, elapsed_time=elapsed_time)
             return
         if action.get_action_type() == ActionType.TRADE_LETTERS:
-            self._apply_trade_letters(action.get_action_data(), game, elapsed_time=elapsed_time)
+            self._apply_trade_letters(
+                action.get_action_data(), game, elapsed_time=elapsed_time)
             return
         if action.get_action_type() == ActionType.PASS:
             self._apply_pass(game, elapsed_time=elapsed_time)
@@ -405,7 +403,8 @@ class GameMode(ABC):
 
             word_placement = action.get_action_data()
 
-            result = self._is_word_placement_valid_with_score(word_placement, game)
+            result = self._is_word_placement_valid_with_score(
+                word_placement, game)
 
             if isinstance(result, ControllerException):
                 return False, 0
@@ -500,10 +499,11 @@ class GameMode(ABC):
         :type game: Game
         :param end_type: The end type
         :type end_type: EndType
-        :return: None
+        
         """
         assert isinstance(game, Game), "game must be a Game object"
-        assert isinstance(end_type, EndType), "end_type must be an EndType object"
+        assert isinstance(
+            end_type, EndType), "end_type must be an EndType object"
 
         players = game.get_players()
 
@@ -519,9 +519,11 @@ class GameMode(ABC):
                 for player in players:
                     if player != last_player:
                         for letter in player.get_rack().get_letters():
-                            last_player.set_score(last_player.get_score() + letter.get_value())
+                            last_player.set_score(
+                                last_player.get_score() + letter.get_value())
 
-            sorted_players = sorted(players, key=lambda x: x.get_score(), reverse=True)
+            sorted_players = sorted(
+                players, key=lambda x: x.get_score(), reverse=True)
             rank = 1
 
             for _rank, player in enumerate(sorted_players):
@@ -541,10 +543,11 @@ class GameMode(ABC):
         :type word_placement: WordPlacement
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
-        assert isinstance(word_placement, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(
+            word_placement, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
 
         result = self._is_word_placement_valid_with_score(word_placement, game)
@@ -570,9 +573,10 @@ class GameMode(ABC):
         word_clear = word.copy()
         for i in range(len(word_clear)):
             if word_clear[i].is_blank():
-                word_clear[i] = Letter(value=word_clear[i].get_value(), blank=True)
+                word_clear[i] = Letter(
+                    value=word_clear[i].get_value(), blank=True)
 
-        ### Apply the word to the board
+        # Apply the word to the board
         inc = {Direction.HORIZONTAL: (1, 0), Direction.VERTICAL: (0, 1)}
 
         for i in range(len(word)):
@@ -588,11 +592,12 @@ class GameMode(ABC):
                 if game.get_board().get_tile(x_i, y_i).get_letter() != word[i]:
                     assert False, "Letter not the same as the one on the board, is_action_valid wrong ?"
 
-        ### update the score of the player
+        # update the score of the player
         player.add_score(score)
 
-        ### Update the rack of the player
-        number_to_draw = min(len(game.get_bag()), len(word_placement.get_player_letters_index()))
+        # Update the rack of the player
+        number_to_draw = min(len(game.get_bag()), len(
+            word_placement.get_player_letters_index()))
         drawn_letters = []
         if number_to_draw > 0:
             drawn_letters = game.get_bag().draw(number_to_draw)
@@ -612,10 +617,11 @@ class GameMode(ABC):
         :type action: TradeLetters
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
-        assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
+        assert isinstance(
+            action, TradeLetters), "action must be a TradeLetters object"
         assert isinstance(game, Game), "game must be a Game object"
 
         player = game.get_current_player()
@@ -633,7 +639,8 @@ class GameMode(ABC):
             player.get_rack().add(letter)
 
         # Update the history
-        game.get_history().add_trade_letters(game.get_current_player(), action, letters_draw, elapsed_time)
+        game.get_history().add_trade_letters(
+            game.get_current_player(), action, letters_draw, elapsed_time)
 
         return None
 
@@ -642,7 +649,7 @@ class GameMode(ABC):
 
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
         assert isinstance(game, Game), "game must be a Game object"
@@ -661,7 +668,7 @@ class GameMode(ABC):
 
         :param game: The game
         :type game: Game
-        :return: None
+        
         """
 
         assert isinstance(game, Game), "game must be a Game object"
@@ -693,7 +700,8 @@ class GameMode(ABC):
         :return: True if the trade letters is valid, otherwise a ControllerException
         :rtype: bool | ControllerException
         """
-        assert isinstance(action, TradeLetters), "action must be a TradeLetters object"
+        assert isinstance(
+            action, TradeLetters), "action must be a TradeLetters object"
         assert isinstance(game, Game), "game must be a Game object"
 
         # Check if the bag has enough letters (7)
@@ -734,7 +742,8 @@ class GameMode(ABC):
         :return: Return the score if the word placement is valid, otherwise a ControllerException
         :rtype: int | ControllerException
         """
-        assert isinstance(word_placement, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(
+            word_placement, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
         assert game.get_board().is_init(), "The board need to be initialized"
 
@@ -751,15 +760,18 @@ class GameMode(ABC):
         player_letters_with_coord = []  # (letter, (x, y))
         for index in player_letters_index:
             if direction == Direction.HORIZONTAL:
-                player_letters_with_coord.append((word_letters[index], (x + index, y)))
+                player_letters_with_coord.append(
+                    (word_letters[index], (x + index, y)))
             else:
-                player_letters_with_coord.append((word_letters[index], (x, y + index)))
+                player_letters_with_coord.append(
+                    (word_letters[index], (x, y + index)))
 
         # if the board is blank, the word must be placed in the center, the center must be filled
         if game.get_board().is_blank():
-            end_x = x + (len(word_letters) - 1) * (1 if direction == Direction.HORIZONTAL else 0)
-            end_y = y + (len(word_letters) - 1) * (1 if direction == Direction.VERTICAL else 0)
-
+            end_x = x + (len(word_letters) - 1) * \
+                (1 if direction == Direction.HORIZONTAL else 0)
+            end_y = y + (len(word_letters) - 1) * \
+                (1 if direction == Direction.VERTICAL else 0)
 
             center_x = game.get_board().get_width() // 2
             center_y = game.get_board().get_height() // 2
@@ -793,7 +805,6 @@ class GameMode(ABC):
                 if y + len(word_letters) < game.get_board().get_height():
                     if not game.get_board().get_tile(x, y + len(word_letters)).is_empty():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
-
 
             touch = False
 
@@ -838,7 +849,8 @@ class GameMode(ABC):
             total_score += 50
 
         # Check the main word
-        result = self._is_word_placement_valid_with_score_mono_check(word_placement, game)
+        result = self._is_word_placement_valid_with_score_mono_check(
+            word_placement, game)
 
         if isinstance(result, ControllerException):
             return result
@@ -855,13 +867,15 @@ class GameMode(ABC):
             else:
                 dir = Direction.HORIZONTAL
 
-            result = self._get_word_placement_involved(game, coord[0], coord[1], letter, dir)
+            result = self._get_word_placement_involved(
+                game, coord[0], coord[1], letter, dir)
             if result:
                 word_placement_list.append(result)
 
         for _word_placement in word_placement_list:
             # Check if the word placement is valid
-            result = self._is_word_placement_valid_with_score_mono_check(_word_placement, game)
+            result = self._is_word_placement_valid_with_score_mono_check(
+                _word_placement, game)
 
             if isinstance(result, ControllerException):
                 return result
@@ -882,7 +896,8 @@ class GameMode(ABC):
         :return: Return the score if the word placement is valid, otherwise a ControllerException
         :rtype: int | ControllerException
         """
-        assert isinstance(word_placement, WordPlacement), "action must be a WordPlacement object"
+        assert isinstance(
+            word_placement, WordPlacement), "action must be a WordPlacement object"
         assert isinstance(game, Game), "game must be a Game object"
         assert game.get_board().is_init(), "The board need to be initialized"
 
@@ -892,7 +907,7 @@ class GameMode(ABC):
         x = word_placement.get_x()
         y = word_placement.get_y()
 
-        if not game.get_board().is_valid_coordinate(x,y):
+        if not game.get_board().is_valid_coordinate(x, y):
             return ControllerException(ExceptionCode.INVALID_POSITION)
 
         player_letters_with_coord = []  # (letter, (x, y))
@@ -902,13 +917,15 @@ class GameMode(ABC):
                 if x + index >= game.get_board().get_width():
                     return ControllerException(ExceptionCode.INVALID_POSITION)
 
-                player_letters_with_coord.append((word_letters[index], (x + index, y)))
+                player_letters_with_coord.append(
+                    (word_letters[index], (x + index, y)))
             else:
 
                 if y + index >= game.get_board().get_height():
                     return ControllerException(ExceptionCode.INVALID_POSITION)
 
-                player_letters_with_coord.append((word_letters[index], (x, y + index)))
+                player_letters_with_coord.append(
+                    (word_letters[index], (x, y + index)))
 
         board_letters_with_coord = []  # (letter, (x, y))
         for index in range(len(word_letters)):
@@ -918,13 +935,15 @@ class GameMode(ABC):
                     if x + index >= game.get_board().get_width():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
 
-                    board_letters_with_coord.append((word_letters[index], (x + index, y)))
+                    board_letters_with_coord.append(
+                        (word_letters[index], (x + index, y)))
                 else:
 
                     if y + index >= game.get_board().get_height():
                         return ControllerException(ExceptionCode.INVALID_POSITION)
 
-                    board_letters_with_coord.append((word_letters[index], (x, y + index)))
+                    board_letters_with_coord.append(
+                        (word_letters[index], (x, y + index)))
 
         ### Check if the main word is valid ###
 
@@ -1010,8 +1029,10 @@ class GameMode(ABC):
         assert isinstance(game, Game), "game must be a Game object"
         assert isinstance(x, int), "x must be an int"
         assert isinstance(y, int), "y must be an int"
-        assert isinstance(letter_player, Letter), "letter_player must be a Letter object"
-        assert isinstance(direction, Direction), "direction must be a Direction object"
+        assert isinstance(
+            letter_player, Letter), "letter_player must be a Letter object"
+        assert isinstance(
+            direction, Direction), "direction must be a Direction object"
 
         dx = 0
         dy = 0

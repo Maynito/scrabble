@@ -53,6 +53,6 @@ class Node:
     def set_is_end_of_word(self, val: bool) -> None:
         """This method sets the node as the end of a word.
 
-        :return: None
+        
         """
         self._is_end_of_word = val

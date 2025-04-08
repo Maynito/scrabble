@@ -1,7 +1,7 @@
 from scrabble.services.GlobalSettings import GlobalSettings
 
-class Logger:
 
+class Logger:
     """This class represents a logger. It logs messages to the console.
 
     :param settings: The global settings
@@ -9,10 +9,13 @@ class Logger:
     :param file_path: The path of the log file (default: None)
     :type file_path: str
     """
-    def __init__(self, settings : GlobalSettings, file_path : str = None):
+
+    def __init__(self, settings: GlobalSettings, file_path: str = None):
         """Constructor method"""
-        assert isinstance(settings, GlobalSettings), "settings must be a GlobalSettings object"
-        assert file_path is None or isinstance(file_path, str), "file_path must be a str"
+        assert isinstance(
+            settings, GlobalSettings), "settings must be a GlobalSettings object"
+        assert file_path is None or isinstance(
+            file_path, str), "file_path must be a str"
         self._settings = settings
         self._file_path = file_path
 
@@ -36,8 +39,6 @@ class Logger:
                 file.write(f"[{level}] {message}\n")
         else:
             print(f"[{level}] {message}")
-
-
 
     def debug(self, message: str):
         """This method logs a debug message if debug mode is enabled.

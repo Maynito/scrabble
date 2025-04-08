@@ -1,10 +1,9 @@
+import random
 
 from scrabble.Model.Letter import Letter
 
-import random
 
 class BagOfLetters:
-
     """This class represents the bag of letters in the game. It contains all the letters that can be drawn by the players.
 
     :param letters: A list of Letter objects
@@ -13,7 +12,8 @@ class BagOfLetters:
 
     def __init__(self, letters: list[Letter]):
         """Constructor method"""
-        assert isinstance(letters, list) and all(isinstance(letter, Letter) for letter in letters), "letters must be a list of Letter objects"
+        assert isinstance(letters, list) and all(isinstance(letter, Letter)
+                                                 for letter in letters), "letters must be a list of Letter objects"
         self._letters = letters
 
     def is_empty(self) -> bool:
@@ -35,7 +35,8 @@ class BagOfLetters:
         assert isinstance(n, int) and n > 0, "n must be a positive integer"
 
         if n > len(self._letters):
-            raise ValueError("The number of letters to draw is greater than the number of letters in the bag")
+            raise ValueError(
+                "The number of letters to draw is greater than the number of letters in the bag")
 
         draw_list = random.sample(self._letters, n)
         for letter in draw_list:
@@ -48,17 +49,17 @@ class BagOfLetters:
 
         :param letter: The letter to add
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         self._letters.append(letter)
-        
-    def remove (self, letter: Letter) -> None:
+
+    def remove(self, letter: Letter) -> None:
         """This method removes a letter from the bag.
 
         :param letter: The letter to remove
         :type letter: Letter
-        :return: None
+        
         """
         assert isinstance(letter, Letter), "letter must be a Letter object"
         if letter in self._letters:
@@ -108,6 +109,3 @@ class BagOfLetters:
 
     def __ne__(self, other):
         return not self.__eq__(other)
-
-
-

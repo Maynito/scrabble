@@ -5,8 +5,8 @@ from scrabble.Model.Rack import Rack
 class Player:
     """This class represents a player in the game.
 
-    :param id: The id of the player
-    :type id: int
+    :param player_id: The id of the player
+    :type player_id: int
     :param name: The name of the player
     :type name: str
     :param rack: The rack of the player
@@ -18,14 +18,14 @@ class Player:
 
     """
 
-    def __init__(self, id: int, name: str, rack: Rack, score: int = 0, nb_skips: int = 0, ai: Ai = None):
+    def __init__(self, player_id: int, name: str, rack: Rack, score: int = 0, nb_skips: int = 0, ai: Ai = None):
         """Constructor method"""
-        assert isinstance(id, int), "id must be an int"
+        assert isinstance(player_id, int), "id must be an int"
         assert isinstance(name, str), "name must be a str"
         assert isinstance(rack, Rack), "rack must be a Rack object"
         assert isinstance(score, int), "score must be an int"
         assert isinstance(nb_skips, int), "nb_skips must be an int"
-        self._id = id
+        self._id = player_id
         self._name = name
         self._rack = rack
         self._score = score
@@ -112,7 +112,7 @@ class Player:
 
         :param rank: The rank to set must be greater than 0
         :type rank: int
-        :return: None
+        
         """
         assert isinstance(rank, int), "rank must be an int"
         self._rank = rank
@@ -122,7 +122,7 @@ class Player:
 
         :param nb_skips: The number of consecutive skips to set
         :type nb_skips: int
-        :return: None
+        
         """
         assert isinstance(nb_skips, int), "nb_skips must be an int"
         self._nb_skips = nb_skips
@@ -130,14 +130,14 @@ class Player:
     def add_nb_skips(self) -> None:
         """This method increments the number of consecutive skips of the player by one.
 
-        :return: None
+        
         """
         self._nb_skips += 1
 
     def reduce_nb_skips(self) -> None:
         """This method decrements the number of consecutive skips of the player by one.
 
-        :return: None
+        
         """
         self._nb_skips -= 1
 
@@ -146,7 +146,7 @@ class Player:
 
         :param surrendered: The surrendered status to set
         :type surrendered: bool
-        :return: None
+        
         """
         assert isinstance(surrendered, bool), "surrendered must be a bool"
         self._surrendered = surrendered
@@ -156,7 +156,7 @@ class Player:
 
         :param name: The name to set
         :type name: str
-        :return: None
+        
         """
         assert isinstance(name, str), "name must be a str"
         self._name = name
@@ -166,7 +166,7 @@ class Player:
 
         :param score: The score to set
         :type score: int
-        :return: None
+        
         """
         assert isinstance(score, int), "score must be an int"
         self._score = score
@@ -176,14 +176,14 @@ class Player:
 
         :param score: The score to add
         :type score: int
-        :return: None
+        
         """
         assert isinstance(score, int), "score must be an int"
         self._score += score
 
     def __str__(self):
         return "Player(" + str(self._id) + ", " + str(self._name) + ", " + str(self._rack) + ", " + str(
-            self._score) + ", "  + str(self._nb_skips) + ", " + str(self._surrendered) + ", " + str(self._rank) + ")"
+            self._score) + ", " + str(self._nb_skips) + ", " + str(self._surrendered) + ", " + str(self._rank) + ")"
 
     def __eq__(self, other):
         if isinstance(other, Player):
@@ -192,5 +192,3 @@ class Player:
 
     def __ne__(self, other):
         return not self.__eq__(other)
-
-

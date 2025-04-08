@@ -4,7 +4,6 @@ from scrabble.Model.Letter import Letter
 
 
 class ControllerException:
-
     """
     This class represents a exception response that can be sent by a controller. It contains a exception code and a data field.
 
@@ -25,19 +24,22 @@ class ControllerException:
 
     """
 
-    def __init__(self, exception_code : ExceptionCode, data: any = None):
+    def __init__(self, exception_code: ExceptionCode, data: any = None):
         self._exception_code = exception_code
         self._data = data
 
         if self._exception_code == ExceptionCode.TIME_OUT:
-            assert isinstance(data, Game), "data must be a Game, for " + str(exception_code.name)
+            assert isinstance(
+                data, Game), "data must be a Game, for " + str(exception_code.name)
         elif self._exception_code == ExceptionCode.INVALID_WORDS:
-            assert isinstance(data, list) and all(isinstance(x, str) for x in data), "data must be a list of str, for " + str(exception_code.name)
+            assert isinstance(data, list) and all(isinstance(
+                x, str) for x in data), "data must be a list of str, for " + str(exception_code.name)
         elif self._exception_code == ExceptionCode.LETTER_NOT_IN_RACK:
-            assert isinstance(data, list) and all(isinstance(x, Letter) for x in data), "data must be a list of Letter, for " + str(exception_code.name)
+            assert isinstance(data, list) and all(isinstance(
+                x, Letter) for x in data), "data must be a list of Letter, for " + str(exception_code.name)
         else:
-            assert data is None, "data must be None, for " + str(exception_code.name)
-
+            assert data is None, "data must be None, for " + \
+                                 str(exception_code.name)
 
     def get_exception_code(self) -> ExceptionCode:
         """This method returns the exception code of the response.
@@ -54,7 +56,6 @@ class ControllerException:
         :rtype: any
         """
         return self._data
-
 
     def __str__(self):
 
