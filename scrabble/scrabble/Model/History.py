@@ -52,14 +52,6 @@ class History:
         """
         return len(self._redoStack) == 0
 
-    def _remove_last_action(self) -> None:
-        """This method removes the last action from the history.
-
-        
-        """
-        if not self.isEmptyUndo():
-            self._undoStack.pop()
-
     def add_word_placement(self, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter],
                            elapsed_time: int, word_score: int) -> None:
         """This method adds a word placement to the history.
