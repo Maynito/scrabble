@@ -52,16 +52,6 @@ class History:
         """
         return len(self._redoStack) == 0
 
-    def _get_last_action(self) -> tuple[int, Action, list[any]]:
-        """This method returns the last action from the history.
-
-        :return: the last action from the history
-        :rtype: tuple[int, Action, list[any]]
-        """
-        if self.isEmptyUndo():
-            return None
-        return self._undoStack[-1]
-
     def _remove_last_action(self) -> None:
         """This method removes the last action from the history.
 
@@ -212,29 +202,6 @@ class History:
         undo_element = (playerID, action, postActionData)
 
         self._undoStack.append(undo_element)
-        
-    def add_end_game(self, players : list[Player], endType : EndType ) -> None:
-        """This method adds an end game to the history.
-        
-        :param players: the players of the game
-        :type players: list[Player]
-        :param endType: the type of end game
-        :type endType: EndType
-        :return: None
-        """
-        assert isinstance(players, list), "players must be a list"
-        assert all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
-        assert isinstance(endType, EndType), "endType must be an EndType object"
-        assert endType != EndType.NOT_ENDED, "the game must be ended"
-
-        self._redoStack.clear()
-
-        action = Action(ActionType.END_GAME, None)
-            
-        postActionData = [endType]
-        
-        tuple = (-1, action, postActionData)
-        self._undoStack.append(tuple)
 
     def to_dict(self) -> dict:
         """This method returns the history as a dictionary.
@@ -548,15 +515,14 @@ class History:
         self._redoStack.append(
             (playerID, action, postActionData, current_playerID))
 
-        if playerID != -1:
-            player = game.get_player_by_id(playerID)
-            game.set_current_player(player)
-            
-            elapsed_time = postActionData[0]
-            if game.is_blitz():
-                clock = game.get_clock()
-                player_clock = clock.get_timer(player)
-                player_clock.add(elapsed_time)
+        player = game.get_player_by_id(playerID)
+        game.set_current_player(player)
+        
+        elapsed_time = postActionData[0]
+        if game.is_blitz():
+            clock = game.get_clock()
+            player_clock = clock.get_timer(player)
+            player_clock.add(elapsed_time)
 
         if action.get_action_type() == ActionType.WORD_PLACEMENT:
             word_placement = action.get_action_data()
@@ -699,16 +665,15 @@ class History:
 
         self._undoStack.append((playerID, action, postActionData))
 
-        if playerID != -1:
-            player = game.get_player_by_id(playerID)
+        player = game.get_player_by_id(playerID)
 
-            game.set_current_player_by_id(next_playerID)
+        game.set_current_player_by_id(next_playerID)
 
-            elapsed_time = postActionData[0]
-            if game.is_blitz():
-                clock = game.get_clock()
-                player_clock = clock.get_timer(player)
-                player_clock.reduce(elapsed_time)
+        elapsed_time = postActionData[0]
+        if game.is_blitz():
+            clock = game.get_clock()
+            player_clock = clock.get_timer(player)
+            player_clock.reduce(elapsed_time)
 
         if (action.get_action_type() == ActionType.WORD_PLACEMENT):
             word_placement = action.get_action_data()

@@ -202,7 +202,7 @@ def test_undo():
     history.add_word_placement(player, actionWP, [letter_y, letter_z], 20, 2)
 
     history.undo(game)
-    assert history._get_last_action() == None
+    assert history.isEmptyUndo() == True 
     assert player.get_rack().get_letters() == [letter_c, letter_d]
     assert board.is_blank()
     assert player.get_score() == 8
