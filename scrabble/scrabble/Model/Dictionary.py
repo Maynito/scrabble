@@ -26,12 +26,12 @@ class Dictionary:
             lang = "custom"
 
         self._path = path
-        self._dict = {}
+        self._dict = set()
         self._lang = lang
 
         reader = open(self._path, "r")
         for line in reader:
-            self._dict[line.strip().upper()] = True
+            self._dict.add(line.strip().upper())
         reader.close()
 
     def get_lang(self) -> str:

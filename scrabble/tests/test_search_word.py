@@ -45,7 +45,7 @@ def test_search_word():
     game = game_mode.init_game(start_game)
     board = game.get_board()
 
-    dictionary = {"SORRY": True, "HORSE": True, "OR": True, "SRYOAA": True}
+    dictionary = set (["SORRY", "HORSE", "OR", "SRYOAA"])
     search_word = SearchWord(dictionary)
 
     rack = Rack([Letter("S", 1, ),
@@ -112,8 +112,8 @@ def test_search_word():
     board.get_tile(9, 7).set_letter(Letter("X", 30))
     board.get_tile(9, 8).set_letter(Letter("I", 1))
 
-    dictionary = {"HELLO": True, "WORLD": True, "HELLS": True, "ROCKETCHAT": True, "LOITER": True, "RACKHELL": True,
-                  "SHELL": True, "EL": True, "LE": True, "LEI": True, "LAXI": True}
+    dictionary = set(["HELLO", "WORLD", "HELLS", "ROCKETCHAT", "LOITER", "RACKHELL",
+                  "SHELL", "EL", "LE", "LEI", "LAXI"])
 
     search_word = SearchWord(dictionary)
 

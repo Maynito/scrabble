@@ -18,7 +18,7 @@ class Coordinate(object):
 
 
 class GlobalInformation:
-    def __init__(self, result: set[WordPlacement], gaddag: GADDAG, words: dict, alphabet: list[str], board: Board):
+    def __init__(self, result: set[WordPlacement], gaddag: GADDAG, words: set, alphabet: list[str], board: Board):
         self.result = result
         self.gaddag = gaddag
         self.words = words
@@ -41,15 +41,15 @@ def _get_str_letters(letters: list[Letter]) -> str:
 
 class SearchWord:
 
-    def __init__(self, words: dict):
+    def __init__(self, words: set):
         """
            Constructor method
 
            :param words: The dictionary of words
-           :type words: dict
+           :type words: set
         """
 
-        assert isinstance(words, dict), "dictionary must be a Dictionary"
+        assert isinstance(words, set), "dictionary must be a set of words"
 
         self._words = words
 
@@ -98,7 +98,7 @@ class SearchWord:
                 word_str = _get_str_letters(current_word)
 
                 if len(current_word) != 0:
-                    if self._words.get(word_str):
+                    if word_str in self._words:
                         wp = WordPlacement(
                             current_word, current_rack_used_index, x_center, y_center, direction)
                         word_placements_found.add(wp)
@@ -243,7 +243,7 @@ def _starmap_adapter(args):
     return _proc_func(*args)
 
 
-def _proc_func(words: dict, alphabet: list[str], board: Board, jobs: list[tuple[Coordinate, Direction]],
+def _proc_func(words: set, alphabet: list[str], board: Board, jobs: list[tuple[Coordinate, Direction]],
                rack: list[Letter]):
     """
         This method is the process function that will be run in parallel. It will call the _gen_rec function with the given parameters.
@@ -427,7 +427,7 @@ def _extend_prefix(gi: GlobalInformation, start_word_coord: Coordinate, directio
 
     word_str = _get_str_letters(current_word)
 
-    if gi.words.get(word_str):
+    if word_str in gi.words :
         wp = WordPlacement(current_word, rack_used_index,
                            start_word_coord.x, start_word_coord.y, direction)
         gi.result.add(wp)

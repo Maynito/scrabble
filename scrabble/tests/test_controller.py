@@ -119,8 +119,8 @@ def test_request_start_game_classic_game_mode():
     response = communication.receive_response()
     assert response.get_type() == ResponseType.GAME
     game = response.get_response()
-    assert game.get_dictionary().get_dict() == {
-        'DUMMY': True, 'FRANCK': True, 'GAMBLE': True, 'SAUSAGE': True}
+    assert game.get_dictionary().get_dict() == set(['DUMMY', 'FRANCK', 'GAMBLE', 'SAUSAGE'])
+    
     assert game.get_dictionary().get_lang() == "custom"
     assert game.get_dictionary().is_custom()
     assert game.get_dictionary().get_path() == test1_path
