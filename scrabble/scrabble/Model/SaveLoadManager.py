@@ -161,7 +161,7 @@ class SaveLoadManager:
         bag = None
         dictionary = None
         history = None
-        history_stack = {}
+        undo_stack = {}
         redo_stack = {}
         clock = None
 
@@ -184,11 +184,11 @@ class SaveLoadManager:
                     case "Clock":
                         clock = self._load_clock(file, players)
                     case "HistoryStack":
-                        history_stack = self._load_history(file)
+                        undo_stack = self._load_history(file)
                     case "RedoStack":
                         redo_stack = self._load_history(file, True)
 
-        history_dict = {"history_stack": history_stack,
+        history_dict = {"undo_stack": undo_stack,
                         "redo_stack": redo_stack}
 
         history = History(history_dict)
@@ -569,7 +569,7 @@ class SaveLoadManager:
         file.write("# HistoryStack \n")
 
         self._save_history(file, game.get_history().to_dict()[
-            "history_stack"], False)
+            "undo_stack"], False)
 
         file.write("# RedoStack \n")
 
