@@ -229,21 +229,6 @@ def test_undo():
     history.add_timeout(player, 0)
     history.undo(game)
     
-    players_score = [player.get_score() for player in players_list]
-    for player in players_list:
-        rack_score = 0
-        for letter in player.get_rack().get_letters():
-            rack_score += letter.get_value()
-        players_score[player.get_id()] += rack_score
-        
-    game.set_end(EndType.FINAL_PLAY)
-    history.add_end_game(players_list, EndType.FINAL_PLAY)
-    history.undo(game)
-    assert game.get_end() == EndType.NOT_ENDED
-    for player in players_list:
-        assert player.get_score() == players_score[player.get_id()]
-        
-    
     # test undo current player
     game.set_current_player(player)
     actionWP2 = WordPlacement([], [], 0, 0, Direction.HORIZONTAL)
@@ -332,17 +317,6 @@ def test_redo():
     assert game.get_bag().get_letters() == [letter_a, letter_b]
     assert player.get_rack().get_letters() == [letter_y, letter_z]
     assert game.get_clock().get_timer(player).get_remaining_time() == 100 * 1000
-    
-    players_score = [player.get_score() for player in players_list]
-        
-    game.set_end(EndType.FINAL_PLAY)
-    history.add_end_game(players_list, EndType.FINAL_PLAY)
-    history.undo(game)
-    assert game.get_end() == EndType.NOT_ENDED
-    history.redo(game)
-    assert game.get_end() == EndType.FINAL_PLAY
-    for player in players_list:
-        assert player.get_score() == players_score[player.get_id()]
 
     # test redo current player
     game.set_current_player(player)

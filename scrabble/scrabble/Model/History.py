@@ -535,6 +535,9 @@ class History:
         """
         # assert isinstance(game, Game), "game must be a Game object"
 
+        if game.get_end() != EndType.NOT_ENDED:
+            return
+        
         if self.isEmptyUndo():
             return
 
@@ -576,13 +579,6 @@ class History:
         elif action.get_action_type() == ActionType.SURRENDER:
             self._undo_surrender(player)
             return
-        
-        elif action.get_action_type() == ActionType.END_GAME:
-            players = game.get_players()
-            endType = postActionData[0]
-            self._undo_end_game(game, players, endType)
-            return
-        
 
     def _undo_word_placement(self, game : 'Game', player : Player, word_placement : WordPlacement, drawn_letters : list[Letter], word_score : int) -> None:
         """This method undoes a word placement.
@@ -682,29 +678,6 @@ class History:
         assert isinstance(player, Player), "player must be a Player object"
         player.set_rank(-1)
         player.set_surrendered(False)
-        
-    def _undo_end_game(self, game : 'Game', players : list[Player], endType : EndType) -> None:
-        """This method undoes an end game.
-        
-        :param players: the players of the game
-        :type players: list[Player]
-        :param endType: the type of end game
-        :type endType: EndType
-        :return: None
-        """
-        assert isinstance(players, list), "players must be a list"
-        assert all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
-        assert isinstance(endType, EndType), "endType must be an EndType object"
-        assert endType != EndType.NOT_ENDED, "the game must be ended"
-        
-        for player in players:
-            rack = player.get_rack()
-            score = player.get_score()
-            for letter in rack.get_letters():
-                score += letter.get_value()
-            player.set_score(score)
-        
-        game.set_end(EndType.NOT_ENDED)
 
 
     def redo(self, game: 'Game') -> None:
@@ -716,7 +689,9 @@ class History:
 
         
         """
-
+        if game.get_end() != EndType.NOT_ENDED:
+            return
+        
         if self.isEmptyRedo():
             return
 
@@ -756,12 +731,6 @@ class History:
         elif (action.get_action_type() == ActionType.SURRENDER):
             rank = postActionData[1]
             self._redo_surrender(player, rank)
-            return
-        
-        elif (action.get_action_type() == ActionType.END_GAME):
-            players = game.get_players()
-            endType = postActionData[0]
-            self._redo_end_game(game, players, endType)
             return
 
     def _redo_word_placement(self, game, player: Player, word_placement: WordPlacement, drawn_letters: list[Letter],
@@ -867,30 +836,7 @@ class History:
 
         player.set_rank(rank)
         player.set_surrendered(True)
-        
-    def _redo_end_game(self, game : 'Game', players : list[Player], endType : EndType) -> None:
-        """This method redoes an end game.
-        
-        :param players: the players of the game
-        :type players: list[Player]
-        :param endType: the type of end game
-        :type endType: EndType
-        :return: None
-        """
-        assert isinstance(players, list), "players must be a list"
-        assert all(isinstance(player, Player) for player in players), "players must be a list of Player objects"
-        assert isinstance(endType, EndType), "endType must be an EndType object"
-        assert endType != EndType.NOT_ENDED, "the game must be ended"
-
-        for player in players:
-            rack = player.get_rack()
-            score = player.get_score()
-            for letter in rack.get_letters():
-                score -= letter.get_value()
-            player.set_score(score)
-            
-        game.set_end(endType)
-
+    
     def __str__(self):
         msg = "History(" + "\n"
         msg += "  undoStack=\n"
