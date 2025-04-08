@@ -424,7 +424,7 @@ class PlayScene:
         history.set_halign(Gtk.Align.FILL)
         history.set_name("history")
 
-        game_histo = self._game.get_history().to_dict()["history_stack"]
+        game_histo = self._game.get_history().to_dict()["undo_stack"]
 
         if self._game_mode == GameModeType.SUPER:
             size = 15
