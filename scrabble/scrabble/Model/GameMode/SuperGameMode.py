@@ -15,7 +15,8 @@ class SuperGameMode(GameMode):
 
     def __init__(self, options: dict[str, any] = None):
         """Constructor method"""
-        assert isinstance(options, dict), "options must be a dictionary"
+        assert options is None or isinstance(
+            options, dict), "options must be a dictionary"
         super().__init__(options)
 
     def get_type(self) -> GameModeType:
