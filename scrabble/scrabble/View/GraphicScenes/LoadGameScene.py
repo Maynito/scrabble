@@ -122,25 +122,21 @@ class LoadGameScene(Gtk.Box):
                     unique_save_box.set_vexpand(True)
                     unique_save_box.set_valign(Gtk.Align.FILL)
                     unique_save_box.set_halign(Gtk.Align.FILL)
-                    # set la taille
                     unique_save_box.set_size_request(200, 200)
 
-                    name_delete_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-                    name_delete_box.set_halign(Gtk.Align.FILL)
-                    name_delete_box.set_valign(Gtk.Align.START)
-                    
-                    name_label = Gtk.Label(label=save[0])
-                    name_delete_box.pack_start(name_label, True, True, 0)
-                    name_label.set_halign(Gtk.Align.END)
-                    name_label.set_name("name_save")
-                    
                     delete_button = Gtk.Button(label="X")
-                    name_delete_box.pack_start(delete_button, True, True, 0)
+                    unique_save_box.pack_start(delete_button, False, False, 0)
                     delete_button.get_style_context().add_class("btn-on")
                     delete_button.set_halign(Gtk.Align.END)
+                    delete_button.set_valign(Gtk.Align.START)
                     delete_button.connect("clicked", self._delete_save, save[1])
                     
-                    unique_save_box.pack_start(name_delete_box, True, True, 0)
+                    name_label = Gtk.Label(label=save[0])
+                    unique_save_box.pack_start(name_label, False, False, 0)
+                    name_label.set_halign(Gtk.Align.CENTER)
+                    name_label.set_valign(Gtk.Align.START)
+                    name_label.set_name("name_save")
+                
 
                     save_label = Gtk.Label(label=save[1])
                     unique_save_box.pack_start(save_label, True, True, 0)
@@ -148,7 +144,6 @@ class LoadGameScene(Gtk.Box):
                     save_label.set_valign(Gtk.Align.CENTER)
                     save_label.set_name("save")
 
-                    # format le temps
                     file_time = os.path.getctime(os.path.join(path, save[1]))
                     file_time = time.strftime(
                         "%Y-%m-%d %H:%M:%S", time.localtime(file_time))
