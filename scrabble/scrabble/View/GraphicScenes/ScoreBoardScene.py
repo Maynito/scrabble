@@ -2,6 +2,7 @@ import gi
 from gi.repository import Gtk
 
 from scrabble.Model.Game import EndType
+from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.Model.Game import Game
 from scrabble.View.i18n import _
 from scrabble.services.Logger import Logger
@@ -11,12 +12,13 @@ gi.require_version("Gtk", "3.0")
 
 class ScoreBoardScene:
 
-    def __init__(self, on_button_clicked: callable, logger: Logger, game: Game, screen: Gtk.Window):
+    def __init__(self, on_button_clicked: callable, logger: Logger, game: Game, screen: Gtk.Window, game_mode):
         """Constructor method"""
 
         self._logger = logger
         self._on_button_clicked = on_button_clicked
         self._game = game
+        self._game_mode = game_mode
         self._screen = screen
 
         self._logger.debug("ScoreBoardScene created")
@@ -46,6 +48,18 @@ class ScoreBoardScene:
         label.set_valign(Gtk.Align.CENTER)
         label.set_halign(Gtk.Align.CENTER)
         window.attach(label, 1, 0, 1, 1)
+        
+        game_mode_txt = _("Game Mode: ")
+        print(self._game_mode)
+        if self._game_mode == GameModeType.CLASSIC:
+                game_mode_txt += _("Classic")
+        elif self._game_mode == GameModeType.SUPER:
+                game_mode_txt += _("Super")
+        
+        label = Gtk.Label(label=game_mode_txt)
+        label.set_valign(Gtk.Align.CENTER)
+        label.set_halign(Gtk.Align.CENTER)
+        window.attach(label, 1, 1, 1, 1)
 
         end_txt = _("Game end by ")
         match self._game.get_end():
@@ -63,7 +77,7 @@ class ScoreBoardScene:
         end = Gtk.Label(label=end_txt)
         end.set_valign(Gtk.Align.CENTER)
         end.set_halign(Gtk.Align.CENTER)
-        window.attach(end, 1, 1, 1, 1)
+        window.attach(end, 1, 2, 1, 1)
 
         score_board = Gtk.Grid()
         score_board.set_name("score_board_grid")
@@ -79,7 +93,7 @@ class ScoreBoardScene:
         score_board.set_border_width(10)
         score_board.set_valign(Gtk.Align.CENTER)
         score_board.set_halign(Gtk.Align.CENTER)
-        window.attach(score_board, 1, 2, 1, 1)
+        window.attach(score_board, 1, 3, 1, 1)
 
         label = Gtk.Label(label=_("Rank"))
         score_board.attach(label, 0, 0, 1, 1)

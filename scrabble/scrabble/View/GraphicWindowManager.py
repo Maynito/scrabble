@@ -244,7 +244,7 @@ class GraphicWindowManager(Gtk.Window):
         self.add(about_us_scene(self._on_button_clicked))
         self.show_all()
 
-    def score_board_scene(self, game: Game):
+    def score_board_scene(self, game: Game, game_mode):
         """ This method displays the score board scene.
 
         :param game: The game
@@ -255,7 +255,7 @@ class GraphicWindowManager(Gtk.Window):
 
         self._clear_window()
         score_board_scene = ScoreBoardScene(
-            self._on_button_clicked, self._logger, game, self)
+            self._on_button_clicked, self._logger, game, self, game_mode)
         score_board_scene.display()
 
     def load_game_scene(self):
