@@ -24,7 +24,7 @@ def get_default(path: str = None) -> dict[str, any]:
     if path is None:
         SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
         SCRABBLE_DIR = os.path.dirname(SCRIPT_DIR)
-        DEFAULT_CONFIG_FILE = os.path.join(SCRABBLE_DIR, '.default_config')
+        DEFAULT_CONFIG_FILE = os.path.join(SCRABBLE_DIR, '.scrabblerc')
         path = DEFAULT_CONFIG_FILE
 
     default_config = {}
