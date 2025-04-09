@@ -1,5 +1,6 @@
 import multiprocessing as mp
 import os
+import traceback
 from threading import Thread
 
 from scrabble.Communication.Communication import Communication
@@ -47,11 +48,12 @@ class Controller:
 
     def start(self):
         """This method starts the controller."""
-
+        self._logger.debug("Starting controller")
         try:
             while True:
                 request = self._communication.receive_request()
                 if request.get_type() == RequestType.QUIT:
+                    self._logger.debug("Controller quit")
                     self.finish()
                     self._communication.send_response(Response(
                         ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.QUIT, None)))
@@ -61,6 +63,7 @@ class Controller:
                 self._communication.send_response(response)
         except Exception as e:
             self._logger.debug("Critical error: " + str(e))
+            self._logger.debug(traceback.format_exc())
             self._communication.send_response(Response(
                 ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.CRITICAL_ERROR, None)))
 
@@ -94,7 +97,7 @@ class Controller:
         """
         assert isinstance(request, Request), "request must be a Request"
 
-        self._logger.debug("Request handled: " + str(request))
+        self._logger.debug("Handling request : " + str(request))
 
         if request.get_type() == RequestType.PING:
             return Response(ResponseType.PING, None)
@@ -137,7 +140,7 @@ class Controller:
         assert isinstance(
             start_game, StartGame), "start_game must be a StartGame"
 
-        self._logger.debug("Start game handled: " + str(start_game))
+        self._logger.debug("Handling Start game : " + str(start_game))
 
         # Load game
         if start_game.get_game_path() is not None:
@@ -154,9 +157,13 @@ class Controller:
 
         response = self._model.get_game_mode().init_game(start_game)
         if isinstance(response, ControllerException):
+            self._logger.verbose("Start game failed")
             return Response(ResponseType.CONTROLLER_EXCEPTION, response)
         elif not isinstance(response, Game):
+            self._logger.verbose("Start game failed")
             assert False, "init_game must return a Game or a ControllerException"
+
+        self._logger.verbose("Start game success")
 
         game = response
         self._model.set_game(game)
@@ -178,7 +185,7 @@ class Controller:
         """
         assert isinstance(action, Action), "action must be an Action"
 
-        self._logger.debug("Action handling: " + str(action))
+        self._logger.debug("handling action : " + str(action))
 
         return self._apply_action(action)
 
@@ -202,7 +209,7 @@ class Controller:
             player_timer = game.get_clock().get_timer(game.get_current_player())
             elapsed_time = player_timer.get_elapsed_time()
             if player_timer.is_finished():
-                self._logger.debug("Player Timeout")
+                self._logger.verbose("Player Timeout")
 
                 game.get_history().add_timeout(game.get_current_player(), elapsed_time)
 
@@ -210,16 +217,17 @@ class Controller:
 
                 if end == EndType.NOT_ENDED:
                     self._next_player()
-
                     return Response(ResponseType.CONTROLLER_EXCEPTION,
                                     ControllerException(ExceptionCode.TIME_OUT, game.get_copy()))
                 else:
-                    self._logger.debug("Game is over " + str(end))
+                    self._logger.verbose("Game Over")
+                    self._logger.debug("by " + str(end))
                     game_mode.end_game(game, end)
                     return Response(ResponseType.GAME, game.get_copy())
 
         # Check if the turn of a AI
         if not i_am_ai and self._model.get_game().get_current_player().is_ai():
+            self._logger.verbose("It's the turn of an AI")
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.AI_TURN, None))
 
         isValid = game_mode.is_action_valid(action, game)
@@ -230,25 +238,29 @@ class Controller:
             if game.is_blitz():
                 player_timer = game.get_clock().get_timer(game.get_current_player())
                 elapsed_time = player_timer.stop()
-                self._logger.debug(
-                    str(game.get_current_player()) + " played in " + str(elapsed_time) + "ms")
+                self._logger.debug( str(game.get_current_player()) + " played in " + str(elapsed_time) + "ms")
                 self._logger.debug("Timer stopped " + str(player_timer))
 
             game_mode.apply_action(action, game, elapsed_time=elapsed_time)
+
+            self._logger.verbose("Action " + str(action.get_action_type()) + " applied")
+
             end = game_mode.is_game_over(game)
 
             if end == EndType.NOT_ENDED:
                 self._next_player()
-
             else:
-                self._logger.debug("Game is over " + str(end))
+                self._logger.verbose("Game Over")
+                self._logger.debug("by " + str(end))
                 game_mode.end_game(game, end)
 
         else:
             if isinstance(isValid, bool):
+                self._logger.verbose("Action is not valid")
                 return Response(ResponseType.CONTROLLER_EXCEPTION,
                                 ControllerException(ExceptionCode.INVALID_ACTION, None))
             else:
+                self._logger.verbose("Action is not valid")
                 return Response(ResponseType.CONTROLLER_EXCEPTION, isValid)
 
         return Response(ResponseType.GAME, game.get_copy())
@@ -276,6 +288,8 @@ class Controller:
 
         assert isinstance(player, Player), "player must be a Player"
 
+        self._logger.debug("Play player: " + str(player))
+
         if self._model.get_game().is_blitz():
             # start the timer of the player
             self._model.get_game().get_clock().start(player)
@@ -297,7 +311,7 @@ class Controller:
         assert isinstance(
             change_name, ChangeName), "change_name must be a ChangeName"
 
-        self._logger.debug("Change name handled: " + str(change_name))
+        self._logger.debug("Handling change name : " + str(change_name))
 
         is_id_valid = False
 
@@ -305,6 +319,7 @@ class Controller:
         if len(change_name.get_name()) > 32:
             controller_exception = ControllerException(
                 ExceptionCode.NAME_TOO_LONG, None)
+            self._logger.verbose("Name too long")
             return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
 
         # Check if name is already taken
@@ -312,6 +327,7 @@ class Controller:
             if player.get_name() == change_name.get_name():
                 controller_exception = ControllerException(
                     ExceptionCode.NAME_ALREADY_USED, None)
+                self._logger.verbose("Name already used")
                 return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
             if player.get_id() == change_name.get_player_id():
                 is_id_valid = True
@@ -319,6 +335,7 @@ class Controller:
         if not is_id_valid:
             controller_exception = ControllerException(
                 ExceptionCode.INVALID_ID, None)
+            self._logger.verbose("Invalid player id")
             return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
 
         player = self._model.get_game().get_player_by_id(change_name.get_player_id())
@@ -326,9 +343,12 @@ class Controller:
         if player.is_ai():
             controller_exception = ControllerException(
                 ExceptionCode.AI_CHANGE_NAME_NOT_POSSIBLE, None)
+            self._logger.verbose("AI can't change name")
             return Response(ResponseType.CONTROLLER_EXCEPTION, controller_exception)
 
         player.set_name(change_name.get_name())
+
+        self._logger.verbose("Name changed successfully")
 
         return Response(ResponseType.GAME, self._model.get_game().get_copy())
 
@@ -342,9 +362,13 @@ class Controller:
         """
         assert isinstance(save, Save), "save must be a Save"
 
+        self._logger.debug("Handling save: " + str(save))
+
         if self._save_load_manager.save(self._model, save.get_path()):
+            self._logger.verbose(str(save.get_path()) + " saved successfully")
             return Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.SAVE, None))
         else:
+            self._logger.verbose(str(save.get_path()) + " saved failed")
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.SAVE_ERROR, None))
 
     def _handle_load(self, load: Load) -> Response:
@@ -357,10 +381,16 @@ class Controller:
         """
         assert isinstance(load, Load), "load must be a Load"
 
+        self._logger.debug("Handling load: " + str(load))
+
         model = self._save_load_manager.load(load.get_path())
 
         if model is None:
+            self._logger.verbose(str(load.get_path()) + " load failed")
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.LOAD_ERROR, None))
+
+        self._logger.verbose(str(load.get_path()) + " loaded successfully")
+
 
         self._model = model
 
@@ -375,7 +405,7 @@ class Controller:
     def _handle_undo(self) -> Response:
         """This method handles an undo request."""
 
-        self._logger.debug("Undo handled")
+        self._logger.debug("Handling Undo")
 
         game = self._model.get_game()
 
@@ -393,15 +423,17 @@ class Controller:
             current_player = game.get_current_player()
             self._play(current_player)
 
+            self._logger.verbose("undo successful")
             return Response(ResponseType.GAME, game.get_copy())
         else:
+            self._logger.verbose("undo not possible")
             return Response(ResponseType.CONTROLLER_EXCEPTION,
                             ControllerException(ExceptionCode.UNDO_NOT_POSSIBLE, None))
 
     def _handle_redo(self) -> Response:
         """This method handles a redo request."""
 
-        self._logger.debug("Redo handled")
+        self._logger.debug("Handling redo")
 
         game = self._model.get_game()
 
@@ -418,7 +450,13 @@ class Controller:
             current_player = game.get_current_player()
             self._play(current_player)
 
+            self._logger.verbose("redo successful")
             return Response(ResponseType.GAME, game.get_copy())
+
+        else:
+            self._logger.verbose("redo not possible")
+            return Response(ResponseType.CONTROLLER_EXCEPTION,
+                            ControllerException(ExceptionCode.REDO_NOT_POSSIBLE, None))
 
     def _play_ai(self, playerAI: Player) -> None:
         """
