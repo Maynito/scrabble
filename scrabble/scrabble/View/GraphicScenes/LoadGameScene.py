@@ -137,8 +137,10 @@ class LoadGameScene(Gtk.Box):
                     name_label.set_valign(Gtk.Align.START)
                     name_label.set_name("name_save")
                 
+                
+                    name, ext = os.path.splitext(save[1])
 
-                    save_label = Gtk.Label(label=save[1])
+                    save_label = Gtk.Label(label=name)
                     unique_save_box.pack_start(save_label, True, True, 0)
                     save_label.set_halign(Gtk.Align.CENTER)
                     save_label.set_valign(Gtk.Align.CENTER)

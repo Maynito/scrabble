@@ -95,13 +95,6 @@ class GraphicView(View):
         # assert isinstance(event, Gdk.Event), "event must be a Gdk.Event"
 
         match event.keyval:
-            case Gdk.KEY_F11:
-                if self._window.get_window().get_state() & Gdk.WindowState.FULLSCREEN:
-                    self._window.unfullscreen()
-                    self._logger.debug("Unfullscreen")
-                else:
-                    self._window.fullscreen()
-                    self._logger.debug("Fullscreen")
             case Gdk.KEY_F5:
                 self._window.apply_css()
                 self._logger.debug("Refresh " + time.strftime("%H:%M:%S"))

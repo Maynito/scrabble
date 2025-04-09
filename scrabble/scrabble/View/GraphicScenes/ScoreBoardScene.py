@@ -50,7 +50,6 @@ class ScoreBoardScene:
         window.attach(label, 1, 0, 1, 1)
         
         game_mode_txt = _("Game Mode: ")
-        print(self._game_mode)
         if self._game_mode == GameModeType.CLASSIC:
                 game_mode_txt += _("Classic")
         elif self._game_mode == GameModeType.SUPER:
@@ -73,6 +72,8 @@ class ScoreBoardScene:
                 end_txt += _("Forfeit")
             case EndType.NO_MORE_TIME:
                 end_txt += _("No More Time")
+                
+        end_txt += f" after {len(self._game.get_history().to_dict()['undo_stack'])} actions"
 
         end = Gtk.Label(label=end_txt)
         end.set_valign(Gtk.Align.CENTER)
