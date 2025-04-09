@@ -668,10 +668,10 @@ def test_undo_redo():
         assert isinstance(response.get_response(), Game)
         game = response.get_response()
 
-    # assert game.is_equal(save_game_turn_0, except_attributes=[
-    #                      GameObject.HISTORY])
-    # assert game.get_history().isEmptyUndo()
-    # assert not game.get_history().isEmptyRedo()
+    assert game.is_equal(save_game_turn_0, except_attributes=[
+                         GameObject.HISTORY])
+    assert game.get_history().isEmptyUndo()
+    assert not game.get_history().isEmptyRedo()
 
     ### redo ALL ###
 
