@@ -111,51 +111,69 @@ class LoadGameScene(Gtk.Box):
 
         i = 0
         j = 0
-        for saves in all_saves[self._page]:
-            for save in saves:
-                unique_save_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-                page_saves_grid.attach(unique_save_box, j, i, 1, 1)
+        if len(all_saves) != 0:
+            for saves in all_saves[self._page]:
+                for save in saves:
+                    unique_save_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                    page_saves_grid.attach(unique_save_box, j, i, 1, 1)
 
-                unique_save_box.get_style_context().add_class("unique_save_box")
-                unique_save_box.set_hexpand(True)
-                unique_save_box.set_vexpand(True)
-                unique_save_box.set_valign(Gtk.Align.FILL)
-                unique_save_box.set_halign(Gtk.Align.FILL)
-                # set la taille
-                unique_save_box.set_size_request(200, 200)
+                    unique_save_box.get_style_context().add_class("unique_save_box")
+                    unique_save_box.set_hexpand(True)
+                    unique_save_box.set_vexpand(True)
+                    unique_save_box.set_valign(Gtk.Align.FILL)
+                    unique_save_box.set_halign(Gtk.Align.FILL)
+                    # set la taille
+                    unique_save_box.set_size_request(200, 200)
 
-                name_label = Gtk.Label(label=save[0])
-                unique_save_box.pack_start(name_label, True, True, 0)
-                name_label.set_halign(Gtk.Align.CENTER)
-                name_label.set_valign(Gtk.Align.START)
-                name_label.set_name("name_save")
+                    name_delete_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+                    name_delete_box.set_halign(Gtk.Align.FILL)
+                    name_delete_box.set_valign(Gtk.Align.START)
+                    
+                    name_label = Gtk.Label(label=save[0])
+                    name_delete_box.pack_start(name_label, True, True, 0)
+                    name_label.set_halign(Gtk.Align.END)
+                    name_label.set_name("name_save")
+                    
+                    delete_button = Gtk.Button(label="X")
+                    name_delete_box.pack_start(delete_button, True, True, 0)
+                    delete_button.get_style_context().add_class("btn-on")
+                    delete_button.set_halign(Gtk.Align.END)
+                    delete_button.connect("clicked", self._delete_save, save[1])
+                    
+                    unique_save_box.pack_start(name_delete_box, True, True, 0)
 
-                save_label = Gtk.Label(label=save[1])
-                unique_save_box.pack_start(save_label, True, True, 0)
-                save_label.set_halign(Gtk.Align.CENTER)
-                save_label.set_valign(Gtk.Align.CENTER)
-                save_label.set_name("save")
+                    save_label = Gtk.Label(label=save[1])
+                    unique_save_box.pack_start(save_label, True, True, 0)
+                    save_label.set_halign(Gtk.Align.CENTER)
+                    save_label.set_valign(Gtk.Align.CENTER)
+                    save_label.set_name("save")
 
-                # format le temps
-                file_time = os.path.getctime(os.path.join(path, save[1]))
-                file_time = time.strftime(
-                    "%Y-%m-%d %H:%M:%S", time.localtime(file_time))
-                date_label = Gtk.Label(label=_("Date : ") + str(file_time))
-                unique_save_box.pack_start(date_label, True, True, 0)
-                date_label.set_halign(Gtk.Align.CENTER)
-                date_label.set_valign(Gtk.Align.CENTER)
-                date_label.set_name("date")
+                    # format le temps
+                    file_time = os.path.getctime(os.path.join(path, save[1]))
+                    file_time = time.strftime(
+                        "%Y-%m-%d %H:%M:%S", time.localtime(file_time))
+                    date_label = Gtk.Label(label=_("Date : ") + str(file_time))
+                    unique_save_box.pack_start(date_label, True, True, 0)
+                    date_label.set_halign(Gtk.Align.CENTER)
+                    date_label.set_valign(Gtk.Align.CENTER)
+                    date_label.set_name("date")
 
-                save_button = Gtk.Button(label=_("Load"))
-                unique_save_box.pack_start(save_button, True, True, 0)
-                save_button.get_style_context().add_class("save_button")
-                save_button.set_name("load")
-                save_button.set_halign(Gtk.Align.FILL)
-                save_button.set_valign(Gtk.Align.END)
-                save_button.connect("clicked", self._launch_game, save[1])
-                j += 1
-            i += 1
-            j = 0
+                    save_button = Gtk.Button(label=_("Load"))
+                    unique_save_box.pack_start(save_button, True, True, 0)
+                    save_button.get_style_context().add_class("save_button")
+                    save_button.set_name("load")
+                    save_button.set_halign(Gtk.Align.FILL)
+                    save_button.set_valign(Gtk.Align.END)
+                    save_button.connect("clicked", self._launch_game, save[1])
+                    j += 1
+                i += 1
+                j = 0
+        else:
+            no_save_label = Gtk.Label(label=_("No save found"))
+            page_saves_grid.attach(no_save_label, 0, 0, 1, 1)
+            no_save_label.set_halign(Gtk.Align.CENTER)
+            no_save_label.set_valign(Gtk.Align.CENTER)
+            no_save_label.set_name("no_save")
 
         ######################## ARROWS #########################
 
@@ -256,6 +274,29 @@ class LoadGameScene(Gtk.Box):
         self._on_button_clicked(widget, "load_game")
 
         self._logger.debug(f"Load game : {save}")
+        
+    def _delete_save(self, widget: Gtk.Button, save: str) -> None:
+        """This method deletes the selected save.
+
+        :param widget: The button that was clicked
+        :type widget: Gtk.Button
+        :param save: The name of the save
+        :type save: str
+        """
+        assert isinstance(widget, Gtk.Button), "widget must be a Gtk.Button"
+        assert isinstance(save, str), "save must be a str"
+
+        path = __file__
+        path = os.path.dirname(path)
+        path = os.path.dirname(path)
+        path = os.path.dirname(path)
+        path = os.path.join(path, "resources", "saves")
+
+        os.remove(os.path.join(path, save))
+
+        self.display()
+
+        self._logger.debug(f"Delete save : {save}")
 
     def _next_page(self, widget: Gtk.Button) -> None:
         """This method goes to the next page of saves.
