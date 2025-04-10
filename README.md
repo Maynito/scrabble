@@ -1,4 +1,4 @@
-![Logo](/scrabble/scrabble/resources/images/logo.png){ width=40%  }
+![Logo](/scrabble/scrabble/resources/images/logo.png){ width=25%  }
 
 
 # Projet de Programmation
