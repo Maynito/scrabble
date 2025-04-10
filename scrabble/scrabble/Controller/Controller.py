@@ -211,7 +211,7 @@ class Controller:
         game = self._model.get_game()
 
         # Check if the game is already finished
-        if game_mode.is_game_over(game) != EndType.NOT_ENDED:
+        if game.get_end() != EndType.NOT_ENDED:
             self._logger.verbose("Game already finished")
             return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.GAME_ALREADY_FINISHED, None))
 
@@ -221,6 +221,8 @@ class Controller:
             elapsed_time = player_timer.get_elapsed_time()
             if player_timer.is_finished():
                 self._logger.verbose("Player Timeout")
+
+                self._cancel_ai()
 
                 game.get_history().add_timeout(game.get_current_player(), elapsed_time)
 
