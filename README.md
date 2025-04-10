@@ -28,12 +28,20 @@ Ce dépôt contient trois répertoires importants:
 
 ## Dépendances système
 
+- Python 3.7+
+- GCC (compilateur C)
+- GTK 3.0
+- Cairo
+- gobject-introspection
+- girepository
+
 Pour installer les dépendances système nécessaires, exécutez les commandes suivantes :
 
 ### Sur Debian/Ubuntu :
 ```sh
 sudo apt install gcc gobject-introspection libgirepository1.0-dev libcairo2-dev pkg-config python3-dev gir1.2-gtk-3.0
 ```
+Il y a possiblement des problèmes entre les versions de unbuntu sur le package libgirepository1.0-dev ou libgirepository2.0-dev
 
 ## Environnement virtuel
 
