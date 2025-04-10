@@ -13,9 +13,7 @@ def test_dictionary():
 
     dictionary_fr = Dictionary(lang="fr")
 
-    SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
-    SCRABBLE_PATH = os.path.dirname(SCRIPT_PATH)
-    TEST_PATH = os.path.join(SCRABBLE_PATH, "tests")
+    TEST_PATH = os.path.dirname(os.path.realpath(__file__))
     RESOURCES_PATH = os.path.join(TEST_PATH, "resources")
     DICT_PATH = os.path.join(RESOURCES_PATH, "dictionaries")
 

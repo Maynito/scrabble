@@ -69,11 +69,11 @@ class Dictionary:
         """
         return self._path
 
-    def get_dict(self):
+    def get_dict(self) -> set[str]:
         """This method return the dictionary of the class
 
         :return: The dictionary
-        :rtype: dict
+        :rtype: set
         """
         return self._dict
 
