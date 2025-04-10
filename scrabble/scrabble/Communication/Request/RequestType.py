@@ -13,3 +13,4 @@ class RequestType(Enum):
     UNDO = 8
     REDO = 9
     FINISH = 10
+    CONTEST = 11

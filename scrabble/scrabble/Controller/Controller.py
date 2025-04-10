@@ -5,6 +5,7 @@ from threading import Thread
 
 from scrabble.Communication.Communication import Communication
 from scrabble.Communication.Request.ChangeName import ChangeName
+from scrabble.Communication.Request.Contest import Contest
 from scrabble.Communication.Request.Load import Load
 from scrabble.Communication.Request.Request import Request
 from scrabble.Communication.Request.RequestType import RequestType
@@ -16,6 +17,9 @@ from scrabble.Communication.Response.ExceptionCode import ExceptionCode
 from scrabble.Communication.Response.Response import Response
 from scrabble.Communication.Response.ResponseType import ResponseType
 from scrabble.Communication.Response.SuccessCode import SuccessCode
+from scrabble.Model.AI.AiType import AiType
+from scrabble.Model.AI.Ai_random import RandomAI
+from scrabble.Model.AI.Ai_tactical import TacticalAI
 from scrabble.Model.Action.Action import Action
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
@@ -124,6 +128,8 @@ class Controller:
         elif request.get_type() == RequestType.REDO:
             self._cancel_ai()
             return self._handle_redo()
+        elif request.get_type() == RequestType.CONTEST:
+            return self._handle_contest(request.get_request())
         else:
             assert False, "Other request types ???"
 
@@ -457,6 +463,57 @@ class Controller:
             self._logger.verbose("redo not possible")
             return Response(ResponseType.CONTROLLER_EXCEPTION,
                             ControllerException(ExceptionCode.REDO_NOT_POSSIBLE, None))
+
+
+    def _handle_contest(self, contest: Contest) -> Response:
+        """
+        This method handles a contest request.
+        It asks the AI given, the best move to play on the game given (by game path).
+
+        :param contest: The contest request to handle
+        :type contest: Contest
+
+        :return: The response
+        :rtype: Response
+        """
+
+        assert isinstance(contest, Contest), "contest must be a Contest"
+
+        self._logger.debug("Handling contest: " + str(contest))
+
+        # Load game
+        model = self._save_load_manager.load(contest.get_game_path())
+        if model is None:
+            self._logger.verbose(str(contest.get_game_path()) + " contest load failed")
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.CONTEST_GAME_INVALID, None))
+
+        # Create the AI
+        ai_type = contest.get_ai_mode()[0]
+        ai_options = contest.get_ai_mode()[1]
+        ai = None
+        try:
+            if ai_type == AiType.RANDOM:
+                ai = RandomAI(ai_options, model.get_game_mode())
+            elif ai_type == AiType.TACTICAL:
+                ai = TacticalAI(ai_options, model.get_game_mode())
+        except:
+            self._logger.verbose("AI creation failed")
+            self._logger.debug(traceback.format_exc())
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.CONTEST_AI_INVALID, None))
+
+        if ai is None:
+            self._logger.verbose("AI type not valid")
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.CONTEST_AI_INVALID, None))
+
+        action = ai.get_action(model.get_game())
+
+        return Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.CONTEST, action))
+
+
+
+
+
+
 
     def _play_ai(self, playerAI: Player) -> None:
         """

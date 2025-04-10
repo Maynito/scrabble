@@ -10,6 +10,7 @@ from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.services.GlobalSettings import GlobalSettings
+from scrabble.Communication.Request.Contest import Contest
 
 
 def get_default(path: str = None) -> dict[str, any]:
@@ -68,11 +69,11 @@ def get_default(path: str = None) -> dict[str, any]:
     return default_config
 
 
-def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
+def parse_args_to_get_gs_sg_ct() -> (GlobalSettings, StartGame | None, Contest | None):
     """This function parses the command line options and returns the global settings and the game settings.
 
-    :return: The global settings and the game settings
-    :rtype: (GlobalSettings, StartGame)
+    :return: The global settings, the game settings and potentially a contest
+    :rtype: (GlobalSettings, StartGame | None, Contest | None)
     """
 
     # Create an ArgumentParser object
@@ -176,10 +177,31 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         """
     )
 
-    def parse_ai_modes(ai_modes):
+    parser.add_argument(
+        '-c', '--contest',
+        nargs='+',
+        type=str,
+        help="""Run a contest with the specified AI type (random, tactical). Format : --contest <game_path> <AI type> <AI options> 
+                | --contest <game_path> == --contest <game_path> tactical '{difficulty:2}'
+                ||| 
+                random: {} (no options) | 
+                tactical: {difficulty:int[0-3]} 
+                ||| ex: --contest game_path tactical '{difficulty:2}'"""
+
+    )
+
+    def parse_ai_modes(ai_modes : list[str]) -> list[tuple[AiType, dict[str, any]]]:
         parsed_modes = []
         for i in range(0, len(ai_modes), 2):
             mode = ai_modes[i]
+
+            if ai_mapping.get(mode) is None:
+                print("Error: Invalid AI mode " + mode + ".")
+                exit(1)
+
+            mode = ai_mapping[mode]
+
+
             if i + 1 >= len(ai_modes):
                 print("Error: Missing options for AI mode.")
                 exit(1)
@@ -197,8 +219,8 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
 
             try:
                 options = json.loads(ai_modes[i + 1])
-            except json.JSONDecodeError as e:
-                print("Error: Invalid options for AI mode " + mode + ".")
+            except:
+                print("Error: Invalid options for AI mode " + str(mode))
                 exit(1)
 
             parsed_modes.append((mode, options))
@@ -214,13 +236,48 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     global_settings = GlobalSettings(args.verbose, args.debug)
 
     if args.gui:
-        return global_settings, None
+        return global_settings, None, None
 
-    # Game mode
+    # Game mode mapping
     game_mode_map = {
         'classic': GameModeType.CLASSIC,
         'super': GameModeType.SUPER
     }
+
+    # AI mapping
+    ai_mapping = {
+        'random': AiType.RANDOM,
+        'tactical': AiType.TACTICAL
+    }
+
+    ### Contest mode
+
+    if args.contest:
+
+        if len(args.contest) != 1 and len(args.contest) != 3:
+            print("Error: Invalid number of arguments for contest mode.", file=sys.stderr)
+            print("""Format : --contest <game_path> <AI type> <AI options> 
+                | --contest <game_path> == --contest <game_path> tactical '{difficulty:2}'
+                ||| 
+                random: {} (no options) | 
+                tactical: {difficulty:int[0-2]} 
+                ||| ex: --contest game_path tactical '{difficulty:2}'""", file=sys.stderr)
+            exit(1)
+
+        game_path = ""
+        ai_mode = [(AiType.TACTICAL, {'difficulty': 2})]
+        if len(args.contest) >= 1:
+            game_path = args.contest[0]
+            # check existence of the file
+            if not os.path.exists(game_path):
+                print("Error: Game path does not exist.", file=sys.stderr)
+                exit(1)
+
+        if len(args.contest) > 1:
+            ai_mode = parse_ai_modes(args.contest[1:])
+
+        return global_settings, None, Contest(game_path, ai_mode[0])
+
 
     game_mode = None
     if args.game_mode:
@@ -237,14 +294,17 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
     # [int(a) for a in args.ai] if 'A' not in args.ai else [1, 2, 3, 4]
 
     # AI handling
-    ai_mapping = {
-        'random': AiType.RANDOM,
-    }
 
     player_ai = []
     if args.ai:
-        player_ai = [int(a)
-                     for a in args.ai] if 'A' not in args.ai else [1, 2, 3, 4]
+        if args.ai == ['A'] :
+            player_ai = [1, 2, 3, 4]
+        else:
+            try:
+                player_ai = [int(a) for a in args.ai]
+            except:
+                print("Error: Invalid AI player number.", file=sys.stderr)
+                sys.exit(1)
     else:
         player_ai = None
 
@@ -292,17 +352,11 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         print(player_ai, ai_modes, file=sys.stderr)
         sys.exit(1)
 
-    # Get AI id
-    ai_modes_tmp = ai_modes
-    ai_modes = []
-    for mode in ai_modes_tmp:
-        if mode[0] == "random":
-            ai_modes.append((AiType.RANDOM, mode[1]))
-        elif mode[0] == "tactical":
-            ai_modes.append((AiType.TACTICAL, mode[1]))
-        else:
-            print("Error: Invalid mode", file=sys.stderr)
-            sys.exit(1)
+    if game_path:
+        # check existence of the file
+        if not os.path.exists(game_path):
+            print("Error: Game path does not exist.", file=sys.stderr)
+            exit(1)
 
     start_game = StartGame(
         game_language=game_language,
@@ -317,4 +371,4 @@ def parse_and_get_gs_sg() -> (GlobalSettings, StartGame):
         ai_modes=ai_modes,
     )
 
-    return global_settings, start_game
+    return global_settings, start_game, None

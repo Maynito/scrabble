@@ -5,7 +5,7 @@ from scrabble.Communication.Request.StartGame import StartGame
 from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.GameMode.GameModeType import GameModeType
 from scrabble.services.GlobalSettings import GlobalSettings
-from scrabble.services.options_parser import get_default, parse_and_get_gs_sg
+from scrabble.services.options_parser import get_default, parse_args_to_get_gs_sg_ct
 
 
 def test_get_default():
@@ -67,8 +67,13 @@ def test_get_default():
 
 def test_parser():
 
+    TEST_PATH = os.path.dirname(os.path.realpath(__file__))
+    RESOURCES_PATH = os.path.join(TEST_PATH, "resources")
+    SAVES_PATH = os.path.join(RESOURCES_PATH, "saves")
+    save_1_path = os.path.join(SAVES_PATH, "save_test_1.txt")
+
     with patch("sys.argv", ["main.py",
-                            "path/to/filename.txt",
+                            save_1_path,
                             "--debug",
                             "--language", "fr",
                             "--blitz",
@@ -81,14 +86,16 @@ def test_parser():
                             "--ai-modes", "random", "{}",
                             ]):
 
-        global_settings, start_game = parse_and_get_gs_sg()
+        global_settings, start_game, contest = parse_args_to_get_gs_sg_ct()
         global_settings: GlobalSettings = global_settings
         start_game: StartGame = start_game
 
         assert global_settings.is_debug()
         assert not global_settings.is_verbose()
 
-        assert start_game.get_game_path() == "path/to/filename.txt"
+        assert contest is None
+
+        assert start_game.get_game_path() == save_1_path
         assert start_game.get_game_language() == "fr"
         assert start_game.is_blitz()
         assert start_game.get_blitz_time() == [42, 69, 666]
@@ -98,3 +105,23 @@ def test_parser():
         assert start_game.get_dictionary_path() == "path/to/dictionary.txt"
         assert start_game.get_player_ai() == [2]
         assert start_game.get_ai_modes() == [(AiType.RANDOM, {})]
+
+
+    with patch("sys.argv", ["main.py",
+                            "--verbose",
+                            "--contest", save_1_path, "tactical", "{difficulty: 1}",
+                            ]):
+
+        global_settings, start_game, contest = parse_args_to_get_gs_sg_ct()
+        global_settings: GlobalSettings = global_settings
+        start_game: StartGame = start_game
+
+        assert not global_settings.is_debug()
+        assert global_settings.is_verbose()
+
+        assert start_game is None
+
+        assert contest.get_game_path() == save_1_path
+        assert contest.get_ai_mode() == (AiType.TACTICAL, {"difficulty": 1})
+
+

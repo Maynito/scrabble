@@ -1,4 +1,5 @@
 from scrabble.Communication.Response.SuccessCode import SuccessCode
+from scrabble.Model.Action.Action import Action
 
 
 class ControllerSuccess:
@@ -14,6 +15,8 @@ class ControllerSuccess:
 
     success_code -> data
 
+    SuccessCode.CONTEST -> Action (the action given by the AI)
+
     all other success codes -> None
     """
 
@@ -21,8 +24,11 @@ class ControllerSuccess:
         self._success_code = success_code
         self._data = data
 
-        # for now, only quit or save
-        assert data is None, "data must be None, for " + str(success_code.name)
+        if self._success_code == SuccessCode.CONTEST:
+            assert isinstance(data, Action), "data must be an Action, for " + str(success_code.name)
+
+        else:
+            assert data is None, "data must be None, for " + str(success_code.name)
 
     def get_success_code(self) -> SuccessCode:
         """This method returns the success code of the response.

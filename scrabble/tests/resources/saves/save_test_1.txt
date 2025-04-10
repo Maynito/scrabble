@@ -1,0 +1,50 @@
+# ScrabbleGameMode 
+ClassicGameMode 
+# Game 
+# Players 
+4 
+0 TacticalAI_(hard) 14 0 False -1 TACTICAL 2 
+D,2,False D,2,False I,1,False T,1,False T,1,False A,1,False O,1,False 
+1 player1 0 1 False -1 
+V,4,False B,3,False N,1,False G,2,False L,1,False G,2,False N,1,False 
+2 player2 0 0 False -1 
+E,1,False A,1,False ?,0,True V,4,False U,1,False O,1,False N,1,False 
+3 player3 0 0 False -1 
+U,1,False O,1,False A,1,False S,1,False A,1,False M,3,False J,8,False 
+# CurrentPlayer 
+2 player2 0 0 False -1 
+E,1,False A,1,False ?,0,True V,4,False U,1,False O,1,False N,1,False 
+# Board 
+15 15 
+None;3;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;3;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;3;1 
+None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 
+None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 
+None;1;2 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;2 
+None;1;1 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;1 
+None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 
+None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 
+None;3;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 I,1,False;2;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;3;1 
+None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 W,4,False;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 
+None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 I,1,False;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 
+None;1;1 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 S,1,False;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;1 
+None;1;2 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;2 
+None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 None;1;1 
+None;1;1 None;2;1 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;1;3 None;1;1 None;1;1 None;1;1 None;2;1 None;1;1 
+None;3;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;1;1 None;3;1 None;1;1 None;1;1 None;1;1 None;1;2 None;1;1 None;1;1 None;3;1 
+# BagOfLetters 
+?,0,True E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False E,1,False A,1,False A,1,False A,1,False A,1,False A,1,False I,1,False I,1,False I,1,False I,1,False I,1,False I,1,False O,1,False O,1,False O,1,False O,1,False O,1,False R,1,False R,1,False R,1,False R,1,False R,1,False R,1,False N,1,False N,1,False N,1,False T,1,False T,1,False T,1,False T,1,False L,1,False L,1,False L,1,False S,1,False S,1,False U,1,False U,1,False D,2,False D,2,False G,2,False B,3,False C,3,False C,3,False M,3,False P,3,False P,3,False F,4,False F,4,False H,4,False H,4,False W,4,False Y,4,False Y,4,False K,5,False X,8,False Q,10,False Z,10,False 
+# Dictionary 
+/home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/resources/dictionaries/en.txt en 
+# Clock 
+0 600 None 599540 False 
+1 600 None 599181 False 
+2 600 1744238380080652551 590274 True 
+3 600 None 600000 False 
+# HistoryStack 
+2 
+WORD_PLACEMENT 0 I,1,False;W,4,False;I,1,False;S,1,False; 0;1;2;3; 7 7 HORIZONTAL 
+POST_ACTION_DATA 460 T,1,False;T,1,False;A,1,False;O,1,False; 14 
+PASS 1 
+POST_ACTION_DATA 819 
+# RedoStack 
+0 
