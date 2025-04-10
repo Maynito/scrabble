@@ -570,7 +570,7 @@ class Controller:
 
         # check if the AI process has a result
         if result_queue.empty():
-            assert False, "AI process has no result"
+            self._logger.debug("AI process has no result, probably canceled")
 
         action = result_queue.get()
         assert isinstance(action, Action), "Ai don't return an Action"
