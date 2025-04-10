@@ -210,6 +210,11 @@ class Controller:
         game_mode = self._model.get_game_mode()
         game = self._model.get_game()
 
+        # Check if the game is already finished
+        if game_mode.is_game_over(game) != EndType.NOT_ENDED:
+            self._logger.verbose("Game already finished")
+            return Response(ResponseType.CONTROLLER_EXCEPTION, ControllerException(ExceptionCode.GAME_ALREADY_FINISHED, None))
+
         # Check if the current player is time out
         if game.is_blitz():
             player_timer = game.get_clock().get_timer(game.get_current_player())

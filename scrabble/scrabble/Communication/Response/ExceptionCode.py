@@ -9,6 +9,7 @@ class ExceptionCode(Enum):
     INVALID_ID = 3
     AI_TURN = 4
     AI_INVALID_PARAM = 5
+    GAME_ALREADY_FINISHED = 6
 
     # WordPlacement
     INVALID_WORDS = 100
