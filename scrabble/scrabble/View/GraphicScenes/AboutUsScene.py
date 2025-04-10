@@ -33,11 +33,11 @@ def about_us_scene(on_button_clicked: callable) -> Gtk.Box:
     header_box.pack_start(back_button, False, False, 0)
 
     members = [
-        {"name": "Theo Grandsart", "description": "Full Stack Chef",
+        {"name": "Theo Grandsart", "description": "Full Stack Chief",
          "photo": "scrabble/resources/images/théo.png"},
         {"name": "Romain Wach", "description": "History Manager",
          "photo": "scrabble/resources/images/romain.png"},
-        {"name": "Maxime Terrien", "description": "External File Commander",
+        {"name": "Maxime Terrien", "description": "Save/Load Manager",
          "photo": "scrabble/resources/images/maxime.png"},
         {"name": "Kenzo Farrugia", "description": "IA Master",
          "photo": "scrabble/resources/images/kenzo.png"},
