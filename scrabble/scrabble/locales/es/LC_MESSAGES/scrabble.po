@@ -3,565 +3,668 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-03-31 15:03+0200\n"
+"POT-Creation-Date: 2025-04-10 21:43+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language-Team: Spanish <LL@li.org>\n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicView.py:259
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:542
-msgid "Error:"
-msgstr ""
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicView.py:303
+msgid "Invalid Word"
+msgstr "Palabra inválida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicView.py:261
-msgid "Success:"
-msgstr ""
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicView.py:305
+msgid "Invalid Position"
+msgstr "Posición inválida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:30
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicView.py:307
+msgid "Unknown error"
+msgstr "Error desconocido"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:28
 msgid "test_en"
 msgstr "test_es"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:52
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:51
 msgid "Welcome to the Scrabble game!"
-msgstr "Bienvenido al juego de Scrabble!"
+msgstr "¡Bienvenido al juego de Scrabble!"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:65
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:64
 msgid ""
 "\n"
 "Please enter a command:"
 msgstr ""
+"\n"
+"Por favor, introduce un comando:"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:120
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:119
 msgid "Unknown command. '>help' for help."
-msgstr ""
+msgstr "Comando desconocido. '>help' para ayuda."
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:126
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:125
 msgid "Help"
-msgstr ""
+msgstr "Ayuda"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:127
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:126
 msgid "Commands:"
-msgstr ""
+msgstr "Comandos:"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:129
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:128
 msgid ""
 "play a word on the board, example: '>play A1h hello' for placing hello "
 "horizontally starting at A1"
 msgstr ""
+"juega una palabra en el tablero, ejemplo: '>play A1h hello' para colocar hello "
+"horizontalmente empezando en A1"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:131
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:130
 msgid ""
 "trade letters, example: '>trade abc' for trading the letters a, b and c (? "
 "for blank)"
 msgstr ""
+"intercambia letras, ejemplo: '>trade abc' para intercambiar las letras a, b y c (? "
+"para comodín)"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:132
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:131
 msgid "pass the turn"
-msgstr ""
+msgstr "pasar el turno"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:133
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:132
 msgid "surrender the game"
-msgstr ""
+msgstr "abandonar la partida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:134
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:133
 msgid "shuffle the rack"
-msgstr ""
+msgstr "mezclar el atril"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:136
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:135
 msgid ""
 "\n"
 "Other commands:"
 msgstr ""
+"\n"
+"Otros comandos:"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:137
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:136
 msgid "print this help"
-msgstr ""
+msgstr "mostrar esta ayuda"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:139
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:138
 msgid ""
 "change the language, example: '>lang fr' for French, available languages:"
 msgstr ""
+"cambiar el idioma, ejemplo: '>lang fr' para francés, idiomas disponibles:"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:141
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:140
 msgid "quit the game"
-msgstr ""
+msgstr "salir del juego"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:142
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:141
 msgid "save the game"
-msgstr ""
+msgstr "guardar la partida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:143
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:142
 msgid "load a game"
-msgstr ""
+msgstr "cargar una partida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:145
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:144
 msgid ""
 "change the name of a player, example: '>change_name 1 John' for changing the "
 "name of player 1 to John"
 msgstr ""
+"cambiar el nombre de un jugador, ejemplo: '>change_name 1 John' para cambiar el "
+"nombre del jugador 1 a John"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:146
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:145
 msgid "undo the last action"
-msgstr ""
+msgstr "deshacer la última acción"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:147
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:146
 msgid "redo the last action"
-msgstr ""
+msgstr "rehacer la última acción"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:163
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:185
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:190
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:296
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:389
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:412
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:434
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:441
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:454
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:162
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:184
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:189
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:299
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:394
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:416
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:438
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:445
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:458
 msgid "Usage"
-msgstr ""
+msgstr "Uso"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:166
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:165
 msgid "Unknown language"
-msgstr ""
+msgstr "Idioma desconocido"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:167
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:166
 msgid "Available languages"
-msgstr ""
+msgstr "Idiomas disponibles"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:195
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:194
 msgid "Row must be a letter between A and Z"
-msgstr ""
+msgstr "La fila debe ser una letra entre A y Z"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:202
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:201
 msgid "Column must be a number"
-msgstr ""
+msgstr "La columna debe ser un número"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:206
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:205
 msgid "Column must be a number between 1 and 26"
-msgstr ""
+msgstr "La columna debe ser un número entre 1 y 26"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:215
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:214
 msgid "Direction must be 'h' or 'v'"
-msgstr ""
+msgstr "La dirección debe ser 'h' o 'v'"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:223
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:226
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:223
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:227
 msgid "The first word must go through the center of the board marked by #"
-msgstr ""
+msgstr "La primera palabra debe pasar por el centro del tablero marcado con #"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:230
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:231
 msgid "You must specify a word to play"
-msgstr ""
+msgstr "Debes especificar una palabra para jugar"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:272
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:343
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:274
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:346
 msgid "You don't have the letter (or not enough)"
-msgstr ""
+msgstr "No tienes la letra (o no suficientes)"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:277
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:279
 msgid "You can't place the word here"
-msgstr ""
+msgstr "No puedes colocar la palabra aquí"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:304
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:307
 msgid "You must specify at least one letter to trade"
-msgstr ""
+msgstr "Debes especificar al menos una letra para intercambiar"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:334
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:337
 msgid "You don't have a blank letter"
-msgstr ""
+msgstr "No tienes un comodín"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:364
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:652
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:368
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:657
 msgid "turn of"
-msgstr ""
+msgstr "turno de"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:365
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:658
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:370
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:665
 msgid "rack"
-msgstr ""
+msgstr "atril"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:393
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:416
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:398
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:420
 msgid "You must specify a file to load"
-msgstr ""
+msgstr "Debes especificar un archivo para cargar"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:440
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:444
 msgid "player_id must be a number"
-msgstr ""
+msgstr "el id del jugador debe ser un número"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:453
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:457
 msgid "player_id must be a valid player id"
-msgstr ""
+msgstr "el id del jugador debe ser un id de jugador válido"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:459
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:463
 msgid "You must specify a new name"
-msgstr ""
+msgstr "Debes especificar un nuevo nombre"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:509
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:514
 msgid "Quitting the game"
-msgstr ""
+msgstr "Saliendo del juego"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:513
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:518
 msgid "Game saved"
-msgstr ""
+msgstr "Partida guardada"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:521
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:526
 msgid "Critical error"
-msgstr ""
+msgstr "Error crítico"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:524
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:529
 msgid "Invalid AI parameter"
-msgstr ""
+msgstr "Parámetro IA inválido"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:528
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:533
 msgid "Too long to play, you have no more time"
-msgstr ""
+msgstr "Demasiado tiempo para jugar, no te queda más tiempo"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:538
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:543
 msgid "You cannot play, it's the turn of the AI"
-msgstr ""
+msgstr "No puedes jugar, es el turno de la IA"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:592
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:547
+msgid "Error:"
+msgstr "Error:"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:597
 msgid "Players"
-msgstr ""
+msgstr "Jugadores"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:602
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:608
 msgid "time"
-msgstr ""
+msgstr "tiempo"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:603
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:149
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:530
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:609
 msgid "Time out"
-msgstr ""
+msgstr "Tiempo agotado"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:612
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:617
 msgid "Board"
-msgstr ""
+msgstr "Tablero"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:642
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:646
 msgid "Remaining letters in the bag"
-msgstr ""
+msgstr "Letras restantes en la bolsa"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:650
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:655
 msgid "turn of the AI"
-msgstr ""
+msgstr "turno de la IA"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:656
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:662
 msgid "Time remaining"
-msgstr ""
+msgstr "Tiempo restante"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:675
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:681
 msgid "Scoreboard"
-msgstr ""
+msgstr "Tabla de puntuaciones"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:682
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:688
 msgid "Rank:"
-msgstr ""
+msgstr "Rango:"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:682
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:98
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:688
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:112
 msgid "Player"
-msgstr ""
+msgstr "Jugador"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:682
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:100
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:688
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:114
 msgid "Score"
-msgstr ""
+msgstr "Puntuación"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:687
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:694
 msgid "by Final play"
-msgstr ""
+msgstr "por jugada final"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:688
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:695
 msgid "by Forfeit"
-msgstr ""
+msgstr "por abandono"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:689
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:696
 msgid "by Blocking"
-msgstr ""
+msgstr "por bloqueo"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:690
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:697
 msgid "by Refusal to play"
-msgstr ""
+msgstr "por negarse a jugar"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:691
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:698
 msgid "by No more time"
-msgstr ""
+msgstr "por tiempo agotado"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/ConsoleView.py:694
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/ConsoleView.py:701
 msgid "Game is over"
-msgstr ""
+msgstr "La partida ha terminado"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:33
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:255
-msgid "seconds"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:34
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:40
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:256
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:387
-msgid "minutes"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:35
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:257
-msgid "hours"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:39
-msgid "player"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:139
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/AboutUsScene.py:28
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:52
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:49
-msgid "Back"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:147
-msgid "Add player"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:160
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:297
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:57
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:89
-msgid "English"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:161
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:58
-msgid "French"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:169
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:314
-msgid "Classic"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:170
-msgid "Super Scrabble"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:177
-msgid "Blitz"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:183
-msgid "Undo/Redo"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:189
-msgid "Start Game"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:238
-msgid "IA"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:267
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:47
-msgid "Options"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:273
-msgid "Remove"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:487
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:533
-msgid "Tactical"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:488
-msgid "Random"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:501
-msgid "Difficulty"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:24
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:25
 msgid "Main Menu"
-msgstr ""
+msgstr "Menú principal"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:29
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:29
 msgid "New Game"
-msgstr ""
+msgstr "Nueva partida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:35
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:35
 msgid "Load Game"
-msgstr ""
+msgstr "Cargar partida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:41
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:41
 msgid "About Us"
-msgstr ""
+msgstr "Acerca de nosotros"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:53
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:47
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:295
+msgid "Options"
+msgstr "Opciones"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuScene.py:53
 msgid "Quit"
-msgstr ""
+msgstr "Salir"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:124
-msgid "Menu"
-msgstr ""
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:39
+msgid "Main menu"
+msgstr "Menú principal"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:143
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:102
-msgid "Surrendered"
-msgstr ""
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:46
+msgid "Restart he game"
+msgstr "Reiniciar la partida"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:164
-msgid "Current player : "
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:179
-msgid "Undo"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:184
-msgid "Redo"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:193
-msgid "Valid"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:196
-msgid "Trade"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:199
-msgid "Shuffle"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:204
-msgid "Surrend"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:209
-msgid "Pass"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:215
-msgid "Play"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:232
-msgid "Remaining time :"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:268
-msgid "passed"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:270
-msgid "surrendered"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:275
-msgid "played"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:275
-msgid "for"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:275
-msgid "points"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:277
-msgid "traded"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:279
-msgid "timed out"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:558
-msgid "Are you sure you want to surrender ?"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:560
-msgid "Yes"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:565
-msgid "No"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:821
-msgid "Back to game"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:826
-msgid "Save the game"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:831
-msgid "Back to menu"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:861
-msgid "Enter the name of the save"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:866
-msgid "Save"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:872
-msgid "Cancel"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/TitleScene.py:16
-msgid "Scrabble"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:66
-msgid "Fullscreen"
-msgstr ""
-
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:56
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:57
 msgid "Score Board"
-msgstr ""
+msgstr "Tabla de puntuaciones"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:62
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:63
+msgid "Game Mode: "
+msgstr "Modo de juego: "
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:65
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:182
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:342
+msgid "Classic"
+msgstr "Clásico"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:67
+msgid "Super"
+msgstr "Super"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:74
 msgid "Game end by "
-msgstr ""
+msgstr "Partida terminada por "
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:65
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:77
 msgid "Final Play"
-msgstr ""
+msgstr "jugada final"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:67
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:79
 msgid "Refusal to Play"
-msgstr ""
+msgstr "negativa a jugar"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:69
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:81
 msgid "Blocking"
-msgstr ""
+msgstr "bloqueo"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:71
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:83
 msgid "Forfeit"
-msgstr ""
+msgstr "abandono"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:73
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:85
 msgid "No More Time"
-msgstr ""
+msgstr "tiempo agotado"
 
-#: /home/babas/Bureau/cours/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:96
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:110
 msgid "Rank"
-msgstr ""
+msgstr "Rango"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:117
+msgid "Surrendered"
+msgstr "Abandonó"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/ScoreBoardScene.py:120
+msgid "Time"
+msgstr "Tiempo"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/AboutUsScene.py:29
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:150
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:70
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:57
+msgid "Back"
+msgstr "Atrás"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:32
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:283
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:589
+msgid "seconds"
+msgstr "segundos"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:33
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:40
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:284
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:431
+msgid "minutes"
+msgstr "minutos"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:34
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:285
+msgid "hours"
+msgstr "horas"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:38
+msgid "player"
+msgstr "jugador"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:158
+msgid "Add player"
+msgstr "Añadir jugador"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:170
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:324
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:79
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:107
+msgid "English"
+msgstr "Inglés"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:171
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:80
+msgid "French"
+msgstr "Francés"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:183
+msgid "Super Scrabble"
+msgstr "Super Scrabble"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:193
+msgid "Blitz"
+msgstr "Blitz"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:199
+msgid "Undo/Redo"
+msgstr "Deshacer/Rehacer"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:205
+msgid "Data of bag"
+msgstr "Datos de la bolsa"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:211
+msgid "Start Game"
+msgstr "Iniciar partida"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:262
+msgid "IA"
+msgstr "IA"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:301
+msgid "Remove"
+msgstr "Eliminar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:531
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:636
+msgid "Tactical"
+msgstr "Táctico"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:532
+msgid "Random"
+msgstr "Aleatorio"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:549
+msgid "Difficulty"
+msgstr "Dificultad"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/GameOptionsScene.py:570
+msgid "Thinking time"
+msgstr "Tiempo de reflexión"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:78
+msgid "resources/saves"
+msgstr "resources/saves"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:86
+msgid "Find file"
+msgstr "Buscar archivo"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:152
+msgid "Date : "
+msgstr "Fecha : "
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:158
+msgid "Load"
+msgstr "Cargar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:169
+msgid "No save found"
+msgstr "No se encontró ninguna partida guardada"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:241
+msgid "save "
+msgstr "guardar "
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/LoadGameScene.py:340
+msgid "Load a game"
+msgstr "Cargar una partida"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/MenuOptionsScene.py:72
+msgid "Language"
+msgstr "Idioma"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:118
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:405
+msgid "Play"
+msgstr "Jugar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:173
+msgid "Menu"
+msgstr "Menú"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:196
+msgid "AI rack"
+msgstr "Atril IA"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:273
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:281
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:764
+msgid "Out"
+msgstr "Agotado"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:288
+msgid "Names"
+msgstr "Nombres"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:294
+msgid "Scores"
+msgstr "Puntuaciones"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:301
+msgid "Timers"
+msgstr "Temporizadores"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:329
+msgid "letters left"
+msgstr "letras restantes"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:342
+msgid "Undo"
+msgstr "Deshacer"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:353
+msgid "Redo"
+msgstr "Rehacer"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:367
+msgid "Trade"
+msgstr "Intercambiar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:374
+msgid "Valid"
+msgstr "Validar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:378
+msgid "Shuffle"
+msgstr "Mezclar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:387
+msgid "Surrend"
+msgstr "Abandonar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:396
+msgid "Pass"
+msgstr "Pasar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:456
+msgid "Game started"
+msgstr "Partida iniciada"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:482
+msgid "passed"
+msgstr "pasó"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:484
+msgid "surrendered"
+msgstr "abandonó"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:495
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:497
+msgid "play"
+msgstr "juega"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:495
+msgid "in"
+msgstr "en"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:500
+msgid "traded"
+msgstr "intercambió"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:502
+msgid "timed out"
+msgstr "tiempo agotado"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:789
+msgid "Are you sure you want to surrender ?"
+msgstr "¿Estás seguro de que quieres abandonar?"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:791
+msgid "Yes"
+msgstr "Sí"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:796
+msgid "No"
+msgstr "No"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1058
+msgid "Back to game"
+msgstr "Volver al juego"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1063
+msgid "Restart the game"
+msgstr "Reiniciar la partida"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1068
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1186
+msgid "Save the game"
+msgstr "Guardar la partida"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1073
+msgid "Back to menu"
+msgstr "Volver al menú"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1117
+msgid "Enter the name of the save"
+msgstr "Introduce el nombre de la partida guardada"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1123
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1187
+msgid "Save"
+msgstr "Guardar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1129
+msgid "Save custom path"
+msgstr "Guardar ruta personalizada"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/PlayScene.py:1136
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: /home/mrboxi/MyDrive/Cours/Projet/scrabble-2/scrabble/scrabble/View/GraphicScenes/TitleScene.py:18
+msgid "Scrabble"
+msgstr "Scrabble"
