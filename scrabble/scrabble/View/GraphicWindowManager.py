@@ -94,7 +94,7 @@ class GraphicWindowManager(Gtk.Window):
         """ This method returns the AI options.
 
         :return: The AI options
-        :rtype: list[str]
+        :rtype: list[tuple[str, dict, int]]
         """
         return self._game_options.get_ai_options()
 

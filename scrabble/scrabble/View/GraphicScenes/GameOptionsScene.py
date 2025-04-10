@@ -38,9 +38,9 @@ class GameOptions:
         self._player_name = _("player")
         self._players = [[self._player_name + "1", False, BASE_BLITZ_TIME, _(
             "minutes")], [self._player_name + "2", False, BASE_BLITZ_TIME, _("minutes")]]
-        # ai = [[AiType.TACTICAL, {"difficulty":2}], [AiType.RANDOM, {}]]
-        self._ai_options = [[None, {"difficulty": 2}], [None, {"difficulty": 2}], [
-            None, {"difficulty": 2}], [None, {"difficulty": 2}]]
+        # ai = [[AiType.TACTICAL, {"difficulty":2}, time], [AiType.RANDOM, {}, time], ...]
+        self._ai_options = [[None, {"difficulty": 2}, 1], [None, {"difficulty": 2}, 1], [
+            None, {"difficulty": 2}, 1], [None, {"difficulty": 2}, 1]]
         self._blitz_bool = False
         self._undo_redo_bool = False
         self._bag_data_bool = False
@@ -78,7 +78,7 @@ class GameOptions:
         :return: The list of IA options
         :rtype: list[tuple[str, dict]]
         """
-        return [(self._ai_options[i][0], self._ai_options[i][1]) for i in range(len(self._players)) if
+        return [(self._ai_options[i][0], self._ai_options[i][1], self._ai_options[i][2] * 1000) for i in range(len(self._players)) if
                 self._players[i][1]]
 
     def get_lang(self):
@@ -403,7 +403,7 @@ class GameOptions:
 
         self._players[player][1] = not self._players[player][1]
         self._ai_options[player] = [AiType.TACTICAL, {
-            "difficulty": 2}] if self._players[player][1] else None
+            "difficulty": 2}, 500] if self._players[player][1] else None
         widget.set_active(self._players[player][1])
         self.display()
 
@@ -562,6 +562,36 @@ class GameOptions:
             diff_box.pack_start(difficulty, True, True, 0)
 
             box.pack_start(diff_box, True, True, 0)
+            
+        time_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        time_box.set_name("difficulty")
+        time_box.set_halign(Gtk.Align.FILL)
+        
+        label = Gtk.Label(label=_("Thinking time"))
+        label.set_name("difficulty-label")
+        label.set_halign(Gtk.Align.START)
+        time_box.pack_start(label, True, True, 0)
+        
+        time_spin = Gtk.SpinButton()
+        
+        time_spin.set_value(0)
+        
+        self._logger.debug(str(self._ai_options[player]))
+        
+        adjustement = Gtk.Adjustment(
+            value=self._ai_options[player][2], lower=MIN_THINKING_TIME, upper=MAX_THINKING_TIME,
+            step_increment=1)
+        time_spin.set_adjustment(adjustement)
+        time_spin.connect(
+            "value-changed", self._modify_ia_thinking_time, player)
+        time_box.pack_start(time_spin, True, True, 0)
+        
+        label = Gtk.Label(label=_("seconds"))
+        label.set_name("difficulty-label")
+        label.set_halign(Gtk.Align.END)
+        time_box.pack_start(label, True, True, 0)
+        
+        box.pack_start(time_box, True, True, 0)
 
         return box
 
@@ -633,3 +663,22 @@ class GameOptions:
 
         self._logger.debug("Player " + str(player) +
                            " IA difficulty modified to " + str(difficulty))
+
+    def _modify_ia_thinking_time(self, widget, player: int):
+        """ This method modifies the IA thinking time.
+
+        :param widget: The widget clicked
+        :type widget: Gtk.Widget
+        :param player: The player to modify
+        :type player: int
+        """
+
+        assert isinstance(
+            widget, Gtk.SpinButton), "widget must be a Gtk.SpinButton"
+        assert isinstance(player, int), "player must be a int"
+
+        thinking_time = widget.get_value_as_int()
+        self._ai_options[player][2] = thinking_time
+
+        self._logger.debug("Player " + str(player) +
+                           " IA thinking time modified to " + str(thinking_time))
