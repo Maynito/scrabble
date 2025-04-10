@@ -36,18 +36,29 @@ class ScoreBoardScene:
         window.set_name("score_board")
         self._screen.add(window)
 
-        button = Gtk.Button(label=_("Back"))
+        button = Gtk.Button(label=_("Main menu"))
         button.set_valign(Gtk.Align.START)
         button.set_halign(Gtk.Align.START)
         button.connect("clicked", self._on_button_clicked, "menu")
         button.get_style_context().add_class("buttons")
         window.attach(button, 0, 0, 1, 1)
+        
+        button = Gtk.Button(label=_("Restart he game"))
+        button.set_valign(Gtk.Align.START)
+        button.set_halign(Gtk.Align.START)
+        button.connect("clicked", self._on_restart_clicked)
+        button.get_style_context().add_class("buttons")
+        window.attach(button, 0, 1, 1, 1)
+        
+        
+        score_board_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        window.attach(score_board_box, 0, 2, 2, 2)
 
         label = Gtk.Label(label=_("Score Board"))
         label.set_name("score_board_label")
         label.set_valign(Gtk.Align.CENTER)
         label.set_halign(Gtk.Align.CENTER)
-        window.attach(label, 1, 0, 1, 1)
+        score_board_box.pack_start(label, True, True, 0)
         
         game_mode_txt = _("Game Mode: ")
         if self._game_mode == GameModeType.CLASSIC:
@@ -58,7 +69,7 @@ class ScoreBoardScene:
         label = Gtk.Label(label=game_mode_txt)
         label.set_valign(Gtk.Align.CENTER)
         label.set_halign(Gtk.Align.CENTER)
-        window.attach(label, 1, 1, 1, 1)
+        score_board_box.pack_start(label, True, True, 0)
 
         end_txt = _("Game end by ")
         match self._game.get_end():
@@ -78,7 +89,7 @@ class ScoreBoardScene:
         end = Gtk.Label(label=end_txt)
         end.set_valign(Gtk.Align.CENTER)
         end.set_halign(Gtk.Align.CENTER)
-        window.attach(end, 1, 2, 1, 1)
+        score_board_box.pack_start(end, True, True, 0)
 
         score_board = Gtk.Grid()
         score_board.set_name("score_board_grid")
@@ -94,7 +105,7 @@ class ScoreBoardScene:
         score_board.set_border_width(10)
         score_board.set_valign(Gtk.Align.CENTER)
         score_board.set_halign(Gtk.Align.CENTER)
-        window.attach(score_board, 1, 3, 1, 1)
+        score_board_box.pack_start(score_board, True, True, 0)
 
         label = Gtk.Label(label=_("Rank"))
         score_board.attach(label, 0, 0, 1, 1)
@@ -114,17 +125,31 @@ class ScoreBoardScene:
 
         for i, player in enumerate(players):
             label = Gtk.Label(label=str(player.get_rank()))
+            label.get_style_context().add_class(
+                f"player-{player.get_id() + 1}-history")
             score_board.attach(label, 0, i + 2, 1, 1)
+            
             label = Gtk.Label(label=player.get_name())
+            label.get_style_context().add_class(
+                f"player-{player.get_id() + 1}-history")
             score_board.attach(label, 1, i + 2, 1, 1)
+            
             label = Gtk.Label(label=str(player.get_score()))
+            label.get_style_context().add_class(
+                f"player-{player.get_id() + 1}-history")
             score_board.attach(label, 2, i + 2, 1, 1)
+            
             if self._game.get_end() == EndType.FORFEIT:
                 label = Gtk.Label(label=str(player.is_surrendered()))
+                label.get_style_context().add_class(
+                    f"player-{player.get_id() + 1}-history")
                 score_board.attach(label, 3, i + 2, 1, 1)
             if self._game.is_blitz():
+                
                 label = Gtk.Label(label=str(self._format_time(
                     self._game.get_clock().get_timer(player).get_remaining_time())))
+                label.get_style_context().add_class(
+                    f"player-{player.get_id() + 1}-history")
                 score_board.attach(label, 4, i + 2, 1, 1)
 
         self._screen.show_all()
@@ -154,3 +179,16 @@ class ScoreBoardScene:
             return f"{minutes:02}:{seconds:02}"
         else:
             return f"{seconds}.{milliseconds:03}"
+        
+        
+    def _on_restart_clicked(self, widget):
+        """This method is called when the restart button is clicked
+        
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        """
+        
+        self._on_button_clicked(widget, "Quit game")
+        self._on_button_clicked(widget, "start_game")
+        
+        self._logger.debug("Restart button clicked")
