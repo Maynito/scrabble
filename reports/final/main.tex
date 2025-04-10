@@ -1,0 +1,1510 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[french]{babel}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{amsmath, amssymb}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{pdfpages}
+\usepackage{minted}
+\usepackage{cmap}
+\usemintedstyle{friendly}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{amssymb}
+\usepackage{pifont}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\newcommand{\valid}{\textcolor{green}{\checkmark} \textbf{}}
+\newcommand{\nonvalid}{\textcolor{red}{\ding{55}} \textbf{Non implémenté}}
+\newcommand{\nonpertinent}{\textcolor{orange}{\ding{45}} \textbf{Jugé non pertinent par E.Fleury}}
+\newcommand{\nonpertinentUs}{\textcolor{orange}{\ding{45}} \textbf{Que nous avons jugé non pertinent}}
+
+\lstdefinestyle{mypython}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=4,
+    frame=single,
+    framesep=5pt,
+    rulecolor=\color{black},
+    % Paramètres spécifiques à Python
+    language=Python,
+    morekeywords={self,True,False,None,__init__,async,await},
+    otherkeywords={-,*,/,+,=,<,>,!,:,@,&},
+    emph={str,int,float,list,dict,tuple,set,bool},
+    emphstyle=\color{blue},
+    morecomment=[s]{"""}{"""},
+    morecomment=[l]{\#}
+}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+\usemintedstyle{friendly} 
+
+\newcommand{\codefile}[2]{%
+  \inputminted[
+      frame=lines,          
+      framesep=2mm,         
+      baselinestretch=1.1,  
+      bgcolor=lightgray!15, 
+      fontsize=\small,      
+      breaklines,           
+  ]{#1}{#2}%
+}
+
+\newcommand{\pythonfile}[1]{%
+  \codefile{python}{#1}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{
+\begin{center}
+ \includegraphics[width=10cm]{logo} 
+\end{center}
+\vspace{2.5cm}
+{\Huge Projet de Programmation} \\ Scrabble - Python \vspace{2cm}}
+\author{
+Romain Wach, Maxime Terrien, Lucas Autret, \\ Kenzo Farrugia, Bastien Prévot, Théo Grandsart}
+\date{10 Avril 2025}
+
+\begin{document}
+
+\maketitle
+
+\newpage
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\section{Existant du scrabble}
+Le \textbf{Scrabble} est un jeu inventé en 1938 par l'architecte américain Alfred Butts. D'abord sous le nom de \textbf{It} puis \textbf{Lexiko} pour enfin être nommé \textbf{Scrabble} en 1948. \\
+Le jeu se joue sur un plateau carré de 15x15 entre 2 et 4 joueurs. Le but est de poser des lettres en faisant des mots pour gagner des points, la personne avec le plus de points à la fin de la partie gagne. Nous verrons les règles plus en détail dans la rubrique \ref{sec:regles} sur les règles du jeu \\
+La distribution originale des lettres et des points a été faite en comptant les lettres dans les pages de plusieurs journaux américains. \\
+Le jeu va connaître son explosion de popularité en 1954 avec presque 4 millions d'exemplaires vendus. En 1960, la compétition va se mettre en place et la renommée du jeu ne va faire que grandir. \cite{bib:HistoryOfScrabble}. \\ 
+
+Le \textbf{Scrabble} demande un vocabulaire très large afin de pouvoir trouver des mots à jouer avec les lettres disponibles mais aussi une certaine stratégie : mettre un grand mot n'est pas toujours la meilleure stratégie, réussir à placer certaines lettres rares rapportant beaucoup de points peut parfois être plus judicieux. \\ 
+Le placement est extrêmement important car certaines cases augmentent le score d'une lettre ou du mot. Il faut alors savoir placer stratégiquement ses mots afin de gagner le plus de points et empêcher ses adversaires de pouvoir atteindre des cases bonus. \\
+Le \textbf{Scrabble} est un jeu qui permet de mêler à la fois une partie ludique, compétitive et éducative ce qui explique son grand succès dans le monde encore aujourd'hui. \\
+
+Dans le monde de la recherche, dès 1988 Andrew W. Appel et Guy J. Jacobson vont publier un article \textsuperscript{\cite{bib:Appel1988FastestScrabble}} sur un algorithme permettant de pouvoir faire jouer un programme au scrabble de manière rapide et efficace. \\ 
+
+En 1994 Steven A. Gordon va proposer un nouvel algorithme plus performant\textsuperscript{\cite{bib:Gordon:1994b}} utilisant un GADDAG dont nous reparlerons pour l'IA de notre jeu \\
+
+Une étude\textsuperscript{\cite{bib:scrabbleVocabulary}} suggère aussi que le \textbf{Scrabble} permet d'améliorer le vocabulaire des joueurs. En effet l'étude a fait jouer au \textbf{Scrabble} anglais une classe de troisième indonésienne et a observé une amélioration du vocabulaire en anglais dans cette classe. \\
+
+Le \textbf{Scrabble} permet aussi de développer la pensée critique comme le suggère une étude\textsuperscript{\cite{bib:KOBZEVA2015369}} sur le sujet qui a fait jouer des étudiants en ingénierie au \textbf{Scrabble} et a pu remarquer que leurs compétences en pensée critique ont augmenté grâce au \textbf{Scrabble} \\
+
+\section{Règles du jeu}
+\label{sec:regles}
+Le \textbf{Scrabble} est un jeu de plateau au tour par tour jouable de 2 à 4 joueurs dont le principe est de former des mots horizontalement (de gauche à droite) ou verticalement (de haut en bas) sur une grille de 15 cases de large et 15 cases de haut ( ou 21 de large et 21 de haut pour le super scrabble )dans le but d'obtenir le score le plus élevé. Les mots ainsi joués doivent faire partie du dictionnaire de la langue choisie pour être valides. Pour les joueurs compétitifs ou plus aguerris, il est possible de jouer en mode "blitz", ce qui attribue un temps individuel à chaque joueur pour jouer l'ensemble de leurs coups lors de la partie.
+
+\vspace{0.3cm}
+\subsection{Plateau de jeu et calcul des points}
+\vspace{0.5cm}
+
+La grille de jeu est composée de cases "neutres" qui n'appliquent aucun bonus, "lettre compte double" qui multiplient le nombre de points de la lettre située sur cette case par 2, "lettre compte triple" qui font de même en multipliant par 3 la valeur de la lettre, "mot compte double" qui multiplient l’entièreté des points rapportés par le mot par 2 après que les multiplicateurs de lettres aient été appliqués et "mot compte triple" qui font de même en multipliant par 3 les points du mot joué. 
+
+\vspace{0.5cm}
+
+Les règles précédentes se combinent permettant à une lettre d'avoir un score doublé si elle est sur une case "lettre compte double" d'être doublé à nouveau si une lettre du mot est sur une case "mot compte double". Par exemple le placement d'un mot sur trois cases "mot compte triple" multiplie la valeur du mot par vingt-sept. 
+
+\vspace{0.5cm}
+
+Dès qu'une case spécifique est recouverte elle perd son effet multiplicateur pour les prochains coups.
+
+\vspace{0.5cm}
+
+Le premier mot doit recouvrir la case centrale qui compte comme une case "mot compte double". Les mots suivants doivent être placés soit perpendiculairement, soit parallèlement à un mot déjà placé sur le plateau et un mot déjà placé peut être prolongé à l'avant, l'arrière ou les deux simultanément. 
+
+\vspace{0.3cm}
+
+Après placement d'un mot, le joueur pioche dans le sac de lettres (dont la taille est variable en fonction de la langue ou du mode de jeu) le nombre de lettres permettant de compléter son jeu à sept lettres - sauf dans le cas où il n'en reste pas suffisamment, il prend donc les lettres restantes.
+
+\vspace{0.3cm}
+
+Les lettres valent toutes un certain nombre de points et sont présentes en un certain nombre d'exemplaires variant avec la langue du jeu (par exemple le "E" présent 12 fois en anglais ne vaut qu'un point alors que le "X" qui n'est présent qu'une seule fois en vaut huit). Lorsque deux ou plusieurs mots sont formés lors d'un même coup, les valeurs de chacun de ces mots se cumulent, la valeur de la ou des lettres communes est reprise dans chaque mot avec ses points bonus éventuels : si une lettre placée sur une case de couleur est commune à deux mots qu'elle complète, le coefficient multiplicateur s'applique aux deux mots formés.
+
+
+\begin{figure}[H]
+        \centering
+        \includegraphics[width=11cm]{img/3_règles_du jeu/board_illustration.png}
+        \caption{Exemple de calculs de points}
+        \label{fig:game_window_with_comments}
+    \end{figure}
+
+\vspace{0.5cm}
+
+Comme montré dans l'exemple ci-dessus le mot "SEL" dont le "S" permet le prolongement du mot "MONTE" octroie au player2 les points de celui-ci sans les multiplicateurs ainsi que le calcul normal des points du mot "SEL" soit 11 points, 7 pour "MONTES" et 4 pour "SEL" car le "E" est placé sur une lettre compte double. Le player3 quant à lui forme le mot "ADOS" qui utilise la lettre "O" du mot "MONTES", il obtient donc uniquement les points générés par son mot, le "O" étant déjà présent sur le plateau.
+
+\vspace{0.5cm}
+
+Si le joueur utilise ses sept lettres lors du placement de son mot il reçoit un bonus de 50 points qui s'additionnent après le calcul des multiplicateurs éventuels du mot.
+
+
+\subsection{Tour du joueur}
+\vspace{0.5cm}
+
+Lors du tour du joueur quatre actions s'offrent à lui, jouer un mot en respectant les règles décrites précédemment, passer son tour, changer une ou plusieurs lettres ou abandonner. 
+
+\vspace{0.5cm}
+
+Il est possible, pour un joueur dont c’est le tour, de n’effectuer aucun mouvement. Chaque joueur peut passer son tour autant de fois qu’il le souhaite au cours d’une partie.Cependant si tous les joueurs passent consécutivement leur tour 3 fois, la partie s'arrête et ils déduisent leur score du nombre de points des lettres de leur jeu. Cette opération doit apparaître dans l'historique.
+
+
+\vspace{0.5cm}
+
+S'il reste au moins 7 lettres dans le sac, le joueur peut choisir de changer 1 à 7 lettres de son jeu. il pioche alors le nombre de lettres choisies avant de remettre les lettres qu'il avait préalablement choisi d'enlever dans les lettres à piocher. Cette opération doit apparaître dans l'historique. Le joueur qui change de lettres ne peut placer de lettres sur la grille durant le même tour.
+
+\vspace{0.5cm}
+
+Le joueur peut aussi choisir d'abandonner, il ne jouera plus les prochains tours et dans le cas où il ne reste plus qu'un joueur la partie prend fin.
+
+\vspace{0.5cm}
+\subsection{Cas de fin de parties}
+\vspace{0.5cm}
+
+Il existe quatre types de fin de parties qui sont les suivants:
+
+\vspace{0.5cm}
+
+Reliquat épuisé : lorsqu’un joueur a épuisé toutes ses lettres et que la pioche est vide. La somme des lettres restant à l’adversaire est alors déduite de son score et est ajoutée au score du joueur ayant terminé.
+
+\vspace{0.5cm}
+
+Blocage: si les joueurs ne trouvent plus de mots à jouer et qu'il ne reste pas assez de lettres dans la pioche pour changer de lettres, chaque joueur déduit de son score la somme des lettres de son jeu.
+
+\vspace{0.5cm}
+
+Refus de jeu: si les joueurs ont passé chacun trois fois consécutivement sans qu’aucun mot n’ait été posé, chacun déduit de son score la somme de ses lettres.
+
+\vspace{0.5cm}
+
+Temps épuisé (dans le cas d'une partie en mode blitz) : lorsqu'un joueur n'a plus de temps il passe systématiquement son tour, lorsque tous les joueurs n'ont plus de temps restant à la pendule, ils déduisent à leur score la somme de leurs lettres. 
+
+\vspace{0.5cm}
+Pour plus de détails sur les règles officielles du scrabble vous pouvez vous référer au Règlement international du Scrabble classique \cite{bib:RèglementScrabbleClassique}
+ 
+
+
+\newpage
+\section{Architecture du projet}
+    L'architecture générale du projet, est basée sur l'une des architectures logicielle les plus connue, c'est-à-dire \textbf{Modèle-vue-contrôleur} ou (MVC). Cependant nous avons choisi une relation plus complexe entre la \textbf{vue} et le \textbf{contrôleur}, ces derniers communiquerons à partir d’envois de \textbf{requêtes} et de \textbf{réponses}, comme une relation entre un serveur et un client, d’ailleurs la vue et le contrôleur sont deux \textbf{Threads} différents, la figure \ref{fig:MVC} ci-dessous permet de visualiser cette architecture. Les avantages de cette architecture sont une plus grande sécurité, un contrôle très strict des accès, un développement purement indépendant une fois les normes de communication établies. De manière générale, l'entièreté du projet est basée sur un forte abstraction des choses, permettant des modifications très simples, ou même des ajouts, c'est-à-dire une très bonne facilité de maintenance du projet dans le futur. 
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\textwidth]{img/5_archi/MVC.pdf}
+        \caption{MVC}
+        \label{fig:MVC}
+    \end{figure}
+
+
+    \subsection{Communication}
+    
+        Pour les communications, nous avons choisi, d'encapsuler dans un objet \textbf{Communication}, deux files (Queue en anglais), à partir du module python natif \texttt{queue}, qui nous offre une file déjà \textbf{threads safe}, car on rappelle que la vue et le contrôleur se trouvent dans deux threads différents. La vue et le contrôleur possèdent donc la même instance de l'objet \textbf{Communication} qui offre alors, quatres methodes : \texttt{send\_request()}, \texttt{receive\_request()}, \texttt{send\_response()}, \texttt{receive\_response()} . La vue utilisera donc \texttt{send\_request()} et \texttt{receive\_response()} et le contrôleur \texttt{receive\_request()} \texttt{send\_response()} . Ces méthodes offrent au choix si l'appelle est bloquant ou non, qui permet donc au bon vouloir de la vue d’être synchrone ou asynchrone.
+
+        \subsubsection{Requêtes}
+            Les requêtes sont encapsulées dans un objet \textbf{Request}, qui permet de faire plusieurs types de requêtes, on peut alors avec la méthode \texttt{get\_type()} récupérer le type de la requête et avec la méthode \texttt{get\_request()} récupérer la requête précise, c'est-à-dire les informations potentielles de la demande, d’ailleurs le type peut suffire pour être une demande complète. Nous avons en tout les 10 requêtes suivantes :
+
+            \vspace{0.5cm}
+            
+
+            \begin{itemize}
+            
+                \item \textbf{START\_GAME} : qui demande de démarrer une nouvelle partie, l'objet \textbf{StartGame} permet de donner les options de la partie à créees, comme le mode de jeu, le nombre de joueurs etc ...
+
+                \item \textbf{ACTION} : qui est la demande principale puisqu'elle permet au joueur de jouer un coup. L'objet \textbf{Action} permet de donner les informations.
+
+                \item \textbf{GAME} : qui demande simplement la partie actuelle.
+
+                \item \textbf{CHANGE\_NAME} : qui demande de changer le nom d'un joueur. L'objet \textbf{ChangeName} permet de donner les informations.
+
+                \item \textbf{UNDO} : qui demande d'annuler la dernière action.
+
+                \item \textbf{REDO} : qui demande de remettre la dernière action annulée.
+
+                \item \textbf{SAVE} : qui demande de sauvegarder la partie. L'objet \textbf{Save} permet de donner le chemin où sauvegarder.
+
+                \item \textbf{LOAD} : qui demande de charger une partie. L'objet \textbf{Load} permet de donner le chemin du fichier à changer.
+
+                \item \textbf{CONTEST} : qui demande ce que l'IA jouerais sur l'état de jeu donné. L'objet \textbf{Contest} permet de donner l'état de jeu, ainsi que le choix de l'IA.
+
+                \item \textbf{FINISH} : qui demande de finir la partie en cours.
+
+                \item \textbf{QUIT} : qui annonce que le joueur quitte l'application.
+                
+            \end{itemize}
+
+
+        \subsubsection{Réponses}
+            Les réponses fonctionnent techniquement exactement pareil que les requêtes, c'est un objet \textbf{Response} avec les même méthodes \texttt{get\_type()}, \texttt{get\_response()}, seule la nature des données envoyées change. Nous avons en tout seulement les 3 réponses suivantes :
+
+
+            \begin{itemize}
+            
+                \item \textbf{GAME} : qui permet d'envoyer un état de jeu, c'est la réponse principale, par exemple en réponse à la demande d'une action par un joueur.
+
+                \item \textbf{CONTROLLER\_EXCEPTION} : qui permet d'envoyer qu'une erreur s'est produite, avec des informations en plus (dépendantes du code d'exception), par exemple permet de dire que l'action de placer un mot par le joueur, n'est pas possible car le mot "xxxx" n'existe pas.
+
+                \item \textbf{CONTROLLER\_SUCCESS} : qui permet d'envoyer une confirmation d'une demande, par exemple que la partie a bien été sauvegardée. Ou encore pour le contest, permet de confirmer le success ainsi que te donné l'action de l'IA.
+                
+            \end{itemize}
+        
+
+        
+        
+    
+
+
+\subsection{Contrôleur}
+\label{sec:controleur}
+
+    Le contrôleur attend simplement en continu une requête et y répond. Pour répondre efficacement, il possède évidemment une instance de la communication avec la vue, un modèle \ref{sec:modele} et un objet permettant la sauvegarde et le chargement d'une partie. Son code est très simple et compréhensible - pas besoin d'une architecture particulière pour sauvegarder une partie ou annuler la dernière action du joueur, cependant on sait que la logique de jeu du scrabble est assez complexe, alors comment avons-nous réussi à garder le code très simple et compréhensible en gérant la logique de jeu du scrabble ? 
+    
+    \vspace{0.5cm}
+    
+    C'est simple, nous ne l'avons pas fait, on s'est basé sur l'abstraction générale de ce qu'est un jeu comme le scrabble, c'est-à-dire un jeu où on détermine le joueur qui doit jouer, puis attendre son action, puis appliquer l'action, puis vérifier si le jeu est fini et sinon recommencer, cette abstraction est représentée par la figure \ref{fig:abstraction_du_jeu}. Le contrôleur utilise simplement de manière abstraite le mode de jeu contenue dans le modèle \ref{sec:mode_de_jeu}.
+
+    \vspace{0.5cm}
+    
+    L'architecture est alors totalement abstraite et on pourrait alors facilement implémenter un tout autre jeu, tant qu'il pourrait être compatible avec notre état de jeu, comme les échecs par exemple, il suffirait de créer l'action de déplacement d'une case à une autre et un mode de jeu gérant la logique, et qu'y initialerais l'état de jeu, simplement par un plateau de 8x8 au lieu de 15x15 et représenterait chaque pièce par une lettre spécifique.
+
+    \vspace{0.5cm}
+    
+    Un point important est que l'implémentation du mode \textbf{blitz}, où chaque joueur possède un temps donné pour jouer, fait partie intégralement de l'architecture du contrôleur, plus précisément la logique s’intègre dans la logique abstraite du jeu, c'est-à-dire, active la pendule du joueur fraîchement déterminé et l’arrête une fois une action valide faite. Cette accroche profonde dans l'architecture permet de proposer à n'importe quel mode de jeu de pouvoir jouer en mode blitz.
+
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\textwidth]{img/5_archi/Controller/abstraction du jeu.pdf}
+        \caption{Abstraction du jeu}
+        \label{fig:abstraction_du_jeu}
+    \end{figure}
+
+    L'implémentation des intelligences artificielles est aussi une part importante du contrôleur, puisque nous avons pris la décision qu'elle soit asynchrone, c'est-à-dire que pendant que l'IA réfléchit, le contrôleur est toujours disponible pour répondre à certaines requêtes. D'un point de vue technique, on lance l'IA dans un processus qu'on lance dans un thread, ce qui nous permet de pouvoir arrêter l'IA en cours de réflexion, par exemple pour l'implémentation des temps de réflexion limite, ou encore pour pouvoir undo une action alors que l'IA réfléchit.
+
+
+
+\subsection{Modèle}
+\label{sec:modele}
+    Le modèle représente l'ensemble des données du programme. Le modèle possède dans notre cas, simplement un état de jeu et un mode de jeu.
+
+\subsubsection{État de jeu (Game)}
+\label{sec:game}
+
+    L'état de jeu est représenté par l'ensemble des données suivantes.
+
+\begin{center}    
+    \textbf{Le plateau}
+\end{center}
+
+    Pour représenter efficacement le plateau de jeu, nous avons décidé d'utiliser comme structure de donnée principale, un tableau à double entrées, puisque que nous voulons seulement accéder au cases du plateau et ne jamais insérer ou supprimer des cases, un tableau est alors le choix idéal. Le plateau de jeu possède alors une taille en largeur et en hauteur fixe, et le tableau permet simplement de contenir des tuiles.
+
+    Une tuile est un objet possédant deux valeurs. Une qui représente le multiplicateur de lettre et l'autre qui représente le multiplicateur de mots. Aussi une tuile est un emplacement permettant de contenir une lettre.
+
+    Une lettre est un objet qui représente un caractère de l'alphabet, elle possède également deux valeur, la première est la valeur de cette lettre et la seconde permet de dire si cette lettre est une lettre magique/joker. L'ensemble du plateau est représenté dans la figure \ref{fig:uml_board} suivante.
+
+    \vspace{0.5cm}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.75\textwidth]{img/5_archi/Model/uml_board.pdf}
+        \caption{Pseudo UML représentant le plateau de jeu}
+        \label{fig:uml_board}
+    \end{figure}
+
+    \vspace{0.5cm}
+
+\begin{center}    
+    \textbf{Dictionnaire}
+\end{center}
+
+    Il est possible de jouer dans deux langues différentes : le français\textsuperscript{\cite{bib:githubFrenchDictionary}} et l'anglais\textsuperscript{\cite{bib:githubEnglishDictionary}}. Selon la langue choisie un dictionnaire différent va être sélectionné pour la partie. La classe qui gère ce dictionnaire est \texttt{Dictionary}. \\
+    
+    A l'initialisation du dictionnaire il est possible de donner une langue, si un dictionnaire de la langue correspondante existe dans la base de dictionnaire il est sélectionné. Il est aussi possible de donner un dictionnaire personnalisé en donnant le chemin vers celui-ci. \\
+    
+    Pour stocker tous les mots d'un dictionnaire nous avons fait le choix d'un ensemble, \texttt{set} en python, qui est en faite une table de hachage, car ce que nous voulons est pouvoir vérifier rapidement si un mot donné est dans le dictionnaire ou pas, la table de hachage est donc idéal. La taille d'un dictionnaire même de 400 000 mots reste dérisoire en mémoire, surtout de notre temps, ce qui confirme que c'est la solution idéal. \\
+    
+    Le dictionnaire nous offre alors la méthodes \texttt{is\_word\_in(word: str) -> bool}, qui nous permet de tester si un mots donné est dans le dictionnaire ou pas.
+
+
+
+ \begin{center}    
+    \textbf{Sac de lettres} 
+\end{center}
+
+     Pour représenter le sac de lettres qui contient toutes les lettres du jeu, on utilise simplement une liste de lettre, le sac nous offre surtout des méthodes.
+
+     \begin{itemize}
+         \item \textbf{\texttt{draw(self, n: int = 1) -> list[Letter]}} : \newline
+         cette méthode, permet de tirer aleatoirement \textbf{n} lettres du sac, et les retires du sac.
+
+         \item \textbf{\texttt{add(self, letter: Letter) -> None}} : \newline
+         cette méthode, permet simplement d'ajouter une lettre dans le sac.
+
+         \item \textbf{\texttt{remove(self, letter: Letter) -> None}} : \newline
+         cette méthode, permet simplement de supprimer une lettre dans le sac.
+     \end{itemize}
+
+     \vspace{0.5cm}
+
+     \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{img/5_archi/Model/uml_bag.pdf}
+        \caption{Pseudo UML représentant le sac de lettres}
+        \label{fig:uml_bag}
+    \end{figure}
+
+    \vspace{0.5cm}
+
+\begin{center}    
+    \textbf{Les joueurs}
+\end{center}
+
+    Pour représenter les joueurs, on utilise une simple liste de joueurs. 
+
+    \vspace{0.5cm}
+
+    Un joueur est un objet complexe, il peut être un joueur humain ou une intelligence artificielle. Il possède d'abord un identifiant unique permettant de l'identifier, ainsi qu'un nom, un score, le nombre de fois d'affilée qu'il vient de passer son tour, son rang, et surtout un chevalet qui présente les lettres qu'il peut poser sur le plateau. Le joueur peut aussi posséder une intelligence artificielle, si ce n'est pas le cas, le joueur est donc un joueur humain. 
+
+    \vspace{0.5cm}
+    
+    Un chevalet possède une liste de lettres et offre des méthodes pour en ajouter ou en supprimer.
+
+    \vspace{0.5cm}
+    
+    Une intelligence artificielle est un objet abstrait qui offre principalement une méthode qui retourne une action sur un état de jeu donné.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.75\textwidth]{img/5_archi/Model/uml_player.pdf}
+        \caption{Pseudo UML représentant un joueur}
+        \label{fig:uml_player}
+    \end{figure}
+    
+    
+\begin{center}    
+    \textbf{Pendule}
+\end{center}
+    Pour représenter la pendule en mode blitz nous utilisons la classe \texttt{Clock} qui va recevoir une liste de temps sous forme d'entiers et une liste de joueurs. Les deux listes doivent être de la même taille car à l'initialisation nous allons créer un minuteur pour chaque joueur à qui un associera un temps pour jouer sa partie. Les minuteurs sont représenté par la classe \texttt{Timer} qui va recevoir un entier représentant le temps que le joueur a pour jouer sa partie. La classe \texttt{Timer} utilise le module time de python pour gérer le temps et va utiliser différentes méthodes : 
+
+    \vspace{0.5cm}
+    
+    \begin{itemize}
+        \item \textbf{\texttt{start(self) -> None}}
+        \newline Cette méthode va lancer le minuteur si celui-ci n'est pas déjà lancé.
+
+        \item \textbf{\texttt{stop(self) -> int}}
+        \newline Cette méthode arrête le minuteur si il est lancé et retourne le temps écoulé en millisecondes depuis son lancement.
+        
+        \item \textbf{\texttt{is\_running(self) -> bool}}
+        \newline Cette méthode retourne si le minuteur est en cours d'exécution.
+        
+        \item \textbf{\texttt{add(self, time: int) -> None}}
+        \newline Cette méthode ajoute time au minuteur, en millisecondes.
+        
+        \item \textbf{\texttt{reduce(self, time: int) -> None}}
+        \newline Cette méthode réduit le temps restant du minuteur de time millisecondes. Si le temps devient négatif, il est réinitialisé à zéro.
+        
+        \item \textbf{\texttt{get\_initial\_time(self) -> int}}
+        \newline Cette méthode retourne le temps initial du minuteur en millisecondes.
+        
+        \item \textbf{\texttt{get\_start\_time(self) -> int}}
+        \newline Cette méthode retourne le temps de démarrage du minuteur en millisecondes. Le minuteur doit être lancé.
+        
+        \item \textbf{\texttt{get\_remaining\_time(self) -> int}}
+        \newline Cette méthode retourne le temps restant en millisecondes. Elle peut arrêter le minuteur s'il est terminé.
+        
+        \item \textbf{\texttt{is\_finished(self) -> bool}}
+        \newline Cette méthode retourne si le minuteur est terminé. Elle peut arrêter le minuteur s'il est terminé.
+        
+        \item \textbf{\texttt{get\_elapsed\_time(self) -> int}}
+        \newline Cette méthode retourne le temps écoulé en millisecondes depuis le lancement du minuteur. Le minuteur doit être lancé.
+        
+        \item \textbf{\texttt{set\_remaining\_time(self, time: int) -> None}}
+        \newline Cette méthode définit le temps restant en millisecondes.
+        
+        \item \textbf{\texttt{set\_start\_time(self, time: int | None) -> None}}
+        \newline Cette méthode définit le temps de démarrage en millisecondes. Le minuteur doit être lancé.
+        
+        \item \textbf{\texttt{set\_initial\_time(self, time: int) -> None}}
+        \newline Cette méthode définit le temps initial en millisecondes.
+        
+        \item \textbf{\texttt{set\_running(self, running: bool) -> None}}
+        \newline Cette méthode définit l'état d'exécution du minuteur.
+
+    \vspace{0.5cm}
+        
+    \end{itemize}
+
+    Quand à notre classe \texttt{Clock} nous avons 3 méthodes :
+
+    \begin{itemize}
+        \item \textbf{\texttt{start(self, player: Player) -> None}}
+        \newline Cette méthode lance le minuteur pour un joueur spécifique. Le joueur doit être présent dans la pendule.
+        
+        \item \textbf{\texttt{stop(self, player: Player) -> None}}
+        \newline Cette méthode arrête le minuteur pour un joueur spécifique. Le joueur doit être présent dans la pendule.
+        
+        \item \textbf{\texttt{get\_timer(self, player: Player) -> Timer}}
+        \newline Cette méthode retourne le minuteur associé à un joueur spécifique. Le joueur doit être présent dans la pendule.
+    \end{itemize}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{img/5_archi/Model/uml_clock.pdf}
+        \caption{Pseudo UML représentant la pendule}
+        \label{fig:uml_clock}
+    \end{figure}
+
+\begin{center}    
+    \textbf{Historique} 
+\end{center}
+ 
+ Pour gérer l'historique du jeu nous avons la classe \texttt{History} qui va être chargée de stocker toutes les actions faites par les joueurs durant la partie grâce à la pile \texttt{undoStack} qui stocke des tuples sous la forme : \\ 
+\texttt{[playerID : int, action : Action, postActionData : any]} \\
+ Quand nous allons undo une action celle-ci va être ajoutée à la pile \texttt{redoStack} avec en plus l'id du joueur actuel ce qui donne un tuple sous la forme : \\
+\texttt{[playerID : int, action : Action, postActionData : any, nextPlayerID : int]} \\
+la \texttt{redoStack} va servir à refaire les coups que nous avons undo. \texttt{playerID} est l'identifiant unique du joueur, \texttt{action} correspond au type de l'action ainsi que les données associées et postActionData est une liste correspondant à toutes les données obtenues après l'application de l'action, elles vont être utilisées afin de undo et redo les actions et le \texttt{nextPlayerID} correspond à l'ID du joueur suivant dans la liste dont ça va être le tour après le redo. Grâce à ces deux piles il est possible de pouvoir se déplacer jusqu'à n'importe quel coup passé et pouvoir revenir au dernier coup joué. \\
+
+ Nous avons fait le choix de stocker chaque action différemment selon la nature de celle-ci. \\
+ Si le joueur a joué un mot nous allons devoir stocker son \texttt{ID}, une action \texttt{WordPlacement} contenant le mot que le joueur pose, l'index des lettres qui viennent de son rack, ses coordonnées ainsi que sa direction. Il nous faut aussi les éléments résultants de l'action : le temps qu'il a mis à jouer, les lettres qu'il a tirées suite à l'action ainsi que le score que lui a rapporté le mot. \\
+ Si le joueur a échangé ses lettres nous allons stocker l'action \texttt{TradeLetters} contenant les lettres que donne le joueur et comme éléments résultant de l'échange : le temps qu'il a mis, les lettres qu'il a tirées en échange. \\
+ Si le joueur passe son tour nous allons stocker l'action \texttt{Pass} qui ne contient que le type de l'action pour l'identifier et le seul élément qui résulte du passage de tour est le temps qu'il a mis. \\
+ Si le joueur abandonne la partie nous allons stocker l'action \texttt{Surrender} qui ne contient que le type de l'action et la seule chose qui résulte de l'abandon est le temps du tour pour qu'on puisse lui remettre son temps correct lors de l'undo. \\
+ 
+ Pour ajouter chacune des actions nous passons par des fonctions différentes. Du fait que nous ne stockons que certaines informations de la partie lors de l'ajout dans l'historique il nous faut aussi une fonction pour défaire chaque action et de même pour pouvoir refaire un coup. \\
+
+ Pour la sauvegarde de l'historique nous passons d'abord par une étape de transformation en dictionnaire grâce à la fonction \texttt{history\_to\_dict()} qui va ensuite être ajoutée dans un fichier de sauvegarde du jeu par la classe \texttt{SaveLoadManager}. \\
+
+ 
+\subsubsection{Mode de jeu}
+\label{sec:mode_de_jeu}
+   Comme expliqué précédemment dans la section \ref{sec:controleur}, le mode de jeu est responsable de la logique du jeu qu'il représente.
+   On a pu voir grâce à l'abstraction représentée par la figure \ref{fig:abstraction_du_jeu}, que le mode de jeu, devait simplement intervenir à \textbf{6} points clé. Le mode de jeu est alors un objet abstrait, possédant \textbf{6 méthodes} :
+
+   \begin{itemize}
+       \item \textbf{\texttt{init\_game (start\_game: StartGame) -> Game | ControllerException}} : \newline
+       cette méthode, à partir des options de début de jeu contenues dans \texttt{start\_game}, crée l'état de jeu initial.  
+
+       \item \textbf{\texttt{get\_next\_player(game: Game) -> Player}} : \newline
+       cette méthode, détermine quel est le prochain joueur qui doit jouer.
+
+       \item \textbf{\texttt{is\_action\_valid(action: Action, game: Game) -> bool | ControllerException}} : \newline
+       cette méthode, détermine si l'action proposée est une action valide ou pas, pour l'état de jeu donné. 
+
+       \item \textbf{\texttt{apply\_action(action: Action, game: Game, elapsed\_time: int = 0) -> None}} : \newline
+       cette méthode, applique les modifications dues à l'action sur l'état de jeu donné. On remarque aussi que le temps de réflexion du joueur est donné.
+
+       \item \textbf{\texttt{is\_game\_over(game: Game) -> EndType}} : \newline
+       cette méthode, détermine simplement si l'état de jeu donné est fini ou pas.
+
+       \item \textbf{\texttt{end\_game(game: Game, end\_type: EndType) -> None}} : \newline
+       cette méthode, effectue la dernière application sur l'état de jeu donné, en fonction du type de fin donnée. Par exemple pour le jeu du scrabble classique, permet d'enlever au score des joueurs la somme de leur chevalet ou encore de définir le classement de chacun des joueurs  
+   \end{itemize}
+
+   En réalité une dernière méthode existe, principalement utile pour les intelligences artificielles. \texttt{get\_score(game: Game, action: Action) -> (bool, int)}, elle permet de savoir si une action est valide en plus de récupérer le score potentiel que vaudrait cette action.
+
+
+   Fini l'abstraction, parlons maintenant des algorithmes qui implémentent ces méthodes pour la logique du jeu de scrabble.
+
+\begin{center}
+    \textbf{Initialisation du plateau}
+\end{center}
+
+    Pour l'implémentation de \texttt{init\_game()} pour le jeu de scrabble, on va seulement parler de l'algorithme qui permet de generer le plateau initiale pour le jeu de scrablle classique et super, car le reste ne comporte pas vraiment d'algorithme et n'est pas specifique au mode de jeu du scrabble.
+    Pour la construction du plateau de jeu, nous avons dû réfléchir à une logique nous permettant de construire un plateau de la taille souhaitée sans forcement placer chaque multiplicateur de mot et de lettre à la main sur des cases spécifiques du plateau, ce qui aurait était humainement impossible dans le cas d'un mode de jeu qui voudrait utiliser un plateau très grand. \newline
+    
+    De plus, il faut savoir que les patterns que l'on peut observer sur un plateau de scrabble sont connus pour le scrabble classique qui est de taille 15x15 et le super scrabble qui est de taille 21x21. Au-delà de ces 2 tailles de plateau, nous n'avons pas trouvé de logique de pattern, on a donc laissé cours à notre interprétation. \newline 
+    
+    La construction va se diviser en 4 étapes principales :
+
+    \begin{itemize}
+        \item \textbf{Initialisation de la diagonales principale}
+        \item \textbf{Ajout des multiplicateurs de lettres}
+        \item \textbf{Ajout des multiplicateurs de mots}
+        \item \textbf{Symétrisation}
+    \end{itemize}
+
+\newpage
+
+            \begin{lstlisting}[language=Python, style=mypython]
+     """
+    5W -- -- -- -- -- -- -- -- -- -- -- -- --
+    -- 3W -- -- -- -- -- -- -- -- -- -- -- --
+    -- -- 3W -- -- -- -- -- -- -- -- -- -- --
+    -- -- -- 4W -- -- -- -- -- -- -- -- -- --
+    -- -- -- -- 2W -- -- -- -- -- -- -- -- --
+    -- -- -- -- -- 2W -- -- -- -- -- -- -- --
+    -- -- -- -- -- -- 3W -- -- -- -- -- -- --
+    -- -- -- -- -- -- -- 2W -- -- -- -- -- --
+    -- -- -- -- -- -- -- -- 2W -- -- -- -- --
+    -- -- -- -- -- -- -- -- -- 2W -- -- -- --
+    -- -- -- -- -- -- -- -- -- -- 2W -- -- --
+    -- -- -- -- -- -- -- -- -- -- -- 3L -- --
+    -- -- -- -- -- -- -- -- -- -- -- -- 2L --
+    -- -- -- -- -- -- -- -- -- -- -- -- -- 2W
+    """
+
+    for i in range(N):
+        x = y = N - 1 - i  # Diagonal coordinates
+
+        if i == 0:
+            board[y][x] = "2W"
+        elif i == 1:
+            board[y][x] = "2L"
+        elif i == 2:
+            board[y][x] = "3L"
+        elif i < 7:
+            board[y][x] = "2W"
+        else:
+            k = (i - 7) % 3
+            if k == 0:
+                coef += 2
+            elif k == 1:
+                coef -= 1
+
+            board[y][x] = f"{coef}W"
+            
+            \end{lstlisting}
+
+    \vspace{0.5cm}
+
+    Pour la détermination de la diagonale principale, on détermine les 7 premiers multiplicateurs qui correspondent au scrabble classique en les plaçant quasiment manuellement. Au-delà des 7 premiers multiplicateurs on observe un pattern se dessiner avec une alternance entre 2 fois le même multiplicateur puis ce multiplicateur auquel on ajoute 2. C'est ce pattern que nous avons décidé de garder pour un plateau plus grand que celui du scrabble. \newline
+
+    Pour être plus précis sur la détermination d'un multiplicateur, cela se décide avec 3 cas différents. Ici i correspond a la position d'un multiplicateur sur une diagonale :
+
+    \begin{itemize}
+        \item {Cas 0 -> ((i - 7)\%3 == 0) : le coefficient augmente de 2}
+        \item {Cas 1 -> ((i - 7)\%3 == 1) : coefficient diminue de 1}
+        \item {Cas 2 -> ((i - 7)\%3 == 2) : coefficient reste stable}
+    \end{itemize}
+
+    Sur un exemple plus précis que l'on peut observer juste au-dessus, on aurait : 
+
+    \begin{itemize}
+        \item {Case 8 -> ((7 - 7)\%3 == 0) : 3W (2+1)}
+        \item {Case 9 -> ((8 - 7)\%3 == 1) : 2W (3-1)}
+        \item {Case 10 -> ((9 - 7)\%3 == 2) : 2W (reste stable)}
+        \item {Case 11 -> ((10 - 7)\%3 == 0) : 4W (2+2)}
+    \end{itemize}
+
+    Cette manière de déterminer la valeur des cases nous permet d'avoir une diagonale qui s'étend potentiellement à l’infini en suivant un pattern qui nous assure une valeur de multiplication des mots qui est croissante et logique. \newline
+
+\newpage
+    Après nous être occupés de la diagonale principale, on détermine les multiplicateurs de lettre à placer sur le plateau.
+
+            \begin{lstlisting}[language=Python, style=mypython]
+    -- -- -- 5L -- -- -- -- -- 4L -- -- -- -- -- -- 4L -- -- --
+    -- -- -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- -- 4L -- --
+    -- -- -- -- -- 5L -- -- -- -- -- 4L -- -- -- -- -- -- 3L --
+    5L -- -- -- -- -- 6L -- -- -- -- -- 5L -- -- -- -- -- -- 3L
+    -- 4L -- -- -- -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- --
+    -- -- 5L -- -- -- -- -- 3L -- -- -- -- -- -- 4L -- -- -- --
+    -- -- -- 6L -- -- -- -- -- 4L -- -- -- -- -- -- 3L -- -- --
+    -- -- -- -- 4L -- -- -- -- -- 5L -- -- -- -- -- -- 3L -- --
+    -- -- -- -- -- 3L -- -- -- -- -- 3L -- -- -- -- -- -- 2L --
+    4L -- -- -- -- -- 4L -- -- -- -- -- 2L -- -- -- -- -- -- 2L
+    -- 3L -- -- -- -- -- 5L -- -- -- -- -- 3L -- -- -- -- -- --
+    -- -- 4L -- -- -- -- -- 3L -- -- -- -- -- 4L -- -- -- -- --
+    -- -- -- 5L -- -- -- -- -- 2L -- -- -- -- -- 2L -- -- -- --
+    -- -- -- -- 3L -- -- -- -- -- 3L -- -- -- -- -- -- 3L -- --
+    -- -- -- -- -- -- -- -- -- -- -- 4L -- -- -- -- -- -- 2L --
+    -- -- -- -- -- 4L -- -- -- -- -- -- 2L -- -- -- -- -- -- 2L
+    4L -- -- -- -- -- 3L -- -- -- -- -- -- -- -- -- -- -- -- --
+    -- 4L -- -- -- -- -- 3L -- -- -- -- -- 3L -- -- -- -- -- --
+    -- -- 3L -- -- -- -- -- 2L -- -- -- -- -- 2L -- -- -- -- --
+    -- -- -- 3L -- -- -- -- -- 2L -- -- -- -- -- 2L -- -- -- --
+            \end{lstlisting}
+
+    Ici, on doit déterminer le nombre de diagonales à l'avance, qui augmente au fur et à mesure que la taille du plateau augmente. Ensuite pour chaque diagonale, on va déterminer sa position de départ ainsi que sa taille. La diagonale va se diviser en deux parties : 
+
+    \begin{itemize}
+        \item {la première partie qui est plus courte et finie, augmente progressivement à mesure qu'on s’éloigne du centre du plateau. Sur la grille donné, on voit bien un pattern sur les multiplicateurs qui avancent de 2 en 2. Exemple sur les 2 diagonales excentrées ci-dessus, où on voit une alternance entre deux 3L et deux 4L.}
+        \item{La seconde partie correspond à celle qui s'étend à l'infini et qui suit le même pattern que celui du super scrabble. On y détermine les multiplicateurs d'une manière similaire que sur la diagonale principale.
+        \begin{lstlisting}[language=Python, style=mypython]
+    while _is_inside_board(x, y, quarter_board):
+        match count % 4:
+            case 0:
+                current_coef += 1
+            case 1:
+                current_coef += 2
+            case _:
+                current_coef -= 1
+        \end{lstlisting}
+
+        Si on suit le plateau donné en exemple, on observe bien le pattern de 4 multiplicateurs qui se suivent, par exemple sur les 2 plus grandes diagonales avec un coefficient qui commence à 1 on aurait :
+        \begin{itemize}
+            \item {case 0 -> current\_coef += 1 : ce qui nous donne 2L}
+            \item {case 1 -> curernt\_coef += 2 : ce qui nous donne 4L}
+            \item {case \_ -> current\_coef -= 1 : ce qui nous donne 3L}
+            \item {case \_ -> current\_coef -= 1 : ce qui nous donne 2L}
+        \end{itemize}
+
+        Ce pattern se répète à l’infini et tout comme celui de la diagonale principale nous assure d'être croissant et logique. \newline}
+    \end{itemize}
+
+\newpage
+     Enfin, on finit par traiter les multiplicateurs de mots qui sont similaire à la détermination des multiplicateurs de lettre sans s'occuper d'une diagonale finie puisque ici toutes les diagonales sont droites.
+    
+            \begin{lstlisting}[language=Python, style=mypython]
+    -- -- -- -- -- -- -- 6W -- -- -- -- -- 3W -- -- -- -- -- 4W
+    -- -- -- -- -- -- -- -- 5W -- -- -- -- -- 3W -- -- -- -- --
+    -- -- -- -- -- -- -- -- -- 4W -- -- -- -- -- 4W -- -- -- --
+    -- -- -- -- -- -- -- -- -- -- 4W -- -- -- -- -- 3W -- -- --
+    -- -- -- -- -- -- -- -- -- -- -- 5W -- -- -- -- -- 2W -- --
+    -- -- -- -- -- -- -- -- -- -- -- -- 4W -- -- -- -- -- 2W --
+    -- -- -- -- -- -- -- -- -- -- -- -- -- 3W -- -- -- -- -- 3W
+    6W -- -- -- -- -- -- -- -- -- -- -- -- -- 3W -- -- -- -- --
+    -- 5W -- -- -- -- -- -- -- -- -- -- -- -- -- 4W -- -- -- --
+    -- -- 4W -- -- -- -- -- -- -- -- -- -- -- -- -- 3W -- -- --
+    -- -- -- 4W -- -- -- -- -- -- -- -- -- -- -- -- -- 2W -- --
+    -- -- -- -- 5W -- -- -- -- -- -- -- -- -- -- -- -- -- 2W --
+    -- -- -- -- -- 4W -- -- -- -- -- -- -- -- -- -- -- -- -- 3W
+    3W -- -- -- -- -- 3W -- -- -- -- -- -- -- -- -- -- -- -- --
+    -- 3W -- -- -- -- -- 3W -- -- -- -- -- -- -- -- -- -- -- --
+    -- -- 4W -- -- -- -- -- 4W -- -- -- -- -- -- -- -- -- -- --
+    -- -- -- 3W -- -- -- -- -- 3W -- -- -- -- -- -- -- -- -- --
+    -- -- -- -- 2W -- -- -- -- -- 2W -- -- -- -- -- -- -- -- --
+    -- -- -- -- -- 2W -- -- -- -- -- 2W -- -- -- -- -- -- -- --
+    4W -- -- -- -- -- 3W -- -- -- -- -- 3W -- -- -- -- -- -- --
+            \end{lstlisting}
+
+    Comme pour les lettres, le pattern ici présent concerne une rotation entre 4 cases avec la logique suivante :
+
+    \begin{lstlisting}[language=Python, style=mypython]
+    while _is_inside_board(x, y, quarter_board):
+        match count % 4:
+            case 0:
+                current_coef += 1
+            case 1:
+                current_coef -= 1
+            case 2:
+                pass  # No change
+            case 3:
+                current_coef += 1
+        \end{lstlisting}
+    Avec l'exemple donné et avec un coefficient partant de 2, on aurait le résultat suivant :
+        \begin{itemize}
+            \item {case 0 -> current\_coef += 1 : ce qui nous donne 3W}
+            \item {case 1 -> curernt\_coef -= 1 : ce qui nous donne 2W}
+            \item {case \_ -> rien ne change : ce qui nous donne 2W}
+            \item {case \_ -> current\_coef += 1 : ce qui nous donne 3W}
+        \end{itemize}
+    Et ce pattern se répète lui aussi à l'infini de manière croissante tout en suivant une logique. \newline
+
+    Une fois que toutes les cases sont traitées, on se retrouve avec un plateau qui a des multiplicateurs uniquement sur sa partie située en haut à gauche. Du coup, on applique une fonction qui nous permet de faire une symétrie verticale, ce qui nous donne un plateau traité sur la partie haute. On finit avec une seconde fonction qui fait une symétrie horizontale qui nous donne le plateau final traité à 100\%. \newline
+
+
+\newpage
+
+\begin{center}    
+    \textbf{Validité d'un mot} 
+\end{center}
+\label{ref:is_valid}
+
+    Pour l'implémenation de \texttt{is\_action\_valid()} pour le jeu de scrabble,
+    on va seulement décrire l'algorithme qui permet de savoir si un placement de mot est valide ou non, car pour les actions c'est trivial. Pour le mode de jeu classique et le super scrabble, la logique de jeu est la même, donc l'algorithme de vérification de coup est aussi la même. Mais concrètement, comment marche-t-elle ?
+
+\vspace{0.5cm}
+
+Comme précisé dans les règles du jeu \ref{sec:regles}, pour savoir si un mot est valide il y a beaucoup de paramètres à prendre en compte. Pour cela nous commençons par vérifier les coordonnées / le placement du mot sur le plateau. C'est la vérification la plus simple à faire, car nous avons les coordonnées de début du mot, l'orientation et la taille du mot, avec ceux-ci on peut vérifier si le mot ne dépasse pas du plateau.
+
+\vspace{0.5cm}
+
+Dans un second temps nous devons vérifier si le mot proposé par l'utilisateur est inclus dans le dictionnaire. Mais ce n'est pas tout, car un mot peut en engendrer d'autres et il faut aussi vérifier si les mots engendrés font aussi partie du dictionnaire. Pour cela nous devons savoir vérifier si un mot est disponible dans le dictionnaire. Nous allons récupérer ce mot depuis la requête \textbf{WORD\_PLACEMENT} et ensuite le passer à notre dictionnaire, ce qui nous permettra de savoir s'il est valide. Suite à cela, nous allons construire des requêtes \textbf{WORD\_PLACEMENT} pour tous les mots adjacents créés par notre nouveau mot, et ensuite les vérifier.
+
+\vspace{0.5cm}
+
+Comme nous pouvons le voir ci-dessous, notre joueur a joué le \textbf{MINEE}, en plaçant les lettres \textbf{MINE}.\textbf{E} ce mot a créé d'autres mots, tels que \textbf{NI} ou \textbf{ET}. Nous allons donc dans un premier temps parcourir le mot \textbf{MINEE} pour vérifier sa validité ( flèche noire ), puis construire les requêtes que l'on a vérifiées aussi pour les mots engendrés ( flèches rouges).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{img/5_archi/Model/is_waord_valid.png}
+    \caption{Fonctionnement de la vérification d'un mot valide}
+    \label{fig:is_word_valid}
+\end{figure}
+
+
+\newpage
+
+\subsection{Vue}
+
+    \begin{center}
+        \textbf{Introduction :}
+    \end{center}
+
+    Dans le but d'augmenter la maintenabilité de notre projet, et permettre de multiples évolutions par la suite, nous avons pris la décision d'abstractiser la vue. Cela permet la création de nouvelles vues de manière très simple, du moment que ces dernières offrent à l'utilisateur la possibilité de construire les requêtes et que le contrôleur lui fournit. Cette partie de l'architecture est asynchrone, nous avons un thread daemon qui s'occupe d'attendre en boucle la réception de nouvelles requêtes envoyées par le contrôleur, pour ensuite demander à la vue de se mettre à jour. Cela permet à l'utilisateur de pouvoir continuer à utiliser l'application pendant le chargement de l'IA.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{img/5_archi/View/VIEW.png}
+        \caption{UML de la vue abstraite}
+        \label{fig:abs_view_uml}
+    \end{figure}
+
+\subsubsection{Console}
+
+    Dans un premier temps, pour vérifier le bon fonctionnement du jeu ainsi que pouvoir brièvement y jouer, nous avons implémenté la vue console du scrabble. Cette vue est la plus basique possible, elle offre au joueur de multiples commandes permettant d'envoyer des requêtes.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{img/5_archi/View/game_console.png}
+        \caption{Exemple de vue console}
+        \label{fig:console_view}
+    \end{figure}
+
+    \begin{itemize}
+        \item \textbf{Informations sur les joueurs} : Permet de connaître l'état de la partie, noms des joueurs et score
+        \item \textbf{Plateau de jeu} : Permet de visualiser la partie en cours
+        \item \textbf{Information sur le sac de lettre} : Permet de savoir combien il reste de lettres dans le sac
+        \item \textbf{Rack du joueur} : Permet aux joueurs de savoir quelles lettres il a à sa disposition pour jouer un mot
+        \item \textbf{Input utilisateur} : Permet aux joueurs d'écrire les commandes pour créer les requêtes
+    \end{itemize}
+
+
+
+\subsubsection{Graphique}
+
+    Dans un second temps, nous avons mis en place l'interface graphique, rendant l'utilisation plus agréable et facile à utiliser. Cette vue permet aussi de construire des requêtes pour le contrôleur, cependant plus d'informations peuvent être affichées, comme des timers dynamiques.
+    
+    \vspace{0.5cm}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=17cm]{img/5_archi/View/game.png}
+        \caption{Explication de la fenêtre de jeu}
+        \label{fig:game_window_with_comments}
+    \end{figure}
+
+    \begin{center}
+        \textbf{Explication :}
+    \end{center}
+
+    \vspace{0.5cm}
+
+    \begin{itemize}
+        \item \textbf{Bouton menu} : Bouton permettant de quitter la partie, mais aussi de la sauvegarder
+        \item \textbf{Plateau de jeu} : Le plateau sur lequel les joueurs vont placer leurs mots
+        \item \textbf{Tuile avec multiplicateur} : Tuile du plateau, soit vide, soit avec un multiplicateur de lettre ou de mot 
+        \item \textbf{Mot joué} : Un mot déjà joué sur le plateau, contenant lettres et score de lettre
+        \item \textbf{Rack} : Lettres du joueur, plaçables sur le plateau
+        \item \textbf{Historique} : Affiche les actions qui ont eu lieu dans la partie
+        \item \textbf{Tableau d'informations} : Permet d'avoir les informations sur les joueurs, telles que leurs noms, leurs scores, leurs temps et leurs couleurs
+        \item \textbf{Temps restant} : Affiche le temps du joueur actuel, prend aussi sa couleur
+        \item \textbf{Information du sac} : Donne le nombre de lettres restantes dans le sac
+        \item \textbf{Boutons d'action} : 
+            \begin{itemize}
+                \item \textbf{Undo} : Permet revenir en arrière
+                \item \textbf{Redo} : Permet d'annuler le retour en arrière
+                \item \textbf{Trade} : Permet d'échanger des lettres
+                \item \textbf{Shuffle} : Permet de mélanger visuellement l'ordre des lettres dans le rack
+                \item \textbf{Surrend} : Permet d'abandonner la partie
+                \item \textbf{Pass} : Permet de passer son tour
+                \item \textbf{Play} : Permet de jouer un mot en utilisant les lettres placées sur le plateau de jeu 
+            \end{itemize}
+    \end{itemize}
+
+    \vspace{0.5cm}
+
+    pour des explications plus détaillées sur le fonctionnement de l'interface et ses fonctionnalités merci de se référer à \ref{subsec:Interface_graphique_details}
+
+\section{Intelligence Artificielle}
+    \subsection{Structure de données GADDAG}
+
+        Nous avons entièrement implémenté la structure de données GADDAG. Cette structure, bien que complexe à mettre en place, est désormais fonctionnelle dans notre projet. Elle permet une recherche efficace de mots, notamment l'insertion de lettres à différentes positions et la gestion des préfixes et suffixes de manière optimisée.
+
+        \vspace{0.5cm}
+
+        Le GADDAG est une spécialisation du Trie, conçue pour répondre aux contraintes spécifiques des jeux de lettres comme le Scrabble. Contrairement à une structure classique comme le DAWG, le GADDAG encode, pour chaque mot, toutes les formes possibles obtenues en inversant ses préfixes. Par exemple, pour le mot \textit{poules}, le GADDAG contiendra les formes \texttt{p+oules}, \texttt{op+ules}, \texttt{uop+les}, etc. Le symbole \texttt{+} sépare la partie préfixée (inversée) de la suite du mot. Cette organisation permet de construire efficacement un mot à partir de n’importe quelle lettre déjà présente sur le plateau, en explorant les lettres avant (à gauche ou au-dessus) et après (à droite ou en dessous) l’ancrage.
+
+    \subsection{Algorithme de Search Word}
+    \label{ref:search_word}
+
+    La classe \texttt{SearchWord} est chargée d’identifier tous les placements de mots valides possibles sur le plateau de Scrabble, appelé ici \texttt{board}, à partir du chevalet de lettres (\texttt{rack}) d’un joueur. Le cœur de cette fonctionnalité réside dans la méthode \texttt{find\_possible\_words}. Cette fonction s’appuie sur un algorithme de \textbf{backtracking} pour explorer efficacement l’immense espace de recherche des placements de mots potentiels. 
+    
+    Pour cela, nous avons appliqué les techniques de recherche développées par Andrew W. Appel et Guy J. Jacobson, telles que décrites dans leur travail de recherche: The world’s fastest Scrabble program\textsuperscript{\cite{bib:Appel1988FastestScrabble}}.
+    Cet algorithme a été implémenté par un projet git\textsuperscript{\cite{bib:DmontaguGithubScrabbleCore}} en langage Rust ce qui nous a permis de mieux le comprendre.
+
+    \vspace{0.5cm}
+
+    \subsection{Les points d'ancrages}
+
+        L’algorithme commence par identifier les \textit{ancres} sur le plateau. Une ancre est une case vide adjacente (soit au-dessus soit à gauche) à une lettre déjà placée. Ces ancres servent de points de départ potentiels pour de nouveaux mots. Lors du tout premier tour, lorsque le plateau est vide, la case centrale est considérée comme le point d’ancrage.
+    
+        \begin{center}
+            \begin{tikzpicture}
+                \foreach \x in {0,...,6} {
+                    \foreach \y in {0,...,6} {
+                        \draw (\x, \y) rectangle ++(1,1);
+                    }
+                }
+            
+                % Lettres déjà placées
+                \node at (3.5,4.5) {\textbf{T}};
+                \node at (3.5,3.5) {\textbf{E}};
+                \node at (3.5,2.5) {\textbf{S}};
+                \node at (3.5,1.5) {\textbf{T}};
+    
+                \node at (2.5,3.5) {\textbf{T}};
+                \node at (4.5,3.5) {\textbf{T}};
+                \node at (5.5,3.5) {\textbf{E}};
+                
+                % Ancres
+                % top
+                \fill[red!30] (2.25,4.25) rectangle ++(0.5,0.5);
+                \fill[red!30] (3.25,5.25) rectangle ++(0.5,0.5);
+                \fill[red!30] (4.25,4.25) rectangle ++(0.5,0.5);
+                \fill[red!30] (5.25,4.25) rectangle ++(0.5,0.5);
+    
+                % left
+                \fill[red!30] (1.25,3.25) rectangle ++(0.5,0.5);
+                \fill[red!30] (2.25,2.25) rectangle ++(0.5,0.5);
+                \fill[red!30] (2.25,1.25) rectangle ++(0.5,0.5);
+    
+            \end{tikzpicture}
+        \end{center}
+
+    \subsection{Génération des préfixes depuis un point d’ancrage}
+    \label{sec:backtracking-gauche}
+
+        L’algorithme va alors essayer de générer tous les \textit{préfixes de mots} possibles à partir d’un \textbf{point d’ancrage} donné, dans une direction (horizontale ou verticale). Pour ce faire, il explore de manière récursive les différentes combinaisons de lettres du \textbf{rack}, en les insérant avant le point d’ancrage afin de construire progressivement un préfixe.
+        
+        \vspace{0.5cm}
+        
+        À chaque étape, le préfixe courant est vérifié à l’aide de la structure \textbf{GADDAG}. Si ce préfixe peut correspondre à un mot valide (c’est-à-dire qu’il existe au moins un mot du dictionnaire qui le commence), l’algorithme poursuit l’exploration en essayant de l’étendre. Si le préfixe formé est déjà un début de mot connu, l’algorithme tente alors de le prolonger jusqu’à former un mot complet, en utilisant un appel récursif séparé (que l'on verra dans la sous-section en dessous) voir \texttt{\_extend\_prefix} \ref{sec:recursif-droite}.
+        
+        \vspace{0.5cm}
+        
+        Lorsque des lettres déjà présentes sur le plateau précèdent le point d’ancrage, elles sont automatiquement intégrées au préfixe pour respecter la \textit{continuité du mot}. L’algorithme gère également les \textit{lettres blanches} (jokers) en testant toutes les lettres possibles de l’alphabet à leur place.
+
+        \begin{center}
+            \begin{tikzpicture}
+                \foreach \x in {0,...,6} {
+                    \foreach \y in {0,...,6} {
+                        \draw (\x, \y) rectangle ++(1,1);
+                    }
+                }
+                \node at (3.5,3.5) {\textbf{L}};
+                \node at (4.5,3.5) {\textbf{E}};
+
+                \node at (4.5,2.5) {\textbf{T}};
+                \node at (4.5,1.5) {\textbf{A}};
+                \node at (4.5,0.5) {\textbf{T}};
+
+                \node at (1.5,4.5) {\textbf{B}};
+                \node at (1.5,3.5) {\textbf{O}};
+                \node at (1.5,2.5) {\textbf{I}};
+                \node at (1.5,1.5) {\textbf{T}};
+                \node at (1.5,0.5) {\textbf{E}};
+
+                \node at (2.5,1.5) {\textbf{U}};
+                \node at (3.5,1.5) {\textbf{B}};
+                
+                \fill[red!30] (2.25,3.25) rectangle ++(0.5,0.5);
+            \end{tikzpicture}
+        \end{center}
+
+        Considérons l'exemple où notre rack est composé des lettres \textbf{U}, \textbf{P} et \textbf{S}, et la case rouge représente notre \textbf{point d'ancrage}. À sa droite, nous observons le suffixe \textbf{LE}.
+
+        \vspace{0.5cm}
+
+        Prenons l'exemple de ce \textbf{point d'ancrage}. À sa droite, nous avons le suffixe \textbf{LE}. La première étape consiste à vérifier si des mots commencent par \textbf{LE} dans le dictionnaire. Si c'est le cas, un autre algorithme sera alors déclenché pour essayer de compléter ce mot (par la droite) en utilisant les lettres disponibles dans notre rack (ici \textbf{U}, \textbf{P}, et \textbf{S}).
+        
+        \[ \text{Exemple : LE} \rightarrow \text{LEP, LES, LEU} \]
+        Ici le mot \texttt{LES} sera validé par la deuxième fonction car c'est un mot valide.
+        
+        \vspace{0.5cm}
+        
+        Maintenant, l'algorithme agrandit le préfixe en ajoutant des lettres de notre rack à gauche (ici à gauche de \textbf{LE}). Pour chaque lettre du rack (\textbf{U}, \textbf{P}, \textbf{S}), il va ajouter devant \textbf{LE}. 
+        
+        Si une lettre est déjà présente sur le plateau avant l'ancre (par exemple, la lettre \textbf{O}), elle est intégrée à notre nouveau préfix. L'algorithme explore alors les possibilités en ajoutant les lettres de notre rack après ce 'O', générant ainsi des préfixes comme \textbf{OU}, \textbf{OP}, \textbf{OS} suivis de \textbf{LE}, résultant en \textbf{OULE}, \textbf{OPLE}, et \textbf{OSLE}. La fonction \texttt{\_gen\_prefix} (ou son équivalent dans l'implémentation) se rappelle elle-même avec ces nouveaux préfixes pour explorer d'autres extensions possibles vers la gauche.
+
+        \vspace{0.5cm}
+        
+        Nous obtenons ainsi les nouveaux préfixes :
+        
+        \[ \text{O} + \text{U} + \text{LE} = \text{OULE} \]
+        \[ \text{O} + \text{P} + \text{LE} = \text{OPLE} \]
+        \[ \text{O} + \text{S} + \text{LE} = \text{OSLE} \]
+
+        \vspace{0.5cm}
+
+        \subsection{Extension et validation des mots à droite du préfixe}
+        \label{sec:recursif-droite}
+
+            Une fois qu'un préfixe valide a été généré à gauche du point d'ancrage (ou si le point d'ancrage est le début du mot), l'algorithme \ref{sec:backtracking-gauche} passe à une deuxième phase récursive \ref{sec:recursif-droite}, gérée par la fonction \texttt{\_extend\_prefix} (ou son équivalent). Cette phase a pour objectif d'étendre le mot vers la droite en utilisant les lettres restantes du \textbf{rack} et de vérifier si le mot complet ainsi formé est valide.
+            
+            \vspace{0.5cm}
+            
+            En partant du point d'ancrage (ou de la dernière lettre du préfixe construit à gauche), l'algorithme essaie d'ajouter chaque lettre restante du \textbf{rack} (ou un joker) à la suite du préfixe. Après chaque ajout, il vérifie si la nouvelle séquence de lettres forme un mot valide en consultant le dictionnaire.
+            
+            \vspace{0.5cm}
+            
+            Pour reprendre notre exemple, si l'algorithme a généré le préfixe \textbf{OULE}, il va alors essayer d'ajouter les lettres restantes de notre rack (\textbf{P} et \textbf{S}) à la fin. Il testera ainsi \textbf{OULEP} et \textbf{OULES}. Si \textbf{OULEP} n'est pas un mot valide, il passera à la tentative suivante. Si \textbf{OULES} est un mot valide, un objet \texttt{WordPlacement} sera créé pour enregistrer ce mot, sa position sur le plateau et les lettres utilisées du rack.
+            
+            \vspace{0.5cm}
+            
+            Ce processus d'extension vers la droite est également récursif. Après avoir ajouté une lettre, l'algorithme vérifie si le mot formé jusqu'à présent est un mot valide. Si c'est le cas, il continue à essayer d'ajouter d'autres lettres du rack pour former des mots potentiellement plus longs. Cette récursion s'arrête lorsqu'il n'y a plus de lettres dans le rack, qu'aucune des lettres restantes ne peut former une extension valide, ou que le bord du plateau est atteint.
+            
+            \vspace{0.5cm}
+            
+            Ainsi, en déroulant l'algorithme pour notre exemple, après avoir potentiellement généré le préfixe \textbf{OULE}, la fonction \texttt{\_extend\_prefix} est appelée. Elle essaiera d'ajouter un \textbf{P} pour former \textbf{OULEP} (vérification de la validité), puis un \textbf{S} pour former \textbf{OULES} (vérification de la validité). Si \textbf{POULE} est également un préfixe valide (généré lors de l'extension à gauche), la fonction \texttt{\_extend\_prefix} sera appelée sur \textbf{POULE}, et elle tentera d'ajouter un \textbf{S} pour former \textbf{POULES}, vérifiant sa validité. C'est de cette manière que l'algorithme identifie tous les mots valides qui peuvent être formés à partir du point d'ancrage et des lettres du rack.
+
+            \vspace{0.5cm}
+
+            Ainsi, pour cette ancre, on aura alors au moins les mots \texttt{POULE}, \texttt{POULES} et \texttt{LES} validés.
+
+            Dans notre projet, nous utiliserons ces mots pour générer des actions de type \texttt{WordPlacement}. Notre fonction \texttt{find\_possible\_words} va donc renvoyer un \texttt{set()} de \texttt{WordPlacement} que notre IA pourra utiliser pour déterminer le meilleur coup à jouer, voir section IA \ref{sec:ia}.
+
+            \vspace{0.5cm}
+            
+            L'approche algorithmique utilisée dans cette classe \texttt{SearchWord} s'inspire des techniques de recherche efficace de mots au Scrabble, comme détaillé dans la référence \textsuperscript{\cite{bib:Appel1988FastestScrabble}}. L'idée fondamentale d'identifier les points de départ potentiels (ancres) et d'explorer ensuite récursivement les formations de mots possibles en utilisant les lettres disponibles, tout en validant par rapport à un dictionnaire (ou un GADDAG pour l'efficacité), est une stratégie courante utilisée dans les solveurs de Scrabble. Pour l’implémentation, nous nous sommes inspirés d’un projet Git\textsuperscript{\cite{bib:DmontaguGithubScrabbleCore}} implémenté en Rust.
+
+\newpage
+\subsection{Heuristiques}
+\label{sec:ia}
+
+    Notre intelligence artificielle repose sur le set() retourné par la fonction \texttt{find\_possible\_words} du module \texttt{SearchWord} \ref{ref:search_word}, qui renvoie une liste d'action \texttt{WordPlacement}. Pour chaque proposition, l’IA utilise la fonction \texttt{is\_valid} (voir \ref{ref:is_valid}) afin de vérifier si le placement est légal sur le plateau actuel, et dans le cas où il est valide, elle calcule également le score associé.
+
+    \vspace{0.5cm}
+
+    Une fois tous les coups valides identifiés et évalués, l’IA trie cette liste en fonction du score. Cela nous permet de construire différents comportements d’IA selon une heuristique de sélection :
+
+    \vspace{0.5cm}
+
+    \begin{itemize}
+        \item \textbf{IA Random}
+        \item \textbf{IA Tactique}
+    \end{itemize}
+
+    \vspace{1cm}
+    
+    Ce système flexible nous permet d’introduire différents niveaux de difficulté, en modulant la stratégie de sélection des coups, mais aussi d’ajouter de nouvelles intelligences artificielles avec de nouvelles heuristiques de manière très simple.
+
+
+    \subsubsection{Random IA}
+        L'\textbf{IA Random} choisit un coup de manière aléatoire parmi les placements de mots valides. Elle fonctionne de la manière suivante :
+
+        \begin{enumerate}
+            \item  L'IA utilise la classe \texttt{SearchWord} pour trouver tous les mots possibles avec les lettres du joueur et l'état du plateau.
+            \item Pour chaque mot possible, l'IA vérifie s'il est valide et calcule son score.
+            \item Si des placements valides sont trouvés, l'IA en choisit un au hasard.
+            \item Si aucun placement valide n'est possible, l'IA passe son tour ou échange des lettres.
+        \end{enumerate}
+    
+    \subsubsection{Tactical IA}
+
+        L'\textbf{IA Tactique} choisit le meilleur coup possible en fonction de la stratégie et du niveau de difficulté. Voici comment elle fonctionne :
+
+        \begin{enumerate}
+            \item  L'IA utilise la classe \texttt{SearchWord} pour trouver tous les placements de mots possibles avec les lettres du joueur et l'état actuel du plateau.
+            \item Pour chaque placement possible, elle vérifie sa validité et calcule son score.
+            \item  L'IA trie les placements valides par score, et selon le niveau de difficulté choisi :
+    
+                \begin{enumerate}
+                    \item \texttt{Facile} (difficulté 0) : L'IA choisit un coup aléatoire parmi les moins bons placements (dans 30\% des scores les plus bas).
+                    \item \texttt{Normal} (difficulté 1) : L'IA choisit un coup autour de la médiane du classement des placements.
+                    \item \texttt{Difficile} (difficulté 2) : L'IA choisit le placement ayant le score le plus élevé.
+                \end{enumerate}
+    
+            \item Si aucun placement valide n'est possible, l'IA passe son tour ou échange des lettres.
+        \end{enumerate}
+
+        \vspace{0.5cm}
+
+        Dans notre projet, nous avons donc un total de deux types d'IA : l'\textbf{IA Random} et l'\textbf{IA Tactique}, et quatre heuristiques : 
+
+        \vspace{0.5cm}
+
+        \begin{itemize}
+            \item Heuristique \textbf{Random}.
+            \item Heuristique \textbf{Niveau 0}.
+            \item Heuristique \textbf{Niveau 1}.
+            \item Heuristique \textbf{Niveau 2}.
+        \end{itemize}
+
+\newpage
+
+\section{Critiques et limitations}
+
+    L'un des problèmes de notre scrabble est que nous avons opté pour un historique où nous stockons toutes les actions différemment selon les informations qu'il nous faut pour les undo/redo. De ce fait l'historique n'est pas compatible avec tous les modes de jeu. \\
+    L'une des solutions aurait été de sauvegarder à chaque coup, toute la partie et passer d'un état à l'autre de la partie avec le undo/redo. Mais dû au fait qu'il nous a été demandé de faire une sauvegarde parser par nos soins avec un fichier texte plus ou moins joli à l’œil humain, nous ne pouvons donc pas choisir cette façon, car elle rendait le fichier de sauvegarde moins beau. A cause de ça l'historique n'est pas compatible avec tous les modes de jeu.\\
+
+    \vspace{0.5cm}
+
+    Par ailleurs, notre algorithme de recherche de mots, \texttt{Search Word}, ne garantit pas l'exhaustivité de l'ensemble des mots possibles. Cela est principalement dû à l'utilisation d'ancres orientées : notre algorithme ne tente pas de construire des mots dans certaines directions si les contraintes locales ne le permettent pas. Par exemple, si un point d'ancrage est situé à un emplacement où seules des lettres se trouvent en dessous, aucun mot ne sera recherché vers la droite (en vice versa). Cette implémentation améliore les performances globales, mais elle peut, dans certains cas limites, omettre des placements valides.
+
+    \subsection{Performance}
+    
+    Un point important à souligner est que nous n’utilisons pas notre propre implémentation de la structure GADDAG dans le moteur final. Bien que pleinement fonctionnelle et rigoureusement testée, notre version s’est révélée nettement moins performante que celle proposée par la bibliothèque Python \texttt{gaddag} \textsuperscript{\cite{bib:gaddag_doc}}. Cette dernière offre des temps de recherche de mots bien plus rapides, un avantage crucial pour assurer la réactivité pour la recherche de mots par notre IA.
+
+    \vspace{0.5cm}
+    
+    Par soucis d’optimisation, nous avons donc intégré cette solution externe à notre projet. Ce choix nous permet de garantir des performances élevées tout en conservant la fiabilité des résultats, puisque notre implémentation a servi de base de comparaison pour valider l’exactitude des réponses fournies par la bibliothèque. Notre implémentation a donc exactement les mêmes fonctionnalités que la bibliothèque utilisée mais en plus lente.
+
+\section{Perspectives}
+
+Pour le moment, la sauvegarde de notre jeu est faite à l'aide d'un fichier texte joli à regarder pour un humain et parsé par nos soins, ce qui rend compliqué la sauvegarde et le chargement d'une partie de jeu. Dans le futur nous aimerions sauvegarder et charger les parties depuis un fichier sous le format JSON ce qui rendra la tâche plus simple et plus facile à adapter à de nouveaux modes de jeu.\\
+
+Dans le futur nous comptons rajouter des indices pour le joueurs. C'est-à-dire au début de chaque parties les joueurs auront le droit à un certain nombre d'indices, selon les paramètres de la partie et quand un joueur utilisera un indice il recevra le meilleur mot à jouer à ce moment-là de la partie et pourra choisir de le jouer ou non. Avec notre implémentation il nous est déjà possible de pouvoir trouver le meilleur mot à jouer en donnant une partie à notre IA, l'ajout de l'indice n'est alors pas très complexe.\\
+
+\newpage
+\section{Annexes}
+
+\subsection{Besoins réalisés}
+    \begin{enumerate}
+        \item Langage de programmation: Python \valid
+        \item Style de codage \valid
+        \item Langue par défaut dans le code \valid
+        \item Système cible \valid
+        \item Documentation \valid
+        \item Tests \valid
+        \item Bugs \valid
+        \item Performances \valid
+        \item Build-system \valid
+        \item Frameworks de tests \valid
+        \item Gestion des options \valid
+        \item Bibliothèque graphique \valid
+        \item Internationalisation \valid
+        \item Nom de l’exécutable principal \valid
+        \item Usage général \valid
+        \item Aide en ligne de commande \valid
+        \item Version \valid
+        \item Mode verbose \valid
+        \item Mode debug \valid
+        \item Mode blitz \valid
+        \item Durée du blitz \valid
+        \item Nombre de joueurs \valid
+        \item Langue du jeu \valid
+        \item Mode Super-scrabble \valid
+        \item Dictionnaire personnalisé \valid
+        \item Mode contest \valid
+        \item Mode IA \valid
+        \item Interface en ligne de commande \valid
+        \item Interface graphique \valid
+        \item Affichage du plateau \valid
+        \item Nommer les joueurs \valid
+        \item Placement d’un mot sur le plateau \valid
+        \item Passer son tour \valid
+        \item Échange de lettres \valid
+        \item Gestion du sac de lettres \valid
+        \item Abandon \valid
+        \item Comptage et affichage des scores \valid
+        \item Quitter et sauvegarde une partie \valid
+        \item Sauvegarde de l’historique \valid
+        \item Naviguer dans l’historique \valid
+        \item Recommencer une partie \valid
+        \item Rejouer une partie \valid
+        \item Format de fichier simplifié \valid
+        \item Format de l'historique \valid
+        \item Fichier de configuration \valid
+        \item Dictionnaire \valid
+        \item Module gaddag \valid
+        \item Fonctions de base \valid
+        \item Menu ’File’ \valid
+        \item Menu ’Game’ \valid
+        \item Menu ’About’ \valid
+        \item Affichage d’une partie en cours \valid
+        \item Affichage des coups joués \valid
+        \item Configuration d’une nouvelle partie \valid
+        \item Recherche de mots possibles \valid
+        \item Heuristique d’évaluation de position \valid
+        \item Recherche du meilleur coup (Minimax) \nonpertinent
+        \item Recherche du meilleur coup (Monte-Carlo Tree Search) \nonpertinentUs
+        \item Profondeur de recherche \nonpertinentUs
+        \item Temps de réflexion borné \valid
+    \end{enumerate}
+
+    \paragraph{Justifications}
+
+        \begin{itemize}
+            \item \textbf{Recherche du meilleur coup (Monte-Carlo Tree Search)}: 
+            Très inefficace pour ce jeu. Le MCTS nécessite de choisir aléatoirement le contenu du sac de lettres, les racks des autres joueurs, ainsi que les lettres tirées au sort. Cette approche rend la méthode peu adaptée au Scrabble.
+            
+            \vspace{0.5cm}
+            
+            \item \textbf{Profondeur de recherche}:
+            Impraticable sans l'usage de Minimax ou Monte-Carlo Tree Search. En l'absence d'une IA prenant en compte la profondeur de recherche, cette notion devient superflue. Nos IA utilisent une approche purement tactique, sans tenir compte de la notion de profondeur.
+        \end{itemize}
+
+\newpage
+
+\subsection{Interface graphique}
+\label{subsec:Interface_graphique_details}
+
+Voici ci-dessous plus d'informations sur l'interface graphique, et les fonctionnalités qui sont disponibles.
+
+\begin{minipage}{0.4\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/title.png} 
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    La page du titre du jeu, il suffit de cliquer sur le cercle pour ouvrir le menu principal.
+\end{minipage}
+
+\begin{minipage}{0.4\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/menu.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Dans le menu principal, il est possible de choisir quoi faire sur l'application, grâce aux différents boutons disponibles.
+    \begin{itemize}
+        \item \textbf{Quit} : pour quitter le jeu
+        \item \textbf{About us} : pour en apprendre plus sur l'équipe de développement du jeu, ainsi que la version
+        \item \textbf{Options} : pour accéder aux options
+        \item \textbf{New Game} : pour accéder au menu de personnalisation de partie
+        \item \textbf{Load Game} : pour charger une partie
+    \end{itemize}
+\end{minipage}
+
+\begin{minipage}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/about us.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.5\textwidth}
+    La page \textbf{About us} permet de connaitre la version et l'équipe chargé du développement avec pour chacun leur rôle principal.
+\end{minipage}
+
+\begin{minipage}{0.6\textwidth}
+        \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/load.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.4\textwidth}
+    La page \textbf{Load Game} nous offre la possibilité de charger une partie via les sauvegardes dans le dossier \textbf{resources/saves}. Il est aussi possible de les supprimer en utilisant le bouton rouge sur chacune des sauvegardes. Si jamais l'utilisateur a enregistré sa partie dans un dossier extérieur, il peut utiliser le bouton \textbf{Find file} pour sélectionner un fichier n'importe où sur son ordinateur.
+\end{minipage}
+
+\newpage
+
+Dans cette rubrique nous allons voir comment nous pouvons construire une partie avec les différentes options qui sont mises à disposition des utilisateurs.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=17cm]{img/8_annexes/view_graphic/game_options.png}
+    \caption{Explication de la fenêtre d'options de partie}
+    \label{fig:game_options_with_comments}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Retour} : Pour retourner au menu principal.
+    \item \textbf{Ajouter joueur} : Pour ajouter un joueur ( max 4 ).
+    \item \textbf{Sélecteur de langue} : Pour définir la langue de la partie.
+    \item \textbf{Sélecteur de mode} : Pour choisir dans quel mode jouer la partie.
+    \item \textbf{Check options} :
+        \begin{itemize}
+            \item \textbf{Blitz} : Pour jouer avec du temps.
+            \item \textbf{Undo/Redo} : Pour avoir accès ou non aux bouton pour le retour arrière.
+            \item \textbf{Information du sac} : Pour savoir combien de lettre il reste dans le sac.
+        \end{itemize}
+    \item \textbf{Bouton de validation} : Pour lancer la partie avec les options actuelles.
+    \item \textbf{Les joueurs} : 
+\end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=17cm]{img/8_annexes/view_graphic/player_options.png}
+    \caption{Explication de la fenêtre d'options de joueur}
+    \label{fig:player_options_with_comments}
+\end{figure}
+
+\newpage
+
+Lors d'une partie, plusieurs actions sont offertes à l'utilisateur.
+
+\begin{center}
+    \rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.4\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/play.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    La possibilité de jouer un mot, pour cela il faut avoir placé au préalable des lettres sur le plateau. Elles seront prises en compte dans la création de la requête pour vérifier la validité de l'action.
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/pass.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Il est aussi possible de passer son tour grâce à ce bouton.
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/trade_bleupng.png}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/trade_rouge.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Pour pouvoir échanger ces lettres, le bouton "trade" permet d'entrer dans le mode "échange". Lorsque ce mode est activé, le bouton devient rouge, et les lettres du rack ne sont plus déplaçables sur le plateau. Pour sélectionner les lettres à échanger, il suffit de cliquer dessus, ces dernières deviendront rouges. Pour valider l'échange, il suffit d'appuyer de nouveau sur le bouton.
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/surrend.png}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/surrend_conf.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Lorsque l'on ne veut plus jouer, il est possible d'abandonner la partie. Ce bouton demande la confirmation avant d'appliquer l'action.
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\newpage
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/undo.png}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/redo.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Nous avons aussi la possibilité de défaire et refaire les actions de la partie. Pour cela, 2 boutons sont offert l'un pour défaire, et l'autre refaire.
+
+    ( Attention ces boutons sont optionnels )
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/shuffle.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Lorsque l'on bloque à trouver un mot, il est possible de mélanger les lettres du rack entre elles, pour peut-être trouver un mot. 
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/lock_button.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Tout les boutons ont au minimum 2 états, l'état actif et l'état inactif. Dans l'état inactif, les boutons sont gris et n'ont pas d'effet lorsque l'ont clique dessus, ils sont "bloqué". Dans l'état actif, ils sont bleu et fonctionnent normalement.
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/bag_remaining.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Ici nous avons la possibilité de voir le nombre de lettres restantes dans le sac. Cette information est optionnelle.
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/data.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Pour suivre le déroulement de la partie, un tableau de score / temps est affiché sur le côté du plateau. Ce plateau permet de connaître la couleur des joueurs, leur score et le temps qu'il leur reste en mode blitz. Il permet aussi de montrer le joueur à jouer en l'affichant de sa couleur pendant que les autres sont grisés. De plus il offre la possibilité de changer de nom, pour cela il suffit de cliquer sur le nom du joueur.
+\end{minipage}
+
+\begin{center}
+\rule{15cm}{0.5pt}
+\end{center}
+
+\begin{minipage}{0.3\textwidth}
+    \includegraphics[width=\linewidth]{img/8_annexes/view_graphic/ui/rack.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+    Le rack des joueurs est affiché en bas de l'écran, ce dernier sert à connaître les lettres que l'on peut jouer. Pour les utiliser, il faut les déplacer sur le plateau avec un "glisser-déposer". Il est aussi possible de les échanger de place au sein même du rack avec le même système de "glisser-déposer".
+\end{minipage}
+
+\newpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=15cm]{img/8_annexes/view_graphic/scoreboard.png}
+    \caption{\large Fenêtre de tableau des scores}
+    \label{fig:score_board_window}
+\end{figure}
+
+A la fin de la partie, le tableau des scores s'affiche. Dedans nous pouvons y retrouver les joueurs triés par rang, leurs noms ainsi que leurs couleurs et évidemment leurs scores. Il y a aussi des informations supplémentaires en fonction du mode de jeu, si le Blitz était activé, les temps restants s'afficheront. 
+
+
+En haut du tableau nous pouvons voir le mode de jeu, comment la partie s'est terminée et aussi le nombre d'actions qui ont été jouées.
+\newpage
+
+\subsection{Explication du format de sauvegarde}
+
+\begin{table}[h!]
+
+\renewcommand{\arraystretch}{2.0}
+    \begin{tabular}{|c|c|}
+    \hline
+    
+    \textbf{\large Objets} & \textbf{\large Format de sauvegarde} \\
+    \hline
+    
+    \multicolumn{2}{|c|}{\large \textbf{Modèle}} \\
+    \hline
+    
+    Mode de jeu & 
+    \begin{lstlisting}
+    TYPE_DE_MODE_DE_JEU
+    \end{lstlisting} \\
+    \hline
+    
+    \multicolumn{2}{|c|}{\large \textbf{Jeu}} \\
+    \hline
+    
+    Joueur & 
+    \begin{lstlisting}
+    ID NOM SCORE NB_PASSE BOOL_ABANDON RANG
+    \end{lstlisting} \\
+    \hline
+
+    IA & 
+    \begin{lstlisting}
+    TYPE OPTIONS
+    \end{lstlisting} \\
+    \hline
+    
+    Lettre & 
+    \begin{lstlisting}
+    LETTER,VALEUR,BOOL_BLANCHE
+    \end{lstlisting} \\
+    \hline
+
+    Rack & 
+    \begin{lstlisting}
+    lettre1 lettre2 lettre3 ...
+    \end{lstlisting} \\
+    \hline
+
+    Tuile & 
+    \begin{lstlisting}
+    LETTER;MULT_MOT;MULT_LETTER
+    \end{lstlisting} \\
+    \hline
+
+    Plateau & 
+    \begin{lstlisting}
+    TAILLE_W TAILLE_H
+    tuile1 tuile2 tuile3 ...
+    tuile4 tuile5 tuile6 ...
+    ...
+    \end{lstlisting} \\
+    \hline
+
+    Sac de lettre & 
+    \begin{lstlisting}
+    lettre1 lettre2 lettre3 ...
+    \end{lstlisting} \\
+    \hline
+
+    Dictionnaire & 
+    \begin{lstlisting}
+    CHEMIN LANGUE
+    \end{lstlisting} \\
+    \hline
+
+    Horloge & 
+    \begin{lstlisting}
+    ID TEMPS_DE_BASE TEMPS_AU_DEMARRAGE TEMPS_RESTANT BOOL_ACTIVE 
+    ...
+    \end{lstlisting} \\
+    \hline
+
+    Pile d'historique & 
+    \begin{lstlisting}
+    TYPE_ACTION JOUEUR_ID INFORMATIONS_SUPPLEMENTARE 
+    
+    POST_ACTION_DATA TEMPS_ECOULE INFORMATIONS_SUPPLEMENTARE 
+    ...
+    \end{lstlisting} \\
+    \hline
+
+    Pile de Redo & 
+    \begin{lstlisting}
+    TYPE_ACTION JOUEUR_ID INFORMATIONS_SUPPLEMENTARE 
+    
+    POST_ACTION_DATA TEMPS_ECOULE INFORMATIONS_SUPPLEMENTARE 
+    
+    NEXT_PLAYERID JOUEUR_ID 
+    ...
+    \end{lstlisting} \\
+    \hline
+
+    
+    \end{tabular}
+\label{tab:}
+\end{table}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+
+\bibliographystyle{plain}
+\bibliography{refs.bib}
+
+\newpage
+
+\end{document}
