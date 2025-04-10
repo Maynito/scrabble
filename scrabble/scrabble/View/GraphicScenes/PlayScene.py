@@ -170,10 +170,6 @@ class PlayScene:
         button.set_valign(Gtk.Align.START)
         bar.pack_start(button, False, False, 0)
 
-        # current player
-        # player = Gtk.Label(label=_("Current player : ") + game.get_current_player().get_name())
-        # bar.pack_start(player, True, False, 0)
-
         screen.attach(bar, 0, 0, 2, 1)
 
         # history
@@ -1057,6 +1053,11 @@ class PlayScene:
         button.connect("clicked", lambda widget: popover.popdown())
         button.get_style_context().add_class("buttons")
         box.pack_start(button, False, False, 0)
+        
+        button = Gtk.Button(label=_("Restart the game"))
+        button.connect("clicked", self._on_restart_clicked)
+        button.get_style_context().add_class("buttons")
+        box.pack_start(button, False, False, 0)
 
         button = Gtk.Button(label=_("Save the game"))
         button.connect("clicked", self._on_save_clicked, popover)
@@ -1071,6 +1072,19 @@ class PlayScene:
         popover.show_all()
 
         self._logger.debug("Menu button clicked")
+        
+    def _on_restart_clicked(self, widget):
+        """This method is called when the restart button is clicked
+        
+        :param widget: The widget that was clicked
+        :type widget: Gtk.Widget
+        """
+        
+        self._on_button_clicked(widget, "Quit game")
+        self._on_button_clicked(widget, "start_game")
+        
+        self._logger.debug("Restart button clicked")
+        
 
     def _on_save_clicked(self, widget, popover):
         """This method is called when the save button is clicked
