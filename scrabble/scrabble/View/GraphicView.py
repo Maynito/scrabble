@@ -289,6 +289,7 @@ class GraphicView(View):
                 # score board
                 self._logger.debug("Game ended")
                 self._window.score_board_scene(self._game, self._game_mode)
+                self._window.kill_timer()
             self._window.apply_css()
         elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
             if response.get_response().get_exception_code() == ExceptionCode.TIME_OUT:

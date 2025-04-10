@@ -122,6 +122,13 @@ class PlayScene:
 
         GLib.timeout_add(3000, _wait)
         self._logger.debug("Feedback changed")
+        
+    def kill_timer(self):
+        """This method kills the timer."""
+        if self._current_timer:
+            GLib.source_remove(self._current_timer)
+            self._current_timer = None
+            self._logger.debug("Timer killed")
 
     ####################################################################
     ############################### Scene ##############################
@@ -771,7 +778,6 @@ class PlayScene:
         :param widget: The widget that was clicked
         :type widget: Gtk.Widget
         """
-        # popover are you sure
 
         popover = Gtk.Popover()
         popover.set_relative_to(widget)
@@ -843,9 +849,9 @@ class PlayScene:
         assert isinstance(id_letter, str), "id_letter must be a str"
 
         data.set_text(f"{letter},{id_letter},{value}", -1)
-        widget.set_visible(False)  # hide the widget
+        widget.set_visible(False) 
 
-        self._dragged_letter_id = id_letter  # Stocke l'id de la lettre glissée
+        self._dragged_letter_id = id_letter 
 
         self._logger.debug("Letter dragged")
 
