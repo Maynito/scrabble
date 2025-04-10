@@ -78,10 +78,13 @@ class MenuOptionsScene:
         lang_box.pack_start(lang_selector, True, True, 0)
         lang_selector.append_text(_("English"))
         lang_selector.append_text(_("French"))
+        lang_selector.append_text(_("Spanish"))
         if self._lang == "en":
             lang_selector.set_active(0)
-        else:
+        elif self._lang == "fr":
             lang_selector.set_active(1)
+        elif self._lang == "es":
+            lang_selector.set_active(2)
         lang_selector.connect("changed", self._modify_lang)
         lang_selector.set_valign(Gtk.Align.CENTER)
         lang_selector.set_halign(Gtk.Align.START)
@@ -106,9 +109,11 @@ class MenuOptionsScene:
         lang = widget.get_active_text()
         if lang == _("English"):
             self._lang = "en"
-        else:
+        elif lang == _("French"):
             self._lang = "fr"
-
+        elif lang == _("Spanish"):
+            self._lang = "es"
+            
         change_language(self._lang)
         
         GLib.idle_add(self.display)  
