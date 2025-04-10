@@ -9,6 +9,16 @@ class Ai(ABC):
     Abstract class for AI.
     """
 
+
+    def __init__(self, max_reflexion_time: int = 5000):
+        """
+        Constructor for the AI class.
+        :param max_reflexion_time: The maximum reflexion time in milliseconds.
+        :type max_reflexion_time: int
+        """
+        assert isinstance(max_reflexion_time, int), "max_reflexion_time must be an int"
+        self._max_reflexion_time = max_reflexion_time
+
     @abstractmethod
     def get_name(self) -> str:
         """
@@ -36,3 +46,14 @@ class Ai(ABC):
         Returns the type of the AI.
         """
         pass
+
+    def get_max_reflexion_time(self) -> int:
+        """
+        Returns the maximum reflexion time in milliseconds.
+
+        :return: The maximum reflexion time in milliseconds
+        :rtype: int
+        """
+        return self._max_reflexion_time
+
+

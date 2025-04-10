@@ -24,7 +24,10 @@ class TacticalAI(Ai):
 
     """
 
-    def __init__(self, ai_options: dict[str, any], game_mode: 'GameMode'):
+    def __init__(self, ai_options: dict[str, any], game_mode: 'GameMode', max_reflexion_time: int = 5000):
+
+        super().__init__(max_reflexion_time)
+
         self._searchWord = None
         self._game_mode = game_mode
         self._options = ai_options

@@ -21,6 +21,7 @@ from scrabble.Model.AI.AiType import AiType
 from scrabble.Model.AI.Ai_random import RandomAI
 from scrabble.Model.AI.Ai_tactical import TacticalAI
 from scrabble.Model.Action.Action import Action
+from scrabble.Model.Action.ActionType import ActionType
 from scrabble.Model.Game import Game
 from scrabble.Model.GameMode.ClassicGameMode import ClassicGameMode
 from scrabble.Model.GameMode.EndType import EndType
@@ -497,12 +498,13 @@ class Controller:
         # Create the AI
         ai_type = contest.get_ai_mode()[0]
         ai_options = contest.get_ai_mode()[1]
+        ai_thinking_time = contest.get_ai_mode()[2]
         ai = None
         try:
             if ai_type == AiType.RANDOM:
-                ai = RandomAI(ai_options, model.get_game_mode())
+                ai = RandomAI(ai_options, model.get_game_mode(), ai_thinking_time)
             elif ai_type == AiType.TACTICAL:
-                ai = TacticalAI(ai_options, model.get_game_mode())
+                ai = TacticalAI(ai_options, model.get_game_mode(), ai_thinking_time)
         except:
             self._logger.verbose("AI creation failed")
             self._logger.debug(traceback.format_exc())
@@ -515,9 +517,6 @@ class Controller:
         action = ai.get_action(model.get_game())
 
         return Response(ResponseType.CONTROLLER_SUCCESS, ControllerSuccess(SuccessCode.CONTEST, action))
-
-
-
 
 
 
@@ -539,11 +538,13 @@ class Controller:
         result_queue = mp.Manager().Queue()
         self._ai_process = mp.Process(target=_play_ai_process_func, args=(
             self._model.get_game().get_copy(), playerAI, result_queue, self._logger))
+
+        max_reflexion_time = playerAI.get_ai().get_max_reflexion_time() / 1000.0
         thread = Thread(target=self._play_ai_thread_func, args=(
-            self._ai_process, result_queue), daemon=True)
+            self._ai_process, result_queue, max_reflexion_time), daemon=True)
         thread.start()
 
-    def _play_ai_thread_func(self, process: mp.Process, result_queue: 'mp.Queue') -> None:
+    def _play_ai_thread_func(self, process: mp.Process, result_queue: 'mp.Queue', max_reflexion_time : float) -> None:
         """
         This method wait the result of the Process.
 
@@ -551,13 +552,31 @@ class Controller:
         :type process: Process
         :param result_queue: The result_queue to get the Action
         :type result_queue: Queue
+        :param max_reflexion_time: The maximum reflexion time of the AI (in seconds)
+        :type max_reflexion_time: float
         """
 
         assert isinstance(process, mp.Process), "process must be a Process"
+
         process.start()
         self._logger.debug("AI process waiting...")
-        process.join()
+        process.join(timeout=max_reflexion_time)
         self._logger.debug("AI process finished")
+
+        # check if timeout :
+        if process.is_alive():
+            self._logger.debug("AI process timeout")
+            self._cancel_ai()
+            action = Action(ActionType.PASS)
+            response = self._apply_action(action, i_am_ai=True)
+            if response.get_type() == ResponseType.GAME:
+                self._communication.send_response(response)
+            elif response.get_type() == ResponseType.CONTROLLER_EXCEPTION:
+                 # don't care, send game
+                res = Response(ResponseType.GAME, self._model.get_game().get_copy())
+                self._communication.send_response(res)
+            return
+
 
         # check canceled :
         if self._ai_process is None:

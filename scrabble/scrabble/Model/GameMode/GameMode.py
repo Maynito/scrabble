@@ -169,9 +169,9 @@ class GameMode(ABC):
                     # add AI here if new AI in the project
                     try:
                         if ai_mode == AiType.RANDOM:
-                            ai = RandomAI(ai_modes[ai_count][1], self)
+                            ai = RandomAI(ai_modes[ai_count][1], self, ai_modes[ai_count][2])
                         elif ai_mode == AiType.TACTICAL:
-                            ai = TacticalAI(ai_modes[ai_count][1], self)
+                            ai = TacticalAI(ai_modes[ai_count][1], self, ai_modes[ai_count][2])
                     except:
                         return ControllerException(ExceptionCode.AI_INVALID_PARAM, None)
 

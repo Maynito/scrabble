@@ -15,7 +15,10 @@ class RandomAI(Ai):
     Random AI class that randomly selects a move from the available moves.
     """
 
-    def __init__(self, ai_options: dict[str, any], game_mode: 'GameMode'):
+    def __init__(self, ai_options: dict[str, any], game_mode: 'GameMode', max_reflexion_time: int = 5000):
+
+        super().__init__(max_reflexion_time)
+
         self._searchWord = None
         self._gameMode = game_mode
         self._options = {}

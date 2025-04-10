@@ -352,7 +352,7 @@ def test_request_change_name():
     # Test on AI
 
     request = Request(RequestType.START_GAME, StartGame(
-        nb_players=3, player_ai=[1], ai_modes=[(AiType.RANDOM, {})], blitz=True))
+        nb_players=3, player_ai=[1], ai_modes=[(AiType.RANDOM, {}, 5000)], blitz=True))
     communication.send_request(request)
 
     response = communication.receive_response()

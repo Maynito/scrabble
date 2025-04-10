@@ -26,7 +26,7 @@ def test_SaveManager():
     """ tests for the save function """
     model = Model(ClassicGameMode())
     start_game = StartGame(player_names=["player1", "player2"], player_ai=[
-                           1], ai_modes=[(AiType.TACTICAL, {"difficulty": 2})])
+                           1], ai_modes=[(AiType.TACTICAL, {"difficulty": 2}, 5000)])
     model.set_game(model.get_game_mode().init_game(start_game))
 
     model.get_game().get_board().set_tile(7, 7, Tile(Letter('A', 5), 11, 3))
@@ -103,7 +103,7 @@ def test_LoadManager():
         blitz=True,
         blitz_time=[5555, 9000, 1, 3000],
         player_ai=[1, 2],
-        ai_modes=[(AiType.TACTICAL, {"difficulty": 2}), (AiType.RANDOM, {})]
+        ai_modes=[(AiType.TACTICAL, {"difficulty": 2}, 5000), (AiType.RANDOM, {}, 5000)]
     )
     model.set_game(model.get_game_mode().init_game(start_game))
 
@@ -212,7 +212,7 @@ def test_LoadManager():
         blitz=True,
         blitz_time=[12, 7896, 753159, 88446600],
         player_ai=[1, 2],
-        ai_modes=[(AiType.TACTICAL, {"difficulty": 0}), (AiType.RANDOM, {})],
+        ai_modes=[(AiType.TACTICAL, {"difficulty": 0}, 5000), (AiType.RANDOM, {}, 5000)],
         game_language="fr",
     )
     super_model.set_game(super_model.get_game_mode().init_game(start_game))

@@ -104,7 +104,7 @@ def test_parser():
         assert start_game.get_game_mode() == GameModeType.SUPER
         assert start_game.get_dictionary_path() == "path/to/dictionary.txt"
         assert start_game.get_player_ai() == [2]
-        assert start_game.get_ai_modes() == [(AiType.RANDOM, {})]
+        assert start_game.get_ai_modes() == [(AiType.RANDOM, {}, 5000)]
 
 
     with patch("sys.argv", ["main.py",
@@ -122,6 +122,6 @@ def test_parser():
         assert start_game is None
 
         assert contest.get_game_path() == save_1_path
-        assert contest.get_ai_mode() == (AiType.TACTICAL, {"difficulty": 1})
+        assert contest.get_ai_mode() == (AiType.TACTICAL, {"difficulty": 1}, 5000)
 
 

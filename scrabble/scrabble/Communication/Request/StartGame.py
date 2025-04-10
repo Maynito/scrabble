@@ -26,15 +26,15 @@ class StartGame:
     :type dictionary_path: str
     :param player_ai: The player AI. (default [])
     :type player_ai: list[int]
-    :param ai_modes: The AI mode with its options.
-    :type ai_modes: list[tuple[AiType, dict[str, any]]]
+    :param ai_modes: The AI mode with its option and the max reflexion time in milliseconds.
+    :type ai_modes: list[tuple[AiType, dict[str, any], int]]
     """
 
     def __init__(self, game_path: str = None, game_language: str = 'en', nb_players: int = 2,
                  player_names: list[str] = None, blitz: bool = False,
                  blitz_time: list[int] = None, game_mode: GameModeType = GameModeType.CLASSIC,
                  game_mode_options: dict[str, any] = None, dictionary_path: str = None, player_ai: list[int] = None,
-                 ai_modes: list[tuple[AiType, dict[str, any]]] = None):
+                 ai_modes: list[tuple[AiType, dict[str, any], int]] = None):
         player_names = player_names or []
         blitz_time = blitz_time or []
         game_mode_options = game_mode_options or {}
@@ -63,9 +63,10 @@ class StartGame:
                                                    for x in player_ai), "player_ai must be a list[int]"
         assert all(
             x > 0 for x in player_ai), "player_ai must be a list of positive integers (player numbers, not index)"
-        assert isinstance(ai_modes, list) and (ai_modes == [] or all(isinstance(x, tuple) and len(x) == 2
-                                                                     and isinstance(x[0], AiType) and isinstance(x[1],
-                                                                                                                 dict)
+        assert isinstance(ai_modes, list) and (ai_modes == [] or all(isinstance(x, tuple) and len(x) == 3
+                                                                     and isinstance(x[0], AiType) and
+                                                                     isinstance(x[1], dict) and
+                                                                     isinstance(x[2], int) and x[2] > 0
                                                                      for x in
                                                                      ai_modes)), "ai_modes must be a list[tuple[AiType, dict[str, any]]]"
         assert len(player_ai) == len(
@@ -163,11 +164,11 @@ class StartGame:
         """
         return self._player_ai
 
-    def get_ai_modes(self) -> list[tuple[AiType, dict[str, any]]]:
+    def get_ai_modes(self) -> list[tuple[AiType, dict[str, any], int]]:
         """This method returns the AI mode.
 
         :return: The AI mode with its options.
-        :rtype: list[tuple[AiType, dict[str, any]]]
+        :rtype: list[tuple[AiType, dict[str, any], int]]
         """
         return self._ai_modes
 

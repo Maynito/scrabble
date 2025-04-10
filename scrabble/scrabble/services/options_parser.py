@@ -178,6 +178,13 @@ def parse_args_to_get_gs_sg_ct() -> (GlobalSettings, StartGame | None, Contest |
     )
 
     parser.add_argument(
+        '--ai-time',
+        nargs='+',
+        type=int,
+        help="Specify the time limits in millisecond for each action for each AI player (e.g., 1800 2500 6400), default: 5000 ms for all."
+    )
+
+    parser.add_argument(
         '-c', '--contest',
         nargs='+',
         type=str,
@@ -190,7 +197,7 @@ def parse_args_to_get_gs_sg_ct() -> (GlobalSettings, StartGame | None, Contest |
 
     )
 
-    def parse_ai_modes(ai_modes : list[str]) -> list[tuple[AiType, dict[str, any]]]:
+    def parse_ai_modes(ai_modes : list[str]) -> list[list[AiType, dict[str, any], int]]:
         parsed_modes = []
         for i in range(0, len(ai_modes), 2):
             mode = ai_modes[i]
@@ -223,7 +230,7 @@ def parse_args_to_get_gs_sg_ct() -> (GlobalSettings, StartGame | None, Contest |
                 print("Error: Invalid options for AI mode " + str(mode))
                 exit(1)
 
-            parsed_modes.append((mode, options))
+            parsed_modes.append([mode, options, 5000])
 
         return parsed_modes
 
@@ -265,7 +272,7 @@ def parse_args_to_get_gs_sg_ct() -> (GlobalSettings, StartGame | None, Contest |
             exit(1)
 
         game_path = ""
-        ai_mode = [(AiType.TACTICAL, {'difficulty': 2})]
+        ai_mode = [[AiType.TACTICAL, {'difficulty': 2}, 5000]]
         if len(args.contest) >= 1:
             game_path = args.contest[0]
             # check existence of the file
@@ -275,6 +282,14 @@ def parse_args_to_get_gs_sg_ct() -> (GlobalSettings, StartGame | None, Contest |
 
         if len(args.contest) > 1:
             ai_mode = parse_ai_modes(args.contest[1:])
+
+        # add reflexion time to the ai_modes
+        if args.ai_time:
+            if len(args.ai_time) > 0:
+                ai_mode[0][2] = args.ai_time[0]
+
+        #convert to list of tuple
+        ai_mode = [(ai_mode[i][0], ai_mode[i][1], ai_mode[i][2]) for i in range(len(ai_mode))]
 
         return global_settings, None, Contest(game_path, ai_mode[0])
 
@@ -318,6 +333,20 @@ def parse_args_to_get_gs_sg_ct() -> (GlobalSettings, StartGame | None, Contest |
             sys.exit(1)
     else:
         ai_modes = None
+
+    # add reflexion time to the ai_modes
+    if args.ai_time:
+        for i in range(len(args.ai_time)):
+
+            if args.ai_time[i] < 1:
+                print("Error: Invalid AI reflexion time > 1 milliseconds", file=sys.stderr)
+                sys.exit(1)
+
+            ai_modes[i][2] = args.ai_time[i]
+
+    # convert to list of tuple
+    if ai_modes:
+        ai_modes = [(ai_modes[i][0], ai_modes[i][1], ai_modes[i][2]) for i in range(len(ai_modes))]
 
     # Final validation
     if args.players and (args.players < 1 or args.players > 4):
