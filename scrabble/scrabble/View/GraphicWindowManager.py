@@ -203,6 +203,10 @@ class GraphicWindowManager(Gtk.Window):
         :type feedback: str
         """
         self._play_game.change_feedback(feedback)
+        
+    def kill_timer(self):
+        """ This method kills the timer."""
+        self._play_game.kill_timer()
 
     ####################################################################
     ############################## Scenes ##############################
