@@ -13,6 +13,7 @@ disable =
    too-many-statements,
    too-many-branches,
    too-complex,
+   invalid-name,
    magic-value-comparison,
    too-many-return-statements,
    wrong-import-position
