@@ -43,7 +43,7 @@ class ScoreBoardScene:
         button.get_style_context().add_class("buttons")
         window.attach(button, 0, 0, 1, 1)
         
-        button = Gtk.Button(label=_("Restart he game"))
+        button = Gtk.Button(label=_("Restart the game"))
         button.set_valign(Gtk.Align.START)
         button.set_halign(Gtk.Align.START)
         button.connect("clicked", self._on_restart_clicked)
